@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { api, logout, useMe } from "@/lib/auth";
+import { api, logout, openLogin, useMe } from "@/lib/auth";
 import { categoryLabel } from "@/lib/format";
 import { getSaved, setSaved } from "@/lib/saved";
 import type { Post } from "@/lib/types";
@@ -14,6 +14,7 @@ import { LoginModal } from "./LoginModal";
 export function AuthButton() {
   const me = useMe();
   const path = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [login, setLogin] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -29,10 +30,11 @@ export function AuthButton() {
   }, [open]);
 
   useEffect(() => {
-    const o = () => setLogin(true);
+    // mobile (dưới 768px) sang trang riêng, màn hình lớn mở popup
+    const o = () => (matchMedia("(max-width: 767px)").matches ? router.push(`/dang-nhap?next=${encodeURIComponent(location.pathname + location.search)}`) : setLogin(true));
     window.addEventListener("open-login", o);
     return () => window.removeEventListener("open-login", o);
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
@@ -56,7 +58,7 @@ export function AuthButton() {
   if (!me)
     return (
       <>
-        <button type="button" onClick={() => setLogin(true)} className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 sm:px-4 text-sm font-medium text-muted hover:border-accent hover:text-accent transition">
+        <button type="button" onClick={openLogin} className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 sm:px-4 text-sm font-medium text-muted hover:border-accent hover:text-accent transition">
           Đăng nhập
         </button>
         {login && <LoginModal next={path} onClose={() => setLogin(false)} />}
