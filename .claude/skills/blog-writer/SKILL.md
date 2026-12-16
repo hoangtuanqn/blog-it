@@ -84,7 +84,7 @@ Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho ngư
 - **Hook:** nếu có lỗi hoặc triệu chứng ai cũng từng gặp (`CORS error`, `N+1 query`, deploy xong mà env trống) thì mở bằng nó, và đưa đáp án một dòng trong 3-5 dòng đầu để người đã biết đọc đến đây là đủ. Sau mở bài có thể thêm 1-2 dòng lộ trình bài sẽ đi đến đâu.
 - **Ví dụ code từ thứ dev thực sự viết** (controller, service, hook), không dùng ví dụ giả kiểu Animal/Dog. Mỗi block chứng minh một luận điểm, không chỉ show cú pháp. Ẩn dụ chỉ ngắn, phục vụ một ý; cấm ẩn dụ kéo dài nhiều đoạn.
 - **Bảng** cho so sánh từ 2 đối tượng x 3 tiêu chí trở lên, dẫn bằng câu "Gom lại thành bảng cho dễ nhìn:".
-- **Ảnh/sơ đồ:** chú thích ngay dưới nói người đọc nên nhìn vào đâu. Chỉ thêm "Nguồn ảnh: tên bài, tên tổ chức." khi ảnh lấy từ bên ngoài (trích, chụp lại, vẽ lại từ hình của người khác). Ảnh/sơ đồ/biểu đồ mình tự tạo, kể cả từ số đo của chính mình, thì không ghi nguồn.
+- **Ảnh/sơ đồ:** chú thích ngay dưới nói người đọc nên nhìn vào đâu. Chỉ thêm "Nguồn ảnh: tên bài, tên tổ chức." khi ảnh lấy từ bên ngoài (trích, chụp lại, vẽ lại từ hình của người khác); ảnh có sẵn tải từ web phải theo mục "Ảnh lấy từ web" (giấy phép + tác giả + URL). Ảnh/sơ đồ/biểu đồ mình tự tạo, kể cả từ số đo của chính mình, thì không ghi nguồn.
 - **Code:** chỉ dùng khi chạy được thật (khái niệm không gắn ngôn ngữ thì làm theo mục "Ví dụ code đa ngôn ngữ"), trọn vẹn, comment bằng tiếng Anh nói *vì sao*. Sau code luôn có đoạn "Kết quả chạy": bảng hoặc số, rồi diễn giải 1-2 câu.
 - **Đánh đổi:** mục riêng nói cái giá (latency, chi phí, độ phức tạp). Không bài nào chỉ có ưu điểm.
 - **Kết:** mục `## Kết luận` theo mục "Mục Kết luận" bên dưới; phần cuối là đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B", lặp lại con số then chốt từ demo hoặc nguồn.
@@ -172,6 +172,22 @@ Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người �
 
 **Ảnh bìa là ngoại lệ, luôn có và phải phủ hết phạm vi title:** title nói "so sánh các version" thì bìa phải thể hiện nhiều version, không chỉ một kết luận con.
 
+## Ảnh lấy từ web (để bài đỡ nhàm, không phải ảnh nào cũng do AI hay code vẽ)
+
+Bài nên trộn ảnh tự vẽ (sơ đồ, biểu đồ số đo) với **ảnh có sẵn trên web**: hình minh họa chính thức của dự án, slide của buổi nói chuyện, ảnh từ tài liệu gốc. Ảnh thật, có ngữ cảnh làm bài bớt đơn điệu và tăng độ tin cậy. Mục tiêu là 1-3 ảnh loại này cho mỗi bài dài, đặt cạnh ảnh tự vẽ.
+
+**Chỉ lấy ảnh có giấy phép cho phép dùng lại.** Search Google tìm ảnh rồi tải về từ blog của người khác mà không có giấy phép là vi phạm bản quyền, kể cả khi ghi nguồn. Cho nên:
+
+1. **Tìm ở nơi có giấy phép rõ:** trang tài liệu/blog chính thức của dự án mã nguồn mở (ví dụ go.dev, kubernetes.io, rust-lang.org), slide hội nghị mà tác giả công khai, Wikimedia Commons, Unsplash/Pexels, ảnh gắn CC BY / CC BY-SA / CC0. Dùng WebSearch với `site:` hoặc `allowed_domains` để khoanh vùng; thêm từ khóa "license", "CC BY", "images".
+2. **Đọc giấy phép của đúng ảnh đó**, không suy từ giấy phép của cả website. Ghi lại: tên giấy phép (và phiên bản), tác giả, URL trang chứa ảnh. Không tìm được giấy phép thì **không dùng**.
+3. **Bỏ qua:** ảnh trong blog cá nhân/công ty không ghi giấy phép, ảnh stock trả phí, ảnh chụp màn hình sản phẩm của hãng khác, ảnh có watermark, ảnh có mặt người thật. Muốn nhắc ý của một bài blog thì **link tới bài đó và tự vẽ lại hình** bằng skill `blog-visuals`, không tải ảnh về.
+4. **Tải về host trên site của mình** (`assets/`), không hotlink sang trang khác (trang gốc đổi hoặc xóa ảnh thì bài vỡ). Đặt tên file có nghĩa, kiểm tra ảnh mở được và đủ nét, mở ra xem bằng mắt trước khi chèn.
+5. **Ghi nguồn ngay dưới ảnh** theo mẫu: `Hình n. <điều cần nhìn>. Ảnh: <tác giả>, <giấy phép>, <tên trang nguồn> (<URL>).` Giấy phép yêu cầu ghi công (CC BY) thì bắt buộc có tác giả và giấy phép. Nếu mình chỉnh sửa ảnh (cắt, tô màu), ghi thêm "đã chỉnh sửa".
+6. **Ảnh trang trí không thay cho ảnh giải thích.** Ảnh có sẵn phải chỉ ra một ý trong bài (một khái niệm, một cảnh minh họa), không chèn cho đẹp. Số đo và cơ chế cụ thể vẫn dùng ảnh tự vẽ để khớp từng số trong bài.
+7. **Ghi vào `## Nguồn tham khảo`** một dòng cho mỗi nguồn ảnh: "Tên nguồn: ảnh dùng cho hình n, giấy phép ...".
+
+**Ví dụ (bài về goroutine):** slide "Concurrency is not Parallelism" của Rob Pike trên go.dev có các hình gopher của Renée French (CC BY 4.0): một gopher chở sách tới lò đốt, rồi thêm gopher thứ hai chở song song. Hình này giải thích "concurrency là chia việc thành các phần độc lập" bằng đời thường, nên đặt ở mục mở bài của bài goroutine, bên cạnh sơ đồ G-M-P tự vẽ và biểu đồ số đo.
+
 ## Để bài được tìm thấy (chất lượng trước, không nhồi chữ)
 
 Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều người ta gõ và trả lời tốt hơn bài khác.
@@ -203,7 +219,7 @@ Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều ngư
 
 - Ưu tiên nguồn gốc: paper, docs chính thức, bài công bố của hãng. Blog thứ cấp chỉ để tìm đường tới nguồn gốc.
 - Mỗi con số/ngày/tên version trong bài phải truy được tới nguồn đã đọc. Không tự bịa số, không "ước lượng cho đẹp".
-- `## Nguồn tham khảo`: mỗi dòng "Tên nguồn: nó dùng để làm gì trong bài" (ví dụ "Firecracker, paper NSDI '20: lý do thiết kế microVM").
+- `## Nguồn tham khảo` ngắn, thường 3-5 dòng: chỉ liệt kê nguồn mà một con số, một khẳng định hoặc một ảnh trong bài dựa vào. Không thêm tài liệu "để tham khảo thêm", không liệt kê bài mình chỉ đọc lướt hay chỉ lấy dàn ý. Mỗi dòng "Tên nguồn: nó dùng để làm gì trong bài" (ví dụ "Firecracker, paper NSDI '20: lý do thiết kế microVM").
 - Không truy cập được nguồn/không chạy được demo: không bịa số. Viết phần định tính, gắn `[CẦN NGUỒN]` hoặc `[CẦN SỐ ĐO]` ngay chỗ cần. Không nói trong bài rằng "bài chưa có demo / không có số đo" (người đọc không cần biết). Tình huống giả định chỉ ghi "giả sử" khi người đọc dễ tưởng là số thật.
 - Meta description đặt ngay dưới title, dòng `**Meta description:** ...`.
 - Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.
@@ -238,6 +254,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Đã duyệt từng H2 theo bảng "Hình minh họa": mỗi chỗ cấu trúc/so sánh/luồng/kết quả đo có ảnh, hoặc có lý do rõ để không cần.
 - [ ] Ảnh bìa (qua skill `blog-visuals`) đọc lên khớp với **toàn bộ** title, không chỉ một phần.
+- [ ] Bài dài có trộn ảnh có sẵn (có giấy phép) với ảnh tự vẽ; mỗi ảnh có sẵn đã đọc giấy phép, tải về `assets/`, ghi tác giả + giấy phép + URL dưới ảnh và trong Nguồn tham khảo. Không tải ảnh từ blog không rõ giấy phép.
 
 ## Lỗi hay gặp
 
