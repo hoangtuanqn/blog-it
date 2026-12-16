@@ -46,6 +46,11 @@ export function AuthButton() {
     if (me === undefined) return;
     if (!me) return localStorage.removeItem("authed");
     localStorage.setItem("authed", "1");
+    const w = sessionStorage.getItem("welcome");
+    if (w) {
+      sessionStorage.removeItem("welcome");
+      toast(w === "register" ? "Đã tạo tài khoản. Kiểm tra email để xác minh nhé." : `Đã đăng nhập, chào ${me.name}`);
+    }
     if (sessionStorage.getItem("saved-synced")) return;
     sessionStorage.setItem("saved-synced", "1");
     api("/api/me/saved/sync", "POST", { ids: getSaved().map((x) => x.id) })
