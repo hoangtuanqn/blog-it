@@ -39,7 +39,7 @@ router.get('/google/callback', async (req, res, next) => {
 
     await db.execute(
       `INSERT INTO users (google_sub, email, name, picture) VALUES (?,?,?,?)
-       ON DUPLICATE KEY UPDATE email=VALUES(email), name=VALUES(name), picture=VALUES(picture), last_login_at=NOW()`,
+       ON DUPLICATE KEY UPDATE email=VALUES(email), picture=VALUES(picture), last_login_at=NOW()`,
       [c.sub, c.email, c.name || '', c.picture || '']
     );
     const [[u]] = await db.query('SELECT id FROM users WHERE google_sub = ?', [c.sub]);
