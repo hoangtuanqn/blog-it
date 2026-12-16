@@ -215,6 +215,31 @@ Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều ngư
 6. **Không viết:** khẳng định tuyệt đối không dữ liệu ("không thể bỏ qua", "tốt nhất", "ổn hơn hẳn"); so sánh với đối thủ không nguồn; quảng cáo hay giá sản phẩm nhồi vào kết luận (ví dụ bài hướng dẫn của một nhà cung cấp hosting kết bằng bảng giá VPS); nội dung AI viết xong để nguyên (chung chung, ví dụ giả, lời chào sáo); nhồi từ khóa; bài mỏng hàng loạt; chép dàn ý từ trang đứng đầu.
 7. **Brief ngắn trước khi viết** (giữ trong chat hoặc bản nháp, không đăng): người đọc là ai, một câu hỏi chính, từ khóa chính và phụ, thứ mình thêm so với các bài hiện có, danh sách link nội bộ dự kiến. Viết xong đọc lại như người đọc: intent có khớp câu hỏi chính không, câu nào nghe như văn mẫu thì sửa hoặc xóa.
 
+## Bảng tự chấm 21 câu trước khi đăng (nội dung hữu ích, viết cho người)
+
+Nguồn: bảng câu hỏi đánh giá nội dung hữu ích mà chủ blog dán ngày 17/12/2026 (21 câu đúng/sai, cùng loại câu hỏi Google khuyên tự hỏi khi viết). Chấm bài như người đọc khó tính; câu nào hụt thì sửa bài rồi mới đăng. Bài OAuth chấm lần đầu hụt 2 câu: **#18 kinh nghiệm trực tiếp** và **#14 uy tín của site**. Hai câu này hay hụt nhất ở blog tổng hợp kiến thức, nên có quy tắc riêng bên dưới.
+
+| Nhóm | Câu | Bài phải làm được |
+|---|---|---|
+| Nguyên bản, chiều sâu | 1-4, 9 | Có ít nhất một thứ trang khác không có (demo chạy, số đo, sự cố có ngày, phân tích riêng); phủ đủ chủ đề; không chỉ viết lại nguồn; hơn các bài đang đứng đầu ở đúng điểm người đọc cần |
+| Tiêu đề | 5-6 | Title mô tả rõ chủ đề, dạng "X là gì? ...", không giật, không phóng đại |
+| Đáng lưu, đáng giới thiệu | 7-8 | Có bảng tóm tắt, câu định nghĩa, Kết luận để người đọc lưu lại hoặc dẫn lại |
+| Chỉn chu | 10-12 | Đọc lại soát chính tả và văn phong; chạy `check-post.js`; không đăng bài mỏng, không viết hàng loạt theo khuôn |
+| Tin cậy | 13, 15, 16 | Nguồn gốc dẫn hyperlink, số liệu có ngày và điều kiện đo, đã đối chiếu lại nguồn, không còn lỗi sự thật kiểm chứng được |
+| Kinh nghiệm trực tiếp | 18 | Xem quy tắc "Dấu vết trải nghiệm" bên dưới |
+| Uy tín site | 14 | Xem quy tắc "Uy tín" bên dưới |
+| Hữu ích, đọc xong đạt mục tiêu | 17, 19-21 | Một câu hỏi chính, đáp án sớm, đọc xong làm được hoặc hiểu được điều tiêu đề hứa |
+
+**Dấu vết trải nghiệm (câu 18, bắt buộc).** Mỗi bài có ít nhất một đoạn cho thấy chính mình đã làm, viết bằng ngôi "mình" và cụ thể đến mức người đọc kiểm chứng được:
+- Lệnh hoặc code mình đã chạy, kèm môi trường (ngôn ngữ, version, OS) và output thật.
+- Một lỗi hoặc điều bất ngờ mình gặp khi làm và cách xử lý ("mình gặp ... khi ..., hóa ra ...").
+- Ảnh chụp màn hình từ chính lần chạy của mình (không dùng ảnh người khác chụp).
+- Lựa chọn của mình có lý do ("mình chọn A vì đã thử B và ...").
+
+Không bịa trải nghiệm: bài nào chưa có thứ gì thật để kể thì chạy demo trước khi viết, hoặc chưa đăng. Bài chỉ tổng hợp tài liệu mà không có dấu vết nào thì chưa đạt câu 18, dù đúng và đủ nguồn. Đặt dấu vết sớm (mở bài hoặc đoạn demo), không dồn xuống cuối.
+
+**Uy tín (câu 14).** Uy tín của site tích lũy theo thời gian và bài viết không tự tạo ra bằng lời khen. Ở mức bài, làm được những điều sau: dẫn nguồn gốc (RFC, tài liệu chính thức) với ngày và version; nói thẳng giới hạn của bằng chứng; link qua lại với bài cùng cụm chủ đề để site thể hiện chiều sâu ở một mảng; không khẳng định tuyệt đối thiếu dữ liệu. Phần ở ngoài bài (trang Giới thiệu, hồ sơ tác giả, liên kết mạng xã hội trong dữ liệu có cấu trúc) do chủ blog và frontend lo, không nhét vào thân bài; gặp thì báo chủ blog.
+
 ## Nguồn và độ chính xác
 
 - Ưu tiên nguồn gốc: paper, docs chính thức, bài công bố của hãng. Blog thứ cấp chỉ để tìm đường tới nguồn gốc.
@@ -251,6 +276,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Có `## Kết luận` (H2) gồm tóm gọn + 3-5 bullet Cần nhớ + lựa chọn/điều kiện, 120-200 từ, không ý mới; sau đó có Đọc thêm + Nguồn tham khảo.
 - [ ] Đã đối chiếu nguồn, chạy `check-post.js` (0 FAIL, đã xem từng WARN), và bài mới đã qua một lượt đọc riêng của subagent.
 - [ ] Bài thuộc một cụm chủ đề, có từ khóa chính riêng không trùng bài đã đăng, và có ít nhất một thứ riêng (demo, số đo, sự cố có ngày hoặc trải nghiệm thật).
+- [ ] Đã tự chấm bảng 21 câu: không còn câu hụt, riêng #18 bài có ít nhất một dấu vết trải nghiệm thật (lệnh đã chạy, lỗi đã gặp, ảnh chụp từ lần chạy của mình).
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Đã duyệt từng H2 theo bảng "Hình minh họa": mỗi chỗ cấu trúc/so sánh/luồng/kết quả đo có ảnh, hoặc có lý do rõ để không cần.
 - [ ] Ảnh bìa (qua skill `blog-visuals`) đọc lên khớp với **toàn bộ** title, không chỉ một phần.
