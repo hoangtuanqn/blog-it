@@ -358,3 +358,8 @@ button[aria-busy="true"] {
   border: 1px solid rgb(var(--line));
   padding: 0.3rem 0.6rem;
 }
+
+/* Ô soạn bình luận không viền khi focus (viền ngoài đã đủ rõ) */
+.cmt-input:focus-visible {
+  outline: none;
+}
