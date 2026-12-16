@@ -35,6 +35,10 @@ function renderDigest(user, token, posts) {
   };
 }
 
+const link = (path, token) => `${site()}${path}?token=${token}`;
+const sendVerify = (user, token) => send({ to: user.email, subject: 'Xác minh email tài khoản Tuấn IT', html: wrap(`<p>Chào ${esc(user.name)}, bấm nút dưới để xác minh email của bạn (liên kết dùng được trong 24 giờ).</p>${btn(link('/xac-minh', token), 'Xác minh email')}`, 'Nếu bạn không tạo tài khoản trên tuanitz.com, cứ bỏ qua email này.') });
+const sendReset = (user, token) => send({ to: user.email, subject: 'Đặt lại mật khẩu Tuấn IT', html: wrap(`<p>Chào ${esc(user.name)}, bấm nút dưới để đặt mật khẩu mới (liên kết dùng được trong 1 giờ).</p>${btn(link('/dat-lai-mat-khau', token), 'Đặt lại mật khẩu')}`, 'Nếu bạn không yêu cầu, cứ bỏ qua email này, mật khẩu cũ vẫn dùng được.') });
+
 const sendDigest = (user, token, posts) => send({ to: user.email, ...renderDigest(user, token, posts) });
 
-module.exports = { sendDigest, renderDigest };
+module.exports = { sendDigest, renderDigest, sendVerify, sendReset };
