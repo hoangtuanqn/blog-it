@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ImageLightbox } from "@/components/post/ImageLightbox";
 import { ArticleEnhancer } from "@/components/post/ArticleEnhancer";
 import { AuthorBox } from "@/components/post/AuthorBox";
 import { Comments } from "@/components/post/Comments";
-import { NewsletterAside } from "@/components/post/NewsletterAside";
 import { ReadingProgress } from "@/components/post/ReadingProgress";
 import { ReadTracker } from "@/components/post/ReadTracker";
 import { RelatedPosts } from "@/components/post/RelatedPosts";
@@ -14,7 +14,6 @@ import { SaveButton } from "@/components/post/SaveButton";
 import { ShareLinks } from "@/components/post/ShareLinks";
 import { TocMobile, TocSidebar } from "@/components/post/Toc";
 import { Avatar } from "@/components/ui/Avatar";
-import { NewsletterBand } from "@/components/ui/NewsletterBand";
 import { getPost } from "@/lib/api";
 import { categoryHref, categoryLabel, fmtDate, fmtIsoDate, postToCard, publicPath } from "@/lib/format";
 import { renderMarkdown } from "@/lib/markdown";
@@ -48,6 +47,7 @@ export default async function PostPage({ params }: Props) {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ld) }} />
       ))}
       <ArticleEnhancer minutes={post.read_minutes} />
+      <ImageLightbox />
 
       <section className="mb-10 border-b border-line pb-8">
         <nav aria-label="Breadcrumb" className="text-sm text-muted">
@@ -108,18 +108,13 @@ export default async function PostPage({ params }: Props) {
           {/* before/after là HTML do lib/markdown.ts dựng: đã escape HTML thô, link chỉ http(s)/mailto/nội bộ */}
           <div className="article mt-10">
             <div dangerouslySetInnerHTML={{ __html: before }} className="contents" />
-            {after && (
-              <>
-                <NewsletterAside />
-                <div dangerouslySetInnerHTML={{ __html: after }} className="contents" />
-              </>
-            )}
+            {after && <div dangerouslySetInnerHTML={{ __html: after }} className="contents" />}
           </div>
 
           {post.tags.length > 0 && (
             <div className="mt-10 flex flex-wrap gap-2 text-sm">
               {post.tags.map((t) => (
-                <Link key={t} href={`/topics?q=${encodeURIComponent(t)}`} className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-muted transition hover:border-accent hover:text-accent">
+                <Link key={t} href={`/tag/${encodeURIComponent(t)}`} className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-muted transition hover:border-accent hover:text-accent">
                   #{t}
                 </Link>
               ))}
@@ -145,9 +140,6 @@ export default async function PostPage({ params }: Props) {
 
       <RelatedPosts posts={(post.related ?? []).map(postToCard)} />
 
-      <div className="mt-16">
-        <NewsletterBand />
-      </div>
       <div className="h-16 lg:hidden" aria-hidden="true" />
     </main>
   );

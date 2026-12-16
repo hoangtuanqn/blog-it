@@ -61,9 +61,35 @@ body {
   outline-offset: 2px;
   border-radius: 4px;
 }
-button:disabled {
-  opacity: 0.6;
+/* Con trỏ đúng ngữ cảnh: bấm được = pointer, bị khóa = not-allowed, đang gửi = wait (Tailwind v4 mặc định để button là default) */
+a[href],
+button:not(:disabled),
+summary,
+label[for],
+select,
+[role="button"],
+input[type="checkbox"],
+input[type="radio"],
+input[type="submit"] {
+  cursor: pointer;
+}
+button:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled,
+[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button[aria-busy="true"] {
   cursor: wait;
+}
+::selection {
+  background: rgb(var(--accent) / 0.25);
+}
+/* ảnh trong bài bấm được để phóng to */
+.article img {
+  cursor: zoom-in;
 }
 @media (pointer: coarse) {
   #theme,
@@ -284,4 +310,51 @@ button:disabled {
   max-height: calc(100vh - 17rem);
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--line)) transparent;
+}
+
+/* ---- Bình luận (Markdown) ---- */
+.cmt {
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.cmt > * + * {
+  margin-top: 0.6rem;
+}
+.cmt a {
+  color: rgb(var(--accent));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cmt ul,
+.cmt ol {
+  padding-left: 1.25rem;
+}
+.cmt ul {
+  list-style: disc;
+}
+.cmt ol {
+  list-style: decimal;
+}
+.cmt blockquote {
+  border-left: 3px solid rgb(var(--line));
+  padding-left: 0.9rem;
+  color: rgb(var(--muted));
+}
+.cmt :not(pre) > code {
+  background: rgb(var(--code));
+  border: 1px solid rgb(var(--line));
+  border-radius: 0.3rem;
+  padding: 0.05rem 0.35rem;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 0.85em;
+}
+.cmt table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+.cmt th,
+.cmt td {
+  border: 1px solid rgb(var(--line));
+  padding: 0.3rem 0.6rem;
 }

@@ -29,11 +29,11 @@ export function Footer() {
           <div>
             <h3 className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-fg">Chủ đề nổi bật</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              <li><Link href={"/topics?q=REST API"} className="hover:text-fg transition">REST API</Link></li>
-              <li><Link href={"/topics?q=Docker"} className="hover:text-fg transition">Docker</Link></li>
-              <li><Link href={"/topics?q=PostgreSQL"} className="hover:text-fg transition">PostgreSQL</Link></li>
-              <li><Link href={"/topics?q=Redis"} className="hover:text-fg transition">Redis</Link></li>
-              <li><Link href={"/topics?q=Kubernetes"} className="hover:text-fg transition">Kubernetes</Link></li>
+              <li><Link href={"/tag/REST API"} className="hover:text-fg transition">REST API</Link></li>
+              <li><Link href={"/tag/Docker"} className="hover:text-fg transition">Docker</Link></li>
+              <li><Link href={"/tag/PostgreSQL"} className="hover:text-fg transition">PostgreSQL</Link></li>
+              <li><Link href={"/tag/Redis"} className="hover:text-fg transition">Redis</Link></li>
+              <li><Link href={"/tag/Kubernetes"} className="hover:text-fg transition">Kubernetes</Link></li>
               <li><Link href={"/topics"} className="hover:text-fg transition">Tất cả chủ đề →</Link></li>
             </ul>
           </div>

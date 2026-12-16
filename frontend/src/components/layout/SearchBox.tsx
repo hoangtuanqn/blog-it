@@ -35,7 +35,7 @@ export function SearchBox({ formClassName = "", inputClassName, shortcut, data }
     const topics = TOPICS.filter((d) => d.n.includes(q)).slice(0, 3);
     const links = [
       ...posts.map((p) => ({ href: p.slug ? `/${p.slug}` : `/topics?q=${encodeURIComponent(p.t)}` })),
-      ...topics.map((t) => ({ href: `/topics?q=${encodeURIComponent(t.t)}` })),
+      ...topics.map((t) => ({ href: `/tag/${encodeURIComponent(t.t)}` })),
       { href: `/topics?q=${encodeURIComponent(raw)}` },
     ];
     return { posts, topics, links };
