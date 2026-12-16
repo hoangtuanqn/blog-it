@@ -52,7 +52,8 @@ export function SearchBox({ formClassName = "", inputClassName, shortcut, data }
   useEffect(() => {
     if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement?.tagName ?? "") && inputRef.current?.offsetParent) {
+      const ctrlK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"; // Ctrl/Cmd+K cũng dùng được khi đang gõ ở ô khác
+      if ((ctrlK || (e.key === "/" && !/input|textarea|select/i.test(document.activeElement?.tagName ?? ""))) && inputRef.current?.offsetParent) {
         e.preventDefault();
         inputRef.current.focus();
       }

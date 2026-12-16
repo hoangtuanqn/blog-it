@@ -6,6 +6,7 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { handleCopyClick, renderComment } from "@/lib/commentMarkdown";
 import { api as call, openLogin, useMe } from "@/lib/auth";
 import { toast } from "@/lib/toast";
+import { track } from "@/lib/track";
 
 type Item = { id: number; body: string; createdAt: string; author: { name: string; picture: string }; mine: boolean; replies?: Item[] };
 
@@ -17,6 +18,7 @@ function Form({ slug, parentId, onDone, autoFocus, max }: { slug: string; parent
     setBusy(true);
     try {
       await call(`/api/posts/${slug}/comments`, "POST", { body: text, parentId });
+      track("comment_submit", { post: slug });
       setText("");
       onDone();
     } catch (err) {
