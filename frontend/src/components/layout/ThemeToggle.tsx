@@ -1,6 +1,15 @@
 "use client";
 
+import { useEffect } from "react";
+
 export function ThemeToggle() {
+  // chưa tự chọn sáng/tối thì đi theo hệ điều hành, kể cả khi hệ điều hành đổi lúc đang mở trang
+  useEffect(() => {
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const on = () => !localStorage.theme && document.documentElement.classList.toggle("dark", mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   const toggle = () => {
     const dark = document.documentElement.classList.toggle("dark");
     localStorage.theme = dark ? "dark" : "light";
