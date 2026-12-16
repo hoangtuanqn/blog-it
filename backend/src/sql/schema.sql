@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS posts (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  slug VARCHAR(191) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  meta_description VARCHAR(500) NOT NULL DEFAULT '',
+  lede TEXT,
+  category VARCHAR(100) NOT NULL DEFAULT '',
+  read_minutes INT NOT NULL DEFAULT 1,
+  thumbnail VARCHAR(255) NOT NULL DEFAULT '',
+  status VARCHAR(20) NOT NULL DEFAULT 'draft',
+  author VARCHAR(100) NOT NULL DEFAULT '',
+  content_md MEDIUMTEXT,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  related JSON NULL,
+  INDEX idx_status_created (status, created_at)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS tags (
+  name VARCHAR(100) NOT NULL PRIMARY KEY
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS post_tags (
+  post_id CHAR(36) NOT NULL,
+  tag VARCHAR(100) NOT NULL,
+  PRIMARY KEY (post_id, tag),
+  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+  FOREIGN KEY (tag) REFERENCES tags(name) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
