@@ -40,19 +40,20 @@ export default async function HomePage() {
       <h1 className="sr-only">Tuấn IT – Blog của người làm kỹ thuật</h1>
 
       <section className="pt-6 sm:pt-8" aria-label="Bài nổi bật">
-        <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
-          <article className={`group relative flex flex-col ${side.length ? "sm:col-span-2 lg:row-span-2" : "sm:col-span-2 lg:col-span-4 lg:flex-row lg:gap-8"}`}>
+        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-5 sm:gap-y-7 lg:grid-cols-4">
+          <article className={`group relative flex flex-col max-sm:rounded-3xl max-sm:border max-sm:border-line max-sm:p-3 col-span-full min-[480px]:col-span-2 ${side.length ? "lg:row-span-2" : "lg:col-span-4 lg:flex-row lg:gap-8"}`}>
             <div className={`relative aspect-video overflow-hidden rounded-3xl bg-line ring-1 ring-line transition group-hover:ring-accent ${side.length ? "" : "lg:w-3/5 lg:shrink-0"}`}>
               <Image src={main.thumb} alt="" fill priority sizes="(min-width:1280px) 620px, 100vw" className="object-cover" />
+              <span className="sm:hidden absolute left-3 top-3 rounded-md bg-bg/85 backdrop-blur px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-accent">{main.category}</span>
             </div>
-            <div className="mt-5 lg:flex-1 lg:self-center">
+            <div className="mt-5 max-sm:px-2 max-sm:pb-1 lg:flex-1 lg:self-center">
               <p className={`${label} text-accent`}>Nổi bật · {main.category}</p>
-              <h2 className="mt-2 font-display text-xl sm:text-2xl lg:text-[1.65rem] font-bold leading-[1.2] tracking-tight">
+              <h2 className="mt-2 font-display text-2xl lg:text-[1.65rem] font-bold leading-[1.2] tracking-tight">
                 <Link href={main.href} className="after:absolute after:inset-0 group-hover:text-accent transition-colors">
                   {main.title}
                 </Link>
               </h2>
-              {main.desc && <p className="mt-2.5 text-muted leading-relaxed line-clamp-2 max-sm:hidden">{main.desc}</p>}
+              {main.desc && <p className="mt-2.5 text-sm sm:text-base text-muted leading-relaxed line-clamp-3 sm:line-clamp-2">{main.desc}</p>}
               <p className="mt-3 flex items-center gap-2 text-xs text-muted">
                 <time dateTime={main.dateIso}>{main.dateLabel}</time>
                 <span aria-hidden="true">•</span>
@@ -61,6 +62,7 @@ export default async function HomePage() {
                   Đọc bài →
                 </span>
               </p>
+              <div className="sm:hidden mt-3 flex items-center gap-2 border-t border-line pt-3 text-sm font-medium"><Avatar className="w-8 h-8" />Tuấn</div>
             </div>
           </article>
           {side.map((p) => (
