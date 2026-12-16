@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCategories, getPosts, getTags } from "@/lib/api";
 import { categoryLabel } from "@/lib/format";
+import { AuthButton } from "./AuthButton";
 import { Logo } from "./Logo";
 import { MainNav } from "./MainNav";
 import { MobileNav } from "./MobileNav";
@@ -32,6 +33,7 @@ export async function Header() {
           </svg>
           <SavedCount />
         </Link>
+        <AuthButton />
         <Link href="/#newsletter" className="hidden sm:inline-flex rounded-full bg-accent text-onacc text-sm font-semibold px-5 py-2 hover:opacity-90 transition">
           Đăng ký
         </Link>
