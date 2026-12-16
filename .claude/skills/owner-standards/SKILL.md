@@ -75,6 +75,10 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 
 - 17/12/2026 (vòng 6, bài Replay/Reflection): thumbnail trừu tượng (ô chữ) bị yêu cầu làm lại, phải thể hiện đủ cả hai vế title bằng hình quen thuộc (tin nhắn “Chuyển 100 đồng” gửi hai lần); bài phải cô đọng, không bỏ ý, vào là hiểu, dẫn dắt không lan man (nội dung kém chất lượng sẽ bị đào thải); hỏi có nên mở bài “Bài viết này của TuanITz.com sẽ giúp bạn…”: không, mở bằng tình huống + định nghĩa có từ khóa; tối ưu SEO theo mục 7-10 của “Để bài được tìm thấy” trong `blog-writer`.
 
+- 17/12/2026 (vòng 7, viết lại bài OAuth): bài cũ thiếu Kết luận, thiếu demo chạy, nguồn là URL trần, ảnh có dòng “không phải số đo”; chủ blog dán bảng chấm 21 câu nội dung hữu ích, bài hụt câu 18 (kinh nghiệm trực tiếp) và 14 (uy tín site); đã thành mục “Bảng tự chấm 21 câu” trong `blog-writer`.
+
+- 17/12/2026 (vòng 8): công cụ chấm SEO báo thiếu Robots Tag, Keywords, Publisher; frontend đã thêm các thẻ này; chủ blog yêu cầu áp dụng quy tắc cho mọi bài đã đăng (mục “Áp dụng quy tắc mới cho bài cũ” trong `blog-writer`).
+
 ## Checklist trước khi báo "xong"
 
 1. Đã mở trang thật bằng trình duyệt (playwright-cli), chụp và xem ảnh, ở sáng và tối, desktop và mobile khi liên quan.
