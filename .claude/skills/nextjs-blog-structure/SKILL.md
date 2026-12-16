@@ -11,7 +11,6 @@ Monorepo đơn giản, 2 app độc lập, không workspace tool:
 blog-it/
   frontend/   Next.js (App Router, TypeScript, Tailwind) - cổng 3000
   backend/    Express + mysql2 - cổng 4000
-  legacy/     bản HTML tĩnh cũ (chỉ để đối chiếu, không sửa)
 ```
 
 ## Frontend (`frontend/`)
@@ -63,7 +62,7 @@ src/
   controllers/      xử lý request -> gọi SQL -> trả JSON
   sql/schema.sql    CREATE TABLE
 scripts/
-  seed.js           import từ legacy/data/db.json vào MySQL (chạy lại được, idempotent)
+  seed.js           import từ backend/data/posts.json vào MySQL (chạy lại được, idempotent)
 .env  .env.example
 ```
 
