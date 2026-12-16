@@ -47,8 +47,12 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 body {
+  overflow-x: clip; /* chặn cuộn ngang do phần tử tràn (vd. .anchor) */
+  padding-bottom: env(safe-area-inset-bottom);
   background: rgb(var(--bg));
   color: rgb(var(--fg));
 }
@@ -73,6 +77,38 @@ button:disabled {
     min-height: 2.75rem;
     display: inline-flex;
     align-items: center;
+  }
+}
+@media (max-width: 767px) {
+  .article {
+    font-size: 1rem;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+  }
+  .article h2 {
+    font-size: 1.4rem;
+    margin-top: 2.25rem;
+  }
+  .article h3 {
+    font-size: 1.1rem;
+  }
+  .article h2 .anchor {
+    display: none;
+  }
+  .article img,
+  .article svg,
+  .article video {
+    max-width: 100%;
+    height: auto;
+  }
+  .code pre {
+    padding: 0.9rem;
+    font-size: 0.8rem;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* tránh iOS tự zoom khi focus */
   }
 }
 @media (prefers-reduced-motion: reduce) {
