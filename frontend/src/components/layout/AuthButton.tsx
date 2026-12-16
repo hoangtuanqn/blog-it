@@ -58,8 +58,9 @@ export function AuthButton() {
   if (!me)
     return (
       <>
-        <button type="button" onClick={openLogin} className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 sm:px-4 text-sm font-medium text-muted hover:border-accent hover:text-accent transition">
-          Đăng nhập
+        <button type="button" onClick={openLogin} aria-label="Đăng nhập" className="inline-flex h-9 w-9 sm:w-auto shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-line sm:px-4 text-sm font-medium text-muted hover:border-accent hover:text-accent transition">
+          <svg className="sm:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" /></svg>
+          <span className="hidden sm:inline">Đăng nhập</span>
         </button>
         {login && <LoginModal next={path} onClose={() => setLogin(false)} />}
       </>

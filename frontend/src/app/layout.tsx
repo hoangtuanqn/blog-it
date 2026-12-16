@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
+import { BottomNav } from "@/components/layout/BottomNav";
 import { Header } from "@/components/layout/Header";
 import { ThemeScript } from "@/components/layout/ThemeScript";
 import { Toast } from "@/components/ui/Toast";
@@ -44,6 +45,7 @@ gtag('js', new Date());`}
         <Header />
         {children}
         <Footer />
+        <BottomNav />
         <Toast />
       </body>
     </html>

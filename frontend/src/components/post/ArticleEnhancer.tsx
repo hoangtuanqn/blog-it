@@ -85,7 +85,7 @@ export function ArticleEnhancer({ minutes }: { minutes: number }) {
 
   return (
     <>
-      <div id="mbar" className="lg:hidden fixed inset-x-0 bottom-0 z-40 translate-y-full transition-transform duration-300 border-t border-line bg-bg/95 backdrop-blur px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div id="mbar" className="lg:hidden fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 translate-y-full transition-transform duration-300 border-t border-line bg-bg/95 backdrop-blur px-4 py-2">
         <div className="mx-auto flex max-w-md gap-2">
           <button type="button" onClick={share} className="flex-1 min-h-11 rounded-full bg-accent text-onacc font-semibold hover:opacity-90 transition">
             Chia sẻ bài viết
