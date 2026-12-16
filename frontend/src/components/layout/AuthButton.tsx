@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { loginHref, logout, useMe } from "@/lib/auth";
 import { getSaved } from "@/lib/saved";
 import { toast } from "@/lib/toast";
@@ -11,6 +12,17 @@ export function AuthButton() {
   const me = useMe();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  // đóng menu khi bấm ra ngoài hoặc nhấn Esc
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", out);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", out); document.removeEventListener("keydown", esc); };
+  }, [open]);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
@@ -32,7 +44,7 @@ export function AuthButton() {
       </a>
     );
   return (
-    <div className="relative">
+    <div ref={box} className="relative">
       <button type="button" aria-label={`Tài khoản của ${me.name}`} aria-expanded={open} onClick={() => setOpen(!open)} className="w-9 h-9 overflow-hidden rounded-full ring-1 ring-line bg-card">
         {/* ảnh Google, không qua next/image để khỏi cấu hình domain */}
         {me.picture ? <img src={me.picture} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" /> : <span className="text-sm font-semibold">{me.name.slice(0, 1)}</span>}
@@ -40,6 +52,9 @@ export function AuthButton() {
       {open && (
         <div className="absolute right-0 mt-2 w-56 rounded-xl border border-line bg-bg shadow-lg p-2 text-sm">
           <p className="px-3 py-2 font-medium truncate">{me.name}</p>
+          {[["/danh-cho-ban", "Dành cho bạn"], ["/tai-khoan", "Tài khoản và hoạt động"], ...(me.isAdmin ? [["/admin", "Quản trị bình luận"]] : [])].map(([href, label]) => (
+            <Link key={href} href={href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 text-muted hover:bg-card hover:text-fg">{label}</Link>
+          ))}
           <button type="button" onClick={logout} className="w-full text-left rounded-lg px-3 py-2 text-muted hover:bg-card hover:text-fg">
             Đăng xuất
           </button>
