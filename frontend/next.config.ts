@@ -29,6 +29,10 @@ const nextConfig: NextConfig = {
       { source: "/assets/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
     ];
   },
+  async rewrites() {
+    // same-origin /api so the login cookie is first-party; API_PROXY_URL is baked at build time (VPS backend = localhost:4000)
+    return [{ source: "/api/:path*", destination: `${process.env.API_PROXY_URL ?? "http://localhost:4000"}/api/:path*` }];
+  },
   async redirects() {
     // URL cũ của bản HTML tĩnh: /uuid-la-gi.html -> /uuid-la-gi
     return [
