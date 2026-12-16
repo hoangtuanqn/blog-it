@@ -59,7 +59,7 @@ export function ImageLightbox() {
           const dx = e.changedTouches[0].clientX - (touchX.current ?? 0);
           if (!zoom && Math.abs(dx) > 60 && shots.length > 1) go(dx < 0 ? 1 : -1);
         }}>
-          <div className="flex items-center justify-between gap-3 p-3 text-sm">
+          <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))] text-sm sm:px-6 sm:pt-5">
             <span aria-live="polite" className="rounded-full bg-white/10 px-3 py-1 font-mono">{i + 1} / {shots.length}</span>
             <div className="flex gap-2">
               <button type="button" onClick={() => setZoom(!zoom)} aria-label={zoom ? "Thu nhỏ" : "Phóng to"} title={zoom ? "Thu nhỏ" : "Phóng to"} className={btn}>
@@ -70,27 +70,27 @@ export function ImageLightbox() {
               </button>
             </div>
           </div>
-          <div className={`relative min-h-0 flex-1 ${zoom ? "overflow-auto" : "overflow-hidden"}`} onClick={(e) => e.target === e.currentTarget && close()}>
+          <div className={`relative min-h-0 flex-1 px-4 sm:px-6 ${zoom ? "overflow-auto" : "overflow-hidden"}`} onClick={(e) => e.target === e.currentTarget && close()}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={cur.src}
               alt={cur.alt}
               onClick={() => setZoom(!zoom)}
-              className={zoom ? "mx-auto max-w-none cursor-zoom-out" : "mx-auto h-full w-full cursor-zoom-in object-contain"}
+              className={zoom ? "mx-auto max-w-none cursor-zoom-out" : "mx-auto h-full w-full cursor-zoom-in rounded-lg object-contain"}
               style={zoom ? { width: "200%" } : undefined}
             />
             {shots.length > 1 && !zoom && (
               <>
-                <button type="button" onClick={() => go(-1)} aria-label="Ảnh trước" className={`${btn} absolute left-3 top-1/2 -translate-y-1/2`}>
+                <button type="button" onClick={() => go(-1)} aria-label="Ảnh trước" className={`${btn} absolute left-4 top-1/2 sm:left-6 -translate-y-1/2`}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M15 5l-7 7 7 7" /></svg>
                 </button>
-                <button type="button" onClick={() => go(1)} aria-label="Ảnh sau" className={`${btn} absolute right-3 top-1/2 -translate-y-1/2`}>
+                <button type="button" onClick={() => go(1)} aria-label="Ảnh sau" className={`${btn} absolute right-4 top-1/2 sm:right-6 -translate-y-1/2`}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M9 5l7 7-7 7" /></svg>
                 </button>
               </>
             )}
           </div>
-          {cur.caption && <p className="p-3 text-center text-sm text-white/80">{cur.caption}</p>}
+          {cur.caption && <p className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 text-center text-sm text-white/80 sm:px-6">{cur.caption}</p>}
         </div>
       )}
     </dialog>
