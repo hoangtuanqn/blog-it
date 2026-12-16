@@ -94,4 +94,12 @@ router.post('/admin/comments/:id/status', requireUser, requireAdmin, async (req,
   } catch (e) { next(e); }
 });
 
+// "dismiss": the reports were unfounded, drop them and keep the comment
+router.post('/admin/comments/:id/dismiss', requireUser, requireAdmin, async (req, res, next) => {
+  try {
+    await db.execute('DELETE FROM comment_reports WHERE comment_id = ?', [Number(req.params.id)]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
 module.exports = router;
