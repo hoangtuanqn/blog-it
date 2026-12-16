@@ -22,3 +22,11 @@ export async function logout() {
   await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
   window.location.reload();
 }
+
+/** fetch JSON cùng origin kèm cookie; ném Error(message) nếu API trả lỗi. */
+export async function api<T = unknown>(url: string, method = "GET", body?: unknown): Promise<T> {
+  const r = await fetch(url, { method, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Có lỗi, thử lại sau");
+  return d as T;
+}
