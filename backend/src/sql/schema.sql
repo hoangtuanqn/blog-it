@@ -33,11 +33,24 @@ CREATE TABLE IF NOT EXISTS users (
   google_sub VARCHAR(64) NULL UNIQUE,
   github_id VARCHAR(32) NULL UNIQUE,
   password_hash VARCHAR(255) NULL,
+  email_verified_at DATETIME NULL,
   email VARCHAR(255) NOT NULL,
   name VARCHAR(255) NOT NULL DEFAULT '',
   picture VARCHAR(512) NOT NULL DEFAULT '',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   last_login_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- one-time links sent by email (verify / reset); only the sha256 of the token is stored
+CREATE TABLE IF NOT EXISTS auth_tokens (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  kind VARCHAR(10) NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  UNIQUE KEY uq_token (token_hash),
+  KEY idx_user_kind (user_id, kind),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- id = sha256(token) so a DB leak does not leak usable session cookies
