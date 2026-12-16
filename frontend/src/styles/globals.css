@@ -366,3 +366,8 @@ button[aria-busy="true"] {
 
 /* popup (dialog mở bằng showModal) mở thì khóa cuộn trang nền */
 html:has(dialog[open]) { overflow: hidden; }
+
+/* thanh menu dưới (dưới lg) không che cuối trang */
+@media (max-width: 1023px) {
+  body { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
+}
