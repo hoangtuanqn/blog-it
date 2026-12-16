@@ -92,3 +92,21 @@ CREATE TABLE IF NOT EXISTS saved_posts (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Topic email notifications: opt-in only (row exists = user ticked the box), active after the confirm link is clicked.
+CREATE TABLE IF NOT EXISTS notify_subs (
+  user_id BIGINT NOT NULL PRIMARY KEY,
+  token CHAR(32) NOT NULL UNIQUE,
+  consent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  confirmed_at DATETIME NULL,
+  last_digest_at DATETIME NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS notify_topics (
+  user_id BIGINT NOT NULL,
+  tag VARCHAR(100) NOT NULL,
+  PRIMARY KEY (user_id, tag),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (tag) REFERENCES tags(name) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
