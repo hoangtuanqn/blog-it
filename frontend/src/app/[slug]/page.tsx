@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ImageLightbox } from "@/components/post/ImageLightbox";
 import { ArticleEnhancer } from "@/components/post/ArticleEnhancer";
 import { AuthorBox } from "@/components/post/AuthorBox";
 import { Comments } from "@/components/post/Comments";
@@ -46,6 +47,7 @@ export default async function PostPage({ params }: Props) {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ld) }} />
       ))}
       <ArticleEnhancer minutes={post.read_minutes} />
+      <ImageLightbox />
 
       <section className="mb-10 border-b border-line pb-8">
         <nav aria-label="Breadcrumb" className="text-sm text-muted">
