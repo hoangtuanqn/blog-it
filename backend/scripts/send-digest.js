@@ -26,7 +26,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       sent++;
     } catch (e) {
       console.error(`[digest] ${s.email}: ${e.message}`);
-      if (e.status === 429) break; // Brevo free daily limit reached; the rest go next run
+      if (e.status === 429) break; // Resend rate/daily limit reached; the rest go next run
     }
     await sleep(200);
   }
