@@ -49,7 +49,7 @@ export function LoginModal({ next, onClose }: { next: string; onClose: () => voi
 
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-labelledby="login-title"
-      className="relative m-auto w-[min(94vw,54rem)] overflow-hidden rounded-3xl border border-line bg-bg p-0 text-fg shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm">
+      className="m-auto w-[min(94vw,54rem)] overflow-hidden rounded-3xl border border-line bg-bg p-0 text-fg shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm">
       {/* nút đóng nằm ở góc ngoài cùng của popup */}
       <button type="button" onClick={onClose} aria-label="Đóng" className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/10 text-lg text-muted transition hover:bg-black/20 md:bg-white/15 md:text-white md:hover:bg-white/30">✕</button>
       <div className="grid md:grid-cols-[1.05fr_1fr]">
