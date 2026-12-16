@@ -36,37 +36,43 @@ export default async function HomePage() {
     );
 
   return (
-    <main id="main" className="max-w-6xl mx-auto px-4">
+    <main id="main" className="max-w-7xl mx-auto px-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(siteJsonLd()) }} />
       <h1 className="sr-only">Tuấn IT – Blog của người làm kỹ thuật</h1>
 
-      <section className="pt-10" aria-label="Bài nổi bật">
-        <div className={side.length ? "grid lg:grid-cols-[1.4fr_1fr] gap-6" : "grid gap-6"}>
-          <article className={`group relative flex flex-col ${side.length ? "" : "lg:flex-row"} rounded-2xl overflow-hidden bg-card border border-line transition-colors hover:border-accent`}>
-            <div className={`relative aspect-video bg-line overflow-hidden ${side.length ? "" : "lg:w-1/2 lg:shrink-0"}`}>
-              <Image src={main.thumb} alt="" fill priority sizes="(min-width:1024px) 700px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+      <section className="pt-6 sm:pt-10" aria-label="Bài nổi bật">
+        <div className={side.length ? "grid gap-4 lg:grid-cols-12" : "grid gap-4"}>
+          <article className={`group relative flex flex-col ${side.length ? "lg:col-span-7" : "lg:flex-row"} rounded-[22px] border border-line bg-card p-1.5 transition-colors hover:border-accent`}>
+            <div className={`relative aspect-video overflow-hidden rounded-[14px] border border-line bg-line ${side.length ? "" : "lg:w-1/2 lg:shrink-0"}`}>
+              <Image src={main.thumb} alt="" fill priority sizes="(min-width:1024px) 720px, 100vw" className="object-cover" />
             </div>
-            <div className={`p-6 md:p-8 ${side.length ? "" : "lg:flex-1 lg:flex lg:flex-col lg:justify-center"}`}>
-              <p className={`${label} text-accent`}>Bài nổi bật · {main.category}</p>
-              <h2 className="mt-3 font-display text-2xl md:text-3xl font-bold leading-[1.2] tracking-tight">
+            <div className={`flex flex-col gap-3 px-2.5 pb-3 pt-3 sm:px-3.5 ${side.length ? "" : "lg:flex-1 lg:justify-center"}`}>
+              <p className={`${label} flex flex-wrap gap-x-2.5`}>
+                <span className="text-accent">Bài viết</span>
+                <span className="text-muted">{main.category}</span>
+              </p>
+              <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-bold leading-[1.2] tracking-tight text-balance">
                 <Link href={main.href} className="after:absolute after:inset-0 group-hover:text-accent transition-colors">
                   {main.title}
                 </Link>
               </h2>
-              {main.desc && <p className="mt-3 text-muted leading-relaxed line-clamp-2">{main.desc}</p>}
-              <p className="mt-4 text-sm text-muted">
-                Tuấn · <time dateTime={main.dateIso}>{main.dateLabel}</time> · {main.minutes} phút đọc
+              {main.desc && <p className="text-muted leading-relaxed line-clamp-3">{main.desc}</p>}
+              <p className="text-sm text-muted">
+                <time dateTime={main.dateIso}>{main.dateLabel}</time> · {main.minutes} phút đọc
               </p>
+              <p className="border-t border-dashed border-line pt-3 text-sm font-medium">Tuấn</p>
             </div>
           </article>
-          {side.length > 0 && <div className="rounded-2xl border border-line overflow-hidden flex flex-col">
-            <h2 className={`px-4 py-3 border-b border-line ${label} text-muted`}>Bài nổi bật khác</h2>
-            <div className="flex-1 flex flex-col divide-y divide-line [&>article]:flex-1">
-              {side.map((p) => (
-                <PostRow key={p.href} post={p} />
-              ))}
+          {side.length > 0 && (
+            <div className="min-w-0 lg:col-span-5">
+              <h2 className="sr-only">Bài nổi bật khác</h2>
+              <div className="grid gap-2.5">
+                {side.map((p) => (
+                  <PostRow key={p.href} post={p} />
+                ))}
+              </div>
             </div>
-          </div>}
+          )}
         </div>
       </section>
 

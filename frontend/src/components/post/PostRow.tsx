@@ -2,24 +2,23 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CardPost } from "@/lib/types";
 
-/** Hàng gọn trong khối "Bài nổi bật khác": ảnh nhỏ bên trái, chuyên mục + tiêu đề + ngày bên phải. */
+/** Thẻ phụ cạnh bài nổi bật (kiểu 200lab): ảnh 16:9 trái, chuyên mục + tiêu đề + ngày phải. Từ lg ảnh rộng 58% thẻ. */
 export function PostRow({ post }: { post: CardPost }) {
   return (
-    <article className="group relative flex gap-4 p-4 hover:bg-card transition">
-      <div className="relative w-32 sm:w-44 shrink-0 aspect-video overflow-hidden rounded-lg bg-line">
-        <Image src={post.thumb} alt="" fill sizes="176px" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
-      </div>
-      <div className="min-w-0 flex flex-col justify-center">
-        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">{post.category}</p>
-        <h3 className="mt-1 font-semibold leading-snug line-clamp-2">
-          <Link href={post.href} className="after:absolute after:inset-0 group-hover:text-accent transition-colors">
-            {post.title}
-          </Link>
-        </h3>
-        <p className="mt-1.5 text-xs text-muted">
-          <time dateTime={post.dateIso}>{post.dateLabel}</time> · {post.minutes} phút đọc
-        </p>
-      </div>
+    <article className="group relative flex rounded-[22px] border border-line bg-card p-2 transition-colors hover:border-accent">
+      <Link href={post.href} className="flex w-full items-center gap-3">
+        <span className="relative block aspect-video w-[38%] shrink-0 sm:w-[40%] overflow-hidden rounded-[14px] border border-line bg-line lg:w-[58%]">
+          <Image src={post.thumb} alt="" fill sizes="(min-width:1024px) 260px, (min-width:640px) 300px, 140px" className="object-cover" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5 py-1 pr-2">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">{post.category}</span>
+          <h3 className="line-clamp-2 text-sm font-bold leading-snug transition-colors group-hover:text-accent">{post.title}</h3>
+          {post.desc && <span className="line-clamp-2 text-xs leading-relaxed text-muted max-sm:hidden">{post.desc}</span>}
+          <time dateTime={post.dateIso} className="text-xs text-muted">
+            {post.dateLabel}
+          </time>
+        </span>
+      </Link>
     </article>
   );
 }
