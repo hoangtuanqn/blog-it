@@ -92,7 +92,7 @@ export function LoginModal({ next, onClose }: { next: string; onClose: () => voi
       <div className="grid grid-cols-[1.05fr_1fr]">
         <div className="p-9"><LoginForm next={next} onDone={() => window.location.reload()} /></div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/login-art.png" alt="" className="h-full w-full object-cover" />
+        <img src="/assets/login-art.webp" alt="" className="h-full w-full object-cover" />
       </div>
     </dialog>
   );

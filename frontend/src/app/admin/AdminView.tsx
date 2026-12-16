@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Gate } from "@/components/ui/Gate";
+import { LinesSkeleton } from "@/components/ui/Skeleton";
 import { handleCopyClick, renderComment } from "@/lib/commentMarkdown";
 import { api } from "@/lib/auth";
 import { toast } from "@/lib/toast";
@@ -16,7 +17,7 @@ function Reports() {
   useEffect(load, [load]);
   const run = (p: Promise<unknown>, ok: string) => p.then(() => { toast(ok); load(); }).catch((e) => toast(e.message));
 
-  if (!items) return <p className="text-muted">Đang tải…</p>;
+  if (!items) return <LinesSkeleton n={4} />;
   if (!items.length) return <p className="text-muted">Chưa có bình luận nào bị báo cáo.</p>;
   return (
     <ul className="divide-y divide-line">
