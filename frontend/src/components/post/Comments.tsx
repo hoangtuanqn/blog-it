@@ -2,19 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { loginHref, useMe } from "@/lib/auth";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { api as call, loginHref, useMe } from "@/lib/auth";
 import { toast } from "@/lib/toast";
 
 type Item = { id: number; body: string; createdAt: string; author: { name: string; picture: string }; mine: boolean; replies?: Item[] };
 
 const MAX = 1000;
-
-async function call(url: string, method: string, body?: unknown) {
-  const r = await fetch(url, { method, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || "Có lỗi, thử lại sau");
-  return d;
-}
 
 function Form({ slug, parentId, onDone, autoFocus }: { slug: string; parentId?: number; onDone: () => void; autoFocus?: boolean }) {
   const [text, setText] = useState("");
@@ -57,9 +51,9 @@ function Row({ c, slug, signedIn, reload, canReply }: { c: Item; slug: string; s
             <div className="mt-2 flex gap-4 text-xs text-muted">
               {canReply && <button type="button" onClick={() => setReplying(!replying)} className="hover:text-accent">Trả lời</button>}
               {c.mine ? (
-                <button type="button" onClick={() => act(() => call(`/api/comments/${c.id}`, "DELETE"), "Đã xóa bình luận")} className="hover:text-accent">Xóa</button>
+                <ConfirmButton label="Xóa" question={c.replies?.length ? "Xóa cả các trả lời?" : "Xóa bình luận này?"} onConfirm={() => act(() => call(`/api/comments/${c.id}`, "DELETE"), "Đã xóa bình luận")} />
               ) : (
-                <button type="button" onClick={() => act(() => call(`/api/comments/${c.id}/report`, "POST", {}), "Đã gửi báo cáo")} className="hover:text-accent">Báo cáo</button>
+                <ConfirmButton label="Báo cáo" question="Báo cáo bình luận này?" confirmLabel="Báo cáo" onConfirm={() => act(() => call(`/api/comments/${c.id}/report`, "POST", {}), "Đã gửi báo cáo")} />
               )}
             </div>
           )}
