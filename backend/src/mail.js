@@ -19,16 +19,8 @@ async function send({ to, subject, html, unsubscribeUrl }) {
 const wrap = (body, foot) => `<div style="font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#111;max-width:560px;margin:0 auto;padding:24px">${body}<hr style="border:0;border-top:1px solid #ddd;margin:28px 0 12px"><p style="font-size:12px;color:#666">${foot}</p></div>`;
 const btn = (href, label) => `<p><a href="${esc(href)}" style="display:inline-block;background:#0f6e8a;color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:600">${esc(label)}</a></p>`;
 
-const confirmUrl = (token) => `${site()}/thong-bao?action=confirm&token=${token}`;
 const unsubUrl = (token) => `${site()}/thong-bao?action=unsubscribe&token=${token}`;
 const unsubApi = (token) => `${site()}/api/notify/unsubscribe?token=${token}`;
-
-function renderConfirm(user, token) {
-  return {
-    subject: 'Xác nhận nhận email bài mới từ Tuấn IT',
-    html: wrap(`<p>Chào ${esc(user.name)},</p><p>Bạn (hoặc ai đó dùng tài khoản của bạn) vừa bật nhận email khi có bài mới trên tuanitz.com. Bấm nút dưới để xác nhận.</p>${btn(confirmUrl(token), 'Xác nhận')}<p>Nếu không phải bạn, cứ bỏ qua email này, sẽ không có email nào được gửi.</p>`, 'Email này chỉ gửi một lần để xác nhận.'),
-  };
-}
 
 function renderDigest(user, token, posts) {
   const items = posts.map((p) => {
@@ -43,7 +35,6 @@ function renderDigest(user, token, posts) {
   };
 }
 
-const sendConfirm = (user, token) => send({ to: user.email, ...renderConfirm(user, token) });
 const sendDigest = (user, token, posts) => send({ to: user.email, ...renderDigest(user, token, posts) });
 
-module.exports = { sendConfirm, sendDigest, renderConfirm, renderDigest };
+module.exports = { sendDigest, renderDigest };
