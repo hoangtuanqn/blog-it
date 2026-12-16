@@ -17,7 +17,7 @@ const toDate = (s) => (s ? new Date(s).toISOString().slice(0, 19).replace('T', '
     multipleStatements: true,
   });
   await conn.query(fs.readFileSync(path.join(__dirname, '../src/sql/schema.sql'), 'utf8'));
-  const db = JSON.parse(fs.readFileSync(path.join(__dirname, '../../legacy/data/db.json'), 'utf8'));
+  const db = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/posts.json'), 'utf8'));
 
   for (const p of db.posts) {
     const thumb = p.thumbnail && !p.thumbnail.startsWith('/') && !/^https?:/.test(p.thumbnail) ? '/' + p.thumbnail : p.thumbnail || '';
