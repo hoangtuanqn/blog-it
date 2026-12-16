@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { NewsletterBand } from "@/components/ui/NewsletterBand";
 import { Avatar } from "@/components/ui/Avatar";
 import { ContinueReading } from "@/components/post/ContinueReading";
 import { ForYou } from "@/components/post/ForYou";
@@ -126,7 +125,7 @@ export default async function HomePage() {
               <h2 className={`${label} text-muted`}>Thẻ phổ biến</h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 {tags.slice(0, 10).map((t) => (
-                  <Link key={t.name} href={`/topics?q=${encodeURIComponent(t.name)}`} className="inline-flex min-h-11 md:min-h-0 items-center rounded-md border border-line px-2.5 py-1 text-[13px] hover:border-accent hover:text-accent transition">
+                  <Link key={t.name} href={`/tag/${encodeURIComponent(t.name)}`} className="inline-flex min-h-11 md:min-h-0 items-center rounded-md border border-line px-2.5 py-1 text-[13px] hover:border-accent hover:text-accent transition">
                     {t.name}
                   </Link>
                 ))}
@@ -148,7 +147,6 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <NewsletterBand />
     </main>
   );
 }

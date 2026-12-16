@@ -58,7 +58,7 @@ export default function AboutPage() {
           <p className="mt-3 text-muted">Những bài ngắn, đi thẳng vào vấn đề, có ví dụ và code chạy được. Ưu tiên thứ mình đã tự làm và rút ra kinh nghiệm.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             {TOPICS.map((t) => (
-              <Link key={t} href={`/topics?q=${encodeURIComponent(t)}`} className={`inline-flex min-h-11 items-center ${pill}`}>{t}</Link>
+              <Link key={t} href={`/tag/${encodeURIComponent(t)}`} className={`inline-flex min-h-11 items-center ${pill}`}>{t}</Link>
             ))}
           </div>
           <h3 className="mt-8 font-semibold">Nguyên tắc khi viết</h3>

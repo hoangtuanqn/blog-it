@@ -4,7 +4,8 @@ const { loadUser, requireUser, requireAdmin } = require('../auth');
 
 router.use(loadUser);
 
-const MAX_LEN = 1000, PER_MINUTE = 5;
+// raise COMMENT_MAX only after comments.body is TEXT (VARCHAR(1000) in the first schema), see schema.sql
+const MAX_LEN = Number(process.env.COMMENT_MAX) || 1000, PER_MINUTE = 5;
 const cleanBody = (b) => (typeof b === 'string' ? b.trim() : '');
 const postIdOf = async (slug) => (await db.execute("SELECT id FROM posts WHERE slug = ? AND status = 'published'", [slug]))[0][0]?.id;
 
@@ -18,7 +19,7 @@ router.get('/posts/:slug/comments', async (req, res, next) => {
        FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.status = 'visible' ORDER BY c.created_at`, [pid]);
     const items = rows.map((r) => ({ id: r.id, parentId: r.parentId, body: r.body, createdAt: r.createdAt, author: { name: r.name, picture: r.picture }, mine: req.user?.id === r.userId }));
     const top = items.filter((c) => !c.parentId).reverse();
-    res.json({ items: top.map((c) => ({ ...c, replies: items.filter((r) => r.parentId === c.id) })), total: items.length });
+    res.json({ items: top.map((c) => ({ ...c, replies: items.filter((r) => r.parentId === c.id) })), total: items.length, max: MAX_LEN });
   } catch (e) { next(e); }
 });
 
