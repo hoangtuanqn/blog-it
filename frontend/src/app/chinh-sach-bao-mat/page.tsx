@@ -34,8 +34,8 @@ export default function PrivacyPage() {
       <p>Blog dùng Google Tag Manager để quản lý các thẻ đo lường. Khi bạn truy cập, Google có thể đặt cookie và nhận thông tin kỹ thuật như địa chỉ IP, loại trình duyệt, thiết bị, trang bạn xem và nguồn truy cập. Mình dùng số liệu tổng hợp này để biết bài nào hữu ích và cải thiện nội dung, không dùng để nhận diện cá nhân bạn.</p>
       <p>Bạn có thể chặn hoặc xóa cookie trong trình duyệt, hoặc dùng tiện ích chặn theo dõi. Xem thêm cách Google xử lý dữ liệu tại <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" target="_blank">policies.google.com</a>.</p>
 
-      <h2>4. Biểu mẫu liên hệ và đăng ký bản tin</h2>
-      <p>Khi bạn điền email hoặc lời nhắn ở trang <Link href="/about#contact">Về mình</Link> hay ô đăng ký bản tin, thông tin bạn nhập chỉ dùng để phản hồi bạn hoặc gửi bản tin bạn đã đăng ký. Mình không bán, trao đổi hay cho bên thứ ba thông tin này. Bạn có thể yêu cầu ngừng nhận bản tin hoặc xóa thông tin của mình bất cứ lúc nào.</p>
+      <h2>4. Biểu mẫu liên hệ và email thông báo bài mới</h2>
+      <p>Khi bạn điền email hoặc lời nhắn ở trang <Link href="/about#contact">Về mình</Link>, thông tin chỉ dùng để phản hồi bạn. Nếu bạn tự tick “Thông báo bài mới” ở trang Tài khoản, mình dùng email tài khoản Google của bạn và các chủ đề bạn chọn để gửi tối đa mỗi tuần một email về bài mới. Bạn phải bấm link xác nhận trong email đầu tiên thì mới được gửi. Mình lưu thời điểm bạn đồng ý, và dùng Brevo (dịch vụ gửi email) để gửi, nên email và tên của bạn được chuyển cho Brevo chỉ để gửi thư này. Mỗi email có link hủy một chạm; bạn cũng tắt được ở trang Tài khoản, khi đó mình xóa cấu hình thông báo của bạn. Mình không bán, trao đổi hay cho bên thứ ba khác thông tin này.</p>
 
       <h2>5. Nhật ký máy chủ</h2>
       <p>Như hầu hết website, máy chủ ghi lại nhật ký truy cập (địa chỉ IP, thời gian, đường dẫn, trình duyệt) để vận hành, phát hiện lỗi và chống lạm dụng. Nhật ký chỉ giữ trong thời gian cần thiết cho mục đích đó.</p>
