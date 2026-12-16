@@ -61,9 +61,35 @@ body {
   outline-offset: 2px;
   border-radius: 4px;
 }
-button:disabled {
-  opacity: 0.6;
+/* Con trỏ đúng ngữ cảnh: bấm được = pointer, bị khóa = not-allowed, đang gửi = wait (Tailwind v4 mặc định để button là default) */
+a[href],
+button:not(:disabled),
+summary,
+label[for],
+select,
+[role="button"],
+input[type="checkbox"],
+input[type="radio"],
+input[type="submit"] {
+  cursor: pointer;
+}
+button:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled,
+[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button[aria-busy="true"] {
   cursor: wait;
+}
+::selection {
+  background: rgb(var(--accent) / 0.25);
+}
+/* ảnh trong bài bấm được để phóng to */
+.article img {
+  cursor: zoom-in;
 }
 @media (pointer: coarse) {
   #theme,
