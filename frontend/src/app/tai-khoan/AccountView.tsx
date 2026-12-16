@@ -7,6 +7,7 @@ import { Gate } from "@/components/ui/Gate";
 import { handleCopyClick, renderComment } from "@/lib/commentMarkdown";
 import { api, type Me } from "@/lib/auth";
 import { toast } from "@/lib/toast";
+import { NotifySettings } from "./NotifySettings";
 
 type MyComment = { id: number; body: string; status: string; createdAt: string; slug: string; title: string };
 type Read = { slug: string; title: string; readCount: number; lastReadAt: string };
@@ -97,6 +98,7 @@ export function AccountView() {
       {(me) => (
         <>
           <Profile me={me} />
+          <NotifySettings />
           <Activity />
         </>
       )}
