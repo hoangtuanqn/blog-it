@@ -5,23 +5,29 @@ import { publicPath } from "./format";
 // ## mục (có anchor + mục lục), bảng, danh sách, đoạn văn, `code`, **đậm**, [link](url). Thêm: ol, blockquote, h3.
 // shortcut: highlighter chỉ tô từ khoá/chuỗi/comment (như bản Python), cần chính xác hơn thì thay bằng highlight.js.
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
-const LANG: Record<string, string> = { js: "JavaScript", ts: "TypeScript", python: "Python", php: "PHP", sql: "SQL" };
+export const LANG: Record<string, string> = { js: "JavaScript", ts: "TypeScript", python: "Python", php: "PHP", sql: "SQL", go: "Go", java: "Java", rust: "Rust", bash: "Bash", sh: "Shell", json: "JSON", html: "HTML", css: "CSS", cpp: "C++", c: "C", cs: "C#" };
 const KW: Record<string, string> = {
   js: "import from const function return new await async",
   ts: "import from const function return new await async",
   python: "import from def return as",
   php: "function return const echo",
-  sql: "CREATE TABLE PRIMARY KEY DEFAULT NOT NULL",
+  sql: "CREATE TABLE PRIMARY KEY DEFAULT NOT NULL SELECT FROM WHERE INSERT INTO VALUES UPDATE DELETE JOIN",
+  go: "package import func return var const type struct interface go chan select defer range if else for switch case",
+  rust: "fn let mut use pub struct enum impl match return if else for while loop",
+  java: "import class public private static void return new if else for while try catch",
+  bash: "if then else fi for do done while echo export cd",
 };
+// ngôn ngữ chưa có bảng riêng: bộ từ khóa chung, tốt hơn không tô gì
+const GENERIC = "const let var function return if else for while class import from export new await async true false null def";
 
-function highlight(lang: string, code: string) {
-  const kw = new Set((KW[lang] ?? "").split(" "));
-  const com = lang === "python" ? "#[^\\n]*" : lang === "sql" ? "--[^\\n]*" : "//[^\\n]*";
+export function highlight(lang: string, code: string) {
+  const kw = new Set((KW[lang] ?? GENERIC).split(" "));
+  const com = lang === "python" || lang === "bash" || lang === "sh" ? "#[^\\n]*" : lang === "sql" ? "--[^\\n]*" : "//[^\\n]*";
   const re = new RegExp(`(${com})|("(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*'|\`[^\`]*\`)|([A-Za-z_]\\w*)|(\\s+|.)`, "gs");
   let out = "";
   for (const m of code.matchAll(re)) {
