@@ -39,6 +39,15 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - Không sao chép bài người khác (bản quyền); chỉ tham khảo dàn ý rồi tự viết. Skill `blog-writer` là chuẩn giọng văn.
 - Không phải ảnh nào cũng do AI hay code vẽ: trộn ảnh tự vẽ (số đo thật) với ảnh có giấy phép tái sử dụng, tải về `assets/`, ghi tác giả + giấy phép + URL.
 - Mục Nguồn tham khảo ngắn (3-5 dòng), chỉ nguồn mà bài thật sự dựa vào.
+- **Bài phải nhiều ảnh:** chủ blog ngán đọc chữ không. Mỗi H2 có nhiều chữ (khái niệm, so sánh, luồng, kiến trúc, tác động) đều phải có một hình minh họa; bài giải thích khái niệm dài nên có 6-8 hình thân bài chứ không chỉ 2-4. Vẽ bằng skill `blog-visuals`, mở từng ảnh xem trước khi chèn.
+- **Không có câu kiểu "mình chưa chạy thử" trong bài đăng.** Người đọc không cần nghe. Có code thì chạy thật rồi ghi một dòng kết quả (runtime + version + output); không chạy được thì bỏ code, đừng đưa code chưa chạy vào bài. Các nhãn nội bộ như `[CẦN NGUỒN]`, `[CẦN SỐ ĐO]` phải xử lý xong trước khi báo bài sẵn sàng, không để lộ trên trang; chỗ chưa kiểm chứng thì báo trong chat cho chủ.
+- **Thumbnail (ảnh bìa) phải:** (1) nêu rõ bài giới thiệu gì (tiêu đề + một hình quen thuộc của chủ đề, ví dụ màn hình “Đăng nhập bằng …” cho bài OAuth); (2) thu hút khi lướt feed (một câu hỏi/hook ngắn, tương phản mạnh, chữ lớn, ít chữ nhỏ); (3) không dùng logo thương hiệu thật khi chưa có giấy phép rõ (Google cấm G đơn sắc ngoài nút chính thức, Simple Icons vẫn giữ nhãn hiệu): dùng ô chữ cái thay thế. Nếu dùng ảnh có sẵn từ web thì theo mục giấy phép của `blog-writer`. Hình trơ trọi hai ô chữ hoặc sơ đồ nhiều chữ nhỏ không đạt.
+- **Đẩy bài vào DB thì `content_md` chỉ chứa thân bài.** Tiêu đề `# ...` và dòng `**Meta description:** ...` là trường riêng (`title`, `meta_description`), không được lọt vào nội dung. File nháp trên Windows hay có `\r\n` (nhất là sau khi sửa bằng Python): chuẩn hóa `replace(/\r\n/g,'\n')` TRƯỚC khi dùng regex bỏ H1/meta. Sau khi ghi DB kiểm tra: `curl localhost:3000/<slug> | grep -c "Meta description"` phải bằng 0, và mở trang xem đầu bài.
+- **Title nghiêng về thuật ngữ, vì người ta search thuật ngữ.** Dạng: `<Thuật ngữ chính> là gì? <các thuật ngữ liên quan / vế so sánh>`, dưới 70 ký tự, tối đa 90 (ví dụ: “OAuth là gì? OAuth 2.0, OAuth 2.1 và OIDC khác nhau thế nào”). Hook KHÔNG đặt ở title mà ở `lede`.
+- **`lede` (mô tả ngắn hiển thị trên trang và card) là chỗ đặt hook:** 1-2 câu, dưới 160 ký tự, mở bằng tình huống hoặc câu hỏi người đọc quen thuộc rồi nói bài sẽ giải đáp gì (ví dụ: “Bấm “Đăng nhập bằng Google” mà app không hề thấy mật khẩu của bạn. Cơ chế đó là OAuth, và đây là cách nó chạy, kèm 7 sơ đồ.”). Không để trống, không chỉ lặp lại title. `meta_description` (150-160 ký tự, có từ khóa) là trường riêng cho SEO.
+- **Mục “Đọc thêm” chỉ hiện khi có bài thật sự liên quan** trong blog (kiểm tra danh sách bài đã đăng); không có thì xóa hẳn mục, không để placeholder. Link ngoài không thay cho link bài nội bộ nhưng có thể có nếu thật sự hữu ích.
+- **Khẳng định kỹ thuật không kiểm chứng được thì đối chiếu tài liệu gốc rồi dẫn nguồn**, không viết “theo trí nhớ của mình” hay “chưa kiểm chứng” vào bài.
+- Đánh số ảnh “Hình n.” theo thứ tự xuất hiện; thêm hoặc đổi chỗ ảnh thì đánh số lại và sửa mọi câu dẫn “Hình n” trong bài.
 
 ## Git, commit, deploy
 
@@ -57,6 +66,8 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 15-16/12/2026: không sao chép bài nguồn; ảnh không toàn AI; nguồn tham khảo ít; tài liệu HTTPS sai; thêm co-author vào commit (vi phạm); bài đã lưu phải ở DB; bỏ `legacy/`; nút "Đăng ký" ở header gây hiểu nhầm.
 - 16/12/2026 (vòng 2): bình luận cần Markdown + code; xóa phải có popup xác nhận; con trỏ/trạng thái bị khóa phải đúng; xác nhận sáng/tối theo hệ điều hành; bỏ khối "Một email mỗi tuần"; 404 phải có bài gợi ý; `/topics?q=` không bấm được và không hiện bài; ảnh bài cần lightbox; phải ghi lại các góp ý này thành quy tắc.
 
+- 16/12/2026 (vòng 3, bài OAuth): bài ít ảnh, chữ nhiều gây ngán; câu “mình chưa chạy thử” không nên xuất hiện trong bài; thumbnail phải nêu rõ chủ đề, hình quen thuộc, thu hút (vẽ lại 4 lần vẫn chưa đạt vì chỉ là sơ đồ trơ); dòng “Meta description” và tiêu đề lọt vào nội dung bài do file `\r\n` làm regex không khớp.
+
 ## Checklist trước khi báo "xong"
 
 1. Đã mở trang thật bằng trình duyệt (playwright-cli), chụp và xem ảnh, ở sáng và tối, desktop và mobile khi liên quan.
@@ -66,3 +77,4 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 5. Tài liệu (`_workspace/vps-tuanitz.md`, skill) khớp thực tế sau thay đổi.
 6. `git log` không có co-author; commit nhỏ; secret không nằm trong diff.
 7. Báo cáo nói rõ cái gì chưa kiểm chứng và rủi ro còn lại.
+8. Với bài viết: mỗi H2 nhiều chữ có hình; thumbnail đạt 3 tiêu chí; không còn câu “chưa chạy thử” hay nhãn `[CẦN ...]` trong nội dung; `content_md` không chứa tiêu đề `#` đầu bài và dòng Meta description; số “Hình n” liên tục và khớp câu dẫn.
