@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS comments (
   post_id CHAR(36) NOT NULL,
   user_id BIGINT NOT NULL,
   parent_id BIGINT NULL,
-  body VARCHAR(1000) NOT NULL,
+  body TEXT NOT NULL, -- length limit is enforced by the API (COMMENT_MAX); an existing VARCHAR(1000) table needs: ALTER TABLE comments MODIFY body TEXT NOT NULL
   status VARCHAR(10) NOT NULL DEFAULT 'visible',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
