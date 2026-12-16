@@ -179,6 +179,10 @@ Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều ngư
 4. **Có thứ bài khác không có:** số đo tự chạy, hình tự vẽ, trải nghiệm thật. Đây là phần tạo chất lượng.
 5. **Không lan man:** đoạn nào không giúp hiểu hoặc làm được gì thì xóa. Không nhồi từ khóa, không kéo dài cho đủ chữ.
 6. Phần kỹ thuật (sitemap, canonical, JSON-LD) do frontend lo; bài chỉ cần có title, meta description và slug rõ nghĩa.
+7. **Không mở bài bằng câu báo trước kiểu "Bài viết này của <tên site> sẽ giúp bạn hiểu rõ X, cơ chế và cách phòng chống".** Câu đó chiếm đúng chỗ cần trả lời (đoạn đầu là nơi công cụ tìm kiếm và AI trích dẫn), và tên site không tạo thêm giá trị. Mở bằng tình huống 1-2 câu, rồi câu định nghĩa có từ khóa chính ("**X là** ..."); câu phạm vi bài đặt ở đoạn 3, không nhắc tên site (tên site chỉ nằm ở byline, `og:site_name`, hậu tố title).
+8. **Từ khóa chính xuất hiện nguyên cụm, đúng chỗ:** đầu title ("Replay Attack là gì? ..."), H1, câu định nghĩa, một H2 dạng "X là gì và hoạt động thế nào?", H2 "Cách phòng chống X", meta description, slug ngắn là từ khóa ("replay-attack-la-gi"). Từ khóa phụ (tên tiếng Việt như "tấn công phát lại", thuật ngữ liên quan như nonce, timestamp, DNS amplification) xuất hiện tự nhiên một lần ở chỗ hợp ngữ cảnh. Không nhồi từ khóa. Không có dữ liệu lượt tìm kiếm (Search Console, DataForSEO) thì không khẳng định "từ khóa hot"; chọn từ khóa theo cách người đọc gõ.
+9. **Liên kết:** từ khóa nguồn gốc là hyperlink có tên (`[Kaspersky](url)`), không dán URL trần; ít nhất một link nội bộ trong thân bài ngoài mục Đọc thêm; bài cũ liên quan nên có link ngược sang bài mới (sửa khi đăng). Backlink từ site khác là việc ngoài bài (outreach, bài hợp tác), không nhét tên site hay link trang chủ vào mở bài để "gắn backlink".
+10. **Bài cô đọng vẫn đủ ý:** đưa bảng so sánh lên ngay sau mở bài làm bản đồ, gộp các khối code cùng một demo thành một khối, danh sách phòng chống tối đa 4 bullet mỗi nhóm, mỗi H2 một ý; cắt chữ chứ không cắt ý.
 
 ## Nguồn và độ chính xác
 
