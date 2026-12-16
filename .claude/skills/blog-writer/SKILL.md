@@ -1,6 +1,6 @@
 ---
 name: blog-writer
-description: Use when writing, rewriting, editing or reviewing a Vietnamese tech blog post (AI, backend, frontend, system design, DevOps, security, tin công nghệ) in an engineer-to-engineer explainer voice that newbies can follow and seniors do not find dull - "X là gì?" explainers, AI/tool news analysis, demo-backed technical articles, "viết blog kỹ thuật tiếng Việt", "review/sửa bài blog IT", bài chuẩn SEO có dẫn nguồn.
+description: Use when writing, rewriting, editing or reviewing a Vietnamese tech blog post (AI, backend, frontend, system design, DevOps, security, tin công nghệ) in an engineer-to-engineer explainer voice that newbies can follow and seniors do not find dull - "X là gì?" explainers, AI/tool news analysis, demo-backed technical articles, "viết blog kỹ thuật tiếng Việt", "review/sửa bài blog IT", bài chuẩn SEO có dẫn nguồn. Kích hoạt cả khi người dùng nói bằng tiếng Việt như viết bài, viết bài blog, viết bài về một chủ đề, bài mới, viết lại bài, sửa bài, review bài, làm bài chuẩn SEO.
 ---
 
 # Blog Writer (kỹ thuật, tiếng Việt)

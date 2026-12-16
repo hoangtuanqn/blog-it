@@ -1,6 +1,6 @@
 ---
 name: owner-standards
-description: Tiêu chuẩn và nhật ký góp ý của chủ blog tuanitz.com. Đọc TRƯỚC khi làm bất kỳ task nào trong repo blog-it (giao diện, tính năng, bài viết, tài liệu, git, deploy) và chạy checklist cuối file trước khi báo "xong".
+description: Tiêu chuẩn và nhật ký góp ý của chủ blog tuanitz.com. Đọc TRƯỚC khi làm bất kỳ task nào trong repo blog-it (giao diện, tính năng, bài viết, tài liệu, git, deploy) và chạy checklist cuối file trước khi báo "xong". Luôn đọc khi người dùng nói viết bài, sửa bài, làm thumbnail hoặc đăng bài.
 ---
 
 # Tiêu chuẩn của chủ blog (rút từ các lần góp ý)
