@@ -17,7 +17,7 @@ export async function Header() {
   };
   return (
     <header className="sticky top-0 z-30 bg-bg/90 backdrop-blur border-b border-line">
-      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-3 sm:gap-4">
+      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-3 sm:gap-4">
         <Logo className="shrink-0 mr-2" />
         <MainNav categories={categories} />
         <SearchBox
