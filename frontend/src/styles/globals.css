@@ -363,3 +363,6 @@ button[aria-busy="true"] {
 .cmt-input:focus-visible {
   outline: none;
 }
+
+/* popup (dialog mở bằng showModal) mở thì khóa cuộn trang nền */
+html:has(dialog[open]) { overflow: hidden; }

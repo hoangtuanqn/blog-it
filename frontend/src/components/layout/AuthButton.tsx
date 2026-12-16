@@ -3,17 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { api, loginHref, logout, useMe } from "@/lib/auth";
+import { api, logout, useMe } from "@/lib/auth";
 import { categoryLabel } from "@/lib/format";
 import { getSaved, setSaved } from "@/lib/saved";
 import type { Post } from "@/lib/types";
 import { toast } from "@/lib/toast";
+import { LoginModal } from "./LoginModal";
 
 /** Nút đăng nhập Google, hoặc avatar + menu đăng xuất khi đã đăng nhập. */
 export function AuthButton() {
   const me = useMe();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const [login, setLogin] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
   // đóng menu khi bấm ra ngoài hoặc nhấn Esc
@@ -25,6 +27,12 @@ export function AuthButton() {
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("mousedown", out); document.removeEventListener("keydown", esc); };
   }, [open]);
+
+  useEffect(() => {
+    const o = () => setLogin(true);
+    window.addEventListener("open-login", o);
+    return () => window.removeEventListener("open-login", o);
+  }, []);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
@@ -47,9 +55,12 @@ export function AuthButton() {
   if (me === undefined) return <span className="w-9 h-9" aria-hidden="true" />;
   if (!me)
     return (
-      <a href={loginHref(path)} className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 sm:px-4 text-sm font-medium text-muted hover:border-accent hover:text-accent transition">
-        Đăng nhập
-      </a>
+      <>
+        <button type="button" onClick={() => setLogin(true)} className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 sm:px-4 text-sm font-medium text-muted hover:border-accent hover:text-accent transition">
+          Đăng nhập
+        </button>
+        {login && <LoginModal next={path} onClose={() => setLogin(false)} />}
+      </>
     );
   return (
     <div ref={box} className="relative">
