@@ -55,10 +55,10 @@ function Panel({ search }: { search: SearchData }) {
     window.dispatchEvent(new CustomEvent("mnav", { detail: false })); // đổi trang thì đóng menu
   }, [pathname]);
   return (
-    <nav id="mnav" aria-label="Menu di động" className={`${open ? "" : "hidden"} lg:hidden max-h-[75vh] overflow-y-auto border-t border-line bg-bg px-4 pb-4 text-sm font-medium`}>
+    <nav id="mnav" aria-label="Menu di động" className={`${open ? "" : "hidden"} lg:hidden max-h-[75dvh] overflow-y-auto border-t border-line bg-bg px-4 pb-4 text-sm font-medium`}>
       <SearchBox data={search} formClassName="md:hidden py-3" inputClassName="w-full rounded-full bg-card border border-line px-4 py-2.5 outline-none focus:border-accent" />
       {LINKS.map(([href, label]) => (
-        <Link key={href} href={href} className="block py-3 border-b border-line">
+        <Link key={href} href={href} className="block py-3.5 border-b border-line">
           {label}
         </Link>
       ))}
