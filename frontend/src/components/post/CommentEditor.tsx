@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { EMOJI_LIST, renderComment } from "@/lib/commentMarkdown";
+import { EMOJI_LIST, LANG_LIST, renderComment } from "@/lib/commentMarkdown";
 
 const tool = "grid h-8 min-w-8 place-items-center rounded-md px-1.5 text-muted transition hover:bg-accent/10 hover:text-accent";
 const svg = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -44,6 +44,11 @@ function Guide({ open, onClose }: { open: boolean; onClose: () => void }) {
             </div>
           ))}
         </div>
+        <h4 className="mb-1 mt-5 text-sm font-bold">Ngôn ngữ khối code</h4>
+        <p className="mb-2 text-xs text-muted">Gõ tên ngôn ngữ ngay sau ba dấu ```. Các ngôn ngữ dưới đây được nhận tên; tô từ khóa riêng cho go, js, ts, python, php, sql, java, rust, bash, còn lại tô cơ bản (chuỗi, chú thích). Ngôn ngữ khác vẫn dùng được.</p>
+        <ul className="flex flex-wrap gap-1.5">
+          {LANG_LIST.map(([k, n]) => <li key={k} className="rounded-md border border-line bg-card px-2 py-1 text-xs"><code className="font-mono text-accent">{k}</code> <span className="text-muted">{n}</span></li>)}
+        </ul>
         <h4 className="mb-2 mt-5 text-sm font-bold">Phím tắt</h4>
         <ul className="grid gap-2 text-sm sm:grid-cols-3">
           {[["Ctrl + B", "In đậm"], ["Ctrl + I", "In nghiêng"], ["Ctrl + Enter", "Gửi bình luận"]].map(([k, t]) => (
