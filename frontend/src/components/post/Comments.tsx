@@ -1,11 +1,10 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CommentEditor } from "@/components/post/CommentEditor";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { handleCopyClick, renderComment } from "@/lib/commentMarkdown";
-import { api as call, loginHref, useMe } from "@/lib/auth";
+import { api as call, openLogin, useMe } from "@/lib/auth";
 import { toast } from "@/lib/toast";
 
 type Item = { id: number; body: string; createdAt: string; author: { name: string; picture: string }; mine: boolean; replies?: Item[] };
@@ -71,7 +70,6 @@ function Row({ c, slug, signedIn, reload, canReply, max }: { c: Item; slug: stri
 /** Bình luận dưới bài: xem công khai, viết/trả lời/xóa/báo cáo cần đăng nhập Google. */
 export function Comments({ slug }: { slug: string }) {
   const me = useMe();
-  const path = usePathname();
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
   const [max, setMax] = useState(1000);
@@ -89,7 +87,7 @@ export function Comments({ slug }: { slug: string }) {
       <div className="mt-4">
         {me ? <Form slug={slug} onDone={load} max={max} /> : me === null ? (
           <p className="rounded-xl border border-line bg-card px-4 py-3 text-sm text-muted">
-            <a href={loginHref(path)} className="font-semibold text-accent hover:underline">Đăng nhập bằng Google</a> để bình luận và trả lời.
+            <button type="button" onClick={openLogin} className="font-semibold text-accent hover:underline">Đăng nhập</button> để bình luận và trả lời.
           </p>
         ) : null}
       </div>
