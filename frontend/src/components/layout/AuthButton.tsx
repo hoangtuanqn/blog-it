@@ -47,7 +47,7 @@ export function AuthButton() {
   if (me === undefined) return <span className="w-9 h-9" aria-hidden="true" />;
   if (!me)
     return (
-      <a href={loginHref(path)} className="inline-flex min-h-9 items-center rounded-full border border-line px-4 text-sm font-medium text-muted hover:border-accent hover:text-accent transition">
+      <a href={loginHref(path)} className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 sm:px-4 text-sm font-medium text-muted hover:border-accent hover:text-accent transition">
         Đăng nhập
       </a>
     );
