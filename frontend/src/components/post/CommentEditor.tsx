@@ -45,7 +45,7 @@ function Guide({ open, onClose }: { open: boolean; onClose: () => void }) {
           ))}
         </div>
         <h4 className="mb-1 mt-5 text-sm font-bold">Ngôn ngữ khối code</h4>
-        <p className="mb-2 text-xs text-muted">Gõ tên ngôn ngữ ngay sau ba dấu ```. Các ngôn ngữ dưới đây được nhận tên; tô từ khóa riêng cho go, js, ts, python, php, sql, java, rust, bash, còn lại tô cơ bản (chuỗi, chú thích). Ngôn ngữ khác vẫn dùng được.</p>
+        <p className="mb-2 text-xs text-muted">Gõ tên ngôn ngữ ngay sau ba dấu ```. Các ngôn ngữ dưới đây được nhận tên và tô từ khóa, chuỗi, chú thích. Ngôn ngữ khác vẫn dùng được, chỉ tô cơ bản.</p>
         <ul className="flex flex-wrap gap-1.5">
           {LANG_LIST.map(([k, n]) => <li key={k} className="rounded-md border border-line bg-card px-2 py-1 text-xs"><code className="font-mono text-accent">{k}</code> <span className="text-muted">{n}</span></li>)}
         </ul>
