@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS saved_posts (
   FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- Topic email notifications: opt-in only (row exists = user ticked the box), active after the confirm link is clicked.
+-- Topic email notifications: opt-in only: a row exists when a logged-in user ticked the box (no confirmation mail; confirmed_at = that moment).
 CREATE TABLE IF NOT EXISTS notify_subs (
   user_id BIGINT NOT NULL PRIMARY KEY,
   token CHAR(32) NOT NULL UNIQUE,
