@@ -50,7 +50,7 @@ function Row({ c, slug, signedIn, reload, canReply, max }: { c: Item; slug: stri
             <div className="mt-2 flex gap-4 text-xs text-muted">
               {canReply && <button type="button" onClick={() => setReplying(!replying)} className="hover:text-accent">Trả lời</button>}
               {c.mine ? (
-                <ConfirmButton label="Xóa" title="Xóa bình luận" question={c.replies?.length ? "Bình luận này có các trả lời, tất cả sẽ bị xóa cùng. Không thể khôi phục." : "Bình luận sẽ bị xóa vĩnh viễn, không thể khôi phục."} onConfirm={() => act(() => call(`/api/comments/${c.id}`, "DELETE"), "Đã xóa bình luận")} />
+                <ConfirmButton label="Xóa" title="Xóa bình luận" question={c.replies?.length ? `Bình luận này có ${c.replies.length} trả lời, tất cả sẽ bị xóa cùng. Không thể khôi phục.` : "Bình luận sẽ bị xóa vĩnh viễn, không thể khôi phục."} onConfirm={() => act(() => call(`/api/comments/${c.id}`, "DELETE"), "Đã xóa bình luận")} />
               ) : (
                 <ConfirmButton label="Báo cáo" title="Báo cáo bình luận" question="Quản trị viên sẽ xem xét bình luận này." confirmLabel="Báo cáo" danger={false} onConfirm={() => act(() => call(`/api/comments/${c.id}/report`, "POST", {}), "Đã gửi báo cáo")} />
               )}

@@ -19,7 +19,9 @@ router.get('/posts/:slug/comments', async (req, res, next) => {
        FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.status = 'visible' ORDER BY c.created_at`, [pid]);
     const items = rows.map((r) => ({ id: r.id, parentId: r.parentId, body: r.body, createdAt: r.createdAt, author: { name: r.name, picture: r.picture }, mine: req.user?.id === r.userId }));
     const top = items.filter((c) => !c.parentId).reverse();
-    res.json({ items: top.map((c) => ({ ...c, replies: items.filter((r) => r.parentId === c.id) })), total: items.length, max: MAX_LEN });
+    const tree = top.map((c) => ({ ...c, replies: items.filter((r) => r.parentId === c.id) }));
+    // replies of a hidden parent are not shown, so they are not counted either
+    res.json({ items: tree, total: tree.reduce((n, c) => n + 1 + c.replies.length, 0), max: MAX_LEN });
   } catch (e) { next(e); }
 });
 
