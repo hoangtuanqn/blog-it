@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+// Check a Vietnamese blog draft against the blog-writer rules.
+// Usage: node check-post.js <draft.md> [--keyword "replay attack"] [--slug replay-attack-la-gi]
+// Exit code 1 when any FAIL is reported. Limits are this blog's rules, not Google rules.
+const fs = require("node:fs");
+
+const words = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+const slugify = (s) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const plain = (s) =>
+  s.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*`_>]/g, "");
+
+function check(raw, { keyword = "", slug = "" } = {}) {
+  const out = [];
+  const add = (level, id, msg) => out.push({ level, id, msg });
+  const text = raw.replace(/\r\n/g, "\n");
+  const h1 = (text.match(/^# (.+)$/m) || [])[1];
+  const meta = (text.match(/^\*\*Meta description:\*\* (.+)$/m) || [])[1];
+  if (!h1) add("FAIL", "title", "missing H1 (title)");
+  if (!meta) add("FAIL", "meta", "missing **Meta description:** line");
+  const body = text.replace(/^# .+\n+/, "").replace(/^\*\*Meta description:\*\*.+\n+/m, "");
+  const noCode = body.replace(/```[\s\S]*?```/g, "");
+
+  // sections
+  const parts = noCode.split(/^## /m);
+  const lead = parts[0];
+  const sections = parts.slice(1).map((p) => ({ title: p.split("\n")[0].trim(), text: p.split("\n").slice(1).join("\n") }));
+  const sec = (name) => sections.find((s) => s.title.toLowerCase().startsWith(name));
+  const tail = ["kết luận", "đọc thêm", "nguồn tham khảo"];
+
+  // title and meta length
+  if (h1) {
+    const n = [...h1].length;
+    add(n <= 55 ? "PASS" : n <= 60 ? "WARN" : "FAIL", "title-length", `title ${n} chars (target <= 55 so the suffix stays under ~65)`);
+  }
+  if (meta) {
+    const n = [...meta].length;
+    add(n >= 140 && n <= 155 ? "PASS" : n >= 120 && n <= 160 ? "WARN" : "FAIL", "meta-length", `meta description ${n} chars (target 140-155, max 160)`);
+  }
+
+  // keyword placement
+  if (keyword) {
+    const k = keyword.toLowerCase();
+    const has = (s) => s.toLowerCase().includes(k);
+    if (h1) add(h1.toLowerCase().startsWith(k) ? "PASS" : has(h1) ? "WARN" : "FAIL", "kw-title", `keyword "${keyword}" ${h1.toLowerCase().startsWith(k) ? "starts the title" : has(h1) ? "is in the title but not at the start" : "is missing from the title"}`);
+    const first100 = plain(lead).split(/\s+/).slice(0, 100).join(" ");
+    add(has(first100) ? "PASS" : "FAIL", "kw-lead", `keyword ${has(first100) ? "appears" : "does not appear"} in the first 100 words`);
+    add(sections.some((s) => has(s.title)) ? "PASS" : "WARN", "kw-h2", "keyword in at least one H2");
+    if (meta) add(has(meta) ? "PASS" : "WARN", "kw-meta", "keyword in meta description");
+    if (slug) add(slug.includes(slugify(keyword)) ? "PASS" : "WARN", "kw-slug", `slug "${slug}" ${slug.includes(slugify(keyword)) ? "contains" : "does not contain"} the keyword`);
+  }
+
+  // opening
+  const paras = plain(lead).split(/\n\s*\n/).map((p) => p.trim()).filter((p) => p && !p.startsWith("Hình"));
+  const rawParas = lead.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  if (rawParas[0] && /Bài viết này (của [^,]+? )?(sẽ )?giúp bạn/i.test(rawParas[0])) add("FAIL", "opening-announce", "opening is a 'this article will help you' announcement; open with a situation, then the definition");
+  add(rawParas.slice(0, 3).some((p) => /\*\*[^*]{2,90} là\*\*/.test(p)) ? "PASS" : "WARN", "opening-definition", "a '**X là** ...' definition sentence within the first 3 paragraphs");
+
+  // required sections
+  const kl = sec("kết luận");
+  add(kl ? "PASS" : "FAIL", "has-conclusion", "has ## Kết luận");
+  add(sec("nguồn tham khảo") ? "PASS" : "FAIL", "has-sources", "has ## Nguồn tham khảo");
+  if (kl) {
+    const n = words(plain(kl.text).replace(/[#\-]/g, " "));
+    add(n >= 120 && n <= 200 ? "PASS" : "WARN", "conclusion-length", `Kết luận ${n} words (target 120-200)`);
+    add(/cần nhớ/i.test(kl.text) ? "PASS" : "WARN", "conclusion-bullets", "Kết luận has a 'Cần nhớ' bullet list");
+  }
+
+  // figures
+  const imgLines = body.split("\n").filter((l) => l.startsWith("!["));
+  const caps = [];
+  for (const l of imgLines) {
+    if ((l.match(/"/g) || []).length !== 2 && /"/.test(l)) add("FAIL", "caption-quotes", `image line has stray double quotes (use curly quotes): ${l.slice(0, 70)}`);
+    if (/^!\[\]/.test(l)) add("FAIL", "alt-empty", `image without alt: ${l.slice(0, 70)}`);
+    const c = l.match(/"Hình (\d+)\./);
+    if (c) caps.push(+c[1]);
+    else add("WARN", "caption-missing", `image without a 'Hình n.' caption: ${l.slice(0, 70)}`);
+  }
+  if (caps.length) add(caps.every((n, i) => n === i + 1) ? "PASS" : "FAIL", "figure-order", `figure captions ${caps.join(",")} must run 1..n in order`);
+  const refs = [...new Set([...noCode.replace(/^!\[.*$/gm, "").matchAll(/Hình (\d+)/g)].map((m) => +m[1]))].filter((n) => !caps.includes(n));
+  if (refs.length) add("FAIL", "figure-ref", `text refers to Hình ${refs.join(", ")} but no such caption exists`);
+  if (imgLines.length >= 4 && !imgLines.some((l) => /Ảnh: .*(CC|giấy phép|license)/i.test(l))) add("WARN", "licensed-image", "no licensed third-party image (owner wants a mix of own drawings and licensed images)");
+  const bare = sections.filter((s) => !tail.some((t) => s.title.toLowerCase().startsWith(t)) && !/\!\[/.test(s.text) && words(plain(s.text)) >= 200).map((s) => s.title);
+  if (bare.length) add("WARN", "h2-without-figure", `text-heavy H2 without a figure: ${bare.join(" | ")}`);
+
+  // prose rules
+  const bannedRe = /chưa chạy thử|không phải số đo|\[CẦN|hy vọng bài viết|trong thế giới công nghệ ngày nay|cách mạng hóa|đột phá|(?<!\p{L})siêu(?!\p{L})/iu;
+  const banned = noCode.match(bannedRe);
+  add(banned ? "FAIL" : "PASS", "banned-phrases", banned ? `banned phrase: "${banned[0]}"` : "no banned phrases");
+  add(/\p{Extended_Pictographic}/u.test(noCode) ? "FAIL" : "PASS", "emoji", "no emoji");
+  const sup = noCode.match(/không thể bỏ qua|tốt nhất|ổn hơn hẳn|số 1\b/i);
+  if (sup) add("WARN", "unsourced-superlative", `absolute claim needs data or removal: "${sup[0]}"`);
+  const proseOnly = sections.filter((s) => !tail.slice(1).some((t) => s.title.toLowerCase().startsWith(t))).map((s) => s.text).concat(lead).join("\n");
+  const sentences = plain(proseOnly.split("\n").filter((l) => !/^\s*([-|!]|\d+\.)/.test(l)).join("\n")).split(/\n\s*\n/).flatMap((p) => p.replace(/\n/g, " ").split(/(?<=[.!?])\s+/));
+  const long = sentences.filter((s) => words(s) > 30);
+  add(long.length <= 3 ? "PASS" : "WARN", "long-sentences", `${long.length} sentences over 30 words${long.length ? ": " + long.slice(0, 3).map((s) => `"${s.slice(0, 50)}…" (${words(s)})`).join("; ") : ""}`);
+
+  // links
+  const srcSec = sec("nguồn tham khảo");
+  const proseLinks = sections.filter((s) => !tail.slice(1).some((t) => s.title.toLowerCase().startsWith(t))).map((s) => s.text).concat(lead).join("\n").replace(/^!\[.*$/gm, "");
+  const bareUrl = proseLinks.match(/(?<!\]\()https?:\/\/\S+/);
+  add(bareUrl ? "WARN" : "PASS", "bare-url", bareUrl ? `bare URL in prose, use [name](url): ${bareUrl[0].slice(0, 60)}` : "no bare URLs in prose");
+  if (srcSec) add(/^- (?!\[)/m.test(srcSec.text) ? "WARN" : "PASS", "sources-links", "every source line is a named hyperlink");
+  add(/\]\(\/[a-z0-9-]+\)/.test(proseLinks) ? "PASS" : "WARN", "internal-link", "at least one internal link in the body (outside Đọc thêm)");
+
+  // code blocks
+  for (const m of body.matchAll(/```(\w*)\n([\s\S]*?)```/g)) {
+    const n = m[2].replace(/\n$/, "").split("\n").length;
+    if (n > 25) add("WARN", "code-length", `code block of ${n} lines (max 25)`);
+    if (!m[1]) add("WARN", "code-lang", "code fence without a language");
+  }
+
+  const total = words(plain(noCode));
+  add("INFO", "size", `${total} words in prose, about ${Math.max(1, Math.round(total / 220))} min read`);
+  return out;
+}
+
+module.exports = { check, slugify };
+
+if (require.main === module) {
+  const a = process.argv.slice(2);
+  const file = a.find((x) => !x.startsWith("--") && a[a.indexOf(x) - 1] !== "--keyword" && a[a.indexOf(x) - 1] !== "--slug");
+  const opt = (n) => (a.includes(n) ? a[a.indexOf(n) + 1] : "");
+  if (!file) { console.error('Usage: node check-post.js <draft.md> [--keyword "..."] [--slug ...]'); process.exit(2); }
+  const res = check(fs.readFileSync(file, "utf8"), { keyword: opt("--keyword"), slug: opt("--slug") });
+  for (const r of res) console.log(`[${r.level}] ${r.id}: ${r.msg}`);
+  const c = (l) => res.filter((r) => r.level === l).length;
+  console.log(`\n${c("PASS")} pass, ${c("WARN")} warn, ${c("FAIL")} fail`);
+  process.exit(c("FAIL") ? 1 : 0);
+}
