@@ -197,7 +197,7 @@ Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều ngư
 3. **Meta description là lời hứa ngắn và đúng sự thật** về điều người đọc nhận được. Không liệt kê từ khóa hay tên ngôn ngữ.
 4. **Có thứ bài khác không có:** số đo tự chạy, hình tự vẽ, trải nghiệm thật. Đây là phần tạo chất lượng.
 5. **Không lan man:** đoạn nào không giúp hiểu hoặc làm được gì thì xóa. Không nhồi từ khóa, không kéo dài cho đủ chữ.
-6. Phần kỹ thuật (sitemap, canonical, JSON-LD) do frontend lo; bài chỉ cần có title, meta description và slug rõ nghĩa.
+6. Phần kỹ thuật do frontend lo, bài chỉ cần cung cấp dữ liệu đúng: sitemap, canonical, JSON-LD, và các thẻ `robots` (kèm `googlebot` với `max-image-preview:large`), `publisher`, `author`, `creator`, `keywords` (frontend sinh từ trường tag của bài; từ 2026-12-17). Vì `keywords` lấy từ tag nên mỗi bài phải có 3-6 tag đúng chủ đề, viết thường, gạch nối (`replay-attack`, `oauth`), không tag chung chung. Google không dùng thẻ `keywords` để xếp hạng (có thẻ chỉ để công cụ chấm SEO không báo thiếu). Trang riêng tư giữ `noindex`. Bài chỉ cần có title, meta description và slug rõ nghĩa.
 7. **Không mở bài bằng câu báo trước kiểu "Bài viết này của <tên site> sẽ giúp bạn hiểu rõ X, cơ chế và cách phòng chống".** Câu đó chiếm đúng chỗ cần trả lời (đoạn đầu là nơi công cụ tìm kiếm và AI trích dẫn), và tên site không tạo thêm giá trị. Mở bằng tình huống 1-2 câu, rồi câu định nghĩa có từ khóa chính ("**X là** ..."); câu phạm vi bài đặt ở đoạn 3, không nhắc tên site (tên site chỉ nằm ở byline, `og:site_name`, hậu tố title).
 8. **Từ khóa chính xuất hiện nguyên cụm, đúng chỗ:** đầu title ("Replay Attack là gì? ..."), H1, câu định nghĩa, một H2 dạng "X là gì và hoạt động thế nào?", H2 "Cách phòng chống X", meta description, slug ngắn là từ khóa ("replay-attack-la-gi"). Từ khóa phụ (tên tiếng Việt như "tấn công phát lại", thuật ngữ liên quan như nonce, timestamp, DNS amplification) xuất hiện tự nhiên một lần ở chỗ hợp ngữ cảnh. Không nhồi từ khóa. Không có dữ liệu lượt tìm kiếm (Search Console, DataForSEO) thì không khẳng định "từ khóa hot"; chọn từ khóa theo cách người đọc gõ.
 9. **Liên kết:** từ khóa nguồn gốc là hyperlink có tên (`[Kaspersky](url)`), không dán URL trần; ít nhất một link nội bộ trong thân bài ngoài mục Đọc thêm; bài cũ liên quan nên có link ngược sang bài mới (sửa khi đăng). Backlink từ site khác là việc ngoài bài (outreach, bài hợp tác), không nhét tên site hay link trang chủ vào mở bài để "gắn backlink".
@@ -250,6 +250,10 @@ Không bịa trải nghiệm: bài nào chưa có thứ gì thật để kể th
 - Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.
 - Bài tin có ngày công bố ở đoạn đầu; nếu nội dung có thể đổi (giá, beta), ghi "tại thời điểm viết".
 
+## Áp dụng quy tắc mới cho bài cũ
+
+Mỗi lần quy tắc trong file này đổi, rà lại các bài đã đăng: lấy `content_md` từng bài ghi ra file nháp (thêm dòng `# title` và `**Meta description:**` ở đầu), chạy `check-post.js` với từ khóa chính của bài, sửa mọi FAIL và các WARN mang tính hình thức (Kết luận, câu quá dài, URL trần, link nội bộ, ảnh còn dòng "minh họa"). Chỉ sửa cách trình bày và nguồn đã kiểm chứng; không bịa demo, số đo hay trải nghiệm cho bài chưa có (ghi riêng danh sách bài còn hụt câu 18 để báo chủ blog). Sửa xong ghi vào DB local, kiểm tra trên trình duyệt, chờ chủ blog OK rồi mới deploy theo `publish-flow`. Link ngược từ bài cũ sang bài mới chỉ thêm khi hai bài thật sự liên quan.
+
 ## Script kiểm bài (`scripts/check-post.js`)
 
 Kiểm tự động theo quy tắc của blog này (không phải luật của Google): độ dài title và meta; từ khóa ở title, 100 từ đầu, H2, meta, slug; mở bài không phải câu báo trước và có định nghĩa "**X là** ..."; có Kết luận (120-200 từ, có "Cần nhớ") và Nguồn tham khảo; số hình liên tục và khớp câu dẫn, alt, dấu `"` lạc trong chú thích; H2 nhiều chữ không có hình; có ảnh giấy phép; câu quá 30 từ; cụm cấm và emoji; URL trần; link nội bộ; khối code quá 25 dòng. Test: `node --test .claude/skills/blog-writer/scripts/check-post.test.js`. Script chỉ bắt lỗi hình thức; đúng sai kỹ thuật và hay dở vẫn do bước 6 và 8 đảm nhiệm.
@@ -277,6 +281,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Đã đối chiếu nguồn, chạy `check-post.js` (0 FAIL, đã xem từng WARN), và bài mới đã qua một lượt đọc riêng của subagent.
 - [ ] Bài thuộc một cụm chủ đề, có từ khóa chính riêng không trùng bài đã đăng, và có ít nhất một thứ riêng (demo, số đo, sự cố có ngày hoặc trải nghiệm thật).
 - [ ] Đã tự chấm bảng 21 câu: không còn câu hụt, riêng #18 bài có ít nhất một dấu vết trải nghiệm thật (lệnh đã chạy, lỗi đã gặp, ảnh chụp từ lần chạy của mình).
+- [ ] Bài có 3-6 tag đúng chủ đề (nguồn của thẻ `keywords`); sau deploy `curl` trang bài thấy đủ `robots`, `googlebot`, `publisher`, `author`, `keywords`.
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Đã duyệt từng H2 theo bảng "Hình minh họa": mỗi chỗ cấu trúc/so sánh/luồng/kết quả đo có ảnh, hoặc có lý do rõ để không cần.
 - [ ] Ảnh bìa (qua skill `blog-visuals`) đọc lên khớp với **toàn bộ** title, không chỉ một phần.
