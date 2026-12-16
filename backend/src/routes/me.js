@@ -2,6 +2,8 @@ const router = require('express').Router();
 const db = require('../db');
 const { loadUser, requireUser } = require('../auth');
 const { BRIEF, withTags } = require('../controllers/posts');
+const crypto = require('crypto');
+const { sendConfirm } = require('../mail');
 
 router.use(loadUser, requireUser);
 
@@ -11,6 +13,44 @@ router.patch('/', async (req, res, next) => {
     if (name.length < 1 || name.length > 60) return res.status(400).json({ error: 'Tên hiển thị dài 1-60 ký tự' });
     await db.execute('UPDATE users SET name = ? WHERE id = ?', [name, req.user.id]);
     res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// topic email notifications: status off | pending (waiting for the email confirm) | active
+router.get('/notify', async (req, res, next) => {
+  try {
+    const [[s]] = await db.query('SELECT confirmed_at FROM notify_subs WHERE user_id = ?', [req.user.id]);
+    const [t] = await db.query('SELECT tag FROM notify_topics WHERE user_id = ? ORDER BY tag', [req.user.id]);
+    res.json({ status: !s ? 'off' : s.confirmed_at ? 'active' : 'pending', topics: t.map((r) => r.tag), email: req.user.email });
+  } catch (e) { next(e); }
+});
+
+router.put('/notify', async (req, res, next) => {
+  try {
+    const uid = req.user.id;
+    if (!req.body?.enabled) {
+      await db.execute('DELETE FROM notify_topics WHERE user_id = ?', [uid]);
+      await db.execute('DELETE FROM notify_subs WHERE user_id = ?', [uid]);
+      return res.json({ status: 'off', topics: [] });
+    }
+    const asked = [...new Set((Array.isArray(req.body.topics) ? req.body.topics : []).map(String))].slice(0, 30);
+    if (!asked.length) return res.status(400).json({ error: 'Chọn ít nhất một chủ đề' });
+    const [ok] = await db.query('SELECT name FROM tags WHERE name IN (?)', [asked]);
+    const topics = ok.map((r) => r.name);
+    if (!topics.length) return res.status(400).json({ error: 'Chủ đề không hợp lệ' });
+
+    let [[s]] = await db.query('SELECT token, confirmed_at FROM notify_subs WHERE user_id = ?', [uid]);
+    let fresh = false;
+    if (!s) {
+      s = { token: crypto.randomBytes(16).toString('hex'), confirmed_at: null };
+      await db.execute('INSERT INTO notify_subs (user_id, token) VALUES (?, ?)', [uid, s.token]);
+      fresh = true;
+    }
+    await db.execute('DELETE FROM notify_topics WHERE user_id = ?', [uid]);
+    for (const tag of topics) await db.execute('INSERT INTO notify_topics (user_id, tag) VALUES (?, ?)', [uid, tag]);
+    // confirmation mail only for a new opt-in, or when the user asks to resend while still pending
+    if (fresh || (req.body.resend && !s.confirmed_at)) await sendConfirm(req.user, s.token);
+    res.json({ status: s.confirmed_at ? 'active' : 'pending', topics });
   } catch (e) { next(e); }
 });
 
