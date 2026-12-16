@@ -21,6 +21,13 @@ const KW: Record<string, string> = {
   rust: "fn let mut use pub struct enum impl match return if else for while loop",
   java: "import class public private static void return new if else for while try catch",
   bash: "if then else fi for do done while echo export cd",
+  sh: "if then else fi for do done while echo export cd",
+  json: "true false null",
+  html: "html head body div span a p ul ol li script style link meta title img button input form h1 h2 h3 section nav main header footer",
+  css: "display flex grid color background margin padding border width height position font none auto",
+  c: "include define int char float double void struct typedef return if else for while switch case static const sizeof",
+  cpp: "include define int char float double void struct class template typename namespace using return if else for while switch case static const auto new delete",
+  cs: "using namespace class public private static void int string var new return if else for foreach while try catch async await",
 };
 // ngôn ngữ chưa có bảng riêng: bộ từ khóa chung, tốt hơn không tô gì
 const GENERIC = "const let var function return if else for while class import from export new await async true false null def";
