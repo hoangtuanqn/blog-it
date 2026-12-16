@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -31,6 +32,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="vi" suppressHydrationWarning className={`${beVietnam.variable} ${jetbrains.variable}`}>
       <body className="font-sans antialiased">
         <ThemeScript />
+        <Script src="https://www.googletagmanager.com/gtm.js?id=GTM-N3QN4WLG" strategy="afterInteractive" />
+        <Script id="gtm-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-accent focus:text-onacc focus:px-4 focus:py-2 focus:font-semibold">
           Bỏ qua tới nội dung
         </a>
