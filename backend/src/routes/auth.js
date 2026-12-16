@@ -48,6 +48,82 @@ router.get('/google/callback', async (req, res, next) => {
   } catch (e) { fail(res, 'server', e.stack); }
 });
 
+// ---- GitHub OAuth ----
+const { GITHUB_CLIENT_ID: GID, GITHUB_CLIENT_SECRET: GSECRET } = process.env;
+router.get('/github', (req, res) => {
+  if (!GID || !GSECRET) return res.status(503).json({ error: 'GitHub login is not configured' });
+  const state = rand(16);
+  setCookie(res, 'gh_oauth', `${state}.${safeNext(req.query.next)}`, 600);
+  const q = new URLSearchParams({ client_id: GID, scope: 'read:user user:email', state });
+  res.redirect(`https://github.com/login/oauth/authorize?${q}`);
+});
+
+router.get('/github/callback', async (req, res) => {
+  try {
+    const [state, ...rest] = (cookies(req).gh_oauth || '').split('.');
+    const back = safeNext(rest.join('.'));
+    setCookie(res, 'gh_oauth', '', 0);
+    if (!state) return fail(res, 'no_cookie', 'gh_oauth cookie missing');
+    if (state !== req.query.state || !req.query.code) return fail(res, 'bad_state', req.query.error || '');
+    const tr = await fetch('https://github.com/login/oauth/access_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ client_id: GID, client_secret: GSECRET, code: req.query.code }),
+    });
+    const { access_token } = await tr.json();
+    if (!access_token) return fail(res, 'token');
+    const h = { Authorization: `Bearer ${access_token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'tuanitz-blog' };
+    const gh = await (await fetch('https://api.github.com/user', { headers: h })).json();
+    const emails = await (await fetch('https://api.github.com/user/emails', { headers: h })).json();
+    // only a verified primary email is trusted (it can decide admin rights)
+    const email = Array.isArray(emails) && emails.find((e) => e.primary && e.verified)?.email;
+    if (!gh.id || !email) return fail(res, 'claims', 'no verified primary email');
+    await db.execute(
+      `INSERT INTO users (github_id, email, name, picture) VALUES (?,?,?,?)
+       ON DUPLICATE KEY UPDATE email=VALUES(email), picture=VALUES(picture), last_login_at=NOW()`,
+      [String(gh.id), email, gh.name || gh.login || '', gh.avatar_url || '']
+    );
+    const [[u]] = await db.query('SELECT id FROM users WHERE github_id = ?', [String(gh.id)]);
+    await createSession(res, u.id);
+    res.redirect(`${site()}${back}`);
+  } catch (e) { fail(res, 'server', e.stack); }
+});
+
+// ---- email + password (scrypt) ----
+const crypto = require('crypto');
+const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 64, (e, k) => (e ? no(e) : ok(k))));
+const hashPw = async (pw) => { const salt = crypto.randomBytes(16); return `${salt.toString('hex')}:${(await scrypt(pw, salt)).toString('hex')}`; };
+const checkPw = async (pw, stored) => {
+  const [salt, key] = String(stored).split(':');
+  if (!key) return false;
+  return crypto.timingSafeEqual(await scrypt(pw, Buffer.from(salt, 'hex')), Buffer.from(key, 'hex'));
+};
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// shortcut: no rate limit on login/register, add express-rate-limit before opening to heavy traffic
+router.post('/register', async (req, res, next) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase(), pw = String(req.body?.password || ''), name = String(req.body?.name || '').trim().slice(0, 60);
+    if (!name || !EMAIL.test(email) || email.length > 255) return res.status(400).json({ error: 'Nhập tên và email hợp lệ' });
+    if (pw.length < 8 || pw.length > 200) return res.status(400).json({ error: 'Mật khẩu cần từ 8 ký tự' });
+    const [[dup]] = await db.query('SELECT id FROM users WHERE email = ? LIMIT 1', [email]);
+    if (dup) return res.status(409).json({ error: 'Email này đã có tài khoản, hãy đăng nhập' });
+    const [r] = await db.execute('INSERT INTO users (email, name, password_hash) VALUES (?,?,?)', [email, name, await hashPw(pw)]);
+    await createSession(res, r.insertId);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+router.post('/login', async (req, res, next) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase(), pw = String(req.body?.password || '');
+    const [[u]] = await db.query('SELECT id, password_hash FROM users WHERE email = ? AND password_hash IS NOT NULL LIMIT 1', [email]);
+    if (!u || !(await checkPw(pw, u.password_hash))) return res.status(401).json({ error: 'Sai email hoặc mật khẩu' });
+    await db.execute('UPDATE users SET last_login_at = NOW() WHERE id = ?', [u.id]);
+    await createSession(res, u.id);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
 router.get('/me', loadUser, (req, res) => res.json({ user: req.user }));
 
 router.post('/logout', async (req, res, next) => {

@@ -16,6 +16,9 @@ export function useMe() {
   return me;
 }
 
+/** Mở popup đăng nhập (AuthButton ở header lắng nghe). */
+export const openLogin = () => window.dispatchEvent(new Event("open-login"));
+
 export const loginHref = (next: string) => `/api/auth/google?next=${encodeURIComponent(next)}`;
 
 export async function logout() {
