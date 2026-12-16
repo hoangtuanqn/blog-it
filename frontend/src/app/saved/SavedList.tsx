@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getSaved, setSaved, type SavedItem } from "@/lib/saved";
+import { getSaved, removeSaved, type SavedItem } from "@/lib/saved";
 
 export function SavedList() {
   const [list, setList] = useState<SavedItem[] | null>(null);
@@ -30,7 +30,7 @@ export function SavedList() {
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">{x.cat || "Bài viết"}</p>
             <Link href={x.url} className="mt-1 block font-semibold hover:text-accent">{x.title}</Link>
           </div>
-          <button type="button" onClick={() => setSaved(list!.filter((y) => y.id !== x.id))} className="shrink-0 min-h-11 rounded-md border border-line px-3 text-sm text-muted transition hover:border-accent hover:text-accent">
+          <button type="button" onClick={() => removeSaved(x.id)} className="shrink-0 min-h-11 rounded-md border border-line px-3 text-sm text-muted transition hover:border-accent hover:text-accent">
             Bỏ lưu
           </button>
         </li>
