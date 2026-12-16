@@ -4,7 +4,6 @@ import { Avatar } from "@/components/ui/Avatar";
 import { ContinueReading } from "@/components/post/ContinueReading";
 import { ForYou } from "@/components/post/ForYou";
 import { PostCard } from "@/components/post/PostCard";
-import { PostRow } from "@/components/post/PostRow";
 import { getCategories, getPosts, getTags } from "@/lib/api";
 import { categoryHref, categoryLabel, postToCard } from "@/lib/format";
 import { jsonLdString, siteJsonLd, SITE_DESC, SITE_TITLE, DEFAULT_OG, RSS_TYPES } from "@/lib/seo";
@@ -24,7 +23,7 @@ export default async function HomePage() {
   const all = items.map(postToCard);
   const [main, ...rest] = all;
   // ít bài thì bỏ cột "nổi bật khác": bài nổi bật nằm ngang, phần còn lại xuống lưới "Mới nhất"
-  const side = rest.length >= 3 ? rest.slice(0, 4) : [];
+  const side = rest.length >= 3 ? rest.slice(0, 8) : [];
   const latest = rest.slice(side.length);
 
   if (!main)
@@ -40,39 +39,33 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(siteJsonLd()) }} />
       <h1 className="sr-only">Tuấn IT – Blog của người làm kỹ thuật</h1>
 
-      <section className="pt-6 sm:pt-10" aria-label="Bài nổi bật">
-        <div className={side.length ? "grid gap-4 lg:grid-cols-12" : "grid gap-4"}>
-          <article className={`group relative flex flex-col ${side.length ? "lg:col-span-7" : "lg:flex-row"} rounded-[22px] border border-line bg-card p-1.5 transition-colors hover:border-accent`}>
-            <div className={`relative aspect-video overflow-hidden rounded-[14px] border border-line bg-line ${side.length ? "" : "lg:w-1/2 lg:shrink-0"}`}>
-              <Image src={main.thumb} alt="" fill priority sizes="(min-width:1024px) 720px, 100vw" className="object-cover" />
+      <section className="pt-6 sm:pt-8" aria-label="Bài nổi bật">
+        <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+          <article className={`group relative flex flex-col ${side.length ? "sm:col-span-2 lg:row-span-2" : "sm:col-span-2 lg:col-span-4 lg:flex-row lg:gap-8"}`}>
+            <div className={`relative aspect-video overflow-hidden rounded-3xl bg-line ring-1 ring-line transition group-hover:ring-accent ${side.length ? "" : "lg:w-3/5 lg:shrink-0"}`}>
+              <Image src={main.thumb} alt="" fill priority sizes="(min-width:1280px) 620px, 100vw" className="object-cover" />
             </div>
-            <div className={`flex flex-col gap-3 px-2.5 pb-3 pt-3 sm:px-3.5 ${side.length ? "" : "lg:flex-1 lg:justify-center"}`}>
-              <p className={`${label} flex flex-wrap gap-x-2.5`}>
-                <span className="text-accent">Bài viết</span>
-                <span className="text-muted">{main.category}</span>
-              </p>
-              <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-bold leading-[1.2] tracking-tight text-balance">
+            <div className="mt-5 lg:flex-1 lg:self-center">
+              <p className={`${label} text-accent`}>Nổi bật · {main.category}</p>
+              <h2 className="mt-2 font-display text-xl sm:text-2xl lg:text-[1.65rem] font-bold leading-[1.2] tracking-tight">
                 <Link href={main.href} className="after:absolute after:inset-0 group-hover:text-accent transition-colors">
                   {main.title}
                 </Link>
               </h2>
-              {main.desc && <p className="text-muted leading-relaxed line-clamp-3">{main.desc}</p>}
-              <p className="text-sm text-muted">
-                <time dateTime={main.dateIso}>{main.dateLabel}</time> · {main.minutes} phút đọc
+              {main.desc && <p className="mt-2.5 text-muted leading-relaxed line-clamp-2 max-sm:hidden">{main.desc}</p>}
+              <p className="mt-3 flex items-center gap-2 text-xs text-muted">
+                <time dateTime={main.dateIso}>{main.dateLabel}</time>
+                <span aria-hidden="true">•</span>
+                <span>{main.minutes} phút đọc</span>
+                <span className="ml-auto font-semibold text-accent">
+                  Đọc bài →
+                </span>
               </p>
-              <p className="border-t border-dashed border-line pt-3 text-sm font-medium">Tuấn</p>
             </div>
           </article>
-          {side.length > 0 && (
-            <div className="min-w-0 lg:col-span-5">
-              <h2 className="sr-only">Bài nổi bật khác</h2>
-              <div className="grid gap-2.5">
-                {side.map((p) => (
-                  <PostRow key={p.href} post={p} />
-                ))}
-              </div>
-            </div>
-          )}
+          {side.map((p) => (
+            <PostCard key={p.href} post={p} showDesc />
+          ))}
         </div>
       </section>
 
