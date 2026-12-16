@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { NewsletterBand } from "@/components/ui/NewsletterBand";
 import { Avatar } from "@/components/ui/Avatar";
+import { ContinueReading } from "@/components/post/ContinueReading";
+import { ForYou } from "@/components/post/ForYou";
 import { PostCard } from "@/components/post/PostCard";
 import { PostRow } from "@/components/post/PostRow";
 import { getCategories, getPosts, getTags } from "@/lib/api";
@@ -70,6 +72,8 @@ export default async function HomePage() {
       </section>
 
       <div className="mt-16 pb-16">
+        <ContinueReading />
+        <ForYou />
         {latest.length > 0 && (
           <section aria-label="Bài mới nhất">
             <div>

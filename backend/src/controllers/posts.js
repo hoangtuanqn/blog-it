@@ -50,3 +50,6 @@ exports.get = async (req, res, next) => {
     res.json({ ...withT, related: relatedPosts });
   } catch (e) { next(e); }
 };
+
+exports.BRIEF = BRIEF;
+exports.withTags = withTags;
