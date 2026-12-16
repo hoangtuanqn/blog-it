@@ -1,6 +1,6 @@
 ---
 name: blog-visuals
-description: Use when creating a cover image (ảnh bìa, thumbnail, og:image) or an in-article illustration, diagram or chart for a Vietnamese tech blog post - 1280px wide, academic white "sci" theme for figures and teal "ocean" theme for covers and homepage thumbnails (older cream "paper" theme still available), Vietnamese labels - including prompts for AI image models and rendering from HTML/SVG templates.
+description: Use when creating a cover image (ảnh bìa, thumbnail, og:image) or an in-article illustration, diagram or chart for a Vietnamese tech blog post - 1280px wide, academic white "sci" theme for figures and teal "ocean" theme for covers and homepage thumbnails (older cream "paper" theme still available), Vietnamese labels - including prompts for AI image models and rendering from HTML/SVG templates. Kích hoạt cả khi người dùng nói làm thumbnail, tạo ảnh bìa, vẽ ảnh minh họa, vẽ sơ đồ cho bài.
 ---
 
 # Blog Visuals (bìa và ảnh minh họa)
