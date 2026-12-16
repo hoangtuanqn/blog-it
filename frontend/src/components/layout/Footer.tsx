@@ -57,7 +57,7 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <div className="mt-12 pt-6 border-t border-line flex flex-col items-center text-center gap-3 text-xs text-muted">
+        <div className="mt-12 pt-6 border-t border-line flex flex-col items-center text-center gap-3 text-xs text-muted sm:flex-row sm:items-stretch sm:justify-between sm:text-left">
           <p>© 2026 tuanitz.com · Bảo lưu mọi quyền.</p>
           <div className="flex justify-center gap-5">
             <Link href="/chinh-sach-bao-mat" className="hover:text-fg">Chính sách bảo mật</Link>
