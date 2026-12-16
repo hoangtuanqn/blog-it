@@ -8,6 +8,7 @@ import { categoryLabel } from "@/lib/format";
 import { getSaved, setSaved } from "@/lib/saved";
 import type { Post } from "@/lib/types";
 import { toast } from "@/lib/toast";
+import { track } from "@/lib/track";
 import { LoginModal } from "./LoginModal";
 
 /** Nút đăng nhập Google, hoặc avatar + menu đăng xuất khi đã đăng nhập. */
@@ -49,6 +50,7 @@ export function AuthButton() {
     const w = sessionStorage.getItem("welcome");
     if (w) {
       sessionStorage.removeItem("welcome");
+      track(w === "register" ? "sign_up" : "login");
       toast(w === "register" ? "Đã tạo tài khoản. Kiểm tra email để xác minh nhé." : `Đã đăng nhập, chào ${me.name}`);
     }
     if (sessionStorage.getItem("saved-synced")) return;
