@@ -55,7 +55,7 @@ export function LoginModal({ next, onClose }: { next: string; onClose: () => voi
           </p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/login-art.svg" alt="" className="hidden h-full w-full object-cover md:block" />
+        <img src="/assets/login-art.png" alt="" className="hidden h-full w-full object-cover md:block" />
       </div>
     </dialog>
   );
