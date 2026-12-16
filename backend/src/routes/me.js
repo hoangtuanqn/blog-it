@@ -45,7 +45,29 @@ router.post('/read', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// one-way upload of the localStorage "saved" list after login; the browser list stays the source of truth for the UI
+router.get('/saved', async (req, res, next) => {
+  try {
+    const [rows] = await db.execute(
+      `SELECT ${BRIEF} FROM saved_posts s JOIN posts p ON p.id = s.post_id WHERE s.user_id = ? AND p.status = 'published' ORDER BY s.saved_at DESC`, [req.user.id]);
+    res.json({ items: rows });
+  } catch (e) { next(e); }
+});
+
+router.put('/saved/:id', async (req, res, next) => {
+  try {
+    await db.execute('INSERT IGNORE INTO saved_posts (user_id, post_id) SELECT ?, id FROM posts WHERE id = ?', [req.user.id, req.params.id]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+router.delete('/saved/:id', async (req, res, next) => {
+  try {
+    await db.execute('DELETE FROM saved_posts WHERE user_id = ? AND post_id = ?', [req.user.id, req.params.id]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// uploads the localStorage "saved" list after login (union with what the account already has)
 router.post('/saved/sync', async (req, res, next) => {
   try {
     const ids = (Array.isArray(req.body?.ids) ? req.body.ids : []).map(String).slice(0, 200);

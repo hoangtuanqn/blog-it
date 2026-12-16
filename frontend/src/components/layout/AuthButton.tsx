@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { loginHref, logout, useMe } from "@/lib/auth";
-import { getSaved } from "@/lib/saved";
+import { api, loginHref, logout, useMe } from "@/lib/auth";
+import { categoryLabel } from "@/lib/format";
+import { getSaved, setSaved } from "@/lib/saved";
+import type { Post } from "@/lib/types";
 import { toast } from "@/lib/toast";
 
 /** Nút đăng nhập Google, hoặc avatar + menu đăng xuất khi đã đăng nhập. */
@@ -29,11 +31,17 @@ export function AuthButton() {
     if (q.get("login") === "error") toast(`Đăng nhập không thành công (mã: ${q.get("reason") ?? "unknown"})`);
   }, []);
 
-  // once per tab session: upload the localStorage "saved" list so it follows the account
+  // đã đăng nhập: gộp bài lưu của trình duyệt lên tài khoản, rồi lấy danh sách từ DB làm chuẩn (mỗi tab một lần)
   useEffect(() => {
-    if (!me || sessionStorage.getItem("saved-synced")) return;
+    if (me === undefined) return;
+    if (!me) return localStorage.removeItem("authed");
+    localStorage.setItem("authed", "1");
+    if (sessionStorage.getItem("saved-synced")) return;
     sessionStorage.setItem("saved-synced", "1");
-    fetch("/api/me/saved/sync", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: getSaved().map((x) => x.id) }) }).catch(() => {});
+    api("/api/me/saved/sync", "POST", { ids: getSaved().map((x) => x.id) })
+      .then(() => api<{ items: Post[] }>("/api/me/saved"))
+      .then((d) => setSaved(d.items.map((p) => ({ id: p.id, title: p.title, url: `/${p.slug}`, cat: categoryLabel(p.category) }))))
+      .catch(() => {});
   }, [me]);
 
   if (me === undefined) return <span className="w-9 h-9" aria-hidden="true" />;
