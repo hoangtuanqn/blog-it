@@ -5,7 +5,7 @@ description: How to create branches, commit and open PRs in the blog-it repo (Ne
 
 # Git workflow
 
-Remote: `origin` = `https://github.com/hoangtuanqn/-blog-it.git`, default branch `main`.
+Remote: `origin` = `https://github.com/hoangtuanqn/blog-it.git`, default branch `main`.
 
 ## 1. One task = one branch
 
