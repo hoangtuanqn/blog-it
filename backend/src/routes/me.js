@@ -5,6 +5,33 @@ const { BRIEF, withTags } = require('../controllers/posts');
 
 router.use(loadUser, requireUser);
 
+router.patch('/', async (req, res, next) => {
+  try {
+    const name = String(req.body?.name ?? '').trim().replace(/\s+/g, ' ');
+    if (name.length < 1 || name.length > 60) return res.status(400).json({ error: 'Tên hiển thị dài 1-60 ký tự' });
+    await db.execute('UPDATE users SET name = ? WHERE id = ?', [name, req.user.id]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+router.get('/comments', async (req, res, next) => {
+  try {
+    const [rows] = await db.execute(
+      `SELECT c.id, c.body, c.status, c.created_at AS createdAt, p.slug, p.title FROM comments c JOIN posts p ON p.id = c.post_id
+       WHERE c.user_id = ? ORDER BY c.created_at DESC LIMIT 50`, [req.user.id]);
+    res.json({ items: rows });
+  } catch (e) { next(e); }
+});
+
+router.get('/history', async (req, res, next) => {
+  try {
+    const [rows] = await db.execute(
+      `SELECT p.slug, p.title, h.read_count AS readCount, h.last_read_at AS lastReadAt FROM reading_history h JOIN posts p ON p.id = h.post_id
+       WHERE h.user_id = ? ORDER BY h.last_read_at DESC LIMIT 30`, [req.user.id]);
+    res.json({ items: rows });
+  } catch (e) { next(e); }
+});
+
 // called when a logged-in reader opens a post
 router.post('/read', async (req, res, next) => {
   try {
