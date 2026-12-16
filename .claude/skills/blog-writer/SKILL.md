@@ -1,6 +1,6 @@
 ---
 name: blog-writer
-description: Use when writing, rewriting, editing or reviewing a Vietnamese tech blog post (AI, backend, frontend, system design, DevOps, security, tin công nghệ) in an engineer-to-engineer explainer voice that newbies can follow and seniors do not find dull - "X là gì?" explainers, AI/tool news analysis, demo-backed technical articles, "viết blog kỹ thuật tiếng Việt", "review/sửa bài blog IT", bài chuẩn SEO có dẫn nguồn.
+description: Use when writing, rewriting, editing or reviewing a Vietnamese tech blog post (AI, backend, frontend, system design, DevOps, security, tin công nghệ) in an engineer-to-engineer explainer voice that newbies can follow and seniors do not find dull - "X là gì?" explainers, AI/tool news analysis, demo-backed technical articles, "viết blog kỹ thuật tiếng Việt", "review/sửa bài blog IT", bài chuẩn SEO có dẫn nguồn. Kích hoạt cả khi người dùng nói bằng tiếng Việt như viết bài, viết bài blog, viết bài về một chủ đề, bài mới, viết lại bài, sửa bài, review bài, làm bài chuẩn SEO.
 ---
 
 # Blog Writer (kỹ thuật, tiếng Việt)
@@ -22,10 +22,13 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 0. **Chốt người đọc** (hỏi tối đa 1 câu gộp nếu thiếu): một người cụ thể, ví dụ "sinh viên năm 2 biết JS cơ bản" hoặc "dev 2 năm chưa đụng NestJS". Viết cho "bạn của 2-3 năm trước", không viết cho chính mình hiện tại, và giữ mức kiến thức giả định nhất quán từ đầu đến cuối. Không ghi "dành cho cả newbie lẫn expert"; ghi lộ trình: "Bài đi từ cơ bản đến phần nâng cao ở cuối".
 1. **Chốt loại bài** (bảng dưới) và **một câu hỏi người đọc muốn được trả lời**. Câu hỏi này thành title và H2 đầu tiên.
 2. **Thu thập nguồn gốc** (docs, paper, bài công bố chính thức, changelog). Ghi lại ngày đăng, version, con số nguyên văn. Không có nguồn thì không viết khẳng định đó.
+2b. **Tìm câu hỏi thật của người đọc:** WebSearch cụm từ khóa kèm `site:viblo.asia`, `site:stackoverflow.com`, `site:voz.vn` và xem mục "Mọi người cũng hỏi". Lấy 3-5 câu hỏi nguyên văn để làm H2 hoặc điểm xuất phát của mở bài; chỉ lấy câu hỏi, không chép câu trả lời. Ghi vào brief ngắn.
 3. **Nếu bài thuộc loại demo**: chạy thật, ghi lại môi trường (ngôn ngữ + version, OS/arch), input, output. Số trong bài là số chạy ra, không làm tròn đẹp.
 4. **Dựng khung H2** theo mẫu loại bài, mỗi H2 là một câu hỏi con có thể đứng độc lập.
 5. **Viết** theo "Giọng văn" và "Cấu trúc đoạn" bên dưới.
-6. **Tự kiểm** bằng checklist cuối file. Sửa đến khi qua hết.
+6. **Đối chiếu nguồn:** mở lại từng nguồn đã dẫn (WebFetch hoặc agent `web-fetch`, model `haiku`) và xác nhận mỗi con số, ngày, tên version có trong trang đó; không tìm lại được thì sửa theo nguồn hoặc bỏ. Số từ demo thì chạy lại khối code trích trong bài.
+7. **Chạy script kiểm:** `node .claude/skills/blog-writer/scripts/check-post.js <bản-nháp.md> --keyword "<từ khóa chính>" --slug <slug>` (xem mục "Script kiểm bài"). Sửa mọi FAIL, xem từng WARN, chạy lại đến khi 0 FAIL.
+8. **Tự kiểm** bằng checklist cuối file. Với bài mới (không phải sửa nhỏ), nhờ một subagent đọc riêng (model `sonnet`, chỉ đưa bản nháp và checklist, không đưa kết luận của mình) tìm: nội dung lệch câu hỏi chính, khẳng định thiếu nguồn, câu nghe như văn mẫu. Sửa rồi mới báo xong.
 
 ## Loại bài và khung H2
 
@@ -37,7 +40,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 
 **Không trộn loại bài (Diátaxis).** Mỗi bài có MỘT loại chủ đạo: *explanation* (hiểu vì sao: logic, bối cảnh, đánh đổi), *tutorial* (học bằng làm: chỉ có bước hành động, không giảng lý thuyết giữa chừng), *how-to* (giải một việc cụ thể: các bước ngắn, giả định đã có nền), *reference* (tra cứu: đầy đủ, khô, theo cấu trúc đối tượng). Bài explanation mà cần hướng dẫn cài đặt dài thì link sang bài khác, đừng nhét vào.
 
-Mọi loại bài đều kết bằng: **lựa chọn của mình + điều kiện áp dụng** → `## Đọc thêm` (link nội bộ, mỗi link một dòng nói vì sao nên đọc) → `## Nguồn tham khảo`.
+Mọi loại bài đều kết bằng: `## Kết luận` (tóm lại + bullet Cần nhớ + lựa chọn của mình và điều kiện áp dụng, xem mục "Mục Kết luận") → `## Đọc thêm` (link nội bộ, mỗi link một dòng nói vì sao nên đọc) → `## Nguồn tham khảo`.
 
 ## Giọng văn
 
@@ -81,11 +84,24 @@ Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho ngư
 - **Hook:** nếu có lỗi hoặc triệu chứng ai cũng từng gặp (`CORS error`, `N+1 query`, deploy xong mà env trống) thì mở bằng nó, và đưa đáp án một dòng trong 3-5 dòng đầu để người đã biết đọc đến đây là đủ. Sau mở bài có thể thêm 1-2 dòng lộ trình bài sẽ đi đến đâu.
 - **Ví dụ code từ thứ dev thực sự viết** (controller, service, hook), không dùng ví dụ giả kiểu Animal/Dog. Mỗi block chứng minh một luận điểm, không chỉ show cú pháp. Ẩn dụ chỉ ngắn, phục vụ một ý; cấm ẩn dụ kéo dài nhiều đoạn.
 - **Bảng** cho so sánh từ 2 đối tượng x 3 tiêu chí trở lên, dẫn bằng câu "Gom lại thành bảng cho dễ nhìn:".
-- **Ảnh/sơ đồ:** chú thích ngay dưới nói người đọc nên nhìn vào đâu. Chỉ thêm "Nguồn ảnh: tên bài, tên tổ chức." khi ảnh lấy từ bên ngoài (trích, chụp lại, vẽ lại từ hình của người khác). Ảnh/sơ đồ/biểu đồ mình tự tạo, kể cả từ số đo của chính mình, thì không ghi nguồn.
+- **Ảnh/sơ đồ:** chú thích ngay dưới nói người đọc nên nhìn vào đâu. Chỉ thêm "Nguồn ảnh: tên bài, tên tổ chức." khi ảnh lấy từ bên ngoài (trích, chụp lại, vẽ lại từ hình của người khác); ảnh có sẵn tải từ web phải theo mục "Ảnh lấy từ web" (giấy phép + tác giả + URL). Ảnh/sơ đồ/biểu đồ mình tự tạo, kể cả từ số đo của chính mình, thì không ghi nguồn.
 - **Code:** chỉ dùng khi chạy được thật (khái niệm không gắn ngôn ngữ thì làm theo mục "Ví dụ code đa ngôn ngữ"), trọn vẹn, comment bằng tiếng Anh nói *vì sao*. Sau code luôn có đoạn "Kết quả chạy": bảng hoặc số, rồi diễn giải 1-2 câu.
 - **Đánh đổi:** mục riêng nói cái giá (latency, chi phí, độ phức tạp). Không bài nào chỉ có ưu điểm.
-- **Kết:** đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B". Lặp lại con số then chốt từ demo hoặc nguồn.
+- **Kết:** mục `## Kết luận` theo mục "Mục Kết luận" bên dưới; phần cuối là đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B", lặp lại con số then chốt từ demo hoặc nguồn.
 - **Meta description (150-160 ký tự):** từ khóa + kết quả cụ thể. Ví dụ: "Consistent hashing là gì? Demo Go thêm node từ 4 lên 5: mod N chuyển 79,7% key, hash ring 100 virtual node chỉ chuyển 21,2%."
+
+## Mục Kết luận (bắt buộc cho mọi bài)
+
+Nhiều bài giải thích bảo mật và hạ tầng tiếng Việt (ví dụ bài "Replay Attack là gì" của Bizfly Cloud) đóng bằng một phần "Kết luận" để người đọc lướt hoặc đọc xong còn nhớ được gì. Bài của blog này cũng phải có, nhưng cụ thể hơn: bản gốc chỉ nói chung chung, không số liệu, không lựa chọn.
+
+- **Heading thật:** `## Kết luận` (H2, không chỉ chữ đậm), đặt sau thân bài và các mục đánh đổi/sai lầm, trước `## Đọc thêm`.
+- **Ba phần theo thứ tự:**
+  1. Một đến hai câu tóm gọn bài trả lời gì: "X là ..., nguy hiểm ở ..., chặn bằng ...".
+  2. Ba đến năm bullet **Cần nhớ**, mỗi bullet bắt đầu bằng **tên riêng:** rồi một câu, mỗi bullet truy được tới một H2 của bài và kèm con số then chốt nếu có. Bài có hai khái niệm trở lên (như replay và reflection) thì gom bullet theo khái niệm.
+  3. Một đoạn quyết định: "Mình chọn A khi ..., còn khi ... thì mình giữ B", hoặc việc người đọc nên làm ngay sau bài.
+- **Độ dài 120-200 từ.** Không đưa ý mới, nguồn mới hay ảnh mới vào Kết luận.
+- **Không dùng:** "Hy vọng bài viết hữu ích", kêu gọi chung chung ("hãy chủ động bảo mật"), quảng cáo sản phẩm, lặp nguyên văn câu trong thân bài.
+- Đoạn "Mình chọn ..." trước đây đặt riêng ở cuối bài thì gộp làm phần 3 của Kết luận, không viết hai lần.
 
 ## Ví dụ code đa ngôn ngữ
 
@@ -156,6 +172,22 @@ Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người �
 
 **Ảnh bìa là ngoại lệ, luôn có và phải phủ hết phạm vi title:** title nói "so sánh các version" thì bìa phải thể hiện nhiều version, không chỉ một kết luận con.
 
+## Ảnh lấy từ web (để bài đỡ nhàm, không phải ảnh nào cũng do AI hay code vẽ)
+
+Bài nên trộn ảnh tự vẽ (sơ đồ, biểu đồ số đo) với **ảnh có sẵn trên web**: hình minh họa chính thức của dự án, slide của buổi nói chuyện, ảnh từ tài liệu gốc. Ảnh thật, có ngữ cảnh làm bài bớt đơn điệu và tăng độ tin cậy. Mục tiêu là 1-3 ảnh loại này cho mỗi bài dài, đặt cạnh ảnh tự vẽ.
+
+**Chỉ lấy ảnh có giấy phép cho phép dùng lại.** Search Google tìm ảnh rồi tải về từ blog của người khác mà không có giấy phép là vi phạm bản quyền, kể cả khi ghi nguồn. Cho nên:
+
+1. **Tìm ở nơi có giấy phép rõ:** trang tài liệu/blog chính thức của dự án mã nguồn mở (ví dụ go.dev, kubernetes.io, rust-lang.org), slide hội nghị mà tác giả công khai, Wikimedia Commons, Unsplash/Pexels, ảnh gắn CC BY / CC BY-SA / CC0. Dùng WebSearch với `site:` hoặc `allowed_domains` để khoanh vùng; thêm từ khóa "license", "CC BY", "images".
+2. **Đọc giấy phép của đúng ảnh đó**, không suy từ giấy phép của cả website. Ghi lại: tên giấy phép (và phiên bản), tác giả, URL trang chứa ảnh. Không tìm được giấy phép thì **không dùng**.
+3. **Bỏ qua:** ảnh trong blog cá nhân/công ty không ghi giấy phép, ảnh stock trả phí, ảnh chụp màn hình sản phẩm của hãng khác, ảnh có watermark, ảnh có mặt người thật. Muốn nhắc ý của một bài blog thì **link tới bài đó và tự vẽ lại hình** bằng skill `blog-visuals`, không tải ảnh về.
+4. **Tải về host trên site của mình** (`assets/`), không hotlink sang trang khác (trang gốc đổi hoặc xóa ảnh thì bài vỡ). Đặt tên file có nghĩa, kiểm tra ảnh mở được và đủ nét, mở ra xem bằng mắt trước khi chèn.
+5. **Ghi nguồn ngay dưới ảnh** theo mẫu: `Hình n. <điều cần nhìn>. Ảnh: <tác giả>, <giấy phép>, <tên trang nguồn> (<URL>).` Giấy phép yêu cầu ghi công (CC BY) thì bắt buộc có tác giả và giấy phép. Nếu mình chỉnh sửa ảnh (cắt, tô màu), ghi thêm "đã chỉnh sửa".
+6. **Ảnh trang trí không thay cho ảnh giải thích.** Ảnh có sẵn phải chỉ ra một ý trong bài (một khái niệm, một cảnh minh họa), không chèn cho đẹp. Số đo và cơ chế cụ thể vẫn dùng ảnh tự vẽ để khớp từng số trong bài.
+7. **Ghi vào `## Nguồn tham khảo`** một dòng cho mỗi nguồn ảnh: "Tên nguồn: ảnh dùng cho hình n, giấy phép ...".
+
+**Ví dụ (bài về goroutine):** slide "Concurrency is not Parallelism" của Rob Pike trên go.dev có các hình gopher của Renée French (CC BY 4.0): một gopher chở sách tới lò đốt, rồi thêm gopher thứ hai chở song song. Hình này giải thích "concurrency là chia việc thành các phần độc lập" bằng đời thường, nên đặt ở mục mở bài của bài goroutine, bên cạnh sơ đồ G-M-P tự vẽ và biểu đồ số đo.
+
 ## Để bài được tìm thấy (chất lượng trước, không nhồi chữ)
 
 Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều người ta gõ và trả lời tốt hơn bài khác.
@@ -166,16 +198,36 @@ Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều ngư
 4. **Có thứ bài khác không có:** số đo tự chạy, hình tự vẽ, trải nghiệm thật. Đây là phần tạo chất lượng.
 5. **Không lan man:** đoạn nào không giúp hiểu hoặc làm được gì thì xóa. Không nhồi từ khóa, không kéo dài cho đủ chữ.
 6. Phần kỹ thuật (sitemap, canonical, JSON-LD) do frontend lo; bài chỉ cần có title, meta description và slug rõ nghĩa.
+7. **Không mở bài bằng câu báo trước kiểu "Bài viết này của <tên site> sẽ giúp bạn hiểu rõ X, cơ chế và cách phòng chống".** Câu đó chiếm đúng chỗ cần trả lời (đoạn đầu là nơi công cụ tìm kiếm và AI trích dẫn), và tên site không tạo thêm giá trị. Mở bằng tình huống 1-2 câu, rồi câu định nghĩa có từ khóa chính ("**X là** ..."); câu phạm vi bài đặt ở đoạn 3, không nhắc tên site (tên site chỉ nằm ở byline, `og:site_name`, hậu tố title).
+8. **Từ khóa chính xuất hiện nguyên cụm, đúng chỗ:** đầu title ("Replay Attack là gì? ..."), H1, câu định nghĩa, một H2 dạng "X là gì và hoạt động thế nào?", H2 "Cách phòng chống X", meta description, slug ngắn là từ khóa ("replay-attack-la-gi"). Từ khóa phụ (tên tiếng Việt như "tấn công phát lại", thuật ngữ liên quan như nonce, timestamp, DNS amplification) xuất hiện tự nhiên một lần ở chỗ hợp ngữ cảnh. Không nhồi từ khóa. Không có dữ liệu lượt tìm kiếm (Search Console, DataForSEO) thì không khẳng định "từ khóa hot"; chọn từ khóa theo cách người đọc gõ.
+9. **Liên kết:** từ khóa nguồn gốc là hyperlink có tên (`[Kaspersky](url)`), không dán URL trần; ít nhất một link nội bộ trong thân bài ngoài mục Đọc thêm; bài cũ liên quan nên có link ngược sang bài mới (sửa khi đăng). Backlink từ site khác là việc ngoài bài (outreach, bài hợp tác), không nhét tên site hay link trang chủ vào mở bài để "gắn backlink".
+10. **Bài cô đọng vẫn đủ ý:** đưa bảng so sánh lên ngay sau mở bài làm bản đồ, gộp các khối code cùng một demo thành một khối, danh sách phòng chống tối đa 4 bullet mỗi nhóm, mỗi H2 một ý; cắt chữ chứ không cắt ý.
+
+## Phong cách để được tìm thấy và được trích dẫn (SEO và AI search)
+
+**Nguyên tắc gốc:** theo tài liệu "AI features and your website" của Google Search Central, các tính năng AI của Google (AI Overviews, AI Mode) không đòi hỏi tối ưu riêng ngoài SEO cơ bản, và không cần file hay mẹo dành riêng cho AI (kể cả `llms.txt`). Vì vậy viết cho người đọc trước; mọi quy tắc dưới đây là cách viết tốt cho người đọc, đồng thời dễ được xếp hạng và trích dẫn.
+
+1. **Chọn bài theo cụm chủ đề, không rải đều.** Mỗi mảng lớn (hiện là Backend và Bảo mật/xác thực) có một bài gốc và các bài con, link qua lại. Trước khi viết, xem danh sách bài đã đăng để: (a) chọn bài tiếp theo thuộc cụm, (b) bảo đảm mỗi bài một từ khóa chính, không trùng ý bài cũ (tự cạnh tranh với chính mình), (c) liệt kê bài cũ có thể gắn link nội bộ.
+2. **Mỗi bài có ít nhất một thứ không có ở các trang đứng đầu:** demo tự chạy, số đo, sự cố có ngày tháng, hoặc trải nghiệm làm nghề. Bài chỉ tổng hợp nguồn công khai thì thêm demo hoặc góc nhìn riêng, nếu không thì chưa nên đăng.
+3. **Dạng từ khóa nên nhắm:** "X là gì", "X khác Y", "X hoạt động thế nào", "cách phòng chống/khắc phục X", "lỗi X". Chọn theo cách người Việt gõ; không khẳng định "từ khóa hot" khi không có dữ liệu.
+4. **Viết câu dễ trích dẫn:** câu định nghĩa tự đứng được (nhắc lại tên khái niệm, không mở bằng "nó", "điều này"); H2 là câu hỏi và 2-3 câu đầu dưới đó là câu trả lời; bảng hoặc danh sách cho so sánh và quy trình; mỗi con số kèm nguồn, ngày hoặc điều kiện đo; một khái niệm một tên; có `## Kết luận` với bullet Cần nhớ. Mỗi mục tự hiểu được khi tách khỏi bài, không viết kiểu "như đã nói ở trên".
+5. **Tạo niềm tin (E-E-A-T bằng chứng, không bằng lời tự khen):** ghi môi trường và phiên bản của demo, nguồn gốc dẫn bằng hyperlink, nói thẳng giới hạn của bằng chứng, chỉ đổi ngày cập nhật khi nội dung thật sự đổi.
+6. **Không viết:** khẳng định tuyệt đối không dữ liệu ("không thể bỏ qua", "tốt nhất", "ổn hơn hẳn"); so sánh với đối thủ không nguồn; quảng cáo hay giá sản phẩm nhồi vào kết luận (ví dụ bài hướng dẫn của một nhà cung cấp hosting kết bằng bảng giá VPS); nội dung AI viết xong để nguyên (chung chung, ví dụ giả, lời chào sáo); nhồi từ khóa; bài mỏng hàng loạt; chép dàn ý từ trang đứng đầu.
+7. **Brief ngắn trước khi viết** (giữ trong chat hoặc bản nháp, không đăng): người đọc là ai, một câu hỏi chính, từ khóa chính và phụ, thứ mình thêm so với các bài hiện có, danh sách link nội bộ dự kiến. Viết xong đọc lại như người đọc: intent có khớp câu hỏi chính không, câu nào nghe như văn mẫu thì sửa hoặc xóa.
 
 ## Nguồn và độ chính xác
 
 - Ưu tiên nguồn gốc: paper, docs chính thức, bài công bố của hãng. Blog thứ cấp chỉ để tìm đường tới nguồn gốc.
 - Mỗi con số/ngày/tên version trong bài phải truy được tới nguồn đã đọc. Không tự bịa số, không "ước lượng cho đẹp".
-- `## Nguồn tham khảo`: mỗi dòng "Tên nguồn: nó dùng để làm gì trong bài" (ví dụ "Firecracker, paper NSDI '20: lý do thiết kế microVM").
+- `## Nguồn tham khảo` ngắn, thường 3-5 dòng: chỉ liệt kê nguồn mà một con số, một khẳng định hoặc một ảnh trong bài dựa vào. Không thêm tài liệu "để tham khảo thêm", không liệt kê bài mình chỉ đọc lướt hay chỉ lấy dàn ý. Mỗi dòng "Tên nguồn: nó dùng để làm gì trong bài" (ví dụ "Firecracker, paper NSDI '20: lý do thiết kế microVM").
 - Không truy cập được nguồn/không chạy được demo: không bịa số. Viết phần định tính, gắn `[CẦN NGUỒN]` hoặc `[CẦN SỐ ĐO]` ngay chỗ cần. Không nói trong bài rằng "bài chưa có demo / không có số đo" (người đọc không cần biết). Tình huống giả định chỉ ghi "giả sử" khi người đọc dễ tưởng là số thật.
 - Meta description đặt ngay dưới title, dòng `**Meta description:** ...`.
 - Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.
 - Bài tin có ngày công bố ở đoạn đầu; nếu nội dung có thể đổi (giá, beta), ghi "tại thời điểm viết".
+
+## Script kiểm bài (`scripts/check-post.js`)
+
+Kiểm tự động theo quy tắc của blog này (không phải luật của Google): độ dài title và meta; từ khóa ở title, 100 từ đầu, H2, meta, slug; mở bài không phải câu báo trước và có định nghĩa "**X là** ..."; có Kết luận (120-200 từ, có "Cần nhớ") và Nguồn tham khảo; số hình liên tục và khớp câu dẫn, alt, dấu `"` lạc trong chú thích; H2 nhiều chữ không có hình; có ảnh giấy phép; câu quá 30 từ; cụm cấm và emoji; URL trần; link nội bộ; khối code quá 25 dòng. Test: `node --test .claude/skills/blog-writer/scripts/check-post.test.js`. Script chỉ bắt lỗi hình thức; đúng sai kỹ thuật và hay dở vẫn do bước 6 và 8 đảm nhiệm.
 
 ## Khi review/sửa bài của người khác
 
@@ -196,10 +248,13 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Có ít nhất một chỗ nói thẳng giới hạn của bằng chứng.
 - [ ] Demo (nếu có) ghi môi trường, chạy được, có kết quả thật.
 - [ ] Khái niệm không gắn ngôn ngữ có bộ ví dụ đa ngôn ngữ: cùng logic, thứ tự cố định, khối chưa chạy ghi "chưa chạy thử", có dòng nêu khác biệt giữa các ngôn ngữ.
-- [ ] Kết bằng lựa chọn của mình + điều kiện; có Đọc thêm + Nguồn tham khảo.
+- [ ] Có `## Kết luận` (H2) gồm tóm gọn + 3-5 bullet Cần nhớ + lựa chọn/điều kiện, 120-200 từ, không ý mới; sau đó có Đọc thêm + Nguồn tham khảo.
+- [ ] Đã đối chiếu nguồn, chạy `check-post.js` (0 FAIL, đã xem từng WARN), và bài mới đã qua một lượt đọc riêng của subagent.
+- [ ] Bài thuộc một cụm chủ đề, có từ khóa chính riêng không trùng bài đã đăng, và có ít nhất một thứ riêng (demo, số đo, sự cố có ngày hoặc trải nghiệm thật).
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Đã duyệt từng H2 theo bảng "Hình minh họa": mỗi chỗ cấu trúc/so sánh/luồng/kết quả đo có ảnh, hoặc có lý do rõ để không cần.
 - [ ] Ảnh bìa (qua skill `blog-visuals`) đọc lên khớp với **toàn bộ** title, không chỉ một phần.
+- [ ] Bài dài có trộn ảnh có sẵn (có giấy phép) với ảnh tự vẽ; mỗi ảnh có sẵn đã đọc giấy phép, tải về `assets/`, ghi tác giả + giấy phép + URL dưới ảnh và trong Nguồn tham khảo. Không tải ảnh từ blog không rõ giấy phép.
 
 ## Lỗi hay gặp
 
@@ -212,7 +267,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 | Giọng quá thân mật (nha, nhé mỗi đoạn) | Giữ tối đa 1-2 lần |
 | Nêu số liệu không nguồn | Thêm "Theo ..." hoặc bỏ |
 | Chỉ có ưu điểm | Thêm mục đánh đổi |
-| Kết bằng tóm tắt lặp lại | Kết bằng lựa chọn + điều kiện áp dụng |
+| Không có Kết luận, hoặc Kết luận chỉ lặp nguyên văn / kêu gọi chung chung | `## Kết luận` gồm tóm gọn, bullet Cần nhớ cụ thể (kèm số), lựa chọn + điều kiện áp dụng |
 | Đầu bài giải thích quá cơ bản, giữa bài nhảy cóc kiến thức nền | Chốt một người đọc, giữ mức nhất quán |
 | Trộn tutorial với explanation (20 bước cài đặt giữa bài giải thích) | Tách bài hoặc link sang bài khác |
 | Ví dụ giả (Animal/Dog), ẩn dụ dài nhiều đoạn | Dùng code dev thực sự viết; ẩn dụ một ý |
