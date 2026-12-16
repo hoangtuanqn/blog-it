@@ -1,0 +1,219 @@
+---
+name: blog-writer
+description: Use when writing, rewriting, editing or reviewing a Vietnamese tech blog post (AI, backend, frontend, system design, DevOps, security, tin công nghệ) in an engineer-to-engineer explainer voice that newbies can follow and seniors do not find dull - "X là gì?" explainers, AI/tool news analysis, demo-backed technical articles, "viết blog kỹ thuật tiếng Việt", "review/sửa bài blog IT", bài chuẩn SEO có dẫn nguồn.
+---
+
+# Blog Writer (kỹ thuật, tiếng Việt)
+
+## Overview
+
+Viết bài blog kỹ thuật tiếng Việt theo giọng blog tuanitz.com: **một kỹ sư kể lại điều mình đã đọc, đã chạy thử và rút ra, cho người đọc cùng nghề**. Học thuật ở chỗ mọi khẳng định đều có nguồn và con số; dễ hiểu ở chỗ mỗi đoạn trả lời đúng một câu hỏi, có ví dụ đời thường.
+
+**Nguyên tắc lõi:** Trả lời trước, giải thích sau. Fact có nguồn, ý kiến gắn nhãn "mình". Không có số liệu thì nói rõ là không có.
+
+Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent hashing, context engineering, loop transformer, sandbox AI agent, LLMjacking, Claude Ship...). Ví dụ trích dẫn và mẫu câu: `references/voice-and-patterns.md`. Ảnh bìa/ảnh minh họa: dùng skill `blog-visuals`.
+
+**Quy tắc nêu nguồn giọng văn:** khi cần nhắc giọng văn đang theo (trong bài, trong chú thích, trong tài liệu), chỉ ghi "tuanitz.com". Không đưa tên blog hay thương hiệu mẫu nào khác vào bài hoặc vào skill.
+
+**Triết lý:** một bài không phục vụ được mọi mức cùng lúc, nên đừng viết "ở mức trung bình". Viết theo **lớp**: mỗi người tự dừng ở độ sâu mình cần (xem "Mỗi section là một lớp"). Viết như viết code: một trách nhiệm cho mỗi đoạn, xóa mọi thứ thừa.
+
+## Quy trình
+
+0. **Chốt người đọc** (hỏi tối đa 1 câu gộp nếu thiếu): một người cụ thể, ví dụ "sinh viên năm 2 biết JS cơ bản" hoặc "dev 2 năm chưa đụng NestJS". Viết cho "bạn của 2-3 năm trước", không viết cho chính mình hiện tại, và giữ mức kiến thức giả định nhất quán từ đầu đến cuối. Không ghi "dành cho cả newbie lẫn expert"; ghi lộ trình: "Bài đi từ cơ bản đến phần nâng cao ở cuối".
+1. **Chốt loại bài** (bảng dưới) và **một câu hỏi người đọc muốn được trả lời**. Câu hỏi này thành title và H2 đầu tiên.
+2. **Thu thập nguồn gốc** (docs, paper, bài công bố chính thức, changelog). Ghi lại ngày đăng, version, con số nguyên văn. Không có nguồn thì không viết khẳng định đó.
+3. **Nếu bài thuộc loại demo**: chạy thật, ghi lại môi trường (ngôn ngữ + version, OS/arch), input, output. Số trong bài là số chạy ra, không làm tròn đẹp.
+4. **Dựng khung H2** theo mẫu loại bài, mỗi H2 là một câu hỏi con có thể đứng độc lập.
+5. **Viết** theo "Giọng văn" và "Cấu trúc đoạn" bên dưới.
+6. **Tự kiểm** bằng checklist cuối file. Sửa đến khi qua hết.
+
+## Loại bài và khung H2
+
+| Loại | Dấu hiệu | Khung H2 (theo thứ tự) |
+|---|---|---|
+| **Giải thích khái niệm** ("X là gì?") | Kỹ thuật cần hiểu từ gốc | Vấn đề khi không có X → X là gì (định nghĩa + nguồn gốc) → cơ chế → demo/số liệu → đánh đổi → khi nào không cần X và sai lầm hay gặp |
+| **Tin + phân tích** | Hãng vừa ra tính năng, model, chính sách | X là gì và công bố ngày nào → thành phần/tính năng → giá, điều kiện, giới hạn → rủi ro hoặc điểm lạ → có nên dùng lúc này |
+| **Deep dive + demo** | So sánh, kiến trúc, bảo mật | Câu hỏi gốc → nền tảng → bằng chứng/đo đạc → giới hạn → lựa chọn của mình → checklist hành động |
+
+**Không trộn loại bài (Diátaxis).** Mỗi bài có MỘT loại chủ đạo: *explanation* (hiểu vì sao: logic, bối cảnh, đánh đổi), *tutorial* (học bằng làm: chỉ có bước hành động, không giảng lý thuyết giữa chừng), *how-to* (giải một việc cụ thể: các bước ngắn, giả định đã có nền), *reference* (tra cứu: đầy đủ, khô, theo cấu trúc đối tượng). Bài explanation mà cần hướng dẫn cài đặt dài thì link sang bài khác, đừng nhét vào.
+
+Mọi loại bài đều kết bằng: **lựa chọn của mình + điều kiện áp dụng** → `## Đọc thêm` (link nội bộ, mỗi link một dòng nói vì sao nên đọc) → `## Nguồn tham khảo`.
+
+## Giọng văn
+
+- **Ngôi xưng:** "mình" (tác giả), "bạn" hoặc "nhiều bạn" (người đọc), "chúng ta" khi cùng làm demo. Không dùng "tôi", "quý độc giả", "chúng tôi".
+- **Từ đệm mềm:** "nha", "nhé", "cùng ... xem" xuất hiện **tối đa 1-2 lần mỗi bài**, ở cuối đoạn mở bài hoặc trước khối code. Ví dụ: "Chúng ta thử xem đoạn code dưới đây nha:". Quá nhiều sẽ mất độ tin cậy.
+- **Phân biệt fact và ý kiến bằng từ khóa cố định:**
+  - Fact: "Theo bài báo ... của ...", "Theo tài liệu chính thức", "Anthropic viết rằng ...".
+  - Suy luận: "mình đoán", "mình suy ra" kèm lý do ("bài gốc không ghi năm, nhưng đăng tháng 10/2026 nên mình suy ra là 2026").
+  - Quan điểm: "Theo mình", "Mình chọn ... khi ...".
+- **Thuật ngữ:** giữ nguyên tiếng Anh cho thuật ngữ kỹ thuật (hash ring, virtual node, context window, harness, KV cache). Lần đầu xuất hiện gắn giải nghĩa: "attention budget, tức ngân sách chú ý hữu hạn của model". Dùng mẫu "tức", "gọi là", "hay còn gọi".
+- **Ví dụ đời thường** cho khái niệm trừu tượng, mở bằng "Bạn có thể hình dung ... giống như ...". Một ví dụ cho mỗi khái niệm khó, không chồng nhiều ví dụ.
+- **Số liệu:** dấu phẩy thập phân, dấu chấm hàng nghìn (79,7%; 100.000 key; 0,0336 USD). Ngày dạng 23/11/2026. Luôn kèm đơn vị và điều kiện đo.
+- **Nói thẳng giới hạn:** "Đây là số nội bộ của đội Claude Code, không phải kết quả đo trên khách hàng bên ngoài." Một bài tốt có ít nhất một chỗ nói "cái này chưa chứng minh được / nguồn không nói".
+- **Một khái niệm một tên:** đã gọi là "request" thì đến hết bài không lúc "call", lúc "hit". Đơn giản hóa nhưng phải đúng; chỉ gần đúng thì nói rõ là gần đúng.
+- **Viết như xóa code:** bản cuối thường ngắn hơn nháp đầu 20-30%. Mỗi đoạn tự hỏi "đoạn này giúp người đọc hiểu hoặc làm được gì?"; không trả lời được thì xóa. Cắt qualifier ("khá là", "có thể nói là", "thực ra thì", "về cơ bản thì") và câu báo trước ("ở phần tiếp theo chúng ta sẽ tìm hiểu..."): vào việc luôn. Câu quá khoảng 30 từ thì tách. Ưu tiên chủ động, động từ cụ thể. Hài hước chỉ khi phần giải thích đã rõ.
+- **Nói thẳng cái gì là sai:** cách làm sai thì gọi đúng tên là sai (có thể kể lỗi mình từng gặp hoặc niềm tin sai phổ biến), và nêu khi nào không nên dùng. Khẳng định phải có bằng chứng người đọc tự kiểm chứng được (code chạy được, số đo, link tài liệu chính thức); không chắc thì viết "mình chưa kiểm chứng điều này".
+- **Không nhắc tên ngôn ngữ khi khái niệm không gắn với ngôn ngữ nào:** title, meta description, mở bài và kết không liệt kê "JS, TS, Python, PHP..." (UUID, hashing, cache, phân trang... là lý thuyết, ngôn ngữ nào cũng làm được). Tên ngôn ngữ chỉ xuất hiện ở khối code và dòng ghi phiên bản runtime; chỉ đưa vào title/meta khi bài thật sự về một ngôn ngữ hay framework cụ thể.
+- **Không dùng:** lời chào sáo ("Trong thế giới công nghệ ngày nay..."), cường điệu ("cách mạng", "đột phá", "siêu"), emoji, câu cảm thán, kết bài kêu gọi chung chung ("Hy vọng bài viết hữu ích").
+
+## Chế độ "cô đọng cho người mới"
+
+Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho người mới (hoặc khái niệm nền tảng như ID, hash, cache):
+
+- **Một bài trả lời ba câu hỏi:** nó là gì, nhận biết/phân biệt thế nào, dùng ra sao trong một tình huống thực tế. Phần khác đưa vào "Đọc thêm" hoặc bỏ.
+- **Hình trước chữ cho phần nhận biết:** 2-3 ví dụ thật cho mỗi loại (UUID, token, header...) trong một hình, chữ số/dấu hiệu quyết định được tô màu. Lấy mẫu từ code đã chạy, không bịa.
+- **Một ví dụ thực tế xuyên suốt** (bảng đơn hàng, giỏ hàng...) với lời khuyên rõ ràng: nên dùng gì, tránh gì, vì sao. Số đo phải do mình chạy; nếu lời khuyên phụ thuộc điều kiện (ví dụ chỉ chậm khi dữ liệu rải theo thời gian) thì nêu điều kiện đó.
+- **Code:** chỉ viết lại thuật toán cho phần đáng học nhất (1-2 thứ), ghép tab đa ngôn ngữ; phần còn lại nói bằng 1-2 câu và chỉ hàm có sẵn.
+- **Đoạn 2-3 câu, câu dưới 25 từ**, mỗi H2 một ý, bảng tóm tắt thay cho đoạn dài.
+- Heading chỉ dùng `##`; tiêu đề nhỏ trong mục dùng chữ **đậm** ở đầu dòng.
+
+## Cấu trúc đoạn
+
+- **Title:** từ khóa chính + câu hỏi hoặc đánh đổi + (nếu có) con số. Ví dụ: "Consistent hashing là gì? Thêm server mà không phải xáo lại toàn bộ cache". Dưới 70 ký tự là tốt nhất, tối đa 90.
+- **Mở bài (3 đoạn ngắn):**
+  1. Tình huống cụ thể hoặc sự kiện có ngày/version/con số (không mở bằng định nghĩa chung).
+  2. Câu định nghĩa một dòng: "**X là** ...". Đây là đoạn mà công cụ tìm kiếm và AI sẽ trích.
+  3. Phạm vi bài: "Trong bài này, mình ..." nói rõ sẽ giải thích gì, chạy demo gì, kết luận ngược/xuôi với suy nghĩ phổ biến ra sao. Với bài tin, thay bằng câu hỏi gợi tò mò rồi "Mình cùng bạn đi qua ... nhé".
+- **Mỗi H2 = một câu hỏi con**, chứa từ khóa: "Virtual node giúp chia tải đều hơn trên ring", "Vì sao billing alert luôn đến trễ hơn kẻ trộm". **Câu đầu tiên dưới H2 trả lời thẳng H2** rồi mới giải thích.
+- **Đoạn văn:** 2-4 câu, một ý. Câu thường 20-35 từ, đủ chủ ngữ vị ngữ. Không bullet thay cho lập luận; bullet chỉ cho danh sách đồng cấp (mốc nghiên cứu, bước checklist), mỗi bullet bắt đầu bằng **tên riêng + dấu hai chấm**.
+- **Mỗi section là một lớp** (một khái niệm mỗi section): (1) kết luận một câu ở đoạn đầu; (2) cơ chế kèm ví dụ code thật; (3) vì sao và đánh đổi; (4) tùy chọn, khối **"Đào sâu"** có nhãn rõ cho edge case, internals, hiệu năng, để newbie bỏ qua được và senior nhảy thẳng vào. Khối "Đào sâu" dài hơn thân bài thì tách thành bài riêng. Mỗi section khoảng 150-300 từ.
+- **Hook:** nếu có lỗi hoặc triệu chứng ai cũng từng gặp (`CORS error`, `N+1 query`, deploy xong mà env trống) thì mở bằng nó, và đưa đáp án một dòng trong 3-5 dòng đầu để người đã biết đọc đến đây là đủ. Sau mở bài có thể thêm 1-2 dòng lộ trình bài sẽ đi đến đâu.
+- **Ví dụ code từ thứ dev thực sự viết** (controller, service, hook), không dùng ví dụ giả kiểu Animal/Dog. Mỗi block chứng minh một luận điểm, không chỉ show cú pháp. Ẩn dụ chỉ ngắn, phục vụ một ý; cấm ẩn dụ kéo dài nhiều đoạn.
+- **Bảng** cho so sánh từ 2 đối tượng x 3 tiêu chí trở lên, dẫn bằng câu "Gom lại thành bảng cho dễ nhìn:".
+- **Ảnh/sơ đồ:** chú thích ngay dưới nói người đọc nên nhìn vào đâu. Chỉ thêm "Nguồn ảnh: tên bài, tên tổ chức." khi ảnh lấy từ bên ngoài (trích, chụp lại, vẽ lại từ hình của người khác). Ảnh/sơ đồ/biểu đồ mình tự tạo, kể cả từ số đo của chính mình, thì không ghi nguồn.
+- **Code:** chỉ dùng khi chạy được thật (khái niệm không gắn ngôn ngữ thì làm theo mục "Ví dụ code đa ngôn ngữ"), trọn vẹn, comment bằng tiếng Anh nói *vì sao*. Sau code luôn có đoạn "Kết quả chạy": bảng hoặc số, rồi diễn giải 1-2 câu.
+- **Đánh đổi:** mục riêng nói cái giá (latency, chi phí, độ phức tạp). Không bài nào chỉ có ưu điểm.
+- **Kết:** đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B". Lặp lại con số then chốt từ demo hoặc nguồn.
+- **Meta description (150-160 ký tự):** từ khóa + kết quả cụ thể. Ví dụ: "Consistent hashing là gì? Demo Go thêm node từ 4 lên 5: mod N chuyển 79,7% key, hash ring 100 virtual node chỉ chuyển 21,2%."
+
+## Ví dụ code đa ngôn ngữ
+
+Khái niệm không gắn với một ngôn ngữ (UUID, hashing, phân trang, idempotency, rate limit, JWT...) thì cho người đọc thấy cùng một ý bằng nhiều ngôn ngữ, để ai cũng tìm được đoạn mình dùng. Bài về một công cụ hoặc framework riêng của một ngôn ngữ thì chỉ dùng ngôn ngữ đó.
+
+**Bộ mặc định:** JavaScript, TypeScript, Python, PHP. Thêm Go, Java, C#, Rust hoặc SQL khi chủ đề hay đối tượng đọc cần (ví dụ bài về database thêm SQL, bài về hệ thống phân tán thêm Go). Tối đa 5 ngôn ngữ mỗi ví dụ; thêm nữa thì người đọc phải cuộn qua nhiều hơn là hiểu thêm.
+
+**Quy tắc cho mỗi bộ ví dụ:**
+1. **Cùng một logic, cùng thứ tự bước, cùng tên biến chính, cùng kết quả.** Chỉ khác cú pháp và thư viện. Viết theo thói quen của từng ngôn ngữ (camelCase, snake_case, kiểu dữ liệu của TS), không dịch máy từng dòng.
+2. **Ưu tiên thư viện chuẩn.** Cần gói ngoài thì ghi tên gói và lệnh cài ngay trên khối code (comment), vì đó là khác biệt người đọc hay vấp nhất.
+3. **Mỗi khối ≤ 25 dòng, một ngôn ngữ một khối,** gắn tên ngôn ngữ ở fence (```js, ```ts, ```php, ```python) và đặt theo thứ tự cố định: JavaScript, TypeScript, Python, PHP, rồi các ngôn ngữ thêm.
+4. **Ngôn ngữ dùng cho demo đo số đặt đầu tiên.** Số đo chỉ gắn với ngôn ngữ đó; nói rõ "các đoạn còn lại cho cùng logic, mình không đo".
+5. **Kết quả chạy ghi một lần** dưới cả bộ nếu các ngôn ngữ ra cùng kết quả; khác nhau thì ghi riêng dưới khối tương ứng.
+6. **Chạy thật từng khối nếu máy có runtime.** Khối chưa chạy phải ghi "chưa chạy thử" ngay dưới khối; không ghi kết quả cho khối chưa chạy.
+7. **Nêu khác biệt đáng kể giữa các ngôn ngữ trong một dòng** dưới bộ ví dụ (thiếu hàm có sẵn, cần gói ngoài, khác kiểu số, khác độ chính xác).
+8. **Ghi phiên bản runtime** đã dùng (Node, Python, PHP...) một dòng trước bộ ví dụ.
+
+**Ví dụ (sinh UUID v4, mỗi ngôn ngữ một cách làm đúng thói quen):**
+
+```js
+// Node 14.17+ and modern browsers, no install
+const id = crypto.randomUUID();
+```
+
+```ts
+// Node, standard library
+import { randomUUID } from "node:crypto";
+const id: string = randomUUID();
+```
+
+```python
+# standard library
+import uuid
+id = str(uuid.uuid4())
+```
+
+```php
+// no built-in generator: composer require ramsey/uuid
+use Ramsey\Uuid\Uuid;
+$id = Uuid::uuid4()->toString();
+```
+
+Dòng khác biệt kèm theo: "PHP không có hàm sinh UUID trong thư viện chuẩn nên cần gói `ramsey/uuid`; ba ngôn ngữ còn lại có sẵn."
+
+## Hình minh họa (linh hoạt, không bắt buộc)
+
+Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người đọc hiểu nhanh hơn chữ; bỏ ảnh khi một đoạn văn hoặc một bảng đã đủ.
+
+**Cần ảnh khi nội dung thuộc một trong 5 dạng:**
+
+| Dạng nội dung | Ảnh nên vẽ | Ví dụ |
+|---|---|---|
+| Cấu trúc/bố cục (bit, byte, field, thành phần) | Sơ đồ có nhãn từng phần, tô nổi phần quan trọng | Cấu trúc UUID: ô version, ô variant |
+| So sánh nhiều đối tượng cùng thuộc tính | Các thanh/khối xếp song song cùng thang đo | Bố cục 128 bit của v1, v4, v5, v7 |
+| Luồng/vòng đời/cơ chế có thứ tự | Sơ đồ mũi tên, các bước đánh số | Hash ring: key đi theo chiều kim đồng hồ |
+| Kết quả đo/demo | Biểu đồ cột hoặc thanh, số ghi ngay trên hình, khớp từng số trong bài | Thời gian insert v4 vs v7 |
+| Kiến trúc/ranh giới (ai nói chuyện với ai) | Hộp và đường nối, ranh giới vẽ rõ | Container dùng chung kernel vs microVM |
+
+**Không cần ảnh khi:** đoạn chỉ là lập luận hoặc định nghĩa; thông tin đã gọn trong bảng; ảnh chỉ lặp lại đúng câu chữ vừa viết; không có gì để chỉ trỏ.
+
+**Quy trình chọn (làm ở bước dựng khung H2):**
+1. Với mỗi H2, hỏi: "Người đọc có phải tự dựng hình trong đầu để hiểu không?" Có → đánh dấu cần ảnh.
+2. Ghi mỗi ảnh một dòng mục đích: "ảnh này giúp người đọc thấy ___". Không điền được → bỏ ảnh.
+3. Số lượng tham khảo: bài giải thích khái niệm 2-4 ảnh, bài tin 0-2, deep dive có demo 3-5 (gồm biểu đồ kết quả). Đây là gợi ý, thấy thừa thì bỏ, thiếu thì thêm.
+4. Vẽ bằng skill `blog-visuals` (kiểu `figure`). Số trên ảnh phải khớp số trong bài.
+
+**Cách chèn trong Markdown:** `![mô tả ngắn cho alt](assets/ten-anh.png "Chú thích: điều cần nhìn trong hình")`. Đặt ảnh **sau** câu dẫn nhắc tới nó ("Hình dưới cho thấy ..."), không đặt trước mục đầu tiên của H2. Chú thích nói điều người đọc nên nhìn, không lặp lại title ảnh. Có dòng "Nguồn ảnh: ..." **chỉ khi** ảnh trích từ bên ngoài.
+
+**Ảnh bìa là ngoại lệ, luôn có và phải phủ hết phạm vi title:** title nói "so sánh các version" thì bìa phải thể hiện nhiều version, không chỉ một kết luận con.
+
+## Để bài được tìm thấy (chất lượng trước, không nhồi chữ)
+
+Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều người ta gõ và trả lời tốt hơn bài khác.
+
+1. **Một bài, một câu hỏi tìm kiếm.** Title và H2 dùng đúng cách người đọc gõ ("uuid là gì", "v4 v7 khác nhau gì"), không dùng từ văn vẻ.
+2. **Đáp án trong 3-5 dòng đầu**, kèm câu định nghĩa "**X là** ...".
+3. **Meta description là lời hứa ngắn và đúng sự thật** về điều người đọc nhận được. Không liệt kê từ khóa hay tên ngôn ngữ.
+4. **Có thứ bài khác không có:** số đo tự chạy, hình tự vẽ, trải nghiệm thật. Đây là phần tạo chất lượng.
+5. **Không lan man:** đoạn nào không giúp hiểu hoặc làm được gì thì xóa. Không nhồi từ khóa, không kéo dài cho đủ chữ.
+6. Phần kỹ thuật (sitemap, canonical, JSON-LD) do frontend lo; bài chỉ cần có title, meta description và slug rõ nghĩa.
+
+## Nguồn và độ chính xác
+
+- Ưu tiên nguồn gốc: paper, docs chính thức, bài công bố của hãng. Blog thứ cấp chỉ để tìm đường tới nguồn gốc.
+- Mỗi con số/ngày/tên version trong bài phải truy được tới nguồn đã đọc. Không tự bịa số, không "ước lượng cho đẹp".
+- `## Nguồn tham khảo`: mỗi dòng "Tên nguồn: nó dùng để làm gì trong bài" (ví dụ "Firecracker, paper NSDI '20: lý do thiết kế microVM").
+- Không truy cập được nguồn/không chạy được demo: không bịa số. Viết phần định tính, gắn `[CẦN NGUỒN]` hoặc `[CẦN SỐ ĐO]` ngay chỗ cần, và nói ở đoạn 3 rằng bài chưa có demo. Tình huống minh họa phải ghi "giả sử" và "không phải số đo thực tế".
+- Meta description đặt ngay dưới title, dòng `**Meta description:** ...`.
+- Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.
+- Bài tin có ngày công bố ở đoạn đầu; nếu nội dung có thể đổi (giá, beta), ghi "tại thời điểm viết".
+
+## Khi review/sửa bài của người khác
+
+Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọc bỏ đi, (2) các vi phạm quy tắc trên kèm vị trí cụ thể (H2 nào, đoạn nào), (3) đề xuất sửa kèm một đoạn viết lại làm mẫu. Nói thẳng điểm yếu, không khen xã giao. Chạy qua checklist bên dưới như một bản kiểm.
+
+## Checklist tự kiểm (qua hết mới xong)
+
+- [ ] Có một người đọc cụ thể và một loại bài chủ đạo; mức kiến thức giả định nhất quán.
+- [ ] Đáp án hoặc vấn đề xuất hiện trong 5 dòng đầu; mỗi section chỉ một khái niệm và mở bằng kết luận; khối "Đào sâu" (nếu có) có nhãn và không lấn át thân bài.
+- [ ] Đã xóa qualifier và câu báo trước; không đoạn nào tồn tại "cho đủ"; mỗi khái niệm một tên.
+- [ ] Title có từ khóa chính và một câu hỏi/đánh đổi.
+- [ ] Đoạn 1 là tình huống cụ thể, đoạn 2 có "X là ...", đoạn 3 nói phạm vi bài.
+- [ ] Mỗi H2 là câu hỏi con; câu đầu dưới H2 trả lời nó.
+- [ ] Mọi con số có nguồn hoặc điều kiện đo; dùng dấu phẩy/chấm kiểu Việt.
+- [ ] Fact/suy luận/quan điểm phân biệt bằng "Theo ...", "mình đoán", "Theo mình".
+- [ ] Mỗi thuật ngữ lạ có giải nghĩa lần đầu; mỗi khái niệm khó có một ví dụ đời thường.
+- [ ] Có mục đánh đổi và mục "khi nào không cần / sai lầm hay gặp".
+- [ ] Có ít nhất một chỗ nói thẳng giới hạn của bằng chứng.
+- [ ] Demo (nếu có) ghi môi trường, chạy được, có kết quả thật.
+- [ ] Khái niệm không gắn ngôn ngữ có bộ ví dụ đa ngôn ngữ: cùng logic, thứ tự cố định, khối chưa chạy ghi "chưa chạy thử", có dòng nêu khác biệt giữa các ngôn ngữ.
+- [ ] Kết bằng lựa chọn của mình + điều kiện; có Đọc thêm + Nguồn tham khảo.
+- [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
+- [ ] Đã duyệt từng H2 theo bảng "Hình minh họa": mỗi chỗ cấu trúc/so sánh/luồng/kết quả đo có ảnh, hoặc có lý do rõ để không cần.
+- [ ] Ảnh bìa (qua skill `blog-visuals`) đọc lên khớp với **toàn bộ** title, không chỉ một phần.
+
+## Lỗi hay gặp
+
+| Lỗi | Sửa |
+|---|---|
+| Mở bài bằng "Trong thời đại AI..." | Mở bằng sự kiện có ngày/số cụ thể |
+| Định nghĩa nằm ở giữa bài | Chuyển lên đoạn 2 |
+| H2 là danh từ chung ("Tổng quan", "Kết luận") | Viết lại thành câu hỏi có từ khóa |
+| Đoạn dài 8 câu nhiều ý | Tách theo ý, mỗi đoạn 2-4 câu |
+| Giọng quá thân mật (nha, nhé mỗi đoạn) | Giữ tối đa 1-2 lần |
+| Nêu số liệu không nguồn | Thêm "Theo ..." hoặc bỏ |
+| Chỉ có ưu điểm | Thêm mục đánh đổi |
+| Kết bằng tóm tắt lặp lại | Kết bằng lựa chọn + điều kiện áp dụng |
+| Đầu bài giải thích quá cơ bản, giữa bài nhảy cóc kiến thức nền | Chốt một người đọc, giữ mức nhất quán |
+| Trộn tutorial với explanation (20 bước cài đặt giữa bài giải thích) | Tách bài hoặc link sang bài khác |
+| Ví dụ giả (Animal/Dog), ẩn dụ dài nhiều đoạn | Dùng code dev thực sự viết; ẩn dụ một ý |
+| Khối "Đào sâu" dài hơn thân bài | Tách thành bài riêng |
