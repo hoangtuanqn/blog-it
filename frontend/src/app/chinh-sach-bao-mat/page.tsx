@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalPage } from "@/components/layout/LegalPage";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Chính sách bảo mật",
+  description: "Tuấn IT thu thập dữ liệu nào, dùng để làm gì, lưu ở đâu và bạn kiểm soát nó ra sao khi đọc blog tuanitz.com.",
+  path: "/chinh-sach-bao-mat",
+});
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage title="Chính sách bảo mật" updated="16/12/2026">
+      <p>Trang này giải thích blog tuanitz.com (gọi tắt là “Tuấn IT”) xử lý dữ liệu của bạn như thế nào. Mình chỉ thu thập những gì thật sự cần để blog chạy và để hiểu bài nào đang được đọc.</p>
+
+      <h2>1. Dữ liệu lưu trên trình duyệt của bạn</h2>
+      <ul>
+        <li><strong>Giao diện sáng/tối</strong>: lưu lựa chọn của bạn trong bộ nhớ trình duyệt (localStorage) để lần sau mở lại đúng giao diện.</li>
+        <li><strong>Bài đã lưu</strong>: danh sách bài bạn bấm “lưu để đọc sau” chỉ nằm trên thiết bị của bạn, mình không nhận được danh sách này.</li>
+      </ul>
+      <p>Bạn xóa dữ liệu trang web trong cài đặt trình duyệt là các thông tin trên mất đi.</p>
+
+      <h2>2. Công cụ phân tích (Google Tag Manager)</h2>
+      <p>Blog dùng Google Tag Manager để quản lý các thẻ đo lường. Khi bạn truy cập, Google có thể đặt cookie và nhận thông tin kỹ thuật như địa chỉ IP, loại trình duyệt, thiết bị, trang bạn xem và nguồn truy cập. Mình dùng số liệu tổng hợp này để biết bài nào hữu ích và cải thiện nội dung, không dùng để nhận diện cá nhân bạn.</p>
+      <p>Bạn có thể chặn hoặc xóa cookie trong trình duyệt, hoặc dùng tiện ích chặn theo dõi. Xem thêm cách Google xử lý dữ liệu tại <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" target="_blank">policies.google.com</a>.</p>
+
+      <h2>3. Biểu mẫu liên hệ và đăng ký bản tin</h2>
+      <p>Khi bạn điền email hoặc lời nhắn ở trang <Link href="/about#contact">Về mình</Link> hay ô đăng ký bản tin, thông tin bạn nhập chỉ dùng để phản hồi bạn hoặc gửi bản tin bạn đã đăng ký. Mình không bán, trao đổi hay cho bên thứ ba thông tin này. Bạn có thể yêu cầu ngừng nhận bản tin hoặc xóa thông tin của mình bất cứ lúc nào.</p>
+
+      <h2>4. Nhật ký máy chủ</h2>
+      <p>Như hầu hết website, máy chủ ghi lại nhật ký truy cập (địa chỉ IP, thời gian, đường dẫn, trình duyệt) để vận hành, phát hiện lỗi và chống lạm dụng. Nhật ký chỉ giữ trong thời gian cần thiết cho mục đích đó.</p>
+
+      <h2>5. Dịch vụ bên thứ ba</h2>
+      <ul>
+        <li><strong>Google</strong> (Tag Manager và các thẻ bên trong nó): như mục 2.</li>
+        <li><strong>Liên kết ra ngoài</strong>: bài viết có thể dẫn tới trang khác. Mình không kiểm soát chính sách của các trang đó, bạn nên đọc chính sách của họ.</li>
+      </ul>
+
+      <h2>6. Trẻ em</h2>
+      <p>Blog hướng tới người làm kỹ thuật và không chủ ý thu thập dữ liệu của trẻ em dưới 13 tuổi.</p>
+
+      <h2>7. Quyền của bạn</h2>
+      <p>Bạn có quyền hỏi mình đang giữ dữ liệu gì về bạn, yêu cầu chỉnh sửa hoặc xóa. Hãy liên hệ qua <Link href="/about#contact">trang liên hệ</Link>.</p>
+
+      <h2>8. Thay đổi chính sách</h2>
+      <p>Khi có thay đổi, mình sẽ cập nhật nội dung và ngày ở đầu trang này. Việc bạn tiếp tục dùng blog sau đó nghĩa là bạn đồng ý với bản cập nhật. Xem thêm <Link href="/dieu-khoan">Điều khoản sử dụng</Link>.</p>
+    </LegalPage>
+  );
+}
