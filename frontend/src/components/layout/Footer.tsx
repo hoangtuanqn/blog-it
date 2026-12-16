@@ -60,8 +60,8 @@ export function Footer() {
         <div className="mt-12 pt-6 border-t border-line flex flex-col sm:flex-row justify-between gap-3 text-xs text-muted">
           <p>© 2026 tuanitz.com · Bảo lưu mọi quyền.</p>
           <div className="flex gap-5">
-            <a href="#" className="hover:text-fg">Chính sách bảo mật</a>
-            <a href="#" className="hover:text-fg">Điều khoản</a>
+            <Link href="/chinh-sach-bao-mat" className="hover:text-fg">Chính sách bảo mật</Link>
+            <Link href="/dieu-khoan" className="hover:text-fg">Điều khoản</Link>
           </div>
         </div>
       </div>

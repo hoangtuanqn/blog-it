@@ -14,5 +14,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...categories.map((c) => ({ url: absUrl(categoryHref(c.name)), changeFrequency: "weekly" as const, priority: 0.6 })),
     ...["/topics", "/series"].map((p) => ({ url: absUrl(p), changeFrequency: "weekly" as const, priority: 0.5 })),
     { url: absUrl("/about"), changeFrequency: "yearly", priority: 0.4 },
+    ...["/chinh-sach-bao-mat", "/dieu-khoan"].map((p) => ({ url: absUrl(p), changeFrequency: "yearly" as const, priority: 0.2 })),
   ];
 }
