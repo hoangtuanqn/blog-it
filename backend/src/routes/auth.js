@@ -1,6 +1,55 @@
 const router = require('express').Router();
 const db = require('../db');
 const { cookies, setCookie, createSession, loadUser, sha256, rand } = require('../auth');
+const mail = require('../mail');
+
+// ---- tiny in-memory rate limiter ----
+// shortcut: counters live in this process only (reset on restart, not shared across instances); move to Redis if the API ever runs on more than one process.
+const hits = new Map();
+const tooMany = (key, max, windowMs) => {
+  const now = Date.now(), h = (hits.get(key) || []).filter((t) => now - t < windowMs);
+  h.push(now); hits.set(key, h);
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < windowMs)) hits.delete(k);
+  return h.length > max;
+};
+// behind nginx/Next the client address is the first x-forwarded-for hop
+const ipOf = (req) => (String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.ip || '');
+const limited = (res) => res.status(429).json({ error: 'Thử quá nhiều lần, vui lòng đợi vài phút rồi thử lại' });
+
+// one-time email links (verify 24h, reset 1h); only the sha256 is stored, one live token per kind per user
+async function newToken(userId, kind, hours) {
+  const t = rand();
+  await db.execute('DELETE FROM auth_tokens WHERE user_id = ? AND kind = ?', [userId, kind]);
+  await db.execute('INSERT INTO auth_tokens (user_id, kind, token_hash, expires_at) VALUES (?,?,?,DATE_ADD(NOW(), INTERVAL ? HOUR))', [userId, kind, sha256(t), hours]);
+  return t;
+}
+async function takeToken(token, kind) {
+  if (!/^[A-Za-z0-9_-]{20,}$/.test(String(token || ''))) return null;
+  const [[row]] = await db.query('SELECT id, user_id FROM auth_tokens WHERE token_hash = ? AND kind = ? AND expires_at > NOW()', [sha256(token), kind]);
+  if (!row) return null;
+  await db.execute('DELETE FROM auth_tokens WHERE id = ?', [row.id]);
+  return row.user_id;
+}
+
+// Sign-in through a provider that verified the email. Same email as an existing account => link to it instead of making a duplicate.
+// A password set before its email was ever verified may belong to someone who only typed this address, so it is dropped together with its sessions.
+async function oauthUser(col, id, email, name, picture) {
+  if (!['google_sub', 'github_id'].includes(col)) throw new Error('bad column');
+  const [[byId]] = await db.query(`SELECT id FROM users WHERE ${col} = ?`, [id]);
+  if (byId) {
+    await db.execute(`UPDATE users SET email=?, picture=?, email_verified_at=COALESCE(email_verified_at,NOW()), last_login_at=NOW() WHERE id=?`, [email, picture, byId.id]);
+    return byId.id;
+  }
+  const [[same]] = await db.query('SELECT id, password_hash, email_verified_at, google_sub, github_id FROM users WHERE email = ? LIMIT 1', [email]);
+  if (same) {
+    const squat = same.password_hash && !same.email_verified_at && !same.google_sub && !same.github_id;
+    if (squat) await db.execute('DELETE FROM sessions WHERE user_id = ?', [same.id]);
+    await db.execute(`UPDATE users SET ${col}=?, picture=IF(picture='',?,picture), password_hash=IF(?,NULL,password_hash), email_verified_at=COALESCE(email_verified_at,NOW()), last_login_at=NOW() WHERE id=?`, [id, picture, squat ? 1 : 0, same.id]);
+    return same.id;
+  }
+  const [r] = await db.execute(`INSERT INTO users (${col}, email, name, picture, email_verified_at) VALUES (?,?,?,?,NOW())`, [id, email, name, picture]);
+  return r.insertId;
+}
 
 const { GOOGLE_CLIENT_ID: CID, GOOGLE_CLIENT_SECRET: SECRET, GOOGLE_REDIRECT_URI: REDIRECT } = process.env;
 const site = () => process.env.SITE_URL || 'http://localhost:3000';
@@ -37,13 +86,7 @@ router.get('/google/callback', async (req, res, next) => {
     const okIss = c.iss === 'https://accounts.google.com' || c.iss === 'accounts.google.com';
     if (!okIss || c.aud !== CID || c.exp * 1000 < Date.now() || c.nonce !== nonce || !c.email_verified) return fail(res, 'claims', JSON.stringify({ okIss, aud: c.aud === CID, nonce: c.nonce === nonce, verified: c.email_verified }));
 
-    await db.execute(
-      `INSERT INTO users (google_sub, email, name, picture) VALUES (?,?,?,?)
-       ON DUPLICATE KEY UPDATE email=VALUES(email), picture=VALUES(picture), last_login_at=NOW()`,
-      [c.sub, c.email, c.name || '', c.picture || '']
-    );
-    const [[u]] = await db.query('SELECT id FROM users WHERE google_sub = ?', [c.sub]);
-    await createSession(res, u.id);
+    await createSession(res, await oauthUser('google_sub', c.sub, c.email, c.name || '', c.picture || ''));
     res.redirect(`${site()}${back}`);
   } catch (e) { fail(res, 'server', e.stack); }
 });
@@ -78,13 +121,7 @@ router.get('/github/callback', async (req, res) => {
     // only a verified primary email is trusted (it can decide admin rights)
     const email = Array.isArray(emails) && emails.find((e) => e.primary && e.verified)?.email;
     if (!gh.id || !email) return fail(res, 'claims', 'no verified primary email');
-    await db.execute(
-      `INSERT INTO users (github_id, email, name, picture) VALUES (?,?,?,?)
-       ON DUPLICATE KEY UPDATE email=VALUES(email), picture=VALUES(picture), last_login_at=NOW()`,
-      [String(gh.id), email, gh.name || gh.login || '', gh.avatar_url || '']
-    );
-    const [[u]] = await db.query('SELECT id FROM users WHERE github_id = ?', [String(gh.id)]);
-    await createSession(res, u.id);
+    await createSession(res, await oauthUser('github_id', String(gh.id), email, gh.name || gh.login || '', gh.avatar_url || ''));
     res.redirect(`${site()}${back}`);
   } catch (e) { fail(res, 'server', e.stack); }
 });
@@ -103,12 +140,15 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 router.post('/register', async (req, res, next) => {
   try {
     const email = String(req.body?.email || '').trim().toLowerCase(), pw = String(req.body?.password || ''), name = String(req.body?.name || '').trim().slice(0, 60);
+    if (tooMany(`reg:${ipOf(req)}`, 10, 3600e3)) return limited(res);
     if (!name || !EMAIL.test(email) || email.length > 255) return res.status(400).json({ error: 'Nhập tên và email hợp lệ' });
     if (pw.length < 8 || pw.length > 200) return res.status(400).json({ error: 'Mật khẩu cần từ 8 ký tự' });
     const [[dup]] = await db.query('SELECT id FROM users WHERE email = ? LIMIT 1', [email]);
     if (dup) return res.status(409).json({ error: 'Email này đã có tài khoản, hãy đăng nhập' });
     const [r] = await db.execute('INSERT INTO users (email, name, password_hash) VALUES (?,?,?)', [email, name, await hashPw(pw)]);
     await createSession(res, r.insertId);
+    // a failed mail must not block the sign-up; the user can ask for a new link later
+    newToken(r.insertId, 'verify', 24).then((t) => mail.sendVerify({ email, name }, t)).catch((e) => console.error('[auth] verify mail failed:', e.message));
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
@@ -116,10 +156,45 @@ router.post('/register', async (req, res, next) => {
 router.post('/login', async (req, res, next) => {
   try {
     const email = String(req.body?.email || '').trim().toLowerCase(), pw = String(req.body?.password || '');
+    if (tooMany(`login-ip:${ipOf(req)}`, 20, 15 * 60e3) || tooMany(`login-mail:${email}`, 8, 15 * 60e3)) return limited(res);
     const [[u]] = await db.query('SELECT id, password_hash FROM users WHERE email = ? AND password_hash IS NOT NULL LIMIT 1', [email]);
     if (!u || !(await checkPw(pw, u.password_hash))) return res.status(401).json({ error: 'Sai email hoặc mật khẩu' });
     await db.execute('UPDATE users SET last_login_at = NOW() WHERE id = ?', [u.id]);
     await createSession(res, u.id);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+router.post('/verify', async (req, res, next) => {
+  try {
+    const uid = await takeToken(req.body?.token, 'verify');
+    if (!uid) return res.status(400).json({ error: 'Liên kết đã hết hạn hoặc đã dùng rồi' });
+    await db.execute('UPDATE users SET email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = ?', [uid]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// always the same answer, so the form cannot be used to find out which emails have an account
+router.post('/forgot', async (req, res, next) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    if (tooMany(`forgot-ip:${ipOf(req)}`, 5, 3600e3) || tooMany(`forgot-mail:${email}`, 3, 3600e3)) return limited(res);
+    const [[u]] = await db.query('SELECT id, name FROM users WHERE email = ? AND password_hash IS NOT NULL LIMIT 1', [email]);
+    if (u) mail.sendReset({ email, name: u.name }, await newToken(u.id, 'reset', 1)).catch((e) => console.error('[auth] reset mail failed:', e.message));
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+router.post('/reset', async (req, res, next) => {
+  try {
+    if (tooMany(`reset-ip:${ipOf(req)}`, 10, 3600e3)) return limited(res);
+    const pw = String(req.body?.password || '');
+    if (pw.length < 8 || pw.length > 200) return res.status(400).json({ error: 'Mật khẩu cần từ 8 ký tự' });
+    const uid = await takeToken(req.body?.token, 'reset');
+    if (!uid) return res.status(400).json({ error: 'Liên kết đã hết hạn hoặc đã dùng rồi' });
+    // the link proves the owner reads this mailbox; every old session is signed out
+    await db.execute('UPDATE users SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = ?', [await hashPw(pw), uid]);
+    await db.execute('DELETE FROM sessions WHERE user_id = ?', [uid]);
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
@@ -135,4 +210,5 @@ router.post('/logout', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+router.oauthUser = oauthUser; // exposed for tests
 module.exports = router;
