@@ -1,6 +1,9 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+// trang riêng tư/không có nội dung cho người tìm kiếm: giữ noindex (khớp meta robots ở từng page)
+const PRIVATE = "admin|dang-nhap|danh-cho-ban|dat-lai-mat-khau|quen-mat-khau|saved|tai-khoan|thong-bao|xac-minh|api";
+
 const nextConfig: NextConfig = {
   // Tailwind v4 qua loader riêng của Turbopack (cấu hình do create-next-app sinh ra)
   turbopack: {
@@ -25,6 +28,9 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
         ],
       },
+      { source: `/((?!(?:${PRIVATE})(?:/|$)).*)`, headers: [{ key: "X-Robots-Tag", value: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" }] },
+      { source: `/:p(${PRIVATE})`, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: `/:p(${PRIVATE})/:rest*`, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // ảnh bài viết đặt tên theo nội dung, ít đổi: cache 30 ngày, revalidate ngầm
       { source: "/assets/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
     ];
