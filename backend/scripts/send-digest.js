@@ -15,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let sent = 0;
   for (const s of subs) {
     const [posts] = await db.query(
-      `SELECT p.slug, p.title, p.lede, p.meta_description FROM posts p
+      `SELECT p.slug, p.title, p.lede, p.meta_description, p.category, p.read_minutes, p.thumbnail FROM posts p
        WHERE p.status = 'published' AND p.created_at > ?
          AND EXISTS (SELECT 1 FROM post_tags pt JOIN notify_topics nt ON nt.tag = pt.tag AND nt.user_id = ? WHERE pt.post_id = p.id)
        ORDER BY p.created_at DESC LIMIT 10`, [s.since, s.user_id]);
