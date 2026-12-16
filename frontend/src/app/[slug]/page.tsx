@@ -7,6 +7,7 @@ import { ArticleEnhancer } from "@/components/post/ArticleEnhancer";
 import { AuthorBox } from "@/components/post/AuthorBox";
 import { Comments } from "@/components/post/Comments";
 import { NewsletterAside } from "@/components/post/NewsletterAside";
+import { ReadingProgress } from "@/components/post/ReadingProgress";
 import { ReadTracker } from "@/components/post/ReadTracker";
 import { RelatedPosts } from "@/components/post/RelatedPosts";
 import { SaveButton } from "@/components/post/SaveButton";
@@ -136,6 +137,7 @@ export default async function PostPage({ params }: Props) {
           <AuthorBox />
           <Comments slug={post.slug} />
           <ReadTracker slug={post.slug} />
+          <ReadingProgress slug={post.slug} title={post.title} url={`/${post.slug}`} />
         </article>
 
         <TocSidebar toc={toc} minutes={post.read_minutes} />
