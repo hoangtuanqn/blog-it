@@ -100,7 +100,7 @@ export function CommentEditor({ value, onChange, onSubmit, max, placeholder, aut
   const over = value.length > max;
   const near = value.length > max * 0.9;
   return (
-    <div className="rounded-xl border border-line bg-bg shadow-sm transition focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
+    <div className="rounded-xl border border-line bg-bg shadow-sm">
       <div className="flex flex-wrap items-center gap-0.5 border-b border-line px-2 py-1.5">
         <div role="tablist" aria-label="Chế độ" className="mr-2 flex rounded-lg bg-card p-0.5 text-sm">
           {[["Viết", false], ["Xem trước", true]].map(([l, v]) => (
@@ -138,7 +138,7 @@ export function CommentEditor({ value, onChange, onSubmit, max, placeholder, aut
       {preview ? (
         <div className="cmt min-h-[7.5rem] px-4 py-3 text-sm" dangerouslySetInnerHTML={{ __html: value.trim() ? renderComment(value) : '<p class="text-muted">Chưa có gì để xem trước.</p>' }} />
       ) : (
-        <textarea ref={ta} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKey} rows={5} autoFocus={autoFocus} placeholder={placeholder} aria-label="Nội dung bình luận" className="block w-full resize-y bg-transparent px-4 py-3 text-sm leading-relaxed outline-none placeholder:text-muted/70" />
+        <textarea ref={ta} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKey} rows={5} autoFocus={autoFocus} placeholder={placeholder} aria-label="Nội dung bình luận" className="cmt-input block w-full resize-y bg-transparent px-4 py-3 text-sm leading-relaxed outline-none placeholder:text-muted/70" />
       )}
       <div className="flex justify-end px-3 pb-2 text-xs text-muted">
         <span className={over ? "font-semibold text-red-600" : near ? "text-amber-600" : ""}>{value.length}/{max}</span>
