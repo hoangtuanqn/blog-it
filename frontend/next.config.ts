@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
     // URL cũ của bản HTML tĩnh: /uuid-la-gi.html -> /uuid-la-gi
     return [
       { source: "/index.html", destination: "/", permanent: true },
-      { source: "/:slug.html", destination: "/:slug", permanent: true },
+      { source: "/:slug((?!googlead1289df403320e8\\.html).+).html", destination: "/:slug", permanent: true },
     ];
   },
 };
