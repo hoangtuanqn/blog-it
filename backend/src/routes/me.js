@@ -1,0 +1,51 @@
+const router = require('express').Router();
+const db = require('../db');
+const { loadUser, requireUser } = require('../auth');
+const { BRIEF, withTags } = require('../controllers/posts');
+
+router.use(loadUser, requireUser);
+
+// called when a logged-in reader opens a post
+router.post('/read', async (req, res, next) => {
+  try {
+    const [[p]] = await db.query("SELECT id FROM posts WHERE slug = ? AND status = 'published'", [String(req.body?.slug || '')]);
+    if (!p) return res.status(404).json({ error: 'Post not found' });
+    await db.execute(
+      'INSERT INTO reading_history (user_id, post_id) VALUES (?,?) ON DUPLICATE KEY UPDATE read_count = read_count + 1, last_read_at = NOW()',
+      [req.user.id, p.id]
+    );
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// one-way upload of the localStorage "saved" list after login; the browser list stays the source of truth for the UI
+router.post('/saved/sync', async (req, res, next) => {
+  try {
+    const ids = (Array.isArray(req.body?.ids) ? req.body.ids : []).map(String).slice(0, 200);
+    if (ids.length) await db.query('INSERT IGNORE INTO saved_posts (user_id, post_id) SELECT ?, id FROM posts WHERE id IN (?)', [req.user.id, ids]);
+    const [rows] = await db.execute('SELECT post_id AS id FROM saved_posts WHERE user_id = ?', [req.user.id]);
+    res.json({ ids: rows.map((r) => r.id) });
+  } catch (e) { next(e); }
+});
+
+// rule-based "for you": tags of what the reader read (weighted by read_count) and saved, plus a small recency bonus
+router.get('/for-you', async (req, res, next) => {
+  try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 6, 1), 20);
+    const [w] = await db.execute(
+      `SELECT t.tag, SUM(w.weight) AS weight FROM post_tags t JOIN (
+         SELECT post_id, read_count AS weight FROM reading_history WHERE user_id = ?
+         UNION ALL SELECT post_id, 2 FROM saved_posts WHERE user_id = ?) w ON w.post_id = t.post_id GROUP BY t.tag`,
+      [req.user.id, req.user.id]);
+    const weight = Object.fromEntries(w.map((r) => [r.tag, Number(r.weight)]));
+    const [rows] = await db.execute(
+      `SELECT ${BRIEF} FROM posts p WHERE p.status = 'published'
+       AND p.id NOT IN (SELECT post_id FROM reading_history WHERE user_id = ?) ORDER BY p.created_at DESC LIMIT 100`, [req.user.id]);
+    const posts = await withTags(rows); // newest first, so equal scores keep the newer post on top
+    const scored = posts.map((p, i) => ({ ...p, score: p.tags.reduce((s, t) => s + (weight[t] || 0), 0) + (posts.length - i) / posts.length }));
+    scored.sort((a, b) => b.score - a.score);
+    res.json({ items: scored.slice(0, limit).map(({ score, ...p }) => p), personalized: w.length > 0 });
+  } catch (e) { next(e); }
+});
+
+module.exports = router;
