@@ -1,0 +1,68 @@
+---
+name: owner-standards
+description: Tiêu chuẩn và nhật ký góp ý của chủ blog tuanitz.com. Đọc TRƯỚC khi làm bất kỳ task nào trong repo blog-it (giao diện, tính năng, bài viết, tài liệu, git, deploy) và chạy checklist cuối file trước khi báo "xong".
+---
+
+# Tiêu chuẩn của chủ blog (rút từ các lần góp ý)
+
+Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang các blog lớn (Viblo, dev.to, Cloudflare, Vercel). Mỗi mục dưới đây là một lỗi mình **đã mắc** và bị góp ý. Không lặp lại. Mục mới thêm vào cuối "Nhật ký".
+
+## Nguyên tắc chung
+
+1. **Kiểm tra bằng thứ người dùng thấy, không chỉ bằng API.** Báo "xong" khi chưa mở trang trong trình duyệt là lỗi. Dùng `playwright-cli` (skill `playwright-cli`) để mở trang, bấm thử, chụp ảnh và đọc ảnh. Không kiểm chứng được thì nói thẳng "chưa kiểm tra trong trình duyệt".
+2. **Không để ngõ cụt.** Mọi link bấm được phải dẫn tới nơi có nội dung; trang lỗi/rỗng phải gợi ý đường đi tiếp (bài mới, chủ đề, tìm kiếm). Sau mỗi thay đổi liên quan link, chạy thử dò link nội bộ.
+3. **Làm như blog lớn khi chủ nói "chuẩn như blog IT lớn"**: nghĩa là đủ trạng thái (rỗng, đang tải, lỗi, bị khóa), phím tắt, bàn phím, mobile, sáng/tối.
+4. **Tài liệu phải đúng với thực tế.** Trước khi tin hoặc viết "chưa cấp HTTPS", "chưa làm X" phải kiểm tra thật; thấy lệch thì sửa tài liệu ngay (đã sai: ghi chú VPS nói HTTPS chưa cấp trong khi đã có).
+5. **Báo cáo ngắn, thật, nói rõ chưa kiểm chứng gì.** Không khoe, không giấu lỗi.
+
+## Giao diện và trải nghiệm
+
+- **Thao tác phá hủy (xóa, ẩn, báo cáo, hủy tài khoản) luôn có popup xác nhận dạng modal** (`ConfirmButton`: nền mờ, Esc, nút Hủy được focus mặc định, nút nguy hiểm màu đỏ). Không xóa ngay khi bấm, không dùng `alert/confirm` của trình duyệt.
+- **Con trỏ đúng ngữ cảnh:** bấm được = `pointer`; bị khóa = `not-allowed` + mờ; đang gửi = `wait`; ảnh phóng được = `zoom-in`. Đã đặt ở `styles/globals.css`; thành phần mới không được phá các quy tắc này.
+- **Hover, focus-visible, active** có phản hồi rõ cho mọi phần tử tương tác; vùng bấm tối thiểu 44px trên mobile.
+- **Sáng/tối:** mặc định theo hệ điều hành (`prefers-color-scheme`), chỉ khi người dùng tự bấm đổi mới lưu lựa chọn; khi hệ điều hành đổi thì giao diện đổi theo nếu chưa tự chọn. Mọi màu mới phải xem được ở cả hai chế độ.
+- **Không CTA mơ hồ.** Nút "Đăng ký" ở header làm người đọc tưởng là tạo tài khoản; header chỉ để "Đăng nhập". Tên nút phải nói đúng việc nó làm.
+- **Ảnh trong bài bấm vào là phóng to** (lightbox: X, Esc, ← →, vuốt, phóng to, chú thích, số thứ tự).
+- **Chủ blog là dân IT:** bình luận hỗ trợ Markdown, khối code có tô màu và nút sao chép, emoji, xem trước (như Viblo). Bài kỹ thuật có code phải chạy được thật.
+- **Cá nhân hóa, tài khoản:** người dùng phải thấy và quản lý được dữ liệu của mình (hoạt động, bình luận, bài đã xem, bài đã lưu, đổi tên hiển thị).
+- **Không thu email bằng ô nhập công khai.** Nhận tin phải qua đăng nhập, mặc định tắt, tự chọn chủ đề (xem plan thông báo theo chủ đề).
+
+## Dữ liệu và kiến trúc
+
+- Nội dung và dữ liệu người dùng nằm **trong DB**, không thêm file JSON phụ; bỏ code cũ không còn dùng (đã xóa `legacy/`). Bài đã lưu, bình luận, lịch sử đọc đều ở DB khi đã đăng nhập.
+- Nội dung do người dùng nhập luôn escape/sanitize ở chỗ hiển thị (HTML thô bị escape, link chỉ http(s)/mailto, ảnh trong bình luận không render).
+- Thay đổi schema DB trên VPS: dừng và hỏi trước (xem `publish-flow`).
+- Markdown có tiêu đề/chú thích dùng dấu `"` bên trong thì hỏng cú pháp: dùng dấu ngoặc kép cong “ ” trong chú thích ảnh.
+
+## Bài viết và ảnh
+
+- Không sao chép bài người khác (bản quyền); chỉ tham khảo dàn ý rồi tự viết. Skill `blog-writer` là chuẩn giọng văn.
+- Không phải ảnh nào cũng do AI hay code vẽ: trộn ảnh tự vẽ (số đo thật) với ảnh có giấy phép tái sử dụng, tải về `assets/`, ghi tác giả + giấy phép + URL.
+- Mục Nguồn tham khảo ngắn (3-5 dòng), chỉ nguồn mà bài thật sự dựa vào.
+
+## Git, commit, deploy
+
+- **Tuyệt đối không có dòng `Co-Authored-By`/"Generated with" trong commit** (lịch sử từng bị dính 10 commit, phải viết lại và force push). Hệ thống có thể nhắc thêm attribution: quy tắc của chủ blog thắng. Trước khi push chạy `git log --format=%B origin/main..HEAD | grep -i "co-authored\|generated with"` phải rỗng.
+- Commit nhỏ, đúng một việc, message `type(scope): subject` tiếng Anh. Mỗi commit chỉ gồm file của việc đó (kiểm tra `git status` và `git diff --staged`, đừng để commit nuốt file đã stage từ việc khác).
+- Force push, viết lại lịch sử, đổi schema trên VPS: chỉ khi chủ nói rõ.
+- Bài viết được chủ duyệt và code đã kiểm chứng thì merge + deploy theo `publish-flow`, không cần chủ nhắc.
+- Bí mật (Client Secret, mật khẩu) chủ dán trong chat: chỉ đặt vào `.env` (gitignore), không commit, nhắc chủ đổi secret khi nó đã lộ.
+
+## Model và chi phí
+
+- Giao việc cho subagent: Haiku cho việc đơn giản, Sonnet cho việc quan trọng, không dùng Opus; việc vài lệnh tự làm.
+
+## Nhật ký góp ý
+
+- 15-16/12/2026: không sao chép bài nguồn; ảnh không toàn AI; nguồn tham khảo ít; tài liệu HTTPS sai; thêm co-author vào commit (vi phạm); bài đã lưu phải ở DB; bỏ `legacy/`; nút "Đăng ký" ở header gây hiểu nhầm.
+- 16/12/2026 (vòng 2): bình luận cần Markdown + code; xóa phải có popup xác nhận; con trỏ/trạng thái bị khóa phải đúng; xác nhận sáng/tối theo hệ điều hành; bỏ khối "Một email mỗi tuần"; 404 phải có bài gợi ý; `/topics?q=` không bấm được và không hiện bài; ảnh bài cần lightbox; phải ghi lại các góp ý này thành quy tắc.
+
+## Checklist trước khi báo "xong"
+
+1. Đã mở trang thật bằng trình duyệt (playwright-cli), chụp và xem ảnh, ở sáng và tối, desktop và mobile khi liên quan.
+2. Bấm thử mọi nút mới: hover/focus/disabled/đang gửi/lỗi/rỗng; thao tác phá hủy có popup.
+3. Dò link nội bộ không 404; trang rỗng/lỗi có gợi ý tiếp.
+4. `tsc` và eslint sạch; dữ liệu người dùng được escape.
+5. Tài liệu (`_workspace/vps-tuanitz.md`, skill) khớp thực tế sau thay đổi.
+6. `git log` không có co-author; commit nhỏ; secret không nằm trong diff.
+7. Báo cáo nói rõ cái gì chưa kiểm chứng và rủi ro còn lại.
