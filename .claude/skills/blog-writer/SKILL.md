@@ -184,6 +184,18 @@ Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều ngư
 9. **Liên kết:** từ khóa nguồn gốc là hyperlink có tên (`[Kaspersky](url)`), không dán URL trần; ít nhất một link nội bộ trong thân bài ngoài mục Đọc thêm; bài cũ liên quan nên có link ngược sang bài mới (sửa khi đăng). Backlink từ site khác là việc ngoài bài (outreach, bài hợp tác), không nhét tên site hay link trang chủ vào mở bài để "gắn backlink".
 10. **Bài cô đọng vẫn đủ ý:** đưa bảng so sánh lên ngay sau mở bài làm bản đồ, gộp các khối code cùng một demo thành một khối, danh sách phòng chống tối đa 4 bullet mỗi nhóm, mỗi H2 một ý; cắt chữ chứ không cắt ý.
 
+## Phong cách để được tìm thấy và được trích dẫn (SEO và AI search)
+
+**Nguyên tắc gốc:** theo tài liệu "AI features and your website" của Google Search Central, các tính năng AI của Google (AI Overviews, AI Mode) không đòi hỏi tối ưu riêng ngoài SEO cơ bản, và không cần file hay mẹo dành riêng cho AI (kể cả `llms.txt`). Vì vậy viết cho người đọc trước; mọi quy tắc dưới đây là cách viết tốt cho người đọc, đồng thời dễ được xếp hạng và trích dẫn.
+
+1. **Chọn bài theo cụm chủ đề, không rải đều.** Mỗi mảng lớn (hiện là Backend và Bảo mật/xác thực) có một bài gốc và các bài con, link qua lại. Trước khi viết, xem danh sách bài đã đăng để: (a) chọn bài tiếp theo thuộc cụm, (b) bảo đảm mỗi bài một từ khóa chính, không trùng ý bài cũ (tự cạnh tranh với chính mình), (c) liệt kê bài cũ có thể gắn link nội bộ.
+2. **Mỗi bài có ít nhất một thứ không có ở các trang đứng đầu:** demo tự chạy, số đo, sự cố có ngày tháng, hoặc trải nghiệm làm nghề. Bài chỉ tổng hợp nguồn công khai thì thêm demo hoặc góc nhìn riêng, nếu không thì chưa nên đăng.
+3. **Dạng từ khóa nên nhắm:** "X là gì", "X khác Y", "X hoạt động thế nào", "cách phòng chống/khắc phục X", "lỗi X". Chọn theo cách người Việt gõ; không khẳng định "từ khóa hot" khi không có dữ liệu.
+4. **Viết câu dễ trích dẫn:** câu định nghĩa tự đứng được (nhắc lại tên khái niệm, không mở bằng "nó", "điều này"); H2 là câu hỏi và 2-3 câu đầu dưới đó là câu trả lời; bảng hoặc danh sách cho so sánh và quy trình; mỗi con số kèm nguồn, ngày hoặc điều kiện đo; một khái niệm một tên; có `## Kết luận` với bullet Cần nhớ. Mỗi mục tự hiểu được khi tách khỏi bài, không viết kiểu "như đã nói ở trên".
+5. **Tạo niềm tin (E-E-A-T bằng chứng, không bằng lời tự khen):** ghi môi trường và phiên bản của demo, nguồn gốc dẫn bằng hyperlink, nói thẳng giới hạn của bằng chứng, chỉ đổi ngày cập nhật khi nội dung thật sự đổi.
+6. **Không viết:** khẳng định tuyệt đối không dữ liệu ("không thể bỏ qua", "tốt nhất", "ổn hơn hẳn"); so sánh với đối thủ không nguồn; quảng cáo hay giá sản phẩm nhồi vào kết luận (ví dụ bài hướng dẫn của một nhà cung cấp hosting kết bằng bảng giá VPS); nội dung AI viết xong để nguyên (chung chung, ví dụ giả, lời chào sáo); nhồi từ khóa; bài mỏng hàng loạt; chép dàn ý từ trang đứng đầu.
+7. **Brief ngắn trước khi viết** (giữ trong chat hoặc bản nháp, không đăng): người đọc là ai, một câu hỏi chính, từ khóa chính và phụ, thứ mình thêm so với các bài hiện có, danh sách link nội bộ dự kiến. Viết xong đọc lại như người đọc: intent có khớp câu hỏi chính không, câu nào nghe như văn mẫu thì sửa hoặc xóa.
+
 ## Nguồn và độ chính xác
 
 - Ưu tiên nguồn gốc: paper, docs chính thức, bài công bố của hãng. Blog thứ cấp chỉ để tìm đường tới nguồn gốc.
@@ -214,6 +226,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Demo (nếu có) ghi môi trường, chạy được, có kết quả thật.
 - [ ] Khái niệm không gắn ngôn ngữ có bộ ví dụ đa ngôn ngữ: cùng logic, thứ tự cố định, khối chưa chạy ghi "chưa chạy thử", có dòng nêu khác biệt giữa các ngôn ngữ.
 - [ ] Có `## Kết luận` (H2) gồm tóm gọn + 3-5 bullet Cần nhớ + lựa chọn/điều kiện, 120-200 từ, không ý mới; sau đó có Đọc thêm + Nguồn tham khảo.
+- [ ] Bài thuộc một cụm chủ đề, có từ khóa chính riêng không trùng bài đã đăng, và có ít nhất một thứ riêng (demo, số đo, sự cố có ngày hoặc trải nghiệm thật).
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Đã duyệt từng H2 theo bảng "Hình minh họa": mỗi chỗ cấu trúc/so sánh/luồng/kết quả đo có ảnh, hoặc có lý do rõ để không cần.
 - [ ] Ảnh bìa (qua skill `blog-visuals`) đọc lên khớp với **toàn bộ** title, không chỉ một phần.
