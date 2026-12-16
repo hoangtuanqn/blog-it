@@ -1,0 +1,97 @@
+const router = require('express').Router();
+const db = require('../db');
+const { loadUser, requireUser, requireAdmin } = require('../auth');
+
+router.use(loadUser);
+
+const MAX_LEN = 1000, PER_MINUTE = 5;
+const cleanBody = (b) => (typeof b === 'string' ? b.trim() : '');
+const postIdOf = async (slug) => (await db.execute("SELECT id FROM posts WHERE slug = ? AND status = 'published'", [slug]))[0][0]?.id;
+
+// threads of one level: top-level comments newest first, replies oldest first under them
+router.get('/posts/:slug/comments', async (req, res, next) => {
+  try {
+    const pid = await postIdOf(req.params.slug);
+    if (!pid) return res.status(404).json({ error: 'Post not found' });
+    const [rows] = await db.execute(
+      `SELECT c.id, c.parent_id AS parentId, c.body, c.created_at AS createdAt, c.user_id AS userId, u.name, u.picture
+       FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.status = 'visible' ORDER BY c.created_at`, [pid]);
+    const items = rows.map((r) => ({ id: r.id, parentId: r.parentId, body: r.body, createdAt: r.createdAt, author: { name: r.name, picture: r.picture }, mine: req.user?.id === r.userId }));
+    const top = items.filter((c) => !c.parentId).reverse();
+    res.json({ items: top.map((c) => ({ ...c, replies: items.filter((r) => r.parentId === c.id) })), total: items.length });
+  } catch (e) { next(e); }
+});
+
+router.post('/posts/:slug/comments', requireUser, async (req, res, next) => {
+  try {
+    const body = cleanBody(req.body?.body);
+    if (!body || body.length > MAX_LEN) return res.status(400).json({ error: `Comment must be 1-${MAX_LEN} characters` });
+    const pid = await postIdOf(req.params.slug);
+    if (!pid) return res.status(404).json({ error: 'Post not found' });
+    const [[recent]] = await db.query('SELECT COUNT(*) n FROM comments WHERE user_id = ? AND created_at > DATE_SUB(NOW(), INTERVAL 1 MINUTE)', [req.user.id]);
+    if (recent.n >= PER_MINUTE) return res.status(429).json({ error: 'Too many comments, try again in a minute' });
+    let parent = null;
+    if (req.body.parentId) {
+      const [[p]] = await db.query("SELECT id, parent_id FROM comments WHERE id = ? AND post_id = ? AND status = 'visible'", [Number(req.body.parentId), pid]);
+      if (!p || p.parent_id) return res.status(400).json({ error: 'Can only reply to a top-level comment of this post' });
+      parent = p.id;
+    }
+    const [r] = await db.execute('INSERT INTO comments (post_id, user_id, parent_id, body) VALUES (?,?,?,?)', [pid, req.user.id, parent, body]);
+    res.status(201).json({ id: r.insertId });
+  } catch (e) { next(e); }
+});
+
+const ownOrAdmin = async (req, res) => {
+  const [[c]] = await db.query('SELECT id, user_id FROM comments WHERE id = ?', [Number(req.params.id)]);
+  if (!c) { res.status(404).json({ error: 'Not found' }); return null; }
+  if (c.user_id !== req.user.id && !req.user.isAdmin) { res.status(403).json({ error: 'Forbidden' }); return null; }
+  return c;
+};
+
+router.patch('/comments/:id', requireUser, async (req, res, next) => {
+  try {
+    const body = cleanBody(req.body?.body);
+    if (!body || body.length > MAX_LEN) return res.status(400).json({ error: `Comment must be 1-${MAX_LEN} characters` });
+    const c = await ownOrAdmin(req, res); if (!c) return;
+    if (c.user_id !== req.user.id) return res.status(403).json({ error: 'Only the author can edit' });
+    await db.execute('UPDATE comments SET body = ?, updated_at = NOW() WHERE id = ?', [body, c.id]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+router.delete('/comments/:id', requireUser, async (req, res, next) => {
+  try {
+    const c = await ownOrAdmin(req, res); if (!c) return;
+    await db.execute('DELETE FROM comments WHERE id = ?', [c.id]); // replies go with it (FK cascade)
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+router.post('/comments/:id/report', requireUser, async (req, res, next) => {
+  try {
+    const [[c]] = await db.query("SELECT id FROM comments WHERE id = ? AND status = 'visible'", [Number(req.params.id)]);
+    if (!c) return res.status(404).json({ error: 'Not found' });
+    await db.execute('INSERT IGNORE INTO comment_reports (comment_id, user_id, reason) VALUES (?,?,?)', [c.id, req.user.id, String(req.body?.reason || '').slice(0, 255)]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+router.get('/admin/reports', requireUser, requireAdmin, async (req, res, next) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT c.id, c.body, c.status, p.slug, u.name, COUNT(r.id) AS reports, MAX(r.created_at) AS lastReportAt
+       FROM comment_reports r JOIN comments c ON c.id = r.comment_id JOIN posts p ON p.id = c.post_id JOIN users u ON u.id = c.user_id
+       GROUP BY c.id ORDER BY lastReportAt DESC LIMIT 100`);
+    res.json({ items: rows });
+  } catch (e) { next(e); }
+});
+
+router.post('/admin/comments/:id/status', requireUser, requireAdmin, async (req, res, next) => {
+  try {
+    const status = req.body?.status === 'hidden' ? 'hidden' : 'visible';
+    await db.execute('UPDATE comments SET status = ? WHERE id = ?', [status, Number(req.params.id)]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+module.exports = router;
