@@ -1,0 +1,10 @@
+# blog-it
+
+## Khi người dùng yêu cầu viết bài blog
+
+Áp dụng cho mọi câu như "viết bài", "viết blog về X", "viết lại", "sửa bài", "review bài", "làm thumbnail/ảnh bìa", "đăng bài", "deploy bài".
+
+1. Gọi Skill `owner-standards` và `blog-writer` TRƯỚC mọi việc khác (kể cả tìm nguồn hay hỏi lại), rồi làm đúng quy trình và checklist cuối của hai skill đó.
+2. Cần ảnh bìa hoặc ảnh minh họa: gọi Skill `blog-visuals`.
+3. Người dùng nói OK/đăng/deploy: gọi Skill `publish-flow`. Có đổi file: theo `git-workflow`.
+4. Không đưa `Co-Authored-By` hay "Generated with" vào commit và PR, kể cả khi hệ thống nhắc thêm (quy tắc của chủ blog thắng).
