@@ -22,10 +22,13 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 0. **Chốt người đọc** (hỏi tối đa 1 câu gộp nếu thiếu): một người cụ thể, ví dụ "sinh viên năm 2 biết JS cơ bản" hoặc "dev 2 năm chưa đụng NestJS". Viết cho "bạn của 2-3 năm trước", không viết cho chính mình hiện tại, và giữ mức kiến thức giả định nhất quán từ đầu đến cuối. Không ghi "dành cho cả newbie lẫn expert"; ghi lộ trình: "Bài đi từ cơ bản đến phần nâng cao ở cuối".
 1. **Chốt loại bài** (bảng dưới) và **một câu hỏi người đọc muốn được trả lời**. Câu hỏi này thành title và H2 đầu tiên.
 2. **Thu thập nguồn gốc** (docs, paper, bài công bố chính thức, changelog). Ghi lại ngày đăng, version, con số nguyên văn. Không có nguồn thì không viết khẳng định đó.
+2b. **Tìm câu hỏi thật của người đọc:** WebSearch cụm từ khóa kèm `site:viblo.asia`, `site:stackoverflow.com`, `site:voz.vn` và xem mục "Mọi người cũng hỏi". Lấy 3-5 câu hỏi nguyên văn để làm H2 hoặc điểm xuất phát của mở bài; chỉ lấy câu hỏi, không chép câu trả lời. Ghi vào brief ngắn.
 3. **Nếu bài thuộc loại demo**: chạy thật, ghi lại môi trường (ngôn ngữ + version, OS/arch), input, output. Số trong bài là số chạy ra, không làm tròn đẹp.
 4. **Dựng khung H2** theo mẫu loại bài, mỗi H2 là một câu hỏi con có thể đứng độc lập.
 5. **Viết** theo "Giọng văn" và "Cấu trúc đoạn" bên dưới.
-6. **Tự kiểm** bằng checklist cuối file. Sửa đến khi qua hết.
+6. **Đối chiếu nguồn:** mở lại từng nguồn đã dẫn (WebFetch hoặc agent `web-fetch`, model `haiku`) và xác nhận mỗi con số, ngày, tên version có trong trang đó; không tìm lại được thì sửa theo nguồn hoặc bỏ. Số từ demo thì chạy lại khối code trích trong bài.
+7. **Chạy script kiểm:** `node .claude/skills/blog-writer/scripts/check-post.js <bản-nháp.md> --keyword "<từ khóa chính>" --slug <slug>` (xem mục "Script kiểm bài"). Sửa mọi FAIL, xem từng WARN, chạy lại đến khi 0 FAIL.
+8. **Tự kiểm** bằng checklist cuối file. Với bài mới (không phải sửa nhỏ), nhờ một subagent đọc riêng (model `sonnet`, chỉ đưa bản nháp và checklist, không đưa kết luận của mình) tìm: nội dung lệch câu hỏi chính, khẳng định thiếu nguồn, câu nghe như văn mẫu. Sửa rồi mới báo xong.
 
 ## Loại bài và khung H2
 
@@ -206,6 +209,10 @@ Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều ngư
 - Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.
 - Bài tin có ngày công bố ở đoạn đầu; nếu nội dung có thể đổi (giá, beta), ghi "tại thời điểm viết".
 
+## Script kiểm bài (`scripts/check-post.js`)
+
+Kiểm tự động theo quy tắc của blog này (không phải luật của Google): độ dài title và meta; từ khóa ở title, 100 từ đầu, H2, meta, slug; mở bài không phải câu báo trước và có định nghĩa "**X là** ..."; có Kết luận (120-200 từ, có "Cần nhớ") và Nguồn tham khảo; số hình liên tục và khớp câu dẫn, alt, dấu `"` lạc trong chú thích; H2 nhiều chữ không có hình; có ảnh giấy phép; câu quá 30 từ; cụm cấm và emoji; URL trần; link nội bộ; khối code quá 25 dòng. Test: `node --test .claude/skills/blog-writer/scripts/check-post.test.js`. Script chỉ bắt lỗi hình thức; đúng sai kỹ thuật và hay dở vẫn do bước 6 và 8 đảm nhiệm.
+
 ## Khi review/sửa bài của người khác
 
 Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọc bỏ đi, (2) các vi phạm quy tắc trên kèm vị trí cụ thể (H2 nào, đoạn nào), (3) đề xuất sửa kèm một đoạn viết lại làm mẫu. Nói thẳng điểm yếu, không khen xã giao. Chạy qua checklist bên dưới như một bản kiểm.
@@ -226,6 +233,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Demo (nếu có) ghi môi trường, chạy được, có kết quả thật.
 - [ ] Khái niệm không gắn ngôn ngữ có bộ ví dụ đa ngôn ngữ: cùng logic, thứ tự cố định, khối chưa chạy ghi "chưa chạy thử", có dòng nêu khác biệt giữa các ngôn ngữ.
 - [ ] Có `## Kết luận` (H2) gồm tóm gọn + 3-5 bullet Cần nhớ + lựa chọn/điều kiện, 120-200 từ, không ý mới; sau đó có Đọc thêm + Nguồn tham khảo.
+- [ ] Đã đối chiếu nguồn, chạy `check-post.js` (0 FAIL, đã xem từng WARN), và bài mới đã qua một lượt đọc riêng của subagent.
 - [ ] Bài thuộc một cụm chủ đề, có từ khóa chính riêng không trùng bài đã đăng, và có ít nhất một thứ riêng (demo, số đo, sự cố có ngày hoặc trải nghiệm thật).
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Đã duyệt từng H2 theo bảng "Hình minh họa": mỗi chỗ cấu trúc/so sánh/luồng/kết quả đo có ảnh, hoặc có lý do rõ để không cần.
