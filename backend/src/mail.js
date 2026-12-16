@@ -1,17 +1,17 @@
-// Brevo transactional API (https://developers.brevo.com/reference/sendtransacemail). No key = log only, so local dev needs no account.
+// Resend API (https://resend.com/docs/api-reference/emails/send-email). No key = log only, so local dev needs no account.
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const site = () => (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 async function send({ to, subject, html, unsubscribeUrl }) {
-  const key = process.env.BREVO_API_KEY;
-  if (!key) { console.log(`[mail] (no BREVO_API_KEY) to=${to} subject=${subject}`); return false; }
+  const key = process.env.RESEND_API_KEY;
+  if (!key) { console.log(`[mail] (no RESEND_API_KEY) to=${to} subject=${subject}`); return false; }
   const headers = unsubscribeUrl ? { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined;
-  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+  const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ sender: { email: process.env.MAIL_FROM, name: process.env.MAIL_FROM_NAME || 'Tuấn IT' }, to: [{ email: to }], subject, htmlContent: html, headers }),
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ from: `${process.env.MAIL_FROM_NAME || 'Tuấn IT'} <${process.env.MAIL_FROM}>`, to: [to], subject, html, headers }),
   });
-  if (!r.ok) { const e = new Error(`Brevo ${r.status}: ${(await r.text()).slice(0, 200)}`); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 200)}`); e.status = r.status; throw e; }
   return true;
 }
 
