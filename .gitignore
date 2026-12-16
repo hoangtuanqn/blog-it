@@ -1,0 +1,9 @@
+node_modules
+.env
+.env.*
+!.env.example
+.next
+*.tsbuildinfo
+.DS_Store
+# contains the generated MySQL password
+backend/setup.sql
