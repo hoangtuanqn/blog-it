@@ -52,18 +52,24 @@ export function PostCard({ post, variant = "default", priority, showDesc }: { po
         </div>
       </article>
     );
+  // showDesc (lưới trang chủ): mobile xếp ngang, ảnh nhỏ trái / chữ phải
+  const row = showDesc ? "max-sm:flex-row max-sm:gap-2.5 max-sm:rounded-2xl max-sm:border max-sm:border-line max-sm:p-2.5" : "";
   return (
-    <article className="group relative flex flex-col">
-      <Thumb post={post} priority={priority} badge={!showDesc} />
-      {showDesc && <p className="mt-3 font-mono text-[11px] font-bold uppercase tracking-wider text-accent">{post.category}</p>}
-      <h3 className={`${showDesc ? "mt-1" : "mt-4"} text-lg font-bold leading-snug`}>
-        <Link href={post.href} className={titleLink}>
-          {post.title}
-        </Link>
-      </h3>
-      {showDesc && post.desc && <p className="mt-1.5 text-sm text-muted leading-relaxed line-clamp-2">{post.desc}</p>}
-      <div className="mt-2">
-        <Meta post={post} />
+    <article className={`group relative flex flex-col ${row}`}>
+      <div className={showDesc ? "max-sm:w-[130px] min-[480px]:max-sm:w-[45%] max-sm:shrink-0 max-sm:self-start" : ""}>
+        <Thumb post={post} priority={priority} badge={!showDesc} />
+      </div>
+      <div className="min-w-0">
+        {showDesc && <p className="mt-3 max-sm:hidden font-mono text-[11px] font-bold uppercase tracking-wider text-accent">{post.category}</p>}
+        <h3 className={`${showDesc ? "mt-1 max-sm:mt-0" : "mt-4"} text-lg max-sm:text-sm max-sm:line-clamp-3 font-bold leading-snug`}>
+          <Link href={post.href} className={titleLink}>
+            {post.title}
+          </Link>
+        </h3>
+        {showDesc && post.desc && <p className="mt-1.5 text-sm text-muted leading-relaxed line-clamp-2 max-sm:hidden">{post.desc}</p>}
+        <div className="mt-2">
+          <Meta post={post} />
+        </div>
       </div>
     </article>
   );
