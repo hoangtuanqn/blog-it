@@ -71,6 +71,8 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 
 - 16/12/2026 (vòng 4, bài SSO): bài và ảnh cứ ghi “không phải số đo / minh họa”, thừa và gây khó hiểu; bỏ hẳn, đã thành quy tắc ở mục Bài viết và ảnh.
 
+- 17/12/2026 (vòng 5, bài Replay/Reflection): bài phải có phần **Kết luận** tóm lại cho người đọc dễ hiểu như các bài báo bảo mật (tham khảo Bizfly Cloud); đã thành mục “Mục Kết luận” trong `blog-writer`.
+
 ## Checklist trước khi báo "xong"
 
 1. Đã mở trang thật bằng trình duyệt (playwright-cli), chụp và xem ảnh, ở sáng và tối, desktop và mobile khi liên quan.
@@ -80,4 +82,4 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 5. Tài liệu (`_workspace/vps-tuanitz.md`, skill) khớp thực tế sau thay đổi.
 6. `git log` không có co-author; commit nhỏ; secret không nằm trong diff.
 7. Báo cáo nói rõ cái gì chưa kiểm chứng và rủi ro còn lại.
-8. Với bài viết: mỗi H2 nhiều chữ có hình; thumbnail đạt 3 tiêu chí; không còn câu “chưa chạy thử”, “không phải số đo” hay nhãn `[CẦN ...]` trong nội dung; `content_md` không chứa tiêu đề `#` đầu bài và dòng Meta description; số “Hình n” liên tục và khớp câu dẫn.
+8. Với bài viết: có `## Kết luận` đúng mục “Mục Kết luận” của `blog-writer`; mỗi H2 nhiều chữ có hình; thumbnail đạt 3 tiêu chí; không còn câu “chưa chạy thử”, “không phải số đo” hay nhãn `[CẦN ...]` trong nội dung; `content_md` không chứa tiêu đề `#` đầu bài và dòng Meta description; số “Hình n” liên tục và khớp câu dẫn.

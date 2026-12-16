@@ -37,7 +37,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 
 **Không trộn loại bài (Diátaxis).** Mỗi bài có MỘT loại chủ đạo: *explanation* (hiểu vì sao: logic, bối cảnh, đánh đổi), *tutorial* (học bằng làm: chỉ có bước hành động, không giảng lý thuyết giữa chừng), *how-to* (giải một việc cụ thể: các bước ngắn, giả định đã có nền), *reference* (tra cứu: đầy đủ, khô, theo cấu trúc đối tượng). Bài explanation mà cần hướng dẫn cài đặt dài thì link sang bài khác, đừng nhét vào.
 
-Mọi loại bài đều kết bằng: **lựa chọn của mình + điều kiện áp dụng** → `## Đọc thêm` (link nội bộ, mỗi link một dòng nói vì sao nên đọc) → `## Nguồn tham khảo`.
+Mọi loại bài đều kết bằng: `## Kết luận` (tóm lại + bullet Cần nhớ + lựa chọn của mình và điều kiện áp dụng, xem mục "Mục Kết luận") → `## Đọc thêm` (link nội bộ, mỗi link một dòng nói vì sao nên đọc) → `## Nguồn tham khảo`.
 
 ## Giọng văn
 
@@ -84,8 +84,21 @@ Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho ngư
 - **Ảnh/sơ đồ:** chú thích ngay dưới nói người đọc nên nhìn vào đâu. Chỉ thêm "Nguồn ảnh: tên bài, tên tổ chức." khi ảnh lấy từ bên ngoài (trích, chụp lại, vẽ lại từ hình của người khác). Ảnh/sơ đồ/biểu đồ mình tự tạo, kể cả từ số đo của chính mình, thì không ghi nguồn.
 - **Code:** chỉ dùng khi chạy được thật (khái niệm không gắn ngôn ngữ thì làm theo mục "Ví dụ code đa ngôn ngữ"), trọn vẹn, comment bằng tiếng Anh nói *vì sao*. Sau code luôn có đoạn "Kết quả chạy": bảng hoặc số, rồi diễn giải 1-2 câu.
 - **Đánh đổi:** mục riêng nói cái giá (latency, chi phí, độ phức tạp). Không bài nào chỉ có ưu điểm.
-- **Kết:** đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B". Lặp lại con số then chốt từ demo hoặc nguồn.
+- **Kết:** mục `## Kết luận` theo mục "Mục Kết luận" bên dưới; phần cuối là đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B", lặp lại con số then chốt từ demo hoặc nguồn.
 - **Meta description (150-160 ký tự):** từ khóa + kết quả cụ thể. Ví dụ: "Consistent hashing là gì? Demo Go thêm node từ 4 lên 5: mod N chuyển 79,7% key, hash ring 100 virtual node chỉ chuyển 21,2%."
+
+## Mục Kết luận (bắt buộc cho mọi bài)
+
+Nhiều bài giải thích bảo mật và hạ tầng tiếng Việt (ví dụ bài "Replay Attack là gì" của Bizfly Cloud) đóng bằng một phần "Kết luận" để người đọc lướt hoặc đọc xong còn nhớ được gì. Bài của blog này cũng phải có, nhưng cụ thể hơn: bản gốc chỉ nói chung chung, không số liệu, không lựa chọn.
+
+- **Heading thật:** `## Kết luận` (H2, không chỉ chữ đậm), đặt sau thân bài và các mục đánh đổi/sai lầm, trước `## Đọc thêm`.
+- **Ba phần theo thứ tự:**
+  1. Một đến hai câu tóm gọn bài trả lời gì: "X là ..., nguy hiểm ở ..., chặn bằng ...".
+  2. Ba đến năm bullet **Cần nhớ**, mỗi bullet bắt đầu bằng **tên riêng:** rồi một câu, mỗi bullet truy được tới một H2 của bài và kèm con số then chốt nếu có. Bài có hai khái niệm trở lên (như replay và reflection) thì gom bullet theo khái niệm.
+  3. Một đoạn quyết định: "Mình chọn A khi ..., còn khi ... thì mình giữ B", hoặc việc người đọc nên làm ngay sau bài.
+- **Độ dài 120-200 từ.** Không đưa ý mới, nguồn mới hay ảnh mới vào Kết luận.
+- **Không dùng:** "Hy vọng bài viết hữu ích", kêu gọi chung chung ("hãy chủ động bảo mật"), quảng cáo sản phẩm, lặp nguyên văn câu trong thân bài.
+- Đoạn "Mình chọn ..." trước đây đặt riêng ở cuối bài thì gộp làm phần 3 của Kết luận, không viết hai lần.
 
 ## Ví dụ code đa ngôn ngữ
 
@@ -196,7 +209,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Có ít nhất một chỗ nói thẳng giới hạn của bằng chứng.
 - [ ] Demo (nếu có) ghi môi trường, chạy được, có kết quả thật.
 - [ ] Khái niệm không gắn ngôn ngữ có bộ ví dụ đa ngôn ngữ: cùng logic, thứ tự cố định, khối chưa chạy ghi "chưa chạy thử", có dòng nêu khác biệt giữa các ngôn ngữ.
-- [ ] Kết bằng lựa chọn của mình + điều kiện; có Đọc thêm + Nguồn tham khảo.
+- [ ] Có `## Kết luận` (H2) gồm tóm gọn + 3-5 bullet Cần nhớ + lựa chọn/điều kiện, 120-200 từ, không ý mới; sau đó có Đọc thêm + Nguồn tham khảo.
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Đã duyệt từng H2 theo bảng "Hình minh họa": mỗi chỗ cấu trúc/so sánh/luồng/kết quả đo có ảnh, hoặc có lý do rõ để không cần.
 - [ ] Ảnh bìa (qua skill `blog-visuals`) đọc lên khớp với **toàn bộ** title, không chỉ một phần.
@@ -212,7 +225,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 | Giọng quá thân mật (nha, nhé mỗi đoạn) | Giữ tối đa 1-2 lần |
 | Nêu số liệu không nguồn | Thêm "Theo ..." hoặc bỏ |
 | Chỉ có ưu điểm | Thêm mục đánh đổi |
-| Kết bằng tóm tắt lặp lại | Kết bằng lựa chọn + điều kiện áp dụng |
+| Không có Kết luận, hoặc Kết luận chỉ lặp nguyên văn / kêu gọi chung chung | `## Kết luận` gồm tóm gọn, bullet Cần nhớ cụ thể (kèm số), lựa chọn + điều kiện áp dụng |
 | Đầu bài giải thích quá cơ bản, giữa bài nhảy cóc kiến thức nền | Chốt một người đọc, giữ mức nhất quán |
 | Trộn tutorial với explanation (20 bước cài đặt giữa bài giải thích) | Tách bài hoặc link sang bài khác |
 | Ví dụ giả (Animal/Dog), ẩn dụ dài nhiều đoạn | Dùng code dev thực sự viết; ẩn dụ một ý |
