@@ -35,7 +35,7 @@ async function loadUser(req, res, next) {
   const token = cookies(req).sid;
   if (token) {
     const [rows] = await db.execute(
-      'SELECT u.id, u.email, u.name, u.picture, (u.google_sub IS NOT NULL OR u.github_id IS NOT NULL) AS verified FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > NOW()',
+      'SELECT u.id, u.email, u.name, u.picture, (u.google_sub IS NOT NULL OR u.github_id IS NOT NULL OR u.email_verified_at IS NOT NULL) AS verified FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > NOW()',
       [sha256(token)]
     );
     if (rows[0]) req.user = { ...rows[0], isAdmin: !!rows[0].verified && isAdmin(rows[0].email) };

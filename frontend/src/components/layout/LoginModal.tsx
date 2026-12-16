@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { api, loginHref } from "@/lib/auth";
 
-const inp = "w-full min-h-12 rounded-xl border border-line bg-card px-4 text-sm text-fg outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20";
+export const inp = "w-full min-h-12 rounded-xl border border-line bg-card px-4 text-sm text-fg outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20";
 const social = "flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-line bg-card text-sm font-semibold transition hover:border-accent hover:bg-bg focus-visible:outline-2 focus-visible:outline-accent";
 
 const GoogleIcon = () => (
@@ -40,6 +41,7 @@ export function LoginForm({ next, onDone }: { next: string; onDone: () => void }
     setBusy(true); setErr("");
     try {
       await api(`/api/auth/${mode}`, "POST", f);
+      sessionStorage.setItem("welcome", mode); // AuthButton hiện toast sau khi tải lại
       onDone();
     } catch (x) { setErr((x as Error).message); setBusy(false); }
   }
@@ -49,8 +51,8 @@ export function LoginForm({ next, onDone }: { next: string; onDone: () => void }
           <h2 id="login-title" className="font-display text-2xl font-bold">{mode === "login" ? "Chào mừng quay lại" : "Tạo tài khoản"}</h2>
           <p className="mt-1 text-sm text-muted">Lưu bài, bình luận và nhận bài mới theo chủ đề.</p>
           <div className="mt-6 space-y-3">
-            <a href={loginHref(next)} className={social}><GoogleIcon />Tiếp tục với Google</a>
-            <a href={`/api/auth/github?next=${encodeURIComponent(next)}`} className={social}><GithubIcon />Tiếp tục với GitHub</a>
+            <a href={loginHref(next)} onClick={() => sessionStorage.setItem("welcome", "login")} className={social}><GoogleIcon />Tiếp tục với Google</a>
+            <a href={`/api/auth/github?next=${encodeURIComponent(next)}`} onClick={() => sessionStorage.setItem("welcome", "login")} className={social}><GithubIcon />Tiếp tục với GitHub</a>
           </div>
           <div className="my-5 flex items-center gap-3 text-xs text-muted"><span className="h-px flex-1 bg-line" />hoặc dùng email<span className="h-px flex-1 bg-line" /></div>
           <form onSubmit={submit} className="space-y-3">
@@ -62,6 +64,7 @@ export function LoginForm({ next, onDone }: { next: string; onDone: () => void }
                 <EyeIcon off={show} />
               </button>
             </div>
+            {mode === "login" && <Link href="/quen-mat-khau" className="block text-right text-sm text-muted hover:text-accent hover:underline">Quên mật khẩu?</Link>}
             {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
             <button disabled={busy} className="min-h-12 w-full rounded-xl bg-accent text-sm font-semibold text-onacc shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
               {busy ? "Đang gửi…" : mode === "login" ? "Đăng nhập" : "Đăng ký"}
