@@ -1,0 +1,44 @@
+---
+name: publish-flow
+description: Quy trình mặc định của blog-it. Dùng khi viết/sửa bài blog xong và người dùng nói OK/đăng/deploy, và mỗi khi code đã thay đổi xong (commit, PR, merge, push, deploy lên VPS tuanitz.com không cần hỏi lại).
+---
+
+# Publish flow (đã được chủ blog cho phép làm mặc định)
+
+Người dùng không muốn nhắc từng bước. Hai luồng dưới đây **tự chạy tới cùng**, chỉ dừng khi gặp mục "Dừng và hỏi". Thông tin VPS (IP, user, khoá SSH, lệnh PM2/nginx) nằm ở `_workspace/vps-tuanitz.md` (chỉ có trên máy này, không commit). Đọc file đó trước khi deploy; không ghi IP, mật khẩu hay giá trị `.env` vào repo.
+
+## Luồng 1: bài viết
+
+Bài nằm trong MySQL (không có trong git), ảnh nằm ở `frontend/public/assets/`.
+
+1. **Viết xong thì chỉ đẩy vào DB local**, status `published`, để người dùng xem ở `localhost:3000/<slug>`. Chưa đụng VPS. Báo link, tóm tắt ngắn.
+2. **Chờ người dùng nói OK** (các kiểu: "ok", "được", "đăng đi", "deploy"). Còn họ yêu cầu sửa thì sửa trong DB local, chưa deploy.
+3. **Khi đã OK, deploy ngay, không hỏi thêm:**
+   - Copy ảnh mới của bài: `scp -i <key> frontend/public/assets/<slug-prefix>-* fepass@<ip>:~/blog-it/web/public/assets/`.
+   - Xuất bài: `node .claude/skills/publish-flow/scripts/export-post.js <slug> <scratchpad>/post.json`.
+   - Gửi `post.json` và `scripts/import-post.js` vào `~/blog-it/backend/` trên VPS, chạy `node import-post.js post.json` ở đó, rồi xóa hai file (script phải nằm trong thư mục `backend` mới tìm thấy `node_modules`).
+   - `pm2 restart blog-it-web` (Next chỉ phục vụ file ảnh mới trong `public/` sau khi restart).
+   - Kiểm tra: `curl` API `localhost:4000/api/posts/<slug>` và `localhost:3010/<slug>` trả 200, đếm thẻ `<img>` đủ số ảnh.
+4. Commit ảnh mới theo luồng 2 (`docs(content): add <slug> images`) để repo không thiếu ảnh.
+5. Báo kết quả một đoạn ngắn: đã lên, kiểm tra gì, còn gì chưa kiểm.
+
+## Luồng 2: code đã thay đổi
+
+Mặc định (không cần người dùng nói gì thêm) khi một thay đổi code xong và đã kiểm chứng:
+
+1. Theo `git-workflow`: nhánh `<type>/<mô-tả>`, commit nhỏ, message `<type>: <subject>`.
+2. `git push -u origin HEAD`, mở PR (`gh pr create`), **merge luôn** (`gh pr merge --merge`), rồi `git checkout main && git pull`.
+3. **Deploy theo phần đã đổi**, đúng các lệnh trong `_workspace/vps-tuanitz.md`:
+   - Đổi `backend/`: `git archive main backend | ssh ... tar -x -C ~/blog-it`, `npm ci --omit=dev`, `pm2 restart blog-it-api`.
+   - Đổi `frontend/`: build ở local qua tunnel tới backend VPS, tar sang `~/blog-it/web`, `npm ci --omit=dev`, `pm2 restart blog-it-web`.
+   - Chỉ đổi docs/skills/ghi chú: không cần deploy.
+4. Kiểm tra sau deploy (`pm2 ls`, curl trang chủ và một trang bài trả 200), rồi báo kết quả ngắn.
+
+## Dừng và hỏi (không tự làm)
+
+- Test, lint hoặc build lỗi, hoặc không kiểm chứng được thay đổi.
+- Diff có bí mật (`.env*`, `backend/setup.sql`, mật khẩu, khoá, IP riêng) hoặc file không thuộc thay đổi này.
+- Thay đổi schema DB, xóa/ghi đè dữ liệu bài trên VPS, hoặc sửa nginx/HTTPS/DNS.
+- VPS dùng chung với FEPass: không đụng tiến trình `fepass-*` và file nginx `fepass-*`.
+- Lệnh deploy lỗi giữa chừng: dừng, báo trạng thái hiện tại, không thử đi thử lại.
+- Người dùng nói rõ "chưa deploy" / "đừng merge": làm theo lời họ, quy tắc mặc định này lùi lại.
