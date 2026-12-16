@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleEnhancer } from "@/components/post/ArticleEnhancer";
 import { AuthorBox } from "@/components/post/AuthorBox";
+import { Comments } from "@/components/post/Comments";
 import { NewsletterAside } from "@/components/post/NewsletterAside";
 import { RelatedPosts } from "@/components/post/RelatedPosts";
 import { SaveButton } from "@/components/post/SaveButton";
@@ -132,6 +133,7 @@ export default async function PostPage({ params }: Props) {
           </div>
 
           <AuthorBox />
+          <Comments slug={post.slug} />
         </article>
 
         <TocSidebar toc={toc} minutes={post.read_minutes} />
