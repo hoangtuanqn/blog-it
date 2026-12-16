@@ -29,6 +29,8 @@ export function postMetadata(p: Post): Metadata {
   return {
     title: p.title,
     description: p.meta_description,
+    keywords: p.tags,
+    authors: [{ name: p.author || "Tuấn" }],
     alternates: { canonical: url, types: RSS_TYPES },
     openGraph: {
       type: "article",
