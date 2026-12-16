@@ -29,7 +29,8 @@ const md = new Marked({
       return `<a href="${esc(href)}" target="_blank" rel="nofollow ugc noopener noreferrer">${this.parser.parseInline(tokens)}</a>`;
     },
     code({ text, lang }) {
-      const l = (lang ?? "").trim().split(/\s/)[0].toLowerCase();
+      const raw = (lang ?? "").trim().split(/\s/)[0].toLowerCase();
+      const l = ALIAS[raw] ?? raw;
       return (
         `<figure class="code my-3"><div class="flex items-center justify-between border-b border-line px-3 py-1.5 text-xs font-mono text-muted"><span>${esc(LANG[l] ?? (l || "code"))}</span>` +
         `<button type="button" data-copy class="rounded px-2 py-1 hover:bg-line hover:text-fg transition">Sao chép</button></div>` +
@@ -38,6 +39,11 @@ const md = new Marked({
     },
   },
 });
+
+// tên gọi khác của cùng một ngôn ngữ, để gõ ```javascript hay ```py đều nhận
+const ALIAS: Record<string, string> = { javascript: "js", typescript: "ts", py: "python", golang: "go", rs: "rust", shell: "sh", zsh: "sh", csharp: "cs", "c#": "cs", "c++": "cpp" };
+/** Danh sách ngôn ngữ cho bảng hướng dẫn: [tên gõ sau ```, tên hiển thị]. */
+export const LANG_LIST = Object.entries(LANG);
 
 export const renderComment = (src: string) => md.parse(src, { async: false }) as string;
 
