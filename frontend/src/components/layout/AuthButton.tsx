@@ -4,12 +4,18 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { loginHref, logout, useMe } from "@/lib/auth";
 import { getSaved } from "@/lib/saved";
+import { toast } from "@/lib/toast";
 
 /** Nút đăng nhập Google, hoặc avatar + menu đăng xuất khi đã đăng nhập. */
 export function AuthButton() {
   const me = useMe();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    if (q.get("login") === "error") toast(`Đăng nhập không thành công (mã: ${q.get("reason") ?? "unknown"})`);
+  }, []);
 
   // once per tab session: upload the localStorage "saved" list so it follows the account
   useEffect(() => {
