@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Gate } from "@/components/ui/Gate";
+import { handleCopyClick, renderComment } from "@/lib/commentMarkdown";
 import { api, type Me } from "@/lib/auth";
 import { toast } from "@/lib/toast";
 
@@ -63,11 +64,11 @@ function Activity() {
         <ul className="mt-2 divide-y divide-line">
           {comments?.map((c) => (
             <li key={c.id} className="py-3 text-sm">
-              <p className="whitespace-pre-wrap break-words">{c.body}</p>
+              <div className="cmt" onClick={handleCopyClick} dangerouslySetInnerHTML={{ __html: renderComment(c.body) }} />
               <p className="mt-1 text-xs text-muted">
                 {day(c.createdAt)} · <Link href={`/${c.slug}#binh-luan`} className="hover:text-accent">{c.title}</Link>
                 {c.status === "hidden" && <span className="ml-2 rounded bg-line px-1.5 py-0.5">Đã bị ẩn bởi quản trị viên</span>}
-                <span className="ml-3"><ConfirmButton label="Xóa" question="Xóa bình luận này?" onConfirm={() => remove(c.id)} /></span>
+                <span className="ml-3"><ConfirmButton label="Xóa" title="Xóa bình luận" question="Bình luận sẽ bị xóa vĩnh viễn, không thể khôi phục." onConfirm={() => remove(c.id)} /></span>
               </p>
             </li>
           ))}
