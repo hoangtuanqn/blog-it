@@ -33,12 +33,12 @@ function renderConfirm(user, token) {
 function renderDigest(user, token, posts) {
   const items = posts.map((p) => {
     const url = `${site()}/${p.slug}`;
-    const img = p.thumbnail ? `<a href="${esc(url)}"><img src="${esc(site() + (p.thumbnail.startsWith('/') ? '' : '/') + p.thumbnail)}" alt="${esc(p.title)}" width="512" style="display:block;width:100%;height:auto;border-radius:8px;margin:0 0 10px"></a>` : '';
-    return `<div style="margin:0 0 24px">${img}<a href="${esc(url)}" style="font-size:18px;font-weight:700;color:#0f6e8a;text-decoration:none">${esc(p.title)}</a><br><span style="color:#444">${esc((p.lede || p.meta_description || '').slice(0, 160))}</span></div>`;
+    const img = p.thumbnail ? `<a href="${esc(url)}"><img src="${esc(site() + (p.thumbnail.startsWith('/') ? '' : '/') + p.thumbnail)}" alt="${esc(p.title)}" width="512" style="display:block;width:100%;height:auto;border-radius:8px;margin:0 0 16px"></a>` : '';
+    return `<div style="margin:0 0 40px">${img}<a href="${esc(url)}" style="font-size:18px;font-weight:700;color:#0f6e8a;text-decoration:none">${esc(p.title)}</a><p style="margin:8px 0 0;color:#444">${esc((p.lede || p.meta_description || '').slice(0, 160))}</p></div>`;
   }).join('');
   return {
     subject: posts.length === 1 ? `Bài mới: ${posts[0].title}` : `${posts.length} bài mới trên Tuấn IT`,
-    html: wrap(`<p>Chào ${esc(user.name)}, đây là bài mới theo chủ đề bạn chọn:</p>${items}`, `Bạn nhận email này vì đã bật thông báo trên tuanitz.com. <a href="${esc(unsubUrl(token))}">Hủy nhận</a> hoặc đổi chủ đề tại trang Tài khoản.`),
+    html: wrap(`<p style="margin:0 0 28px">Chào ${esc(user.name)}, đây là bài mới theo chủ đề bạn chọn:</p>${items}`, `Bạn nhận email này vì đã bật thông báo trên tuanitz.com. <a href="${esc(unsubUrl(token))}">Hủy nhận</a> hoặc đổi chủ đề tại trang Tài khoản.`),
     unsubscribeUrl: unsubApi(token),
   };
 }
