@@ -40,6 +40,7 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - Không phải ảnh nào cũng do AI hay code vẽ: trộn ảnh tự vẽ (số đo thật) với ảnh có giấy phép tái sử dụng, tải về `assets/`, ghi tác giả + giấy phép + URL.
 - Mục Nguồn tham khảo ngắn (3-5 dòng), chỉ nguồn mà bài thật sự dựa vào.
 - **Bài phải nhiều ảnh:** chủ blog ngán đọc chữ không. Mỗi H2 có nhiều chữ (khái niệm, so sánh, luồng, kiến trúc, tác động) đều phải có một hình minh họa; bài giải thích khái niệm dài nên có 6-8 hình thân bài chứ không chỉ 2-4. Vẽ bằng skill `blog-visuals`, mở từng ảnh xem trước khi chèn.
+- **Không ghi "không phải số đo", "minh họa", "bài không có demo/số đo" ở bất kỳ đâu trong bài**: không trong câu mở bài, không trong chú thích "Hình n.", không vẽ vào ảnh. Người đọc không cần biết, và nó trông như bài tự nhắc thiếu sót. Chỉ ghi điều kiện đo (n, môi trường) khi hình/bảng thật sự là số đo.
 - **Không có câu kiểu "mình chưa chạy thử" trong bài đăng.** Người đọc không cần nghe. Có code thì chạy thật rồi ghi một dòng kết quả (runtime + version + output); không chạy được thì bỏ code, đừng đưa code chưa chạy vào bài. Các nhãn nội bộ như `[CẦN NGUỒN]`, `[CẦN SỐ ĐO]` phải xử lý xong trước khi báo bài sẵn sàng, không để lộ trên trang; chỗ chưa kiểm chứng thì báo trong chat cho chủ.
 - **Thumbnail (ảnh bìa) phải:** (1) nêu rõ bài giới thiệu gì (tiêu đề + một hình quen thuộc của chủ đề, ví dụ màn hình “Đăng nhập bằng …” cho bài OAuth); (2) thu hút khi lướt feed (một câu hỏi/hook ngắn, tương phản mạnh, chữ lớn, ít chữ nhỏ); (3) không dùng logo thương hiệu thật khi chưa có giấy phép rõ (Google cấm G đơn sắc ngoài nút chính thức, Simple Icons vẫn giữ nhãn hiệu): dùng ô chữ cái thay thế. Nếu dùng ảnh có sẵn từ web thì theo mục giấy phép của `blog-writer`. Hình trơ trọi hai ô chữ hoặc sơ đồ nhiều chữ nhỏ không đạt.
 - **Đẩy bài vào DB thì `content_md` chỉ chứa thân bài.** Tiêu đề `# ...` và dòng `**Meta description:** ...` là trường riêng (`title`, `meta_description`), không được lọt vào nội dung. File nháp trên Windows hay có `\r\n` (nhất là sau khi sửa bằng Python): chuẩn hóa `replace(/\r\n/g,'\n')` TRƯỚC khi dùng regex bỏ H1/meta. Sau khi ghi DB kiểm tra: `curl localhost:3000/<slug> | grep -c "Meta description"` phải bằng 0, và mở trang xem đầu bài.
@@ -68,6 +69,8 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 
 - 16/12/2026 (vòng 3, bài OAuth): bài ít ảnh, chữ nhiều gây ngán; câu “mình chưa chạy thử” không nên xuất hiện trong bài; thumbnail phải nêu rõ chủ đề, hình quen thuộc, thu hút (vẽ lại 4 lần vẫn chưa đạt vì chỉ là sơ đồ trơ); dòng “Meta description” và tiêu đề lọt vào nội dung bài do file `\r\n` làm regex không khớp.
 
+- 16/12/2026 (vòng 4, bài SSO): bài và ảnh cứ ghi “không phải số đo / minh họa”, thừa và gây khó hiểu; bỏ hẳn, đã thành quy tắc ở mục Bài viết và ảnh.
+
 ## Checklist trước khi báo "xong"
 
 1. Đã mở trang thật bằng trình duyệt (playwright-cli), chụp và xem ảnh, ở sáng và tối, desktop và mobile khi liên quan.
@@ -77,4 +80,4 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 5. Tài liệu (`_workspace/vps-tuanitz.md`, skill) khớp thực tế sau thay đổi.
 6. `git log` không có co-author; commit nhỏ; secret không nằm trong diff.
 7. Báo cáo nói rõ cái gì chưa kiểm chứng và rủi ro còn lại.
-8. Với bài viết: mỗi H2 nhiều chữ có hình; thumbnail đạt 3 tiêu chí; không còn câu “chưa chạy thử” hay nhãn `[CẦN ...]` trong nội dung; `content_md` không chứa tiêu đề `#` đầu bài và dòng Meta description; số “Hình n” liên tục và khớp câu dẫn.
+8. Với bài viết: mỗi H2 nhiều chữ có hình; thumbnail đạt 3 tiêu chí; không còn câu “chưa chạy thử”, “không phải số đo” hay nhãn `[CẦN ...]` trong nội dung; `content_md` không chứa tiêu đề `#` đầu bài và dòng Meta description; số “Hình n” liên tục và khớp câu dẫn.
