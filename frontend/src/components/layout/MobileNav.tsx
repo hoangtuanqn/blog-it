@@ -62,9 +62,6 @@ function Panel({ search }: { search: SearchData }) {
           {label}
         </Link>
       ))}
-      <Link href="/#newsletter" className="mt-4 block rounded-full bg-accent text-onacc text-center font-semibold py-2.5">
-        Đăng ký nhận bài
-      </Link>
     </nav>
   );
 }

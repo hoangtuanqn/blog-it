@@ -34,9 +34,6 @@ export async function Header() {
           <SavedCount />
         </Link>
         <AuthButton />
-        <Link href="/#newsletter" className="hidden sm:inline-flex rounded-full bg-accent text-onacc text-sm font-semibold px-5 py-2 hover:opacity-90 transition">
-          Đăng ký
-        </Link>
         <MobileNav part="button" />
       </div>
       <MobileNav part="panel" search={search} />
