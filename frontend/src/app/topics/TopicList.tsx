@@ -42,7 +42,7 @@ export function TopicList({ topics, initialQ = "" }: { topics: Tag[]; initialQ?:
             <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2">
               {list.map(({ name: n, count: c }) => (
                 <li key={n}>
-                  <Link href={`/topics?q=${encodeURIComponent(n)}`} className="flex min-h-11 sm:min-h-0 items-center justify-between py-1.5 transition hover:text-accent">
+                  <Link href={`/tag/${encodeURIComponent(n)}`} className="flex min-h-11 sm:min-h-0 items-center justify-between py-1.5 transition hover:text-accent">
                     <span>{n}</span>
                     <span className="text-muted text-sm">{c}</span>
                   </Link>
