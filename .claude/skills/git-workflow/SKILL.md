@@ -50,7 +50,7 @@ Bad: `update stuff`, `fix bug`, `Feat: Thêm trang mới`, `feat: add page and f
 
 - One PR per branch, opened only when the task is done. Title follows the commit style (English). Body: 2-5 short English bullets (what, why, how it was verified, anything not verified).
 - Push with `git push -u origin HEAD`. Do not force-push shared branches.
-- Do not merge unless the user says to. When asked to merge several PRs, merge in dependency order and resolve conflicts by keeping both sides.
+- Default (see `publish-flow`): after the change is verified, merge the PR and deploy without asking, unless the user says not to. When asked to merge several PRs, merge in dependency order and resolve conflicts by keeping both sides.
 - Never commit: `.env*`, `backend/setup.sql` (contains the database password), `node_modules/`, `.next/`, `*.tsbuildinfo`, build output, personal paths, IPs, keys or passwords.
 
 ## 5. Checklist before every commit
