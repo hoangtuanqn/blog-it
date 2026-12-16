@@ -1,14 +1,22 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { loginHref, logout, useMe } from "@/lib/auth";
+import { getSaved } from "@/lib/saved";
 
 /** Nút đăng nhập Google, hoặc avatar + menu đăng xuất khi đã đăng nhập. */
 export function AuthButton() {
   const me = useMe();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+
+  // once per tab session: upload the localStorage "saved" list so it follows the account
+  useEffect(() => {
+    if (!me || sessionStorage.getItem("saved-synced")) return;
+    sessionStorage.setItem("saved-synced", "1");
+    fetch("/api/me/saved/sync", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: getSaved().map((x) => x.id) }) }).catch(() => {});
+  }, [me]);
 
   if (me === undefined) return <span className="w-9 h-9" aria-hidden="true" />;
   if (!me)
