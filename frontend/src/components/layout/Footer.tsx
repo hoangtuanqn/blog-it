@@ -6,7 +6,7 @@ import { Logo } from "./Logo";
 export function Footer() {
   return (
     <footer className="border-t border-line bg-card/50">
-      <div className="max-w-6xl mx-auto px-4 pt-14 pb-8">
+      <div className="max-w-7xl mx-auto px-4 pt-14 pb-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
           <div>
             <Logo />
