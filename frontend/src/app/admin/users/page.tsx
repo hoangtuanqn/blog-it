@@ -4,7 +4,7 @@ import { API_ROUTES } from '@/config/constants';
 import { useAdminData } from '@/hooks/useAdmin';
 import { fmtDate } from '@/lib/format';
 import type { AdminUser } from '@/lib/types';
-import { card, DataState, PageTitle } from '../_components/ui';
+import { DataState, PageTitle, table, td, th, tr } from '../_components/ui';
 
 export default function UsersPage() {
   const query = useAdminData<{ items: AdminUser[] }>(API_ROUTES.admin.users);
@@ -13,25 +13,25 @@ export default function UsersPage() {
       <PageTitle title="Người dùng" />
       <DataState query={query} empty="Chưa có người dùng nào.">
         {({ items }) => (
-          <div className={`${card} overflow-x-auto`}>
-            <table className="w-full text-left text-sm">
-              <thead className="text-muted">
+          <div className="overflow-x-auto">
+            <table className={table}>
+              <thead>
                 <tr>
                   {['Tên', 'Email', 'Tham gia', 'Đăng nhập cuối', 'Bình luận'].map((head) => (
-                    <th key={head} className="whitespace-nowrap px-4 py-3 font-medium">
+                    <th key={head} className={`${th} whitespace-nowrap`}>
                       {head}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line border-t border-line">
+              <tbody>
                 {items.map((u) => (
-                  <tr key={u.id}>
-                    <td className="px-4 py-3">{u.name}</td>
-                    <td className="px-4 py-3">{u.email}</td>
-                    <td className="px-4 py-3">{fmtDate(u.createdAt)}</td>
-                    <td className="px-4 py-3">{fmtDate(u.lastLoginAt)}</td>
-                    <td className="px-4 py-3">{u.comments}</td>
+                  <tr key={u.id} className={tr}>
+                    <td className={`${td} font-semibold`}>{u.name}</td>
+                    <td className={td}>{u.email}</td>
+                    <td className={td}>{fmtDate(u.createdAt)}</td>
+                    <td className={td}>{fmtDate(u.lastLoginAt)}</td>
+                    <td className={td}>{u.comments}</td>
                   </tr>
                 ))}
               </tbody>
