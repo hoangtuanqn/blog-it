@@ -1,5 +1,5 @@
-import { env } from './config/env';
-import { MAIL } from './config/constants';
+import { env } from '~/config/env';
+import { MAIL } from '~/config/constants';
 
 interface MailUser {
   email: string;

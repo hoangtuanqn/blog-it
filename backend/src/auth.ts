@@ -1,9 +1,9 @@
 import crypto from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
 import type { RowDataPacket } from 'mysql2';
-import db from './db';
-import { env } from './config/env';
-import { COOKIE, SECONDS_PER_DAY, SESSION_DAYS } from './config/constants';
+import db from '~/db';
+import { env } from '~/config/env';
+import { COOKIE, SECONDS_PER_DAY, SESSION_DAYS } from '~/config/constants';
 
 export const sha256 = (value: string) => crypto.createHash('sha256').update(value).digest('hex');
 

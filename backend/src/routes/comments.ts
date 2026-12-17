@@ -2,6 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import db from '~/db';
 import { loadUser, requireUser, requireAdmin } from '~/auth';
+import { buildCommentTree } from '~/services/commentTree';
 import { env } from '~/config/env';
 import { ADMIN_REPORTS_LIMIT, COMMENTS_PER_MINUTE, REPORT_REASON_MAX } from '~/config/constants';
 
@@ -38,20 +39,7 @@ router.get('/posts/:slug/comments', async (req: Request, res: Response, next: Ne
       [postId],
     );
 
-    const items = rows.map((row) => ({
-      id: row.id,
-      parentId: row.parentId,
-      body: row.body,
-      createdAt: row.createdAt,
-      author: { name: row.name, picture: row.picture },
-      mine: req.user?.id === row.userId,
-    }));
-    const topLevel = items.filter((item) => !item.parentId).reverse();
-    const tree = topLevel.map((item) => ({
-      ...item,
-      replies: items.filter((reply) => reply.parentId === item.id),
-    }));
-    const total = tree.reduce((count, item) => count + 1 + item.replies.length, 0);
+    const { tree, total } = buildCommentTree(rows, req.user?.id);
 
     res.json({ items: tree, total, max: env.commentMax });
   } catch (e) {
