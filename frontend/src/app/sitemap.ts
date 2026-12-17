@@ -6,9 +6,21 @@ import { absUrl } from '@/lib/seo';
 
 export const revalidate = 3600;
 
+// máy chủ trả tối đa 100 bài mỗi lần, nên phải lấy theo từng trang cho đủ
+async function allPosts() {
+  const first = await getPosts({ limit: PAGE_SIZE.sitemap }, REVALIDATE_SECONDS);
+  const items = [...first.items];
+  while (items.length < first.total) {
+    const next = await getPosts({ limit: PAGE_SIZE.sitemap, offset: items.length }, REVALIDATE_SECONDS);
+    if (!next.items.length) break;
+    items.push(...next.items);
+  }
+  return items;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ items }, categories, tags] = await Promise.all([
-    getPosts({ limit: PAGE_SIZE.sitemap }, REVALIDATE_SECONDS),
+  const [items, categories, tags] = await Promise.all([
+    allPosts(),
     getCategories(REVALIDATE_SECONDS),
     getTags(),
   ]);
@@ -31,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.4,
     })),
-    ...['/topics', '/series'].map((p) => ({ url: absUrl(p), changeFrequency: 'weekly' as const, priority: 0.5 })),
+    ...['/topics', '/series', '/phong-van'].map((p) => ({ url: absUrl(p), changeFrequency: 'weekly' as const, priority: 0.5 })),
     { url: absUrl('/about'), changeFrequency: 'yearly', priority: 0.4 },
     ...['/chinh-sach-bao-mat', '/dieu-khoan'].map((p) => ({
       url: absUrl(p),

@@ -176,4 +176,4 @@ export const SPEECH_RATE = 1.1;
 
 /** Lời chào đầu buổi phỏng vấn; phải khớp VOICE.intro ở backend. */
 export const INTRO =
-  'Chào bạn, mời ngồi. Mình là Tech Lead, phụ trách buổi phỏng vấn hôm nay. Mình hỏi, bạn trả lời thành tiếng. Nói xong, bạn bấm nút gửi để mình ghi lại. Kết quả sẽ có khi kết thúc buổi. Mình bắt đầu nhé.';
+  'Chào bạn. Mình là Tech Lead, người sẽ làm khó bạn hôm nay. Mình hỏi, bạn trả lời thành tiếng, nói xong cứ dừng lại là mình nghe hiểu. Bí quá thì mình cười một chút thôi, đừng giận nhé. Bắt đầu nào.';

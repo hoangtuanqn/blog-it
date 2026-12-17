@@ -202,15 +202,15 @@ router.get(
     const here = around.findIndex((other) => other.position === row.position);
     const scores = await bestScores(req.user?.id);
     const gradesLeft = req.user && vip ? (await gradeQuota(req.user.id)).left : null;
-    // chữ bị khóa không được rời server
-    const body = locked
-      ? { answer: teaser(row.answer_md) }
-      : {
-          answer: row.answer_md,
-          keyPoints: row.key_points_md,
-          followups: row.followups_md,
-          mistakes: row.mistakes_md,
-        };
+    const full = {
+      answer: row.answer_md,
+      keyPoints: row.key_points_md,
+      followups: row.followups_md,
+      mistakes: row.mistakes_md,
+    };
+    // Câu khóa vẫn gửi kèm bản đầy đủ: trang đặt ẩn trong HTML cho Google lập chỉ mục (đã khai là nội dung trả phí).
+    // Chấp nhận kẽ hở: người biết xem mã nguồn đọc được.
+    const body = locked ? { answer: teaser(row.answer_md), indexed: full } : full;
     res.json({
       id: row.id,
       slug: row.slug,
