@@ -5,9 +5,9 @@ import type { CardPost, Category } from '@/lib/types';
 
 const WIDE_LAYOUT_MIN_POSTS = 3;
 
-type Props = { posts: CardPost[]; categories: Category[] };
+type Props = { posts: CardPost[]; mobileExtra: CardPost[]; categories: Category[] };
 
-export function LatestSection({ posts, categories }: Props) {
+export function LatestSection({ posts, mobileExtra, categories }: Props) {
   return (
     <section aria-label="Bài mới nhất">
       <div>
@@ -35,6 +35,11 @@ export function LatestSection({ posts, categories }: Props) {
         </nav>
       )}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 mt-8">
+        {mobileExtra.map((p) => (
+          <div key={p.href} className="sm:hidden">
+            <PostCard post={p} />
+          </div>
+        ))}
         {posts.map((p, i) => (
           <PostCard
             key={p.href}
