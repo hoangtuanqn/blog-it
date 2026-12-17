@@ -7,8 +7,8 @@ export const dynamic = 'force-dynamic';
 
 const methodNotAllowed = () => new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });
 
-const clientIp = (req: Request) =>
-  req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+// nginx ghi đè X-Real-IP bằng IP kết nối thật; CF-Connecting-IP/X-Forwarded-For do client gửi nên giả được
+const clientIp = (req: Request) => req.headers.get('x-real-ip') ?? 'unknown';
 
 // content-length có thể vắng (chunked), nên đếm byte thật khi đọc
 async function readBodyWithin(req: Request, maxBytes: number): Promise<string | null> {

@@ -58,7 +58,7 @@ test('invalid JSON is 400', async () => {
 });
 
 test('requests over the rate limit get 429', async () => {
-  const headers = { ...HEADERS, 'x-forwarded-for': `203.0.113.${Math.floor(Math.random() * 250)}` };
+  const headers = { ...HEADERS, 'x-real-ip': `203.0.113.${Math.floor(Math.random() * 250)}` };
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
   const statuses: number[] = [];
   for (let i = 0; i < 70; i++) statuses.push((await fetch(`${BASE}/mcp`, { method: 'POST', headers, body })).status);
