@@ -171,4 +171,4 @@ export const MEDIA_PAGE_SIZE = 60;
 export const ADMIN_OPTIONS_SIZE = 200;
 
 // tốc độ đọc của Sếp Mướp, 1 là tốc độ gốc
-export const SPEECH_RATE = 1.2;
+export const SPEECH_RATE = 1.1;
