@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getQuestion } from '@/lib/interview';
+import { getQuestion, getPricing } from '@/lib/interview';
 import { renderMarkdown } from '@/lib/markdown';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
 import { Paywall } from '../../../_components/Paywall';
@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function QuestionPage({ params }: Props) {
   const { topic, set, slug } = await params;
   const question = await getQuestion(topic, set, slug);
+  const { voice, transcribing } = await getPricing();
   if (!question) notFound();
 
   const base = `/phong-van/${topic}/${set}`;
@@ -169,7 +170,15 @@ export default async function QuestionPage({ params }: Props) {
           )}
 
           {question.gradable && (
-            <AnswerPractice key={question.id} id={question.id} best={question.best} gradesLeft={question.gradesLeft} />
+            <AnswerPractice
+              key={question.id}
+              id={question.id}
+              title={question.title}
+              best={question.best}
+              gradesLeft={question.gradesLeft}
+              cloudVoice={voice}
+              cloudText={transcribing}
+            />
           )}
 
           {question.locked ? (
