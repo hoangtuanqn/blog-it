@@ -38,19 +38,15 @@ export function SetPicker({ sets, value, onChange }: Props) {
         onClick={() => dialog.current?.showModal()}
         aria-haspopup="dialog"
         disabled={!current}
-        className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-3 text-left hover:border-sun"
+        className="group flex w-full items-center border-b border-white/15 py-2 text-left"
       >
-        {current && <TechLogo slug={current.set} name={current.name} small />}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-bold">{current?.name ?? 'Chưa có đề'}</span>
-          {current && (
-            <span className="block text-xs text-white/60">
-              {current.group} · {current.total} câu hỏi
-            </span>
-          )}
-        </span>
-        <span className="text-white/60" aria-hidden="true">
-          ▾
+        <span className="w-16 shrink-0 text-sm text-white/60 sm:w-24">Đề</span>
+        <span className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-full border border-white/20 px-4 transition group-hover:border-sun">
+          <span className="min-w-0 flex-1 truncate font-bold">{current?.name ?? 'Chưa có đề'}</span>
+          {current && <span className="shrink-0 text-sm text-white/60">{current.total} câu</span>}
+          <span className="text-white/60" aria-hidden="true">
+            ▾
+          </span>
         </span>
       </button>
       {/* dialog của trình duyệt tự lo Esc và giữ tiêu điểm; bấm ra ngoài cũng đóng */}

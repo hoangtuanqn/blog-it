@@ -85,7 +85,8 @@ function LoginTrigger() {
   );
 }
 
-export function AuthButton() {
+/** headless: trang không có header chỉ cần phần nhận lệnh mở đăng nhập, không cần nút. */
+export function AuthButton({ headless }: { headless?: boolean }) {
   const me = useMe();
   const path = usePathname();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
@@ -98,7 +99,7 @@ export function AuthButton() {
   if (me) return <AccountMenu me={me} />;
   return (
     <>
-      <LoginTrigger />
+      {!headless && <LoginTrigger />}
       {isLoginOpen && <LoginModal next={path} onClose={() => setIsLoginOpen(false)} />}
     </>
   );
