@@ -142,7 +142,7 @@ export async function createAuthCode(request: AuthRequest, userId: number) {
 const pkceMatches = (verifier: string, challenge: string) =>
   crypto.createHash('sha256').update(verifier).digest('base64url') === challenge;
 
-async function revokeFamily(familyId: string) {
+export async function revokeFamily(familyId: string) {
   await db.execute('UPDATE oauth_refresh_tokens SET revoked_at = NOW() WHERE family_id = ? AND revoked_at IS NULL', [
     familyId,
   ]);
@@ -229,13 +229,29 @@ export async function refreshTokens(params: { refreshToken: unknown; clientId: u
   return issueTokens(row.family_id, client.id, row.user_id, scope.join(' '));
 }
 
-export async function revokeRefreshToken(token: unknown, clientId: unknown) {
-  if (typeof token !== 'string' || typeof clientId !== 'string') return;
+export async function revokeToken(token: unknown, clientId: unknown) {
+  if (typeof token !== 'string') return;
   const [rows] = await db.execute<RowDataPacket[]>(
-    'SELECT family_id FROM oauth_refresh_tokens WHERE token_hash = ? AND client_id = ?',
-    [sha256(token), clientId],
+    'SELECT family_id, client_id FROM oauth_refresh_tokens WHERE token_hash = ?',
+    [sha256(token)],
   );
-  if (rows[0]) await revokeFamily(rows[0].family_id);
+  if (rows[0]) {
+    if (rows[0].client_id === clientId) await revokeFamily(rows[0].family_id);
+    return;
+  }
+
+  // an access token: revoke the whole grant it came from
+  try {
+    const { verifyKey } = await loadSigningKey();
+    const { payload } = await jwtVerify(token, verifyKey, {
+      issuer: issuer(),
+      audience: issuer(),
+      algorithms: ['ES256'],
+    });
+    if (typeof payload.fid === 'string') await revokeFamily(payload.fid);
+  } catch {
+    // RFC 7009: unknown or invalid tokens are not an error
+  }
 }
 
 let signingKey: { key: CryptoKey; verifyKey: CryptoKey; kid: string; publicJwk: JWK } | null = null;
@@ -260,7 +276,7 @@ export async function publicJwks() {
   return { keys: [(await loadSigningKey()).publicJwk] };
 }
 
-async function issueTokens(familyId: string, clientId: string, userId: number, scope: string) {
+export async function issueTokens(familyId: string, clientId: string, userId: number, scope: string) {
   const { key, kid } = await loadSigningKey();
   const accessToken = await new SignJWT({ scope, client_id: clientId, fid: familyId })
     .setProtectedHeader({ alg: 'ES256', kid })
