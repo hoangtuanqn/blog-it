@@ -203,6 +203,8 @@ export const VOICE = {
   questionModel: 'gemini-3.8-flash-lite-tts',
   replyModel: 'gemini-3.8-flash-lite-tts',
   name: 'Charon',
+  // web phát ở SPEECH_RATE 1.1, nên đọc 0.9 để nghe ra gần tốc độ gốc
+  eleven: { url: 'https://api.elevenlabs.io/v1/text-to-speech', model: 'eleven_flash_v2_5', speed: 0.9 },
   // giọng khi dùng app VieNeu; 1 là tốc độ gốc
   local: { name: 'Quốc Tuấn', speed: 0.9 },
   style: 'Trưởng nhóm kỹ thuật người Việt đang phỏng vấn: giọng nam trầm, rõ, to, tự tin, nói tự nhiên như trò chuyện',
