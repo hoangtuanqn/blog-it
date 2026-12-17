@@ -428,3 +428,28 @@ html:has(dialog[open]) {
     padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Bảng màu kiểu WordPress, chỉ trong khu quản trị: đổi biến nên mọi thành phần dùng chung đổi theo */
+.wp-admin {
+  --bg: 255 255 255;
+  --card: 240 240 241;
+  --line: 195 196 199;
+  --fg: 29 35 39;
+  --muted: 80 87 94;
+  --accent: 34 113 177;
+  --onacc: 255 255 255;
+  background: rgb(var(--card));
+  color: rgb(var(--fg));
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+  font-size: 0.875rem;
+}
+.dark .wp-admin {
+  --bg: 29 35 39;
+  --card: 16 19 21;
+  --line: 60 67 74;
+  --fg: 240 240 241;
+  --muted: 167 170 173;
+  --accent: 114 174 230;
+  --onacc: 16 19 21;
+}

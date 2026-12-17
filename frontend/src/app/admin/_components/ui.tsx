@@ -1,21 +1,40 @@
 import type { ReactNode } from 'react';
 import { LinesSkeleton } from '@/components/ui/Skeleton';
 
-export const card = 'rounded-2xl border border-line bg-bg';
-export const input = 'w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent';
+export const card = 'rounded-sm border border-line bg-bg shadow-sm';
+export const input =
+  'w-full rounded border border-line bg-bg px-2.5 py-1.5 text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent';
 export const button =
-  'inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-onacc transition hover:opacity-90 disabled:opacity-60';
+  'inline-flex min-h-11 items-center justify-center rounded border border-accent bg-accent px-3 text-[13px] font-medium text-onacc transition hover:brightness-90 disabled:opacity-60 lg:min-h-8';
 export const ghost =
-  'inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-medium text-muted transition hover:border-accent hover:text-fg';
-export const link = 'inline-flex min-h-11 items-center text-sm text-muted hover:text-accent';
-export const danger = 'inline-flex min-h-11 items-center text-sm text-red-600 hover:underline dark:text-red-400';
+  'inline-flex min-h-11 items-center justify-center rounded border border-accent bg-bg px-3 text-[13px] text-accent transition hover:bg-accent/10 disabled:opacity-60 lg:min-h-8';
+export const link = 'inline-flex min-h-11 items-center text-[13px] text-accent hover:underline lg:min-h-6';
+export const danger =
+  'inline-flex min-h-11 items-center text-[13px] text-red-700 hover:underline lg:min-h-6 dark:text-red-400';
+
+export const table = `${card} w-full border-collapse text-left text-[13px]`;
+export const th = 'border-b border-line px-3 py-2 font-medium';
+export const td = 'px-3 py-2.5 align-top';
+export const tr = 'group border-b border-line last:border-0 even:bg-card/50';
+/** Thao tác theo dòng kiểu WordPress: hiện khi rê chuột hoặc focus, luôn hiện trên màn hình cảm ứng. */
+export const rowActions =
+  'flex flex-wrap items-center gap-x-3 lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100';
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="font-display text-2xl font-extrabold">{title}</h1>
+    <div className="mb-4 flex flex-wrap items-center gap-3">
+      <h1 className="text-[23px] font-normal">{title}</h1>
       {children}
     </div>
+  );
+}
+
+export function Box({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={card}>
+      <h2 className="border-b border-line px-3 py-2 text-sm font-semibold">{title}</h2>
+      <div className="space-y-3 p-3">{children}</div>
+    </section>
   );
 }
 
