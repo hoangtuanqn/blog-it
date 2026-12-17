@@ -40,16 +40,36 @@ const nextConfig: NextConfig = {
       { source: `/:p(${PRIVATE})`, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: `/:p(${PRIVATE})/:rest*`, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       {
+        source: '/',
+        headers: [
+          {
+            key: 'Link',
+            value:
+              '</.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json", </llms.txt>; rel="service-doc"; type="text/plain", </api/health>; rel="status"',
+          },
+        ],
+      },
+      { source: '/.well-known/api-catalog', headers: [{ key: 'Content-Type', value: 'application/linkset+json' }] },
+      { source: '/.well-known/ai-catalog.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
+      {
         source: '/assets/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
       },
     ];
   },
   async rewrites() {
-    return [
-      { source: '/media/:path*', destination: `${API_PROXY_URL}/media/:path*` },
-      { source: '/api/:path*', destination: `${API_PROXY_URL}/api/:path*` },
-    ];
+    const markdown = [{ type: 'header' as const, key: 'accept', value: '(.*)text/markdown(.*)' }];
+    return {
+      beforeFiles: [
+        { source: '/', has: markdown, destination: '/md' },
+        { source: '/:slug((?!api|md|assets|media|_next)[^/.]+)', has: markdown, destination: '/md/:slug' },
+      ],
+      afterFiles: [
+        { source: '/media/:path*', destination: `${API_PROXY_URL}/media/:path*` },
+        { source: '/api/:path*', destination: `${API_PROXY_URL}/api/:path*` },
+      ],
+      fallback: [],
+    };
   },
   async redirects() {
     return [
