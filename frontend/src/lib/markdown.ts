@@ -50,7 +50,7 @@ function codeFig(t: Tokens.Code, hidden = false, idx?: number) {
   return (
     `<figure class="code"${idx !== undefined ? ` data-panel="${idx}"` : ''}${hidden ? ' hidden' : ''}>` +
     `<div class="flex items-center justify-between border-b border-line px-4 py-2 text-xs font-mono text-muted"><span>${esc(LANG[lang] ?? (lang || 'code'))}</span>` +
-    `<button type="button" data-copy class="rounded px-2 py-1 hover:bg-line hover:text-fg transition">Sao chép</button></div>` +
+    `<button type="button" data-copy class="rounded px-2 py-1 pointer-coarse:py-2.5 hover:bg-line hover:text-fg transition">Sao chép</button></div>` +
     `<pre><code>${highlight(lang, t.text)}</code></pre></figure>`
   );
 }

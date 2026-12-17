@@ -73,7 +73,7 @@ export function postMetadata(p: Post): Metadata {
   };
 }
 
-const breadcrumb = (items: { name: string; url: string }[]) => ({
+export const breadcrumb = (items: { name: string; url: string }[]) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: items.map((item, i) => ({

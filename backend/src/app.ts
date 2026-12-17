@@ -10,7 +10,9 @@ import meRoutes from '~/routes/me';
 import notifyRoutes from '~/routes/notify';
 import contactRoutes from '~/routes/contact';
 import commentRoutes from '~/routes/comments';
+import interviewRoutes from '~/routes/interview';
 import pageRoutes from '~/routes/pages';
+import paymentRoutes from '~/routes/payment';
 import postRoutes from '~/routes/posts';
 import tagRoutes from '~/routes/tags';
 import categoryRoutes from '~/routes/categories';
@@ -22,6 +24,15 @@ const app = express();
 app.use(cors({ origin: env.corsOrigin }));
 // bài viết dài hơn giới hạn 100kb mặc định
 app.use(['/api/admin/posts', '/api/admin/pages'], express.json({ limit: POST_BODY_LIMIT }));
+// chữ ký webhook tính trên đúng byte nhận được
+app.use(
+  '/api/interview/sepay',
+  express.json({
+    verify: (req, res, body) => {
+      (req as Request).rawBody = body;
+    },
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use('/media', express.static(env.mediaDir, { maxAge: MEDIA_MAX_AGE }));
@@ -40,6 +51,8 @@ app.use('/api/notify', notifyRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api', commentRoutes);
 app.use('/api/posts', postRoutes);
+app.use('/api/interview', paymentRoutes);
+app.use('/api/interview', interviewRoutes);
 app.use('/api/pages', pageRoutes);
 app.use('/api/tags', tagRoutes);
 app.use('/api/categories', categoryRoutes);

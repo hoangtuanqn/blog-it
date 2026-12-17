@@ -14,11 +14,12 @@ export function MainNav({ categories }: { categories: Category[] }) {
   const topics = is('/topics');
   const series = is('/series');
   const about = is('/about');
-  const posts = !topics && !series && !about;
+  const interview = is('/phong-van');
+  const posts = !topics && !series && !about && !interview;
   return (
     <nav
       aria-label="Chính"
-      className="hidden lg:flex items-center gap-7 whitespace-nowrap text-sm font-medium text-muted"
+      className="hidden lg:flex items-center gap-5 xl:gap-7 whitespace-nowrap text-sm font-medium text-muted"
     >
       <Link href="/" className={posts ? on : off}>
         Bài viết
@@ -70,6 +71,9 @@ export function MainNav({ categories }: { categories: Category[] }) {
       </div>
       <Link href="/series" className={series ? on : off}>
         Series
+      </Link>
+      <Link href="/phong-van" className={interview ? on : off}>
+        Phỏng vấn
       </Link>
       <Link href="/about" className={about ? on : off}>
         Về mình

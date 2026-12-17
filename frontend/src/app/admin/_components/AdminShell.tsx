@@ -47,6 +47,7 @@ const MENU: (Entry | 'separator')[] = [
   { href: '/admin/ads', label: 'Quảng cáo', icon: 'megaphone' },
   { href: '/admin/messages', label: 'Lời nhắn', icon: 'email', badge: 'unread' },
   { href: '/admin/users', label: 'Người dùng', icon: 'admin-users' },
+  { href: '/admin/orders', label: 'Đơn VIP', icon: 'cart' },
 ];
 
 function Menu({ onNavigate }: { onNavigate: () => void }) {

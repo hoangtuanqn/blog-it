@@ -45,3 +45,5 @@ export const saveAd = ({ id, ...input }: AdInput) =>
   id ? http.put(API_ROUTES.admin.ad(id), input) : http.post(API_ROUTES.admin.ads, input);
 
 export const addTag = (name: string) => http.post(API_ROUTES.admin.tags, { name });
+
+export const activateOrder = (code: string) => http.post(API_ROUTES.admin.activateOrder(code), {});
