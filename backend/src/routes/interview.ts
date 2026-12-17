@@ -154,6 +154,7 @@ router.get(
     );
     const here = around.findIndex((other) => other.position === row.position);
     let best: number | null = null;
+    const gradesLeft = req.user ? (await gradeQuota(req.user.id, vip)).left : null;
     if (req.user) {
       const [[attempt]] = await db.execute<RowDataPacket[]>(
         `SELECT MAX(JSON_UNQUOTE(JSON_EXTRACT(result, '$.score')) + 0) AS best FROM interview_attempts
@@ -185,6 +186,7 @@ router.get(
       locked,
       gradable: gradingEnabled() && (vip || !premium),
       best,
+      gradesLeft,
       metered,
       remaining: metered ? INTERVIEW.meterPerDay - new Set([...seen, row.id]).size : 0,
       prev: around[here - 1] ?? null,
@@ -194,6 +196,17 @@ router.get(
     });
   }),
 );
+
+// VIP tính trong 30 ngày gần nhất, người thường chỉ có số lượt thử một lần
+async function gradeQuota(userId: number, vip: boolean) {
+  const [[{ used }]] = await db.execute<RowDataPacket[]>(
+    `SELECT COUNT(*) AS used FROM interview_attempts
+     WHERE user_id = ?${vip ? ' AND created_at > NOW() - INTERVAL 30 DAY' : ''}`,
+    [userId],
+  );
+  const limit = vip ? GRADING.vipMonthly : GRADING.freeTrial;
+  return { limit, left: Math.max(0, limit - Number(used)) };
+}
 
 // mỗi người chỉ một lượt đang chấm, để bấm dồn không vượt hạn mức
 const inFlight = new Set<number>();
@@ -224,13 +237,8 @@ router.post(
     inFlight.add(userId);
     try {
       const vip = Boolean(req.vip);
-      const [[{ used }]] = await db.execute<RowDataPacket[]>(
-        `SELECT COUNT(*) AS used FROM interview_attempts
-         WHERE user_id = ?${vip ? ' AND created_at > NOW() - INTERVAL 30 DAY' : ''}`,
-        [userId],
-      );
-      const limit = vip ? GRADING.vipMonthly : GRADING.freeTrial;
-      if (Number(used) >= limit) {
+      const { limit, left } = await gradeQuota(userId, vip);
+      if (!left) {
         const error = vip
           ? `Bạn đã dùng hết ${limit} lượt chấm trong 30 ngày`
           : `Bạn đã dùng hết ${limit} lượt chấm thử`;
@@ -244,7 +252,7 @@ router.post(
         answer,
         JSON.stringify(grade),
       ]);
-      res.json({ ...grade, remaining: limit - Number(used) - 1 });
+      res.json({ ...grade, remaining: left - 1 });
     } finally {
       inFlight.delete(userId);
     }
