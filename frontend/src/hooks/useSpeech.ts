@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { STORAGE_KEYS } from '@/config/constants';
+import { SPEECH_RATE, STORAGE_KEYS } from '@/config/constants';
 import { pronounce } from '@/lib/pronounce';
 import { useStorage } from './useStorage';
 
@@ -48,6 +48,8 @@ function play(src: string) {
       resolve(played);
     };
     stopAudio?.();
+    // phải đặt trước src: nạp file mới thì tốc độ quay về mặc định; cao độ giọng được giữ nguyên
+    audio.defaultPlaybackRate = SPEECH_RATE;
     audio.src = src;
     audio.onended = () => done(true);
     audio.onerror = () => done(false);
@@ -98,8 +100,7 @@ export function useSpeech() {
       const utterance = new SpeechSynthesisUtterance(pronounce(text));
       utterance.voice = voice;
       utterance.lang = voice.lang;
-      // chậm hơn mặc định một chút và giữ cao độ gốc thì nghe rõ nhất; 1 là âm lượng tối đa
-      utterance.rate = 0.95;
+      utterance.rate = SPEECH_RATE;
       utterance.volume = 1;
       // vài trình duyệt không bắn onend, nên có hạn chót theo độ dài câu
       const deadline = setTimeout(done, 3000 + text.length * 120);

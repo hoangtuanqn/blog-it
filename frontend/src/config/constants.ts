@@ -169,3 +169,6 @@ export const ADMIN_PAGE_SIZE = 20;
 export const MEDIA_PAGE_SIZE = 60;
 // trùng ADMIN_LIST_LIMIT của backend: danh sách gợi ý trong trình soạn thảo
 export const ADMIN_OPTIONS_SIZE = 200;
+
+// tốc độ đọc của Sếp Mướp, 1 là tốc độ gốc
+export const SPEECH_RATE = 1.2;
