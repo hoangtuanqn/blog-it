@@ -83,7 +83,7 @@ router.get(
   handle(async (req, res) => {
     const [[order]] = await db.execute<RowDataPacket[]>(
       // tính giây còn lại ngay trong DB để không lệch múi giờ giữa DB, máy chủ và trình duyệt
-      `SELECT code, plan, months, amount, status, expires_at AS expiresAt,
+      `SELECT code, plan, months, amount, status, expires_at AS expiresAt, paid_at AS paidAt,
          GREATEST(0, ? - TIMESTAMPDIFF(SECOND, created_at, NOW())) AS secondsLeft
        FROM orders WHERE code = ? AND user_id = ?`,
       [PAYMENT.payMinutes * 60, String(req.params.code), req.user!.id],
