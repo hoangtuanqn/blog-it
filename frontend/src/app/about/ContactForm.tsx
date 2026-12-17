@@ -1,22 +1,34 @@
 'use client';
 
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
+import { sendContact, type ContactInput } from '@/api-requests/contact';
+import { track } from '@/lib/track';
 
 const input = 'mt-1 w-full rounded-md bg-bg border border-line px-4 py-2.5 outline-none focus:border-accent';
 
 export function ContactForm() {
   const [msg, setMsg] = useState<{ text: string; ok: boolean }>({ text: '', ok: true });
 
+  const send = useMutation({ mutationFn: sendContact });
+
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    if (f.get('website')) return; // honeypot
+    const form = e.currentTarget;
+    const f = new FormData(form);
     if (!String(f.get('name')).trim() || !String(f.get('message')).trim())
       return setMsg({ text: 'Bạn điền giúp mình đủ các ô bắt buộc nhé.', ok: false });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(f.get('email')).trim()))
       return setMsg({ text: 'Email chưa đúng định dạng, ví dụ: ban@email.com', ok: false });
-    setMsg({ text: 'Đã nhận lời nhắn! Mình sẽ phản hồi qua email sớm nhất có thể.', ok: true });
-    e.currentTarget.reset();
+    setMsg({ text: '', ok: true });
+    send.mutate(Object.fromEntries(f) as ContactInput, {
+      onSuccess: () => {
+        setMsg({ text: 'Đã nhận lời nhắn! Mình sẽ phản hồi qua email sớm nhất có thể.', ok: true });
+        form.reset();
+        track('contact_submit');
+      },
+      onError: (error) => setMsg({ text: error.message, ok: false }),
+    });
   }
 
   return (
@@ -47,8 +59,11 @@ export function ContactForm() {
       >
         {msg.text}
       </p>
-      <button className="min-h-11 rounded-full bg-accent px-7 font-semibold text-onacc transition hover:opacity-90">
-        Gửi lời nhắn
+      <button
+        disabled={send.isPending}
+        className="min-h-11 rounded-full bg-accent px-7 font-semibold text-onacc transition hover:opacity-90 disabled:opacity-60"
+      >
+        {send.isPending ? 'Đang gửi…' : 'Gửi lời nhắn'}
       </button>
     </form>
   );
