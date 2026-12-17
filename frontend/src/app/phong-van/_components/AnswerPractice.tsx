@@ -4,9 +4,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { gradeAnswer } from '@/api-requests/interview';
+import { LuVolume2 } from 'react-icons/lu';
+import { gradeAnswer, voiceUrl } from '@/api-requests/interview';
 import { STORAGE_KEYS } from '@/config/constants';
 import { useMe } from '@/hooks/useMe';
+import { unlockSpeech, useSpeech } from '@/hooks/useSpeech';
 import { useStorage } from '@/hooks/useStorage';
 import { openLogin } from '@/lib/auth';
 import { reaction, say } from '@/lib/mascot';
@@ -15,11 +17,20 @@ import { AttemptHistory } from './AttemptHistory';
 import { GradeResult } from './GradeResult';
 import { Interviewer } from './Interviewer';
 
-type Props = { id: number; best: number | null; gradesLeft: number | null };
+type Props = {
+  id: number;
+  title: string;
+  best: number | null;
+  gradesLeft: number | null;
+  cloudVoice: boolean;
+  cloudText: boolean;
+};
 
 /** Trả lời bằng chữ hoặc giọng nói rồi để AI chấm. */
-export function AnswerPractice({ id, best, gradesLeft }: Props) {
+export function AnswerPractice({ id, title, best, gradesLeft, cloudVoice, cloudText }: Props) {
   const me = useMe();
+  const vip = Boolean(me?.vip || me?.isAdmin);
+  const { speak } = useSpeech();
   const router = useRouter();
   const queries = useQueryClient();
   const [answer, setAnswer] = useStorage(STORAGE_KEYS.draft(id), '');
@@ -72,7 +83,19 @@ export function AnswerPractice({ id, best, gradesLeft }: Props) {
           line={react ? say(react.kind, id + grading.submittedAt) : say(state, id)}
         />
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          unlockSpeech();
+          void speak(title, false, cloudVoice && vip ? voiceUrl(id) : undefined);
+        }}
+        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold hover:border-accent hover:text-accent"
+      >
+        <LuVolume2 aria-hidden="true" />
+        Nghe câu hỏi
+      </button>
       <AnswerBox
+        cloud={cloudText && vip}
         value={answer}
         onChange={setAnswer}
         onListening={setListening}
