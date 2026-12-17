@@ -1,3 +1,4 @@
+import type { Request } from 'express';
 import { RATE_LIMIT_MAX_KEYS } from '~/config/constants';
 
 interface Limit {
@@ -22,3 +23,5 @@ function evictIdleKeys(now: number, windowMs: number) {
     if (!times.some((time) => now - time < windowMs)) hits.delete(key);
   }
 }
+
+export const clientIp = (req: Request) => String(req.headers['x-real-ip'] || req.ip || '');

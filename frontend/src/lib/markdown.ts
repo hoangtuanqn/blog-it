@@ -1,5 +1,4 @@
 import { Marked, type Token, type Tokens } from 'marked';
-import { TOC_SPLIT_AFTER_HEADINGS } from '@/config/constants';
 import { publicPath } from './format';
 import { esc, highlight, LANG } from './highlight';
 
@@ -66,7 +65,8 @@ function codeGroup(blocks: Tokens.Code[]) {
   return `<div data-tabs class="not-prose"><div class="mb-2 flex flex-wrap gap-2" role="tablist">${tabs}</div>${panels}</div>`;
 }
 
-export type RenderedPost = { before: string; after: string; toc: { id: string; text: string }[]; hasSplit: boolean };
+/** Sections: HTML cắt ngay trước mỗi H2, để trang bài chèn quảng cáo giữa các mục. */
+export type RenderedPost = { sections: string[]; toc: { id: string; text: string }[] };
 
 const isCodeToken = (t: Token): t is Tokens.Code => t.type === 'code';
 const isSubheading = (t: Token): t is Tokens.Heading => t.type === 'heading' && (t as Tokens.Heading).depth === 2;
@@ -102,7 +102,7 @@ export function renderMarkdown(src: string): RenderedPost {
   const tokens = md.lexer(src);
   const html: string[] = [];
   const toc: RenderedPost['toc'] = [];
-  let splitAt = -1;
+  const starts = [0];
 
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
@@ -115,7 +115,7 @@ export function renderMarkdown(src: string): RenderedPost {
     } else if (isSubheading(token)) {
       const id = slugify(token.text);
       toc.push({ id, text: token.text });
-      if (toc.length === TOC_SPLIT_AFTER_HEADINGS) splitAt = html.length;
+      if (html.length) starts.push(html.length);
       html.push(renderHeading(token, id));
     } else if (image) {
       html.push(renderFigure(image));
@@ -124,11 +124,5 @@ export function renderMarkdown(src: string): RenderedPost {
     }
   }
 
-  const hasSplit = splitAt >= 0;
-  return {
-    before: html.slice(0, hasSplit ? splitAt : html.length).join('\n'),
-    after: hasSplit ? html.slice(splitAt).join('\n') : '',
-    toc,
-    hasSplit,
-  };
+  return { sections: starts.map((start, i) => html.slice(start, starts[i + 1]).join('\n')), toc };
 }
