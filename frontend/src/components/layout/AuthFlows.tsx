@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useForgotPassword, useResetPassword, useVerifyEmail } from '@/hooks/useAuthMutations';
-import { inp } from './LoginModal';
+import { inputClass } from './authStyles';
 
 const btn =
   'min-h-12 w-full rounded-xl bg-accent text-sm font-semibold text-onacc transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
@@ -46,7 +46,7 @@ export function ForgotForm() {
           autoComplete="email"
           placeholder="Email"
           aria-label="Email"
-          className={inp}
+          className={inputClass}
         />
         {err && (
           <p role="alert" className="text-red-600">
@@ -91,7 +91,7 @@ export function ResetForm({ token }: { token: string }) {
           autoComplete="new-password"
           placeholder="Mật khẩu mới (từ 8 ký tự)"
           aria-label="Mật khẩu mới"
-          className={inp}
+          className={inputClass}
         />
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Hiện mật khẩu
