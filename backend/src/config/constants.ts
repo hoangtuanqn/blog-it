@@ -181,7 +181,6 @@ export const GRADING = {
   timeoutMs: 60_000,
   answerMin: 20,
   answerMax: 4000,
-  freeTrial: 3,
   vipMonthly: 150,
   passScore: 8,
   mockSize: 8,

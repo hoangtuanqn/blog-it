@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 const faq = (open: boolean) => [
   [
     'Gói Free được xem gì?',
-    'Mọi câu hỏi đều hiện. 20% số câu của mỗi đề mở trọn đáp án, các câu còn lại hiện đoạn mở đầu.',
+    'Mọi câu hỏi đều hiện. 20% số câu của mỗi đề mở trọn đáp án, các câu còn lại hiện đoạn mở đầu. Giọng nói, AI chấm và phỏng vấn thử dành cho VIP.',
   ],
   ['Có tự động gia hạn không?', 'Không. Bạn trả một lần cho số tháng đã chọn, hết hạn thì thôi.'],
   ['Đang còn hạn mà mua thêm thì sao?', 'Số tháng mới được cộng vào sau ngày hết hạn hiện tại.'],
@@ -57,7 +57,13 @@ export default async function PricingPage() {
     ['Ý chính, câu nối tiếp, lỗi thường gặp', `${free} câu`, `${total} câu`],
     ['Xem thử câu VIP', `${trial} câu mỗi ngày`, 'Không giới hạn'],
     ['Đánh dấu và theo dõi câu đã luyện', yes, yes],
-    ...(grading ? [['AI chấm câu trả lời', `${grading.free} lượt thử`, `${grading.vip} lượt mỗi 30 ngày`]] : []),
+    ...(grading
+      ? [
+          ['Nghe câu hỏi và trả lời bằng giọng nói', 'Không', yes],
+          ['Gửi câu trả lời cho AI chấm và nhận xét', 'Không', `${grading.vip} lượt mỗi 30 ngày`],
+          ['Phỏng vấn thử với Tech Lead, bị hỏi vặn như thật', 'Không', yes],
+        ]
+      : []),
   ];
 
   return (
@@ -109,7 +115,13 @@ export default async function PricingPage() {
                       : 'Mở đủ mọi đáp án khi đề lên',
                     'Ý chính, câu hỏi nối tiếp và lỗi thường gặp',
                     'Xem không giới hạn số câu mỗi ngày',
-                    ...(grading ? [`AI chấm ${grading.vip} câu trả lời mỗi 30 ngày`] : []),
+                    ...(grading
+                      ? [
+                          'Phỏng vấn thử bằng giọng nói, chọn đề, số câu và thời gian',
+                          'Nghe câu hỏi và trả lời bằng giọng nói',
+                          `AI chấm ${grading.vip} câu trả lời mỗi 30 ngày`,
+                        ]
+                      : []),
                     `Dùng trọn ${plan.months} tháng, không tự gia hạn`,
                   ].map((perk) => (
                     <li key={perk} className="flex items-start gap-2.5">

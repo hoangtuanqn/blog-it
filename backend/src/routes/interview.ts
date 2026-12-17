@@ -42,14 +42,14 @@ async function bestScores(userId?: number) {
 // đạt từ điểm này thì không còn tính là câu yếu
 const PASS = GRADING.passScore;
 
-// VIP tính trong 30 ngày gần nhất, người thường chỉ có số lượt thử một lần
-async function gradeQuota(userId: number, vip: boolean) {
+// AI chấm chỉ dành cho VIP, hạn mức tính trong 30 ngày gần nhất
+async function gradeQuota(userId: number) {
   const [[{ used }]] = await db.execute<RowDataPacket[]>(
     `SELECT COUNT(*) AS used FROM interview_attempts
-     WHERE user_id = ?${vip ? ' AND created_at > NOW() - INTERVAL 30 DAY' : ''}`,
+     WHERE user_id = ? AND created_at > NOW() - INTERVAL 30 DAY`,
     [userId],
   );
-  const limit = vip ? GRADING.vipMonthly : GRADING.freeTrial;
+  const limit = GRADING.vipMonthly;
   return { limit, left: Math.max(0, limit - Number(used)) };
 }
 
@@ -62,7 +62,7 @@ router.get(
   handle(async (req, res) => {
     const open = paymentOpen() && (await hasQuestions());
     const voice = voiceEnabled();
-    const grading = gradingEnabled() ? { free: GRADING.freeTrial, vip: GRADING.vipMonthly } : null;
+    const grading = gradingEnabled() ? { vip: GRADING.vipMonthly } : null;
     const transcribing = transcribeEnabled();
     res.json({ items: INTERVIEW.plans, open, trial: INTERVIEW.meterPerDay, voice, transcribing, grading });
   }),
@@ -201,7 +201,7 @@ router.get(
     );
     const here = around.findIndex((other) => other.position === row.position);
     const scores = await bestScores(req.user?.id);
-    const gradesLeft = req.user ? (await gradeQuota(req.user.id, vip)).left : null;
+    const gradesLeft = req.user && vip ? (await gradeQuota(req.user.id)).left : null;
     // chữ bị khóa không được rời server
     const body = locked
       ? { answer: teaser(row.answer_md) }
@@ -223,7 +223,8 @@ router.get(
       setName: row.setName,
       premium,
       locked,
-      gradable: gradingEnabled() && (vip || !premium),
+      // người thường vẫn thấy khung trả lời, trong đó là lời mời nâng cấp
+      gradable: gradingEnabled(),
       best: scores.get(row.id) ?? null,
       gradesLeft,
       metered,
@@ -248,34 +249,26 @@ router.post(
   requireUser,
   handle(async (req, res) => {
     if (!gradingEnabled()) return res.status(503).json({ error: 'Chấm bằng AI chưa mở' });
+    if (!req.vip) return res.status(403).json({ error: 'Vui lòng nâng cấp VIP để được AI chấm câu trả lời' });
     const answer = String(req.body?.answer ?? '').trim();
     if (answer.length < GRADING.answerMin || answer.length > GRADING.answerMax) {
       return res.status(400).json({ error: `Câu trả lời cần từ ${GRADING.answerMin} đến ${GRADING.answerMax} ký tự` });
     }
 
     const [[question]] = await db.execute<(RowDataPacket & Rubric)[]>(
-      `SELECT q.id, q.title, q.answer_md, q.key_points_md, q.mistakes_md, q.is_free FROM ${PUBLISHED}
+      `SELECT q.id, q.title, q.answer_md, q.key_points_md, q.mistakes_md FROM ${PUBLISHED}
        WHERE q.id = ? AND q.status = 'published'`,
       [Number(req.params.id) || 0],
     );
     if (!question) return res.status(404).json({ error: 'Không tìm thấy câu hỏi' });
-    // nhận xét của AI lộ ý trong đáp án, nên câu khóa thì người thường không được chấm
-    if (!req.vip && !question.is_free) return res.status(403).json({ error: 'Câu này dành cho VIP' });
-
     const userId = req.user!.id;
     if (inFlight.has(userId) || isRateLimited(`grade:${clientIp(req)}`, GRADING.ipLimit)) {
       return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
     }
     inFlight.add(userId);
     try {
-      const vip = Boolean(req.vip);
-      const { limit, left } = await gradeQuota(userId, vip);
-      if (!left) {
-        const error = vip
-          ? `Bạn đã dùng hết ${limit} lượt chấm trong 30 ngày`
-          : `Bạn đã dùng hết ${limit} lượt chấm thử`;
-        return res.status(429).json({ error });
-      }
+      const { limit, left } = await gradeQuota(userId);
+      if (!left) return res.status(429).json({ error: `Bạn đã dùng hết ${limit} lượt chấm trong 30 ngày` });
 
       const grade = await gradeAnswer(question, answer);
       await db.execute('INSERT INTO interview_attempts (user_id, question_id, answer, result) VALUES (?, ?, ?, ?)', [
@@ -349,7 +342,7 @@ router.post(
   handle(async (req, res) => {
     if (!gradingEnabled()) return res.status(503).json({ error: 'Chấm bằng AI chưa mở' });
     if (!req.vip) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
-    const { left } = await gradeQuota(req.user!.id, true);
+    const { left } = await gradeQuota(req.user!.id);
     if (left < GRADING.mockSize) {
       return res.status(429).json({ error: `Cần còn ít nhất ${GRADING.mockSize} lượt chấm, bạn còn ${left}` });
     }
