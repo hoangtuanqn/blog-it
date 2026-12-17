@@ -7,7 +7,7 @@ import { AUTHOR } from '@/config/site';
 import { useAdminAction } from '@/hooks/useAdmin';
 import { renderMarkdown, slugify } from '@/lib/markdown';
 import type { AdminPost, PostInput, PostStatus } from '@/lib/types';
-import { button, card, ghost, input, PageTitle } from './ui';
+import { button, card, FileButton, ghost, input, PageTitle } from './ui';
 
 const EMPTY: PostInput = {
   slug: '',
@@ -80,23 +80,6 @@ export function PostEditor({ post }: { post?: AdminPost }) {
     });
   }
 
-  const fileInput = (label: string, onFile: (file: File) => void) => (
-    <label className={`${ghost} cursor-pointer`}>
-      {upload.isPending ? 'Đang tải…' : label}
-      <input
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
-        className="sr-only"
-        disabled={upload.isPending}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onFile(file);
-          e.target.value = '';
-        }}
-      />
-    </label>
-  );
-
   const published = form.status === 'published';
   const rendered = preview ? renderMarkdown(form.content_md) : null;
 
@@ -140,7 +123,7 @@ export function PostEditor({ post }: { post?: AdminPost }) {
             <button type="button" className={ghost} aria-pressed={preview} onClick={() => setPreview(!preview)}>
               {preview ? 'Soạn thảo' : 'Xem trước'}
             </button>
-            {!preview && fileInput('Chèn ảnh', insertImage)}
+            {!preview && <FileButton label="Chèn ảnh" busy={upload.isPending} onFile={insertImage} />}
           </div>
           {rendered ? (
             <div className={`${card} p-5`}>
@@ -176,7 +159,11 @@ export function PostEditor({ post }: { post?: AdminPost }) {
           <Field label="Ảnh bìa">
             <input className={input} value={form.thumbnail} onChange={(e) => set({ thumbnail: e.target.value })} />
           </Field>
-          {fileInput('Tải ảnh bìa', (file) => upload.mutate(file, { onSuccess: (url) => set({ thumbnail: url }) }))}
+          <FileButton
+            label="Tải ảnh bìa"
+            busy={upload.isPending}
+            onFile={(file) => upload.mutate(file, { onSuccess: (url) => set({ thumbnail: url }) })}
+          />
           {form.thumbnail && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={form.thumbnail} alt="Ảnh bìa hiện tại" className="w-full rounded-lg border border-line" />

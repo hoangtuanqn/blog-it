@@ -36,3 +36,22 @@ export function DataState<T>({
   if (items && !items.length) return <p className={`${card} p-8 text-center text-muted`}>{empty}</p>;
   return <>{children(data)}</>;
 }
+
+export function FileButton({ label, busy, onFile }: { label: string; busy: boolean; onFile: (file: File) => void }) {
+  return (
+    <label className={`${ghost} cursor-pointer`}>
+      {busy ? 'Đang tải…' : label}
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        className="sr-only"
+        disabled={busy}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) onFile(file);
+          e.target.value = '';
+        }}
+      />
+    </label>
+  );
+}
