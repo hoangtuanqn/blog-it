@@ -5,7 +5,7 @@ import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 import { gradeAnswer } from '~/services/grading';
 import { reply, type Turn } from '~/services/interviewer';
-import { synthesize } from '~/services/voice';
+import { fromGemini } from '~/services/voice';
 import { dueQuestions } from '~/services/review';
 import { parseInterviewFile } from '~/services/interviewImport';
 
@@ -124,7 +124,7 @@ test('voice: reads the last audio block and fails loudly without one', async () 
   const audio = {
     steps: [{ type: 'model_output', content: [{ type: 'audio', data: Buffer.from('RIFF').toString('base64') }] }],
   };
-  assert.equal((await synthesize('a', 'm', respond(audio))).toString(), 'RIFF');
-  await assert.rejects(synthesize('a', 'm', respond({ steps: [] })));
-  await assert.rejects(synthesize('a', 'm', respond({}, false)));
+  assert.equal((await fromGemini('a', 'm', respond(audio))).toString(), 'RIFF');
+  await assert.rejects(fromGemini('a', 'm', respond({ steps: [] })));
+  await assert.rejects(fromGemini('a', 'm', respond({}, false)));
 });
