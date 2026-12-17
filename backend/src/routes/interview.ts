@@ -1,4 +1,4 @@
-import { Router, type NextFunction, type Request, type Response } from 'express';
+import express, { Router, type NextFunction, type Request, type Response } from 'express';
 import type { RowDataPacket } from 'mysql2';
 import db from '~/db';
 import { cookies, loadUser, rand, requireUser, setCookie } from '~/auth';
@@ -9,7 +9,7 @@ import { clientIp, isRateLimited } from '~/services/rateLimit';
 import { hasQuestions } from '~/services/orders';
 import { paymentOpen } from '~/services/sepay';
 import { loadVip } from '~/services/vip';
-import { cachedVoice, synthesize, voiceEnabled } from '~/services/voice';
+import { cachedVoice, synthesize, transcribe, transcribeEnabled, voiceEnabled } from '~/services/voice';
 import { reply, type Turn } from '~/services/interviewer';
 import { dueQuestions, type Scored } from '~/services/review';
 import { meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
@@ -63,7 +63,8 @@ router.get(
     const open = paymentOpen() && (await hasQuestions());
     const voice = voiceEnabled();
     const grading = gradingEnabled() ? { free: GRADING.freeTrial, vip: GRADING.vipMonthly } : null;
-    res.json({ items: INTERVIEW.plans, open, trial: INTERVIEW.meterPerDay, voice, grading });
+    const transcribing = transcribeEnabled();
+    res.json({ items: INTERVIEW.plans, open, trial: INTERVIEW.meterPerDay, voice, transcribing, grading });
   }),
 );
 
@@ -407,6 +408,27 @@ router.post(
       ? await synthesize(answer.reply, VOICE.replyModel).catch((err: Error) => void console.error(err.message))
       : undefined;
     res.json({ ...answer, audio: audio?.toString('base64') });
+  }),
+);
+
+// file ghi âm câu trả lời trong buổi phỏng vấn thử, không lưu lại
+router.post(
+  '/transcribe',
+  requireUser,
+  express.raw({ type: ['audio/*', 'video/webm'], limit: VOICE.transcribe.maxBytes }),
+  handle(async (req, res) => {
+    if (!transcribeEnabled()) return res.status(503).json({ error: 'Chưa bật chép lời' });
+    if (!req.vip) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
+    if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Chưa có đoạn ghi âm' });
+    if (isRateLimited(`transcribe:${req.user!.id}`, TALK.userLimit)) {
+      return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
+    }
+    try {
+      res.json({ text: await transcribe(req.body, req.get('content-type')!) });
+    } catch (error) {
+      console.error((error as Error).message);
+      res.status(502).json({ error: 'Chưa chép được lời, bạn bấm gửi lại nhé' });
+    }
   }),
 );
 

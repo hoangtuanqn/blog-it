@@ -5,7 +5,7 @@ import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 import { gradeAnswer } from '~/services/grading';
 import { reply, type Turn } from '~/services/interviewer';
-import { fromElevenLabs, fromGemini } from '~/services/voice';
+import { fromElevenLabs, fromGemini, transcribe } from '~/services/voice';
 import { dueQuestions } from '~/services/review';
 import { parseInterviewFile } from '~/services/interviewImport';
 
@@ -139,4 +139,16 @@ test('elevenlabs trả nguyên file wav và báo lỗi khi bị từ chối', as
   assert.match(asked, /output_format=wav_24000$/);
   const refused = (async () => new Response('', { status: 402 })) as typeof fetch;
   await assert.rejects(fromElevenLabs('a', refused), /402/);
+});
+
+test('chép lời gửi file kèm ngôn ngữ và trả chữ đã cắt khoảng trắng', async () => {
+  let sent: FormData | undefined;
+  const ok = (async (_url: string, init: RequestInit) => {
+    sent = init.body as FormData;
+    return Response.json({ text: ' cache response ' });
+  }) as unknown as typeof fetch;
+  assert.equal(await transcribe(Buffer.from('a'), 'audio/webm', ok), 'cache response');
+  assert.equal(sent!.get('language_code'), 'vi');
+  const refused = (async () => new Response('', { status: 401 })) as typeof fetch;
+  await assert.rejects(transcribe(Buffer.from('a'), 'audio/webm', refused), /401/);
 });
