@@ -167,7 +167,7 @@ export default async function QuestionPage({ params }: Props) {
             </p>
           )}
 
-          {question.gradable && <AnswerPractice key={question.id} id={question.id} />}
+          {question.gradable && <AnswerPractice key={question.id} id={question.id} best={question.best} />}
 
           {question.locked ? (
             <section className="mt-4 md:mt-6">
