@@ -1,6 +1,5 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { loadUser } from '~/auth';
-import { env } from '~/config/env';
 import { AGENT_OAUTH } from '~/config/constants';
 import { isRateLimited } from '~/services/rateLimit';
 import {
@@ -64,6 +63,7 @@ router.get(
   guarded(async (req, res) => {
     const { client, request } = await validateAuthRequest(req.query);
     if (!req.user) return res.status(401).json({ error: 'login_required' });
+    if (!req.user.verified) return res.status(403).json({ error: 'verification_required' });
 
     noStore(res).json({
       client: { name: client.name, redirectHost: new URL(request.redirectUri).host },
@@ -77,8 +77,9 @@ router.post(
   '/authorize/decision',
   loadUser,
   guarded(async (req, res) => {
-    if (req.headers.origin !== env.siteUrlOrDefault) throw new OAuthError('invalid_request', 'Bad origin', 403);
+    if (req.headers.origin !== issuer()) throw new OAuthError('invalid_request', 'Bad origin', 403);
     if (!req.user) return res.status(401).json({ error: 'login_required' });
+    if (!req.user.verified) return res.status(403).json({ error: 'verification_required' });
     if (isRateLimited(`oauth-decision:${req.user.id}`, AGENT_OAUTH.rateLimit.decision)) {
       throw new OAuthError('temporarily_unavailable', 'Too many requests', 429);
     }
