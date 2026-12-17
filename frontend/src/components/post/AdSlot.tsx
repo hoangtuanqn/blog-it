@@ -4,7 +4,7 @@ import { API_BASE_PATH, API_ROUTES } from '@/config/constants';
 import { track } from '@/lib/track';
 import type { Ad } from '@/lib/types';
 
-export function AdSlot({ ad }: { ad: Ad }) {
+export function AdSlot({ ad, wide }: { ad: Ad; wide?: boolean }) {
   function count() {
     navigator.sendBeacon(`${API_BASE_PATH}${API_ROUTES.adClick(ad.id)}`);
     track('affiliate_click', { ad: ad.title });
@@ -24,16 +24,16 @@ export function AdSlot({ ad }: { ad: Ad }) {
         className="block overflow-hidden rounded-xl border border-line transition hover:border-accent"
       >
         {/* data-no-zoom: bấm banner phải mở link, không phóng to như ảnh trong bài */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          data-no-zoom
-          src={ad.image}
-          alt={ad.title}
-          width={1200}
-          height={630}
-          loading="lazy"
-          className="h-auto w-full"
-        />
+        <picture>
+          {wide && <source media="(min-width: 640px)" srcSet={ad.image_wide} />}
+          <img
+            data-no-zoom
+            src={ad.image}
+            alt={ad.title}
+            loading="lazy"
+            className="mx-auto h-auto max-h-96 w-full object-contain"
+          />
+        </picture>
       </a>
     </aside>
   );

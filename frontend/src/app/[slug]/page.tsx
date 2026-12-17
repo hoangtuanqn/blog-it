@@ -1,4 +1,4 @@
-import { cache } from 'react';
+import { cache, Fragment } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
@@ -17,6 +17,7 @@ import { ShareLinks } from '@/components/post/ShareLinks';
 import { TocMobile, TocSidebar } from '@/components/post/Toc';
 import { getPost } from '@/lib/api';
 import { postToCard, publicPath } from '@/lib/format';
+import { placeAds } from '@/lib/adPlacement';
 import { renderMarkdown } from '@/lib/markdown';
 import { absUrl, jsonLdString, postJsonLd, postMetadata } from '@/lib/seo';
 
@@ -35,7 +36,16 @@ export default async function PostPage({ params }: Props) {
   const post = await load(slug);
   if (!post || !post.content_md) notFound();
 
-  const { before, after, toc } = renderMarkdown(post.content_md);
+  const { sections, toc } = renderMarkdown(post.content_md);
+  const ads = post.ads ?? [];
+  const slots = placeAds(
+    sections.map((section) => section.length),
+    ads.length,
+  );
+  // một banner ngang mỗi bài: ưu tiên vị trí sau cùng có ảnh ngang
+  const wideAd = ads.findLast((ad) => ad.image_wide);
+  const adsBefore = (index: number) =>
+    ads.filter((_, i) => slots[i] === index).map((ad) => <AdSlot key={ad.id} ad={ad} wide={ad === wideAd} />);
   const url = absUrl(`/${post.slug}`);
 
   return (
@@ -75,11 +85,15 @@ export default async function PostPage({ params }: Props) {
 
           <TocMobile toc={toc} />
 
-          {/* before/after là HTML do lib/markdown.ts dựng: đã escape HTML thô, link chỉ http(s)/mailto/nội bộ */}
+          {/* sections là HTML do lib/markdown.ts dựng: đã escape HTML thô, link chỉ http(s)/mailto/nội bộ */}
           <div className="article mt-10">
-            <div dangerouslySetInnerHTML={{ __html: before }} className="contents" />
-            {post.ad && <AdSlot ad={post.ad} />}
-            {after && <div dangerouslySetInnerHTML={{ __html: after }} className="contents" />}
+            {sections.map((html, i) => (
+              <Fragment key={i}>
+                {adsBefore(i)}
+                <div dangerouslySetInnerHTML={{ __html: html }} className="contents" />
+              </Fragment>
+            ))}
+            {adsBefore(sections.length)}
           </div>
 
           <PostTags tags={post.tags} />

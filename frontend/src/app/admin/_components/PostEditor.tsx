@@ -128,7 +128,7 @@ export function PostEditor({ post }: { post?: AdminPost }) {
           {rendered ? (
             <div className={`${card} p-5`}>
               {/* renderMarkdown đã escape HTML thô, giống hệt trang công khai */}
-              <div className="article" dangerouslySetInnerHTML={{ __html: rendered.before + rendered.after }} />
+              <div className="article" dangerouslySetInnerHTML={{ __html: rendered.sections.join('\n') }} />
             </div>
           ) : (
             <textarea
