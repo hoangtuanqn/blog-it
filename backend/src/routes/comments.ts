@@ -1,3 +1,4 @@
+import { vipColumn } from '~/services/vip';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import db from '~/db';
@@ -33,7 +34,8 @@ router.get('/posts/:slug/comments', async (req: Request, res: Response, next: Ne
     if (!postId) return res.status(404).json({ error: 'Post not found' });
 
     const [rows] = await db.execute<RowDataPacket[]>(
-      `SELECT c.id, c.parent_id AS parentId, c.body, c.created_at AS createdAt, c.user_id AS userId, u.name, u.picture
+      `SELECT c.id, c.parent_id AS parentId, c.body, c.created_at AS createdAt, c.user_id AS userId, u.name, u.picture,
+         ${vipColumn('u.id')}
        FROM comments c JOIN users u ON u.id = c.user_id
        WHERE c.post_id = ? AND c.status = 'visible' ORDER BY c.created_at`,
       [postId],
