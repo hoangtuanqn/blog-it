@@ -10,6 +10,7 @@ export function GET() {
     'Content-Signal: ai-train=no, search=yes, ai-input=yes',
     '',
     `Sitemap: ${absUrl('/sitemap.xml')}`,
+    `Sitemap: ${absUrl('/phong-van/sitemap.xml')}`,
     '',
   ].join('\n');
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

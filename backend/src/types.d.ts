@@ -10,6 +10,8 @@ declare global {
     }
     interface Request {
       user?: User | null;
+      vip?: boolean;
+      rawBody?: Buffer;
     }
   }
 }

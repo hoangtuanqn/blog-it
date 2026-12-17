@@ -215,3 +215,55 @@ CREATE TABLE IF NOT EXISTS pages (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Luyện phỏng vấn: chủ đề -> đề -> câu hỏi
+CREATE TABLE IF NOT EXISTS interview_topics (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(80) NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS interview_sets (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  topic_id INT NOT NULL,
+  slug VARCHAR(80) NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  UNIQUE KEY uq_set (topic_id, slug),
+  FOREIGN KEY (topic_id) REFERENCES interview_topics(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS interview_questions (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  set_id INT NOT NULL,
+  position INT NOT NULL,
+  slug VARCHAR(160) NOT NULL,
+  title VARCHAR(500) NOT NULL,
+  level VARCHAR(10) NOT NULL,
+  kind VARCHAR(40) NOT NULL DEFAULT '',
+  answer_md MEDIUMTEXT NOT NULL,
+  key_points_md TEXT NOT NULL,
+  followups_md TEXT NOT NULL,
+  mistakes_md TEXT NOT NULL,
+  is_free TINYINT(1) NOT NULL DEFAULT 0,
+  status VARCHAR(10) NOT NULL DEFAULT 'draft',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_position (set_id, position),
+  UNIQUE KEY uq_slug (set_id, slug),
+  FOREIGN KEY (set_id) REFERENCES interview_sets(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- expires_at chỉ có khi đã trả; hạn VIP của một người = expires_at lớn nhất
+CREATE TABLE IF NOT EXISTS orders (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  plan VARCHAR(10) NOT NULL,
+  months TINYINT UNSIGNED NOT NULL,
+  amount INT UNSIGNED NOT NULL,
+  code VARCHAR(20) NOT NULL UNIQUE,
+  status VARCHAR(10) NOT NULL DEFAULT 'pending',
+  sepay_id BIGINT NULL,
+  paid_at DATETIME NULL,
+  expires_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_orders_user (user_id, expires_at)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

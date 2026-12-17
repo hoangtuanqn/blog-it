@@ -9,6 +9,7 @@ import { withTags } from '~/controllers/posts';
 import { imageExtension, listMedia, mediaPath, safeBaseName } from '~/services/media';
 import { parsePageInput, parsePostInput, tagName } from '~/services/postInput';
 import { listInput, sqlFilter } from '~/services/listQuery';
+import { activateOrder } from '~/services/orders';
 import { ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
@@ -260,6 +261,42 @@ router.get(
       CAST(COALESCE(SUM(${REPORTED}), 0) AS UNSIGNED) AS reported
       FROM comments c`);
     res.json({ ...list, counts });
+  }),
+);
+
+router.get(
+  '/orders',
+  handle(async (req, res) => {
+    const input = listInput(req.query);
+    const filter = sqlFilter();
+    const status = input.text('status');
+    if (['pending', 'paid'].includes(status)) filter.add('o.status = ?', status);
+    if (input.q) filter.add('(o.code LIKE ? OR u.email LIKE ? OR u.name LIKE ?)', input.like, input.like, input.like);
+    const list = await paginate(
+      {
+        select: `o.id, o.code, o.months, o.amount, o.status, o.sepay_id AS sepayId, o.created_at AS createdAt,
+          o.expires_at AS expiresAt, u.name, u.email`,
+        from: 'orders o JOIN users u ON u.id = o.user_id',
+        order: 'o.id DESC',
+      },
+      filter,
+      input,
+    );
+    const [counts] = await rows(`SELECT COUNT(*) AS \`all\`,
+      CAST(COALESCE(SUM(status = 'pending'), 0) AS UNSIGNED) AS pending,
+      CAST(COALESCE(SUM(status = 'paid'), 0) AS UNSIGNED) AS paid
+      FROM orders`);
+    res.json({ ...list, counts });
+  }),
+);
+
+router.post(
+  '/orders/:code/activate',
+  handle(async (req, res) => {
+    const code = String(req.params.code);
+    if (!(await activateOrder(code, null))) return res.status(409).json({ error: 'Đơn không còn chờ thanh toán' });
+    console.info(`${req.user!.email} kích hoạt tay đơn ${code}`);
+    res.json({ ok: true });
   }),
 );
 

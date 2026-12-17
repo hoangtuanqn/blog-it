@@ -32,6 +32,12 @@ export const env = {
     from: process.env.MAIL_FROM,
     fromName: process.env.MAIL_FROM_NAME || 'Tuấn IT',
   },
+  sepay: {
+    account: process.env.SEPAY_ACCOUNT || '',
+    bank: process.env.SEPAY_BANK || '',
+    holder: process.env.SEPAY_HOLDER || '',
+    secret: process.env.SEPAY_WEBHOOK_SECRET || '',
+  },
   adminEmails: (process.env.ADMIN_EMAILS || '')
     .toLowerCase()
     .split(',')

@@ -1,0 +1,98 @@
+import { cache } from 'react';
+import { cookies, headers } from 'next/headers';
+import { API_ROUTES } from '@/config/constants';
+import { serverHttp } from './http';
+
+export const LEVELS = ['Fresher', 'Junior', 'Mid', 'Senior'];
+
+export type InterviewSet = {
+  slug: string;
+  name: string;
+  total: number;
+  free: number;
+  levels: Record<string, number>;
+};
+export type Card = { id: number; path: string; title: string; level: string; setName: string; locked: boolean };
+export type SearchResult = { items: Card[]; total: number; perPage: number };
+export type InterviewTopic = { slug: string; name: string; sets: InterviewSet[] };
+export type Plan = { id: string; months: number; price: number };
+export type Order = {
+  code: string;
+  months: number;
+  amount: number;
+  status: 'pending' | 'paid';
+  expiresAt: string | null;
+  account: string;
+  bank: string;
+  holder: string;
+  qr: string;
+};
+export type QuestionRow = {
+  id: number;
+  slug: string;
+  title: string;
+  level: string;
+  position: number;
+  free: boolean;
+  locked: boolean;
+};
+export type SetPage = {
+  topicName: string;
+  name: string;
+  total: number;
+  free: number;
+  matched: number;
+  perPage: number;
+  vip: boolean;
+  items: QuestionRow[];
+};
+export type Question = {
+  id: number;
+  slug: string;
+  title: string;
+  level: string;
+  kind: string;
+  position: number;
+  total: number;
+  topicName: string;
+  setName: string;
+  premium: boolean;
+  locked: boolean;
+  metered: boolean;
+  remaining: number;
+  answer: string;
+  keyPoints?: string;
+  followups?: string;
+  mistakes?: string;
+  nearby: { id: number; slug: string; title: string; position: number; locked: boolean }[];
+  prev: { slug: string; title: string } | null;
+  next: { slug: string; title: string } | null;
+};
+
+/** Gửi kèm cookie và IP của người xem, nên kết quả là riêng từng người: không bao giờ cache. */
+async function getAsVisitor<T>(path: string): Promise<T | null> {
+  const [jar, incoming] = await Promise.all([cookies(), headers()]);
+  const res = await serverHttp.get<T>(path, {
+    headers: { Cookie: jar.toString(), 'x-real-ip': incoming.get('x-real-ip') ?? '' },
+    fetchOptions: { cache: 'no-store' },
+  });
+  return res.status === 404 ? null : res.data;
+}
+
+export const getTopics = async () =>
+  (await getAsVisitor<{ items: InterviewTopic[] }>(API_ROUTES.interview.topics))!.items;
+
+export const getPricing = async () =>
+  (await getAsVisitor<{ items: Plan[]; open: boolean; trial: number }>(API_ROUTES.interview.plans))!;
+
+export const getSet = (topic: string, set: string, query: string) =>
+  getAsVisitor<SetPage>(`${API_ROUTES.interview.set(topic, set)}?${query}`);
+
+export const getQuestion = cache((topic: string, set: string, slug: string) =>
+  getAsVisitor<Question>(API_ROUTES.interview.question(topic, set, slug)),
+);
+
+export const formatPrice = (price: number) => `${price.toLocaleString('vi-VN')}đ`;
+
+export const searchQuestionsOnServer = async (query: string) =>
+  (await getAsVisitor<SearchResult>(`${API_ROUTES.interview.search}?${query}`))!;

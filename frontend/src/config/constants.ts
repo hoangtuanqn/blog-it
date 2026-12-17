@@ -24,6 +24,19 @@ export const API_ROUTES = {
     decision: '/oauth/authorize/decision',
   },
   contact: '/contact',
+  interview: {
+    topics: '/interview/topics',
+    plans: '/interview/plans',
+    sitemap: '/interview/sitemap',
+    set: (topic: string, set: string) => `/interview/sets/${encodeURIComponent(topic)}/${encodeURIComponent(set)}`,
+    question: (topic: string, set: string, slug: string) =>
+      `/interview/questions/${[topic, set, slug].map(encodeURIComponent).join('/')}`,
+    view: (id: number) => `/interview/views/${id}`,
+    search: '/interview/search',
+    orders: '/interview/orders',
+    order: (code: string) => `/interview/orders/${encodeURIComponent(code)}`,
+    vip: '/interview/vip',
+  },
   adClick: (id: number) => `/ads/${id}/click`,
   tags: '/tags',
   categories: '/categories',
@@ -46,6 +59,8 @@ export const API_ROUTES = {
     commentStatus: (id: number) => `/admin/comments/${id}/status`,
     commentDismiss: (id: number) => `/admin/comments/${id}/dismiss`,
     users: '/admin/users',
+    orders: '/admin/orders',
+    activateOrder: (code: string) => `/admin/orders/${encodeURIComponent(code)}/activate`,
     messages: '/admin/messages',
     message: (id: number) => `/admin/messages/${id}`,
     messageRead: (id: number) => `/admin/messages/${id}/read`,
@@ -85,6 +100,8 @@ export const STORAGE_KEYS = {
   reading: 'reading',
   welcome: 'welcome',
   savedSynced: 'saved-synced',
+  practiced: 'pv-practiced',
+  hideAnswer: 'pv-hide-answer',
 } as const;
 
 export const EVENTS = {

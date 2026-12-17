@@ -143,6 +143,33 @@ export const POST_BODY_LIMIT = '1mb';
 // trùng tên thư mục route ở frontend/src/app: bài mang slug này sẽ không bao giờ mở được
 export const LEGAL_PAGE_SLUGS = ['chinh-sach-bao-mat', 'dieu-khoan'];
 export const RESERVED_SLUGS =
-  'about admin agent api assets category chinh-sach-bao-mat dang-nhap danh-cho-ban dat-lai-mat-khau dieu-khoan md media mcp oauth quen-mat-khau saved series tag tai-khoan thong-bao topics xac-minh'.split(
+  'about admin agent api assets category chinh-sach-bao-mat dang-nhap danh-cho-ban dat-lai-mat-khau dieu-khoan md media mcp oauth phong-van quen-mat-khau saved series tag tai-khoan thong-bao topics xac-minh'.split(
     ' ',
   );
+
+export const INTERVIEW = {
+  levels: ['Fresher', 'Junior', 'Mid', 'Senior'],
+  freeRatio: 0.2,
+  // khách được mở trọn chừng này câu khóa mỗi ngày
+  meterPerDay: 3,
+  meterCookie: 'pv_meter',
+  // chặn cào: số lần trả trọn câu khóa cho một IP
+  meterIpLimit: { max: 60, windowMs: HOUR_MS },
+  teaserRatio: 0.1,
+  teaserMin: 120,
+  teaserMax: 400,
+  pageSize: 30,
+  plans: [
+    { id: 'm3', months: 3, price: 199_000 },
+    { id: 'm8', months: 8, price: 349_000 },
+  ],
+};
+
+export const PAYMENT = {
+  // mã đơn nằm trong nội dung chuyển khoản; mẫu trên SePay phải khớp tiền tố và độ dài này
+  codePrefix: 'PV',
+  codeDigits: 8,
+  // mở lại trang mua trong khoảng này thì dùng lại đơn đang chờ
+  reuseHours: 24,
+  qrUrl: 'https://vietqr.app/img',
+};
