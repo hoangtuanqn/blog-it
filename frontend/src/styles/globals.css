@@ -443,9 +443,33 @@ html:has(dialog[open]) {
 /* ---- Luyện phỏng vấn ---- */
 .stage {
   background-color: rgb(var(--stage));
-  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.5px);
-  background-size: 22px 22px;
+  /* hai quầng sáng cho nền có chiều sâu, lưới chấm nằm trên */
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.5px),
+    radial-gradient(42rem 26rem at 85% 0%, rgb(34 197 214 / 0.28), transparent 70%),
+    radial-gradient(34rem 22rem at 0% 100%, rgb(var(--sun) / 0.1), transparent 70%);
+  background-size:
+    22px 22px,
+    100% 100%,
+    100% 100%;
   color: #fff;
+}
+/* nét gạch tay màu vàng, giống ảnh bìa bài viết */
+.scribble {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 9C46 3 118 2 198 6' fill='none' stroke='%23f8c12d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
+    left bottom / 100% 0.22em no-repeat;
+  padding-bottom: 0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.reveal {
+  animation: reveal 0.35s ease-out;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 .stage :focus-visible {
   outline-color: rgb(var(--sun));

@@ -20,7 +20,7 @@ export function QuestionList({ rows }: { rows: Row[] }) {
           <Link
             href={row.href}
             prefetch={false}
-            className="group flex items-center gap-4 px-4 py-4 transition hover:bg-accent/5 md:px-5"
+            className="group relative flex items-center gap-4 px-4 py-4 transition before:absolute before:inset-y-0 before:left-0 before:w-1 before:scale-y-0 before:bg-accent before:transition hover:bg-accent/5 hover:before:scale-y-100 focus-visible:before:scale-y-100 md:px-5"
           >
             <PracticedMark id={row.id} position={row.position} />
             <span className="min-w-0 flex-1">
