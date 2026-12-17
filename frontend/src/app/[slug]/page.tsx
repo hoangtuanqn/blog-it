@@ -1,23 +1,22 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ImageLightbox } from '@/components/post/ImageLightbox';
 import { ArticleEnhancer } from '@/components/post/ArticleEnhancer';
 import { AuthorBox } from '@/components/post/AuthorBox';
 import { Comments } from '@/components/post/Comments';
+import { PostHeader } from '@/components/post/PostHeader';
+import { PostTags } from '@/components/post/PostTags';
 import { ReadingProgress } from '@/components/post/ReadingProgress';
 import { ReadTracker } from '@/components/post/ReadTracker';
 import { RelatedPosts } from '@/components/post/RelatedPosts';
-import { SaveButton } from '@/components/post/SaveButton';
+import { ShareCallout } from '@/components/post/ShareCallout';
 import { ShareLinks } from '@/components/post/ShareLinks';
 import { TocMobile, TocSidebar } from '@/components/post/Toc';
-import { Avatar } from '@/components/ui/Avatar';
 import { getPost } from '@/lib/api';
-import { categoryHref, categoryLabel, fmtDate, fmtIsoDate, postToCard, publicPath } from '@/lib/format';
+import { postToCard, publicPath } from '@/lib/format';
 import { renderMarkdown } from '@/lib/markdown';
-import { AUTHOR } from '@/config/site';
 import { absUrl, jsonLdString, postJsonLd, postMetadata } from '@/lib/seo';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -36,11 +35,7 @@ export default async function PostPage({ params }: Props) {
   if (!post || !post.content_md) notFound();
 
   const { before, after, toc } = renderMarkdown(post.content_md);
-  const cat = categoryLabel(post.category);
   const url = absUrl(`/${post.slug}`);
-  const published = fmtIsoDate(post.created_at);
-  const updated = fmtIsoDate(post.updated_at);
-  const lede = post.lede || post.meta_description;
 
   return (
     <main id="main" className="max-w-6xl mx-auto px-4 pt-8 pb-20">
@@ -50,51 +45,7 @@ export default async function PostPage({ params }: Props) {
       <ArticleEnhancer minutes={post.read_minutes} />
       <ImageLightbox />
 
-      <section className="mb-10 border-b border-line pb-8">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted">
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li>
-              <Link href="/" className="hover:text-fg">
-                Blog
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li>
-              <Link href={categoryHref(post.category)} className="inline-flex min-h-11 items-center hover:text-fg">
-                {cat}
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li className="text-fg truncate max-w-[16rem] sm:max-w-none" aria-current="page">
-              {post.title}
-            </li>
-          </ol>
-        </nav>
-        <header className="mt-3">
-          <Link
-            href={categoryHref(post.category)}
-            className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent hover:underline"
-          >
-            {cat}
-          </Link>
-          <h1 className="mt-3 font-display text-3xl md:text-[2.6rem] font-extrabold leading-[1.2] tracking-tight text-balance">
-            {post.title}
-          </h1>
-          <p className="mt-4 max-w-3xl text-lg text-muted">{lede}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm">
-            <Link href="/about" className="flex items-center gap-2 font-semibold hover:text-accent">
-              <Avatar />
-              <span>{post.author || AUTHOR.name}</span>
-            </Link>
-            <span className="text-muted">
-              <time dateTime={published}>{fmtDate(post.created_at)}</time> · cập nhật{' '}
-              <time dateTime={updated}>{fmtDate(post.updated_at)}</time>
-            </span>
-            <span className="text-muted">{post.read_minutes} phút đọc</span>
-            <SaveButton item={{ id: post.slug, title: post.title, url: `/${post.slug}`, cat }} />
-          </div>
-        </header>
-      </section>
+      <PostHeader post={post} />
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-12 xl:gap-16">
         <article className="relative min-w-0">
@@ -129,27 +80,8 @@ export default async function PostPage({ params }: Props) {
             {after && <div dangerouslySetInnerHTML={{ __html: after }} className="contents" />}
           </div>
 
-          {post.tags.length > 0 && (
-            <div className="mt-10 flex flex-wrap gap-2 text-sm">
-              {post.tags.map((t) => (
-                <Link
-                  key={t}
-                  href={`/tag/${encodeURIComponent(t)}`}
-                  className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-muted transition hover:border-accent hover:text-accent"
-                >
-                  #{t}
-                </Link>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-10 rounded-2xl border border-line bg-card p-6 md:p-8">
-            <p className="font-display text-xl font-bold">Thấy hữu ích? Gửi cho đồng đội</p>
-            <p className="mt-1 text-sm text-muted">Một lượt chia sẻ giúp bài viết đến đúng người đang cần.</p>
-            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Chia sẻ bài viết">
-              <ShareLinks url={url} />
-            </div>
-          </div>
+          <PostTags tags={post.tags} />
+          <ShareCallout url={url} />
 
           <AuthorBox />
           <Comments slug={post.slug} />
