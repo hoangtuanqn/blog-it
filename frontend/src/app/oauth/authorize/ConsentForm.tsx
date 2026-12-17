@@ -22,7 +22,11 @@ export function ConsentForm() {
   });
   const decide = useMutation({
     mutationFn: (approved: string[]) => submitConsent(params, approved),
-    onSuccess: (redirect) => window.location.assign(redirect),
+    onSuccess: (redirect) => {
+      const { protocol, hostname } = new URL(redirect);
+      const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+      if (protocol === 'https:' || (protocol === 'http:' && loopback)) window.location.assign(redirect);
+    },
   });
 
   if (context.isPending) return <LinesSkeleton />;
