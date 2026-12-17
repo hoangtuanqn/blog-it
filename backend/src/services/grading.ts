@@ -21,7 +21,14 @@ const list = { type: 'array', items: { type: 'string' } };
 const SCHEMA = {
   type: 'object',
   // core đứng đầu để model chốt yêu cầu tối thiểu theo câu hỏi trước khi chấm
-  properties: { core: list, covered: list, missing: list, wrong: list, score: { type: 'integer' }, better: { type: 'string' } },
+  properties: {
+    core: list,
+    covered: list,
+    missing: list,
+    wrong: list,
+    score: { type: 'integer' },
+    better: { type: 'string' },
+  },
   required: ['core', 'covered', 'missing', 'wrong', 'score', 'better'],
   additionalProperties: false,
 };
