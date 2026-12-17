@@ -1,6 +1,6 @@
 import { API_ROUTES } from '@/config/constants';
 import { http } from '@/lib/http';
-import type { AdminPost, PostInput } from '@/lib/types';
+import type { AdminAd, AdminPost, PostInput } from '@/lib/types';
 
 export const adminGet = async <T>(path: string) => (await http.get<T>(path)).data;
 
@@ -24,3 +24,8 @@ export const uploadMedia = async (folder: string, file: File) =>
       headers: { 'Content-Type': file.type },
     })
   ).data.url;
+
+export type AdInput = Omit<AdminAd, 'id' | 'clicks'> & { id?: number };
+
+export const saveAd = ({ id, ...input }: AdInput) =>
+  id ? http.put(API_ROUTES.admin.ad(id), input) : http.post(API_ROUTES.admin.ads, input);

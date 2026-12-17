@@ -10,6 +10,7 @@ import {
   LuImage,
   LuLayoutDashboard,
   LuMail,
+  LuMegaphone,
   LuMenu,
   LuMessageSquare,
   LuTags,
@@ -27,6 +28,10 @@ const NAV = [
       { href: '/admin/media', label: 'Thư viện ảnh', Icon: LuImage },
       { href: '/admin/tags', label: 'Thẻ', Icon: LuTags },
     ],
+  },
+  {
+    group: 'Doanh thu',
+    items: [{ href: '/admin/ads', label: 'Quảng cáo', Icon: LuMegaphone }],
   },
   {
     group: 'Người đọc',

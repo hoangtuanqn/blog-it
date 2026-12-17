@@ -23,6 +23,7 @@ export const API_ROUTES = {
     decision: '/oauth/authorize/decision',
   },
   contact: '/contact',
+  adClick: (id: number) => `/ads/${id}/click`,
   tags: '/tags',
   categories: '/categories',
   comments: {
@@ -31,6 +32,8 @@ export const API_ROUTES = {
   },
   admin: {
     stats: '/admin/stats',
+    ads: '/admin/ads',
+    ad: (id: number) => `/admin/ads/${id}`,
     posts: '/admin/posts',
     post: (id: string) => `/admin/posts/${encodeURIComponent(id)}`,
     comments: '/admin/comments',

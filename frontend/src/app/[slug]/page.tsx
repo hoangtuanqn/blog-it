@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ImageLightbox } from '@/components/post/ImageLightbox';
+import { AdSlot } from '@/components/post/AdSlot';
 import { ArticleEnhancer } from '@/components/post/ArticleEnhancer';
 import { AuthorBox } from '@/components/post/AuthorBox';
 import { Comments } from '@/components/post/Comments';
@@ -77,6 +78,7 @@ export default async function PostPage({ params }: Props) {
           {/* before/after là HTML do lib/markdown.ts dựng: đã escape HTML thô, link chỉ http(s)/mailto/nội bộ */}
           <div className="article mt-10">
             <div dangerouslySetInnerHTML={{ __html: before }} className="contents" />
+            {post.ad && <AdSlot ad={post.ad} />}
             {after && <div dangerouslySetInnerHTML={{ __html: after }} className="contents" />}
           </div>
 
