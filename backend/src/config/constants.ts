@@ -197,10 +197,10 @@ export const TALK = {
   userLimit: { max: 80, windowMs: HOUR_MS },
 };
 
-// giọng Sếp Mướp: câu hỏi dùng bản hay (tạo một lần), lời đáp dùng bản rẻ và nhanh
+// giọng Sếp Mướp: bản Flash-Lite nhanh, rẻ; bản Flash hay hơn nhưng gói miễn phí chỉ cho 10 lần một ngày
 export const VOICE = {
   url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
-  questionModel: 'gemini-3.8-flash-tts',
+  questionModel: 'gemini-3.8-flash-lite-tts',
   replyModel: 'gemini-3.8-flash-lite-tts',
   name: 'Charon',
   style: 'Trưởng nhóm kỹ thuật người Việt đang phỏng vấn: giọng nam trầm, rõ, to, tự tin, nói tự nhiên như trò chuyện',
