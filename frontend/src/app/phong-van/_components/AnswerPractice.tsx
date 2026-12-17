@@ -1,7 +1,6 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { LuVolume2 } from 'react-icons/lu';
@@ -10,12 +9,12 @@ import { STORAGE_KEYS } from '@/config/constants';
 import { useMe } from '@/hooks/useMe';
 import { unlockSpeech, useSpeech } from '@/hooks/useSpeech';
 import { useStorage } from '@/hooks/useStorage';
-import { openLogin } from '@/lib/auth';
 import { reaction, say } from '@/lib/mascot';
 import { ANSWER_MIN, AnswerBox } from './AnswerBox';
 import { AttemptHistory } from './AttemptHistory';
 import { GradeResult } from './GradeResult';
 import { Interviewer } from './Interviewer';
+import { VipNote } from './VipNote';
 
 type Props = {
   id: number;
@@ -54,22 +53,27 @@ export function AnswerPractice({ id, title, best, gradesLeft, cloudVoice, cloudT
   const state = listening ? 'listening' : grading.isPending ? 'thinking' : 'idle';
 
   const submit = () => {
-    if (!me) return openLogin();
     grading.mutate();
   };
+
+  // chưa biết người dùng là ai thì chưa dựng gì, để VIP không thấy nháy lời mời
+  if (me === undefined) return null;
+  if (!vip) {
+    return (
+      <section className="mt-6">
+        <h2 className="px-1 font-display text-lg font-bold">Trả lời thử</h2>
+        <VipNote className="mt-3" to="nghe câu hỏi, trả lời bằng giọng nói hoặc bằng chữ và được AI chấm điểm" />
+        {me && <AttemptHistory id={id} />}
+      </section>
+    );
+  }
 
   return (
     <section className="mt-6">
       <div className="flex items-baseline justify-between gap-3 px-1">
         <h2 className="font-display text-lg font-bold">Trả lời thử</h2>
         <p className="flex flex-wrap justify-end gap-x-4 text-sm text-muted">
-          {left === 0 ? (
-            <Link href="/phong-van/bang-gia" className="font-semibold text-accent underline">
-              Hết lượt chấm, xem gói VIP
-            </Link>
-          ) : (
-            left !== null && <span>Còn {left} lượt chấm</span>
-          )}
+          {left !== null && <span>Còn {left} lượt chấm</span>}
           {top !== null && (
             <span>
               Cao nhất <span className="font-bold text-accent">{top}/10</span>
@@ -87,7 +91,7 @@ export function AnswerPractice({ id, title, best, gradesLeft, cloudVoice, cloudT
         type="button"
         onClick={() => {
           unlockSpeech();
-          void speak(title, false, cloudVoice && vip ? voiceUrl(id) : undefined);
+          void speak(title, false, cloudVoice ? voiceUrl(id) : undefined);
         }}
         className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold hover:border-accent hover:text-accent"
       >
@@ -95,13 +99,13 @@ export function AnswerPractice({ id, title, best, gradesLeft, cloudVoice, cloudT
         Nghe câu hỏi
       </button>
       <AnswerBox
-        cloud={cloudText && vip}
+        cloud={cloudText}
         value={answer}
         onChange={setAnswer}
         onListening={setListening}
         onSubmit={submit}
         submitLabel={grading.isPending ? 'Đang chấm...' : 'Chấm điểm'}
-        disabled={me === undefined || tooShort || left === 0 || grading.isPending}
+        disabled={tooShort || left === 0 || grading.isPending}
       />
       {grading.isError && (
         <p role="alert" className="mt-3 px-1 text-sm text-rose-600">

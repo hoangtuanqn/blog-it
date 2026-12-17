@@ -66,7 +66,7 @@ export default async function InterviewHome() {
                 href="/phong-van/phong-van-thu"
                 className="flex min-h-12 items-center rounded-full bg-sun px-7 font-bold text-onsun shadow-lg shadow-black/20 hover:opacity-90"
               >
-                Phỏng vấn thử bằng giọng nói
+                Phỏng vấn thử bằng giọng nói (VIP)
               </Link>
               <a
                 href="#de-luyen"

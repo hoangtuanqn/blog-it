@@ -4,7 +4,8 @@ import { MockInterview } from '../_components/MockInterview';
 
 export const metadata = pageMetadata({
   title: 'Phỏng vấn thử bằng giọng nói, AI chấm điểm',
-  description: 'Trả lời 8 câu hỏi phỏng vấn bằng miệng, có đồng hồ đếm ngược, AI chấm từng câu và tổng kết điểm yếu.',
+  description:
+    'Phỏng vấn thử bằng giọng nói: tự chọn đề, số câu và thời gian, bị hỏi vặn khi trả lời sai, AI chấm từng câu.',
   path: '/phong-van/phong-van-thu',
 });
 

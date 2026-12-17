@@ -18,6 +18,7 @@ import { GradeResult } from './GradeResult';
 import { InterviewRoom } from './InterviewRoom';
 import { Interviewer } from './Interviewer';
 import { SetPicker, type SetOption } from './SetPicker';
+import { VipNote } from './VipNote';
 import { LevelBadge, PASS_SCORE, ScoreRing } from './ui';
 
 /** Undefined là đang chấm, null là bỏ qua, chuỗi là lỗi. */
@@ -220,18 +221,20 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
       <p className="mx-auto mt-4 max-w-md text-white/75">
         Nói chuyện bằng giọng thật, không xem trước đề, đeo tai nghe thì tốt nhất. Hết buổi mới biết điểm.
       </p>
-      <button
-        type="button"
-        onClick={() => {
-          unlockSpeech();
-          speak(INTRO, false, cloudVoice && allowed ? introUrl() : undefined);
-        }}
-        aria-label="Nghe thử giọng phỏng vấn"
-        title="Nghe thử giọng phỏng vấn"
-        className="mt-3 grid h-11 w-11 place-items-center rounded-full border border-sun/60 text-lg text-sun hover:bg-white/10"
-      >
-        <LuVolume2 aria-hidden="true" />
-      </button>
+      {allowed && (
+        <button
+          type="button"
+          onClick={() => {
+            unlockSpeech();
+            speak(INTRO, false, cloudVoice && allowed ? introUrl() : undefined);
+          }}
+          aria-label="Nghe thử giọng phỏng vấn"
+          title="Nghe thử giọng phỏng vấn"
+          className="mt-3 grid h-11 w-11 place-items-center rounded-full border border-sun/60 text-lg text-sun hover:bg-white/10"
+        >
+          <LuVolume2 aria-hidden="true" />
+        </button>
+      )}
       {!cloudVoice && voices.length > 1 && (
         <label className="w-full max-w-md text-left text-sm font-semibold">
           Giọng đọc
@@ -270,6 +273,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
           options={[0, 10, 20, 30].map((n): [number, string] => [n, n ? `${n} phút` : 'Không giới hạn'])}
         />
       </div>
+      {me && !allowed && <VipNote className="mt-5" to="phỏng vấn thử" />}
       {me && !allowed ? (
         <Link
           href="/phong-van/bang-gia"

@@ -36,24 +36,38 @@ Một số bài có banner gắn liên kết tiếp thị (hiện là của AZDI
 
 Khi bạn điền email hoặc lời nhắn ở trang [Về mình](/about#contact), thông tin chỉ dùng để phản hồi bạn. Nếu bạn tự tick “Thông báo bài mới” ở trang Tài khoản, mình dùng email tài khoản Google của bạn và các chủ đề bạn chọn để gửi tối đa mỗi tuần một email về bài mới. Việc tick này được thực hiện khi bạn đã đăng nhập, nên mình không gửi thêm email xác nhận. Mình lưu thời điểm bạn đồng ý, và dùng Resend (dịch vụ gửi email) để gửi, nên email và tên của bạn được chuyển cho Resend chỉ để gửi thư này. Mỗi email có link hủy một chạm; bạn cũng tắt được ở trang Tài khoản, khi đó mình xóa cấu hình thông báo của bạn. Mình không bán, trao đổi hay cho bên thứ ba khác thông tin này.
 
-## 6. Nhật ký máy chủ
+## 6. Luyện phỏng vấn, giọng nói và AI
+
+Khi bạn dùng tính năng luyện phỏng vấn (gói VIP), dữ liệu được xử lý như sau:
+
+- **Câu trả lời**: câu bạn gõ hoặc đã chép từ lời nói, điểm và nhận xét được lưu vào tài khoản để bạn xem lại và ôn tập.
+- **AI chấm và phỏng vấn thử**: nội dung câu trả lời được gửi tới Anthropic (Claude) để chấm điểm và tạo lời đáp của người phỏng vấn. Mình không gửi kèm tên hay email của bạn.
+- **Ghi âm**: trình duyệt chỉ bật micro khi bạn cho phép. Đoạn ghi âm được gửi qua máy chủ của mình tới ElevenLabs để chép thành chữ. Mình không lưu file ghi âm; việc ElevenLabs xử lý dữ liệu theo chính sách của họ.
+- **Giọng đọc**: giọng người phỏng vấn do AI tạo ra.
+- **Giọng của trình duyệt**: một số trình duyệt tự gửi âm thanh tới nhà cung cấp của họ khi nhận dạng giọng nói.
+
+Bạn bấm “Xóa dữ liệu phỏng vấn của tôi” ở trang [Luyện phỏng vấn](/phong-van) để xóa câu trả lời, điểm và nhận xét. Hệ thống vẫn giữ số lượt đã chấm và thời điểm chấm để tính hạn mức.
+
+Khi bạn mua VIP bằng chuyển khoản, mình nhận thông tin giao dịch (số tiền, nội dung, thời gian) qua SePay để kích hoạt gói.
+
+## 7. Nhật ký máy chủ
 
 Như hầu hết website, máy chủ ghi lại nhật ký truy cập (địa chỉ IP, thời gian, đường dẫn, trình duyệt) để vận hành, phát hiện lỗi và chống lạm dụng. Nhật ký chỉ giữ trong thời gian cần thiết cho mục đích đó.
 
-## 7. Dịch vụ bên thứ ba
+## 8. Dịch vụ bên thứ ba
 
 - **Google**: Tag Manager như mục 3 và đăng nhập bằng Google như mục 2.
 - **Liên kết ra ngoài**: bài viết có thể dẫn tới trang khác. Mình không kiểm soát chính sách của các trang đó, bạn nên đọc chính sách của họ.
 
-## 8. Trẻ em
+## 9. Trẻ em
 
 Blog hướng tới người làm kỹ thuật và không chủ ý thu thập dữ liệu của trẻ em dưới 13 tuổi.
 
-## 9. Quyền của bạn
+## 10. Quyền của bạn
 
 Bạn có quyền hỏi mình đang giữ dữ liệu gì về bạn, yêu cầu chỉnh sửa hoặc xóa. Hãy liên hệ qua [trang liên hệ](/about#contact).
 
-## 10. Thay đổi chính sách
+## 11. Thay đổi chính sách
 
 Khi có thay đổi, mình sẽ cập nhật nội dung và ngày ở đầu trang này. Việc bạn tiếp tục dùng blog sau đó nghĩa là bạn đồng ý với bản cập nhật. Xem thêm [Điều khoản sử dụng](/dieu-khoan).',
 'published', '2026-12-17 00:00:00', '2026-12-17 00:00:00');
@@ -77,25 +91,33 @@ Nội dung được cung cấp “nguyên trạng”, không bảo đảm nào v
 - Không sao chép toàn bộ bài, đăng lại thương mại hoặc nhận là của mình khi chưa được đồng ý.
 - Mã nguồn và tên thương hiệu của bên thứ ba trong bài thuộc về chủ sở hữu tương ứng và theo giấy phép của họ.
 
-## 4. Hành vi không được phép
+## 4. Luyện phỏng vấn và gói VIP
+
+- Gói VIP trả một lần cho số tháng bạn chọn, không tự động gia hạn hay trừ tiền.
+- Giọng nói, AI chấm câu trả lời và phỏng vấn thử chỉ dành cho VIP. AI chấm có hạn mức tính theo 30 ngày, ghi ở [bảng giá](/phong-van/bang-gia).
+- Điểm, nhận xét và lời phản biện do AI tạo ra, **có thể sai**. Chúng chỉ để luyện tập, không phải đánh giá năng lực và không bảo đảm kết quả phỏng vấn thật.
+- Đáp án mẫu dành cho việc học của riêng bạn: không chia sẻ tài khoản VIP, không sao chép hàng loạt hay đăng lại đáp án.
+- Không đọc hay gửi thông tin mật của công ty, khách hàng hoặc người khác vào câu trả lời.
+
+## 5. Hành vi không được phép
 
 - Cố ý gây quá tải, dò quét lỗ hổng hay truy cập trái phép vào hệ thống.
 - Dùng công cụ tự động thu thập nội dung với tần suất gây ảnh hưởng đến việc vận hành.
 - Gửi nội dung vi phạm pháp luật hoặc quấy rối qua biểu mẫu liên hệ.
 
-## 5. Liên kết bên ngoài
+## 6. Liên kết bên ngoài
 
 Bài viết có thể dẫn tới website khác. Mình không kiểm soát và không chịu trách nhiệm về nội dung hay chính sách của các trang đó.
 
-## 6. Quyền riêng tư
+## 7. Quyền riêng tư
 
 Cách mình xử lý dữ liệu được nêu trong [Chính sách bảo mật](/chinh-sach-bao-mat).
 
-## 7. Thay đổi và liên hệ
+## 8. Thay đổi và liên hệ
 
 Mình có thể cập nhật điều khoản này và sẽ đổi ngày ở đầu trang. Có góp ý, báo lỗi nội dung hay yêu cầu gỡ bài, bạn liên hệ qua [trang liên hệ](/about#contact).
 
-## 8. Luật áp dụng
+## 9. Luật áp dụng
 
 Điều khoản này được hiểu và áp dụng theo pháp luật Việt Nam.',
 'published', '2026-12-16 00:00:00', '2026-12-16 00:00:00');
