@@ -16,6 +16,8 @@ export const fetchAttempts = async (id: number) =>
 export const startMock = async (body: { topic: string; set: string; level: string }) =>
   (await http.post<{ items: MockQuestion[] }>(API_ROUTES.interview.mock, body)).data.items;
 
+export const deleteAttempts = () => http.delete(API_ROUTES.interview.allAttempts);
+
 export const createOrder = async (plan: string) =>
   (await http.post<{ code: string }>(API_ROUTES.interview.orders, { plan })).data.code;
 
