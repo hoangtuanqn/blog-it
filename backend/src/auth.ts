@@ -1,3 +1,4 @@
+import { vipColumn } from '~/services/vip';
 import crypto from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
 import type { RowDataPacket } from 'mysql2';
@@ -47,14 +48,15 @@ export async function loadUser(req: Request, res: Response, next: NextFunction) 
   if (token) {
     const [rows] = await db.execute<RowDataPacket[]>(
       `SELECT u.id, u.email, u.name, u.picture,
-         (u.google_sub IS NOT NULL OR u.github_id IS NOT NULL OR u.email_verified_at IS NOT NULL) AS verified
+         (u.google_sub IS NOT NULL OR u.github_id IS NOT NULL OR u.email_verified_at IS NOT NULL) AS verified,
+         ${vipColumn('u.id')}
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.id = ? AND s.expires_at > NOW()`,
       [sha256(token)],
     );
     const row = rows[0];
     if (row) {
-      req.user = { ...(row as Express.User), isAdmin: !!row.verified && isAdmin(row.email) };
+      req.user = { ...(row as Express.User), isAdmin: !!row.verified && isAdmin(row.email), vip: !!row.vip };
     }
   }
   next();
