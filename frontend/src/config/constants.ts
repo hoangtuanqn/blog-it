@@ -22,6 +22,7 @@ export const API_ROUTES = {
     context: '/oauth/authorize/context',
     decision: '/oauth/authorize/decision',
   },
+  contact: '/contact',
   tags: '/tags',
   categories: '/categories',
   comments: {
