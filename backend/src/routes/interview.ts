@@ -95,20 +95,6 @@ router.get(
 );
 
 router.get(
-  '/random',
-  handle(async (req, res) => {
-    const text = (value: unknown) => (typeof value === 'string' ? value : '');
-    const [[row]] = await db.execute<RowDataPacket[]>(
-      `SELECT CONCAT(t.slug, '/', s.slug, '/', q.slug) AS path FROM ${PUBLISHED}
-       WHERE q.status = 'published' AND t.slug = ? AND s.slug = ? ORDER BY RAND() LIMIT 1`,
-      [text(req.query.topic), text(req.query.set)],
-    );
-    if (!row) return res.status(404).json({ error: 'Không tìm thấy đề' });
-    res.json({ path: row.path });
-  }),
-);
-
-router.get(
   '/sets/:topic/:set',
   handle(async (req, res) => {
     const { topic, set } = req.params as Record<string, string>;
@@ -171,10 +157,10 @@ router.get(
 
     // cửa sổ câu lân cận cho thanh điều hướng bên trái
     const [around] = await db.execute<RowDataPacket[]>(
-      `(SELECT slug, title, position, is_free FROM interview_questions
+      `(SELECT id, slug, title, position, is_free FROM interview_questions
          WHERE set_id = ? AND status = 'published' AND position < ? ORDER BY position DESC LIMIT ${INTERVIEW.nearby})
        UNION ALL
-       (SELECT slug, title, position, is_free FROM interview_questions
+       (SELECT id, slug, title, position, is_free FROM interview_questions
          WHERE set_id = ? AND status = 'published' AND position >= ? ORDER BY position LIMIT ${INTERVIEW.nearby + 1})
        ORDER BY position`,
       [row.set_id, row.position, row.set_id, row.position],
