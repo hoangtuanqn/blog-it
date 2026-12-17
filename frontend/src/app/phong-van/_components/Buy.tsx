@@ -15,17 +15,19 @@ export function BuyButton({ plan, open, best }: { plan: string; open: boolean; b
     mutationFn: () => createOrder(plan),
     onSuccess: (code) => router.push(`/phong-van/thanh-toan/${code}`),
   });
-  const tone = best ? 'bg-sun text-onsun' : 'bg-accent text-onacc';
+  const tone = best
+    ? 'bg-sun text-onsun disabled:border-white/25 disabled:bg-transparent disabled:text-white/70'
+    : 'bg-accent text-onacc disabled:border-line disabled:bg-card disabled:text-muted';
   return (
-    <div>
+    <div className="mt-auto">
       <button
         type="button"
         // chưa biết đã đăng nhập chưa thì chờ, tránh mở nhầm popup đăng nhập
         disabled={!open || me === undefined || order.isPending}
         onClick={() => (me ? order.mutate() : openLogin())}
-        className={`min-h-12 w-full rounded-xl font-bold transition hover:opacity-90 disabled:border disabled:border-line disabled:bg-card disabled:text-muted ${tone}`}
+        className={`min-h-12 w-full rounded-xl font-bold transition hover:opacity-90 disabled:border ${tone}`}
       >
-        {!open ? 'Sắp mở' : order.isPending ? 'Đang tạo...' : 'Mua'}
+        {!open ? 'Thanh toán sắp mở' : order.isPending ? 'Đang tạo đơn...' : 'Mua gói này'}
       </button>
       {order.isError && (
         <p role="alert" className="mt-2 text-sm text-rose-600">

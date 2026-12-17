@@ -14,14 +14,6 @@ export type InterviewSet = {
 };
 export type Card = { id: number; path: string; title: string; level: string; setName: string; locked: boolean };
 export type SearchResult = { items: Card[]; total: number; perPage: number };
-export type OutlineItem = {
-  id: number;
-  slug: string;
-  title: string;
-  level: string;
-  position: number;
-  locked: boolean;
-};
 export type InterviewTopic = { slug: string; name: string; sets: InterviewSet[] };
 export type Plan = { id: string; months: number; price: number };
 export type Order = {
@@ -101,9 +93,6 @@ export const getQuestion = cache((topic: string, set: string, slug: string) =>
 );
 
 export const formatPrice = (price: number) => `${price.toLocaleString('vi-VN')}đ`;
-
-export const getOutline = async (topic: string, set: string) =>
-  (await getAsVisitor<{ items: OutlineItem[] }>(API_ROUTES.interview.outline(topic, set)))!.items;
 
 export const searchQuestionsOnServer = async (query: string) =>
   (await getAsVisitor<SearchResult>(`${API_ROUTES.interview.search}?${query}`))!;
