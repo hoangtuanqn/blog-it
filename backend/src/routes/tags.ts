@@ -1,3 +1,6 @@
-const router = require('express').Router();
-router.get('/', require('../controllers/tags').list);
-module.exports = router;
+import { Router } from 'express';
+import { list } from '../controllers/tags';
+
+const router = Router();
+router.get('/', list);
+export default router;

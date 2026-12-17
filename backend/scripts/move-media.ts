@@ -1,17 +1,18 @@
 // Dời ảnh bài từ "assets/<file>" sang "media/<slug>/<file>" trong DB (thumbnail + content_md).
-// Chạy lại được (idempotent). Cách dùng: node scripts/move-media.js
-require('dotenv').config();
-const pool = require('../src/db');
+// Chạy lại được (idempotent). Cách dùng: npx tsx scripts/move-media.ts
+import 'dotenv/config';
+import type { RowDataPacket } from 'mysql2';
+import pool from '../src/db';
 
 // slug -> tiền tố tên file cũ (chỉ bài có tiền tố khác slug mới cần khai báo)
-const PREFIX = { 'replay-attack-la-gi': 'replay-reflection-' };
+const PREFIX: Record<string, string> = { 'replay-attack-la-gi': 'replay-reflection-' };
 
 (async () => {
-  const [posts] = await pool.query('SELECT id, slug, thumbnail, content_md FROM posts');
+  const [posts] = await pool.query<RowDataPacket[]>('SELECT id, slug, thumbnail, content_md FROM posts');
   for (const p of posts) {
     const pre = PREFIX[p.slug] ?? p.slug.replace(/-la-gi$/, '-');
     const re = new RegExp(`(/?)assets/(${pre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^\\s)"']+)`, 'g');
-    const to = (_, s, f) => `${s}media/${p.slug}/${f}`;
+    const to = (_: string, s: string, f: string) => `${s}media/${p.slug}/${f}`;
     const thumbnail = p.thumbnail.replace(re, to);
     const content = p.content_md.replace(re, to);
     if (thumbnail !== p.thumbnail || content !== p.content_md) {

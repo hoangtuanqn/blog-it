@@ -1,15 +1,18 @@
 // Public token endpoints for the emails (no login needed). The token lives in the email link.
-const router = require('express').Router();
-const db = require('../db');
+import { Router, type NextFunction, type Request, type Response } from 'express';
+import type { RowDataPacket } from 'mysql2';
+import db from '../db';
 
-const tokenOf = (req) => { const t = String(req.query.token || req.body?.token || ''); return /^[a-f0-9]{32}$/.test(t) ? t : null; };
+const router = Router();
+
+const tokenOf = (req: Request) => { const t = String(req.query.token || req.body?.token || ''); return /^[a-f0-9]{32}$/.test(t) ? t : null; };
 
 // also the RFC 8058 one-click target (mail clients POST here with the token in the query string)
-router.post('/unsubscribe', async (req, res, next) => {
+router.post('/unsubscribe', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const t = tokenOf(req);
     if (!t) return res.status(400).json({ error: 'Liên kết không hợp lệ' });
-    const [[s]] = await db.query('SELECT user_id FROM notify_subs WHERE token = ?', [t]);
+    const [[s]] = await db.query<RowDataPacket[]>('SELECT user_id FROM notify_subs WHERE token = ?', [t]);
     if (s) {
       await db.execute('DELETE FROM notify_topics WHERE user_id = ?', [s.user_id]);
       await db.execute('DELETE FROM notify_subs WHERE user_id = ?', [s.user_id]);
@@ -18,4 +21,4 @@ router.post('/unsubscribe', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-module.exports = router;
+export default router;

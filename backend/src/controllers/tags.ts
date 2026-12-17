@@ -1,8 +1,10 @@
-const pool = require('../db');
+import type { NextFunction, Request, Response } from 'express';
+import type { RowDataPacket } from 'mysql2';
+import pool from '../db';
 
-exports.list = async (req, res, next) => {
+export const list = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const [rows] = await pool.execute(
+    const [rows] = await pool.execute<RowDataPacket[]>(
       `SELECT t.tag AS name, COUNT(*) AS count FROM post_tags t
        JOIN posts p ON p.id = t.post_id AND p.status = 'published'
        GROUP BY t.tag ORDER BY count DESC, name`
