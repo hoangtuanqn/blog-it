@@ -53,12 +53,14 @@ Quy tắc:
 
 ## Backend (`backend/`)
 
+Toàn bộ dự án viết bằng TypeScript (strict), không thêm file `.js`. Dev: `npm run dev` (tsx watch). Build: `npm run build` ra `dist/`, chạy `npm start`. Kiểm kiểu: `npm run typecheck`.
+
 ```
 src/
-  index.js          khởi động server (đọc .env, listen)
-  app.js            tạo express app, cors, json, mount routes, error handler
-  db.js             mysql2 pool (promise) - một nơi duy nhất
-  routes/           posts.js, tags.js  (chỉ khai báo route)
+  index.ts          khởi động server (đọc .env, listen)
+  app.ts            tạo express app, cors, json, mount routes, error handler
+  db.ts             mysql2 pool (promise) - một nơi duy nhất
+  routes/           posts.ts, tags.ts  (chỉ khai báo route)
   controllers/      xử lý request -> gọi SQL -> trả JSON
   sql/schema.sql    CREATE TABLE
 scripts/
@@ -75,4 +77,5 @@ Quy tắc:
 
 ## Kiểm tra trước khi báo xong
 - `cd frontend && npx tsc --noEmit && npm run build`
+- `cd backend && npm run typecheck && npm run build`
 - Mở thử `/`, một bài, một category và 404 để chắc không lỗi hydration/console.

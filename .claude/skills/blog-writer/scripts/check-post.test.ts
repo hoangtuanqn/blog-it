@@ -1,9 +1,9 @@
-// Run: node --test .claude/skills/blog-writer/scripts/check-post.test.js
-const test = require("node:test");
-const assert = require("node:assert");
-const { check, slugify } = require("./check-post.js");
+// Run: node --test .claude/skills/blog-writer/scripts/check-post.test.ts
+import test from "node:test";
+import assert from "node:assert";
+import { check, slugify } from "./check-post.ts";
 
-const ids = (raw, o) => check(raw, o).filter((r) => r.level === "FAIL").map((r) => r.id);
+const ids = (raw: string, o?: { keyword?: string; slug?: string }) => check(raw, o).filter((r) => r.level === "FAIL").map((r) => r.id);
 const meta = "**Meta description:** " + "a".repeat(150);
 
 test("slugify strips Vietnamese diacritics", () => {

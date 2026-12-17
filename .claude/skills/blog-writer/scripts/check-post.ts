@@ -2,17 +2,20 @@
 // Check a Vietnamese blog draft against the blog-writer rules.
 // Usage: node check-post.js <draft.md> [--keyword "replay attack"] [--slug replay-attack-la-gi]
 // Exit code 1 when any FAIL is reported. Limits are this blog's rules, not Google rules.
-const fs = require("node:fs");
+import fs from "node:fs";
 
-const words = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
-const slugify = (s) =>
+type Level = "PASS" | "WARN" | "FAIL" | "INFO";
+export interface Result { level: Level; id: string; msg: string }
+
+const words = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+export const slugify = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const plain = (s) =>
+const plain = (s: string) =>
   s.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*`_>]/g, "");
 
-function check(raw, { keyword = "", slug = "" } = {}) {
-  const out = [];
-  const add = (level, id, msg) => out.push({ level, id, msg });
+export function check(raw: string, { keyword = "", slug = "" }: { keyword?: string; slug?: string } = {}): Result[] {
+  const out: Result[] = [];
+  const add = (level: Level, id: string, msg: string) => out.push({ level, id, msg });
   const text = raw.replace(/\r\n/g, "\n");
   const h1 = (text.match(/^# (.+)$/m) || [])[1];
   const meta = (text.match(/^\*\*Meta description:\*\* (.+)$/m) || [])[1];
@@ -25,7 +28,7 @@ function check(raw, { keyword = "", slug = "" } = {}) {
   const parts = noCode.split(/^## /m);
   const lead = parts[0];
   const sections = parts.slice(1).map((p) => ({ title: p.split("\n")[0].trim(), text: p.split("\n").slice(1).join("\n") }));
-  const sec = (name) => sections.find((s) => s.title.toLowerCase().startsWith(name));
+  const sec = (name: string) => sections.find((s) => s.title.toLowerCase().startsWith(name));
   const tail = ["kết luận", "đọc thêm", "nguồn tham khảo"];
 
   // title and meta length
@@ -41,7 +44,7 @@ function check(raw, { keyword = "", slug = "" } = {}) {
   // keyword placement
   if (keyword) {
     const k = keyword.toLowerCase();
-    const has = (s) => s.toLowerCase().includes(k);
+    const has = (s: string) => s.toLowerCase().includes(k);
     if (h1) add(h1.toLowerCase().startsWith(k) ? "PASS" : has(h1) ? "WARN" : "FAIL", "kw-title", `keyword "${keyword}" ${h1.toLowerCase().startsWith(k) ? "starts the title" : has(h1) ? "is in the title but not at the start" : "is missing from the title"}`);
     const first100 = plain(lead).split(/\s+/).slice(0, 100).join(" ");
     add(has(first100) ? "PASS" : "FAIL", "kw-lead", `keyword ${has(first100) ? "appears" : "does not appear"} in the first 100 words`);
@@ -68,7 +71,7 @@ function check(raw, { keyword = "", slug = "" } = {}) {
 
   // figures
   const imgLines = body.split("\n").filter((l) => l.startsWith("!["));
-  const caps = [];
+  const caps: number[] = [];
   for (const l of imgLines) {
     if ((l.match(/"/g) || []).length !== 2 && /"/.test(l)) add("FAIL", "caption-quotes", `image line has stray double quotes (use curly quotes): ${l.slice(0, 70)}`);
     if (/^!\[\]/.test(l)) add("FAIL", "alt-empty", `image without alt: ${l.slice(0, 70)}`);
@@ -115,16 +118,14 @@ function check(raw, { keyword = "", slug = "" } = {}) {
   return out;
 }
 
-module.exports = { check, slugify };
-
-if (require.main === module) {
+if (import.meta.main) {
   const a = process.argv.slice(2);
-  const file = a.find((x) => !x.startsWith("--") && a[a.indexOf(x) - 1] !== "--keyword" && a[a.indexOf(x) - 1] !== "--slug");
-  const opt = (n) => (a.includes(n) ? a[a.indexOf(n) + 1] : "");
+  const file = a.find((x: string) => !x.startsWith("--") && a[a.indexOf(x) - 1] !== "--keyword" && a[a.indexOf(x) - 1] !== "--slug");
+  const opt = (n: string) => (a.includes(n) ? a[a.indexOf(n) + 1] : "");
   if (!file) { console.error('Usage: node check-post.js <draft.md> [--keyword "..."] [--slug ...]'); process.exit(2); }
   const res = check(fs.readFileSync(file, "utf8"), { keyword: opt("--keyword"), slug: opt("--slug") });
   for (const r of res) console.log(`[${r.level}] ${r.id}: ${r.msg}`);
-  const c = (l) => res.filter((r) => r.level === l).length;
+  const c = (l: Level) => res.filter((r) => r.level === l).length;
   console.log(`\n${c("PASS")} pass, ${c("WARN")} warn, ${c("FAIL")} fail`);
   process.exit(c("FAIL") ? 1 : 0);
 }

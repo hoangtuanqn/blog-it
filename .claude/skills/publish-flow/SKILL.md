@@ -15,8 +15,8 @@ Bài nằm trong MySQL (không có trong git), ảnh nằm ở `media/<slug>/` (
 2. **Chờ người dùng nói OK** (các kiểu: "ok", "được", "đăng đi", "deploy"). Còn họ yêu cầu sửa thì sửa trong DB local, chưa deploy.
 3. **Khi đã OK, deploy ngay, không hỏi thêm:**
    - Copy ảnh mới của bài: `scp -r -i <key> media/<slug> fepass@<ip>:~/blog-it/media/` (không cần restart).
-   - Xuất bài: `node .claude/skills/publish-flow/scripts/export-post.js <slug> <scratchpad>/post.json`.
-   - Gửi `post.json` và `scripts/import-post.js` vào `~/blog-it/backend/` trên VPS, chạy `node import-post.js post.json` ở đó, rồi xóa hai file (script phải nằm trong thư mục `backend` mới tìm thấy `node_modules`).
+   - Xuất bài: `cd backend && npx tsx scripts/export-post.ts <slug> <scratchpad>/post.json`.
+   - Gửi `post.json` vào `~/blog-it/backend/` trên VPS, chạy `node dist/scripts/import-post.js post.json` ở đó (bản build của backend phải đã có `dist/`), rồi xóa `post.json`.
    - `pm2 restart blog-it-web` (chỉ cần khi frontend đổi; ảnh mới trong `media/` có hiệu lực ngay).
    - Kiểm tra: `curl` API `localhost:4000/api/posts/<slug>` và `localhost:3010/<slug>` trả 200, đếm thẻ `<img>` đủ số ảnh.
 4. Commit ảnh mới theo luồng 2 (`docs(content): add <slug> images`) để repo không thiếu ảnh.
