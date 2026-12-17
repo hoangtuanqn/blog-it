@@ -1,11 +1,12 @@
-import Image from "next/image";
-import Link from "next/link";
+import Image from 'next/image';
+import Link from 'next/link';
+import { IMAGES, SITE_DOMAIN } from '@/config/site';
 
-export function Logo({ className = "" }: { className?: string }) {
+export function Logo({ className = '' }: { className?: string }) {
   return (
-    <Link href="/" aria-label="tuanitz.com – trang chủ" className={className}>
-      <Image src="/logo-tuanitz.png" alt="tuanitz.com" width={140} height={35} className="h-8 w-auto dark:hidden" />
-      <Image src="/logo-tuanitz-dark.png" alt="" width={140} height={35} className="h-8 w-auto hidden dark:block" />
+    <Link href="/" aria-label={`${SITE_DOMAIN} – trang chủ`} className={className}>
+      <Image src={IMAGES.logo} alt={SITE_DOMAIN} width={140} height={35} className="h-8 w-auto dark:hidden" />
+      <Image src={IMAGES.logoDark} alt="" width={140} height={35} className="h-8 w-auto hidden dark:block" />
     </Link>
   );
 }

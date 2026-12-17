@@ -1,25 +1,41 @@
-import type { Metadata } from "next";
-import { categoryHref, categoryLabel, publicPath } from "./format";
-import type { Post } from "./types";
+import type { Metadata } from 'next';
+import { SITE_URL } from '@/config/env';
+import {
+  AUTHOR,
+  DEFAULT_OG,
+  IMAGES,
+  OG_SIZE,
+  RSS_TYPES,
+  SITE_DESC,
+  SITE_LANG,
+  SITE_LOCALE,
+  SITE_NAME,
+} from '@/config/site';
+import { categoryHref, categoryLabel, publicPath } from './format';
+import type { Post } from './types';
 
-export const SITE_NAME = "Tuấn IT";
-export const SITE_TITLE = "Tuấn IT – Blog của người làm kỹ thuật";
-export const SITE_DESC = "Blog chia sẻ kiến thức lập trình, kiến trúc hệ thống, DevOps và kinh nghiệm làm nghề của Tuấn IT.";
+export const absUrl = (path: string) => `${SITE_URL}${publicPath(path)}`;
 
-export const siteUrl = () => (process.env.SITE_URL ?? "https://tuanitz.com").replace(/\/$/, "");
-export const DEFAULT_OG = { url: "/assets/og-default.png", width: 1280, height: 720, alt: SITE_NAME };
-// alternates của page ghi đè layout (merge nông) nên mỗi page phải tự kèm link RSS
-export const RSS_TYPES = { "application/rss+xml": [{ url: "/feed.xml", title: SITE_NAME }] };
-export const absUrl = (path: string) => `${siteUrl()}${publicPath(path)}`;
-
-/** Metadata cho trang không phải bài: title/description/canonical/OG/Twitter + ảnh OG mặc định. */
 export function pageMetadata(o: { title: string; description: string; path: string }): Metadata {
   return {
     title: o.title,
     description: o.description,
     alternates: { canonical: o.path, types: RSS_TYPES },
-    openGraph: { type: "website", url: o.path, siteName: SITE_NAME, locale: "vi_VN", title: o.title, description: o.description, images: [DEFAULT_OG] },
-    twitter: { card: "summary_large_image", title: o.title, description: o.description, images: [DEFAULT_OG.url] },
+    openGraph: {
+      type: 'website',
+      url: o.path,
+      siteName: SITE_NAME,
+      locale: SITE_LOCALE,
+      title: o.title,
+      description: o.description,
+      images: [DEFAULT_OG],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: o.title,
+      description: o.description,
+      images: [DEFAULT_OG.url],
+    },
   };
 }
 
@@ -30,94 +46,111 @@ export function postMetadata(p: Post): Metadata {
     title: p.title,
     description: p.meta_description,
     keywords: p.tags,
-    authors: [{ name: p.author || "Tuấn" }],
+    authors: [{ name: p.author || AUTHOR.name }],
     alternates: { canonical: url, types: RSS_TYPES },
     openGraph: {
-      type: "article",
+      type: 'article',
       url,
       siteName: SITE_NAME,
       title: p.title,
       description: p.meta_description,
-      locale: "vi_VN",
-      images: [{ url: image, width: 1280, height: 720, alt: p.title }],
+      locale: SITE_LOCALE,
+      images: [{ url: image, ...OG_SIZE, alt: p.title }],
       publishedTime: new Date(p.created_at).toISOString(),
       modifiedTime: new Date(p.updated_at).toISOString(),
       section: categoryLabel(p.category),
       tags: p.tags,
     },
-    twitter: { card: "summary_large_image", title: p.title, description: p.meta_description, images: [image] },
+    twitter: {
+      card: 'summary_large_image',
+      title: p.title,
+      description: p.meta_description,
+      images: [image],
+    },
   };
 }
+
+const breadcrumb = (items: { name: string; url: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.name,
+    item: item.url,
+  })),
+});
+
+const authorSchema = () => ({
+  '@type': 'Person',
+  name: AUTHOR.name,
+  image: absUrl(IMAGES.avatar),
+  url: absUrl('/about'),
+  jobTitle: AUTHOR.jobTitle,
+  worksFor: { '@type': 'Organization', name: AUTHOR.org },
+});
 
 export function postJsonLd(p: Post) {
   const url = absUrl(`/${p.slug}`);
   return [
     {
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
       headline: p.title,
       description: p.meta_description,
       image: absUrl(p.thumbnail),
       datePublished: new Date(p.created_at).toISOString(),
       dateModified: new Date(p.updated_at).toISOString(),
-      author: {
-        "@type": "Person",
-        name: p.author || "Tuấn",
-        image: absUrl("/avatar-light.webp"),
-        url: absUrl("/about"),
-        jobTitle: "Software Engineer",
-        worksFor: { "@type": "Organization", name: "MST Software" },
-      },
+      author: { ...authorSchema(), name: p.author || AUTHOR.name },
       publisher: {
-        "@type": "Organization",
+        '@type': 'Organization',
         name: SITE_NAME,
-        logo: { "@type": "ImageObject", url: absUrl("/logo-tuanitz.png") },
+        logo: { '@type': 'ImageObject', url: absUrl(IMAGES.logo) },
       },
-      inLanguage: "vi",
-      keywords: p.tags.join(", "),
-      mainEntityOfPage: { "@type": "WebPage", "@id": url },
+      inLanguage: SITE_LANG,
+      keywords: p.tags.join(', '),
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Blog", item: absUrl("/") },
-        { "@type": "ListItem", position: 2, name: categoryLabel(p.category), item: absUrl(categoryHref(p.category)) },
-        { "@type": "ListItem", position: 3, name: p.title, item: url },
-      ],
-    },
+    breadcrumb([
+      { name: 'Blog', url: absUrl('/') },
+      { name: categoryLabel(p.category), url: absUrl(categoryHref(p.category)) },
+      { name: p.title, url },
+    ]),
   ];
 }
 
-const PERSON = {
-  "@type": "Person",
-  "@id": absUrl("/about#person"),
-  name: "Tuấn",
-  url: absUrl("/about"),
-  image: absUrl("/avatar-light.webp"),
-  jobTitle: "Software Engineer",
-  worksFor: { "@type": "Organization", name: "MST Software" },
-};
-const ORG = { "@type": "Organization", "@id": absUrl("/#org"), name: SITE_NAME, url: absUrl("/"), logo: absUrl("/logo-tuanitz.png"), founder: { "@id": PERSON["@id"] } };
+const PERSON = { ...authorSchema(), '@id': absUrl('/about#person') };
 
-/** Trang chủ + about: WebSite, Organization, Person. Chưa có route /search thật nên không khai SearchAction. */
+const ORG = {
+  '@type': 'Organization',
+  '@id': absUrl('/#org'),
+  name: SITE_NAME,
+  url: absUrl('/'),
+  logo: absUrl(IMAGES.logo),
+  founder: { '@id': PERSON['@id'] },
+};
+
 export const siteJsonLd = () => ({
-  "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "WebSite", "@id": absUrl("/#website"), name: SITE_NAME, url: absUrl("/"), description: SITE_DESC, inLanguage: "vi", publisher: { "@id": ORG["@id"] } },
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': absUrl('/#website'),
+      name: SITE_NAME,
+      url: absUrl('/'),
+      description: SITE_DESC,
+      inLanguage: SITE_LANG,
+      publisher: { '@id': ORG['@id'] },
+    },
     ORG,
     PERSON,
   ],
 });
 
-export const categoryJsonLd = (name: string, href: string) => ({
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Blog", item: absUrl("/") },
-    { "@type": "ListItem", position: 2, name: name, item: absUrl(href) },
-  ],
-});
+export const categoryJsonLd = (name: string, href: string) =>
+  breadcrumb([
+    { name: 'Blog', url: absUrl('/') },
+    { name, url: absUrl(href) },
+  ]);
 
-/** JSON-LD an toàn khi nhúng vào <script>: chặn "</script>" */
-export const jsonLdString = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
+export const jsonLdString = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
