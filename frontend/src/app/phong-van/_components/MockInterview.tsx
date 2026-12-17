@@ -3,7 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { gradeAnswer, startMock } from '@/api-requests/interview';
+import { gradeAnswer, startMock, voiceUrl, warmVoice } from '@/api-requests/interview';
 import { useMe } from '@/hooks/useMe';
 import { unlockSpeech, useSpeech } from '@/hooks/useSpeech';
 import { openLogin } from '@/lib/auth';
@@ -20,7 +20,9 @@ type SetOption = { topic: string; set: string; name: string };
 /** Undefined là đang chấm, null là bỏ qua, chuỗi là lỗi. */
 type Outcome = Omit<Grade, 'remaining'> | string | null | undefined;
 
-export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: string[] }) {
+type Props = { sets: SetOption[]; levels: string[]; cloudVoice: boolean };
+
+export function MockInterview({ sets, levels, cloudVoice }: Props) {
   const me = useMe();
   const [choice, setChoice] = useState(0);
   const [level, setLevel] = useState('');
@@ -37,6 +39,7 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
     mutationFn: () => startMock({ topic: sets[choice].topic, set: sets[choice].set, level }),
     onSuccess: (items) => {
       setQuestions(items);
+      if (cloudVoice) warmVoice(items[0].id);
       setIndex(0);
       setOutcomes(Array(items.length).fill(undefined));
     },
@@ -82,6 +85,8 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
         index={index}
         total={questions.length}
         muted={muted}
+        cloudVoice={cloudVoice}
+        nextId={questions[index + 1]?.id}
         onMute={() => setMuted(!muted)}
         onDone={next}
       />
@@ -195,12 +200,15 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
       </p>
       <button
         type="button"
-        onClick={() => speak('Chào bạn, sếp Mướp đây. Mình sẽ hỏi về API, database và cache nhé.', false)}
+        onClick={() => {
+          unlockSpeech();
+          speak('Chào bạn, mời ngồi.', false, cloudVoice && allowed ? voiceUrl(0) : undefined);
+        }}
         className="mt-3 min-h-11 text-sm font-semibold text-sun underline"
       >
         Nghe thử giọng sếp
       </button>
-      {voices.length > 1 && (
+      {!cloudVoice && voices.length > 1 && (
         <label className="w-full max-w-md text-left text-sm font-semibold">
           Giọng đọc
           <select value={chosen} onChange={(event) => choose(event.target.value)} className={field}>
@@ -211,7 +219,7 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
           </select>
         </label>
       )}
-      {!hasVoice && (
+      {!cloudVoice && !hasVoice && (
         <p className="max-w-md text-sm text-white/70">
           Trình duyệt này không có giọng đọc tiếng Việt, sếp sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
         </p>

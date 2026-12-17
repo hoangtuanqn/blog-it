@@ -109,6 +109,7 @@ export const getPricing = async () =>
     open: boolean;
     trial: number;
     grading: { free: number; vip: number } | null;
+    voice: boolean;
   }>(API_ROUTES.interview.plans))!;
 
 export const getSet = (topic: string, set: string, query: string) =>

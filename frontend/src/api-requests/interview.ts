@@ -1,4 +1,4 @@
-import { API_ROUTES } from '@/config/constants';
+import { API_BASE_PATH, API_ROUTES } from '@/config/constants';
 import type { Attempt, Grade, MockQuestion, Turn, Order, SearchResult } from '@/lib/interview';
 import { http } from '@/lib/http';
 
@@ -19,7 +19,14 @@ export const startMock = async (body: { topic: string; set: string; level: strin
 export const deleteAttempts = () => http.delete(API_ROUTES.interview.allAttempts);
 
 export const talk = async (id: number, turns: Turn[]) =>
-  (await http.post<{ reply: string; followup: boolean }>(API_ROUTES.interview.talk(id), { turns })).data;
+  (await http.post<{ reply: string; followup: boolean; audio?: string }>(API_ROUTES.interview.talk(id), { turns }))
+    .data;
+
+export const voiceUrl = (id: number) => `${API_BASE_PATH}${API_ROUTES.interview.voice(id)}`;
+
+// tạo tiếng mất vài giây, nên gọi trước để tới lượt là phát được ngay
+export const warmVoice = (id: number) =>
+  http.get(API_ROUTES.interview.voice(id), { responseType: 'blob' }).catch(() => undefined);
 
 export const createOrder = async (plan: string) =>
   (await http.post<{ code: string }>(API_ROUTES.interview.orders, { plan })).data.code;
