@@ -2,7 +2,9 @@ import { API_ROUTES } from '@/config/constants';
 import { http } from '@/lib/http';
 import type { AdminAd, PostInput } from '@/lib/types';
 
-export const adminGet = async <T>(path: string) => (await http.get<T>(path)).data;
+export type ListParams = Record<string, string | number>;
+
+export const adminGet = async <T>(path: string, params?: ListParams) => (await http.get<T>(path, { params })).data;
 
 export type ContentKind = 'post' | 'page';
 
