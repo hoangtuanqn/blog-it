@@ -4,6 +4,7 @@ import db from '~/db';
 import { loadUser, requireUser } from '~/auth';
 import { INTERVIEW, PAYMENT } from '~/config/constants';
 import { env } from '~/config/env';
+import { sendOrderCreated } from '~/mail';
 import { activateOrder } from '~/services/orders';
 import { findOrderCode, newOrderCode, paymentOpen, qrUrl, validSignature } from '~/services/sepay';
 import { vipUntil } from '~/services/vip';
@@ -57,8 +58,8 @@ router.post(
 
     const [[pending]] = await db.execute<RowDataPacket[]>(
       `SELECT code FROM orders WHERE user_id = ? AND plan = ? AND amount = ? AND status = 'pending'
-       AND created_at > DATE_SUB(NOW(), INTERVAL ? HOUR) ORDER BY id DESC LIMIT 1`,
-      [req.user!.id, plan.id, plan.price, PAYMENT.reuseHours],
+       AND created_at > DATE_SUB(NOW(), INTERVAL ? MINUTE) ORDER BY id DESC LIMIT 1`,
+      [req.user!.id, plan.id, plan.price, PAYMENT.payMinutes],
     );
     if (pending) return res.json({ code: pending.code });
 
@@ -66,6 +67,10 @@ router.post(
     await db.execute<ResultSetHeader>(
       'INSERT INTO orders (user_id, plan, months, amount, code) VALUES (?, ?, ?, ?, ?)',
       [req.user!.id, plan.id, plan.months, plan.price, code],
+    );
+    // không chờ gửi mail: mail lỗi không được làm hỏng việc tạo đơn
+    sendOrderCreated(req.user!, { code, months: plan.months, amount: plan.price }).catch((err) =>
+      console.error(`Mail đơn ${code}:`, err.message),
     );
     res.status(201).json({ code });
   }),
@@ -77,12 +82,17 @@ router.get(
   requireUser,
   handle(async (req, res) => {
     const [[order]] = await db.execute<RowDataPacket[]>(
-      `SELECT code, months, amount, status, expires_at AS expiresAt FROM orders WHERE code = ? AND user_id = ?`,
-      [String(req.params.code), req.user!.id],
+      // tính giây còn lại ngay trong DB để không lệch múi giờ giữa DB, máy chủ và trình duyệt
+      `SELECT code, plan, months, amount, status, expires_at AS expiresAt,
+         GREATEST(0, ? - TIMESTAMPDIFF(SECOND, created_at, NOW())) AS secondsLeft
+       FROM orders WHERE code = ? AND user_id = ?`,
+      [PAYMENT.payMinutes * 60, String(req.params.code), req.user!.id],
     );
     if (!order || !paymentOpen()) return res.status(404).json({ error: 'Không tìm thấy đơn hàng' });
     const { account, bank, holder } = env.sepay;
-    res.json({ ...order, account, bank, holder, qr: qrUrl(order.amount, order.code) });
+    const qr = qrUrl(order.amount, order.code);
+    const secondsLeft = Number(order.secondsLeft);
+    res.json({ ...order, secondsLeft, payMinutes: PAYMENT.payMinutes, account, bank, holder, qr });
   }),
 );
 
