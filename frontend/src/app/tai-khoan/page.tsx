@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
-import { AccountView } from "./AccountView";
+import type { Metadata } from 'next';
+import { AccountView } from './AccountView';
 
-export const metadata: Metadata = { title: "Tài khoản và hoạt động", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Tài khoản và hoạt động', robots: { index: false, follow: false } };
 
 export default function AccountPage() {
   return (

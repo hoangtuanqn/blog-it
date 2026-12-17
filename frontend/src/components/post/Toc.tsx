@@ -1,6 +1,5 @@
 type Item = { id: string; text: string };
 
-/** Mục lục: bản mobile (details) và bản sticky bên phải (desktop). Việc tô mục đang đọc do ArticleEnhancer làm. */
 export function TocMobile({ toc }: { toc: Item[] }) {
   return (
     <details className="lg:hidden mt-6 rounded-xl border border-line bg-card p-4">
@@ -27,7 +26,10 @@ export function TocSidebar({ toc, minutes }: { toc: Item[]; minutes: number }) {
           <ol id="toc" className="mt-3 overflow-y-auto border-l border-line text-[13px] leading-snug text-muted">
             {toc.map((t) => (
               <li key={t.id}>
-                <a href={`#${t.id}`} className="toc-link block -ml-px border-l-2 border-transparent py-1.5 pl-4 transition hover:text-fg">
+                <a
+                  href={`#${t.id}`}
+                  className="toc-link block -ml-px border-l-2 border-transparent py-1.5 pl-4 transition hover:text-fg"
+                >
                   {t.text}
                 </a>
               </li>

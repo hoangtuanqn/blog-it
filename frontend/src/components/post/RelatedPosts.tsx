@@ -1,5 +1,5 @@
-import { PostCard } from "@/components/post/PostCard";
-import type { CardPost } from "@/lib/types";
+import { PostCard } from '@/components/post/PostCard';
+import type { CardPost } from '@/lib/types';
 
 export function RelatedPosts({ posts }: { posts: CardPost[] }) {
   if (!posts.length) return null;

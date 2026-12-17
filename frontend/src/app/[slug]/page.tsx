@@ -1,27 +1,28 @@
-import { cache } from "react";
-import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { ImageLightbox } from "@/components/post/ImageLightbox";
-import { ArticleEnhancer } from "@/components/post/ArticleEnhancer";
-import { AuthorBox } from "@/components/post/AuthorBox";
-import { Comments } from "@/components/post/Comments";
-import { ReadingProgress } from "@/components/post/ReadingProgress";
-import { ReadTracker } from "@/components/post/ReadTracker";
-import { RelatedPosts } from "@/components/post/RelatedPosts";
-import { SaveButton } from "@/components/post/SaveButton";
-import { ShareLinks } from "@/components/post/ShareLinks";
-import { TocMobile, TocSidebar } from "@/components/post/Toc";
-import { Avatar } from "@/components/ui/Avatar";
-import { getPost } from "@/lib/api";
-import { categoryHref, categoryLabel, fmtDate, fmtIsoDate, postToCard, publicPath } from "@/lib/format";
-import { renderMarkdown } from "@/lib/markdown";
-import { absUrl, jsonLdString, postJsonLd, postMetadata } from "@/lib/seo";
+import { cache } from 'react';
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ImageLightbox } from '@/components/post/ImageLightbox';
+import { ArticleEnhancer } from '@/components/post/ArticleEnhancer';
+import { AuthorBox } from '@/components/post/AuthorBox';
+import { Comments } from '@/components/post/Comments';
+import { ReadingProgress } from '@/components/post/ReadingProgress';
+import { ReadTracker } from '@/components/post/ReadTracker';
+import { RelatedPosts } from '@/components/post/RelatedPosts';
+import { SaveButton } from '@/components/post/SaveButton';
+import { ShareLinks } from '@/components/post/ShareLinks';
+import { TocMobile, TocSidebar } from '@/components/post/Toc';
+import { Avatar } from '@/components/ui/Avatar';
+import { getPost } from '@/lib/api';
+import { categoryHref, categoryLabel, fmtDate, fmtIsoDate, postToCard, publicPath } from '@/lib/format';
+import { renderMarkdown } from '@/lib/markdown';
+import { AUTHOR } from '@/config/site';
+import { absUrl, jsonLdString, postJsonLd, postMetadata } from '@/lib/seo';
 
 type Props = { params: Promise<{ slug: string }> };
 
-const load = cache(getPost); // generateMetadata + page dùng chung 1 lần gọi API
+const load = cache(getPost);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -70,18 +71,24 @@ export default async function PostPage({ params }: Props) {
           </ol>
         </nav>
         <header className="mt-3">
-          <Link href={categoryHref(post.category)} className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent hover:underline">
+          <Link
+            href={categoryHref(post.category)}
+            className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent hover:underline"
+          >
             {cat}
           </Link>
-          <h1 className="mt-3 font-display text-3xl md:text-[2.6rem] font-extrabold leading-[1.2] tracking-tight text-balance">{post.title}</h1>
+          <h1 className="mt-3 font-display text-3xl md:text-[2.6rem] font-extrabold leading-[1.2] tracking-tight text-balance">
+            {post.title}
+          </h1>
           <p className="mt-4 max-w-3xl text-lg text-muted">{lede}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm">
             <Link href="/about" className="flex items-center gap-2 font-semibold hover:text-accent">
               <Avatar />
-              <span>{post.author || "Tuấn"}</span>
+              <span>{post.author || AUTHOR.name}</span>
             </Link>
             <span className="text-muted">
-              <time dateTime={published}>{fmtDate(post.created_at)}</time> · cập nhật <time dateTime={updated}>{fmtDate(post.updated_at)}</time>
+              <time dateTime={published}>{fmtDate(post.created_at)}</time> · cập nhật{' '}
+              <time dateTime={updated}>{fmtDate(post.updated_at)}</time>
             </span>
             <span className="text-muted">{post.read_minutes} phút đọc</span>
             <SaveButton item={{ id: post.slug, title: post.title, url: `/${post.slug}`, cat }} />
@@ -91,7 +98,11 @@ export default async function PostPage({ params }: Props) {
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-12 xl:gap-16">
         <article className="relative min-w-0">
-          <div className="hidden min-[1360px]:block absolute -left-[4.75rem] top-0 h-full" role="group" aria-label="Chia sẻ bài viết">
+          <div
+            className="hidden min-[1360px]:block absolute -left-[4.75rem] top-0 h-full"
+            role="group"
+            aria-label="Chia sẻ bài viết"
+          >
             <div className="sticky top-28 flex flex-col items-center gap-2">
               <ShareLinks url={url} />
             </div>
@@ -99,7 +110,14 @@ export default async function PostPage({ params }: Props) {
 
           <figure>
             <div className="relative aspect-video overflow-hidden rounded-2xl bg-line ring-1 ring-line">
-              <Image src={publicPath(post.thumbnail)} alt={post.title} fill priority sizes="(min-width:1024px) 760px, 100vw" className="object-cover" />
+              <Image
+                src={publicPath(post.thumbnail)}
+                alt={post.title}
+                fill
+                priority
+                sizes="(min-width:1024px) 760px, 100vw"
+                className="object-cover"
+              />
             </div>
           </figure>
 
@@ -114,7 +132,11 @@ export default async function PostPage({ params }: Props) {
           {post.tags.length > 0 && (
             <div className="mt-10 flex flex-wrap gap-2 text-sm">
               {post.tags.map((t) => (
-                <Link key={t} href={`/tag/${encodeURIComponent(t)}`} className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-muted transition hover:border-accent hover:text-accent">
+                <Link
+                  key={t}
+                  href={`/tag/${encodeURIComponent(t)}`}
+                  className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-muted transition hover:border-accent hover:text-accent"
+                >
                   #{t}
                 </Link>
               ))}

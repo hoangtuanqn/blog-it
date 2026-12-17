@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
-import { AdminView } from "./AdminView";
+import type { Metadata } from 'next';
+import { AdminView } from './AdminView';
 
-export const metadata: Metadata = { title: "Quản trị bình luận", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Quản trị bình luận', robots: { index: false, follow: false } };
 
 export default function AdminPage() {
   return (
