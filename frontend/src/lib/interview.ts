@@ -65,6 +65,8 @@ export type SetPage = {
   items: QuestionRow[];
 };
 export type Question = {
+  /** Chỉ có khi bị khóa: bản đầy đủ, đặt ẩn cho công cụ tìm kiếm */
+  indexed?: { answer: string; keyPoints?: string; followups?: string; mistakes?: string };
   id: number;
   slug: string;
   title: string;

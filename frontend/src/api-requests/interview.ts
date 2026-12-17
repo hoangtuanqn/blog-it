@@ -30,7 +30,7 @@ export const transcribe = async (audio: Blob) =>
     })
   ).data.text;
 
-export const voiceUrl = (id: number) => `${API_BASE_PATH}${API_ROUTES.interview.voice(id)}?v=6`;
+export const voiceUrl = (id: number) => `${API_BASE_PATH}${API_ROUTES.interview.voice(id)}?v=8`;
 // trình duyệt giữ file một ngày: đổi lời chào thì tăng số để không phát bản cũ
 export const introUrl = () => voiceUrl(0);
 

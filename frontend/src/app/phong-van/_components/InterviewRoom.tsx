@@ -10,9 +10,10 @@ import { useDictation } from '@/hooks/useDictation';
 import { useRecorder } from '@/hooks/useRecorder';
 import { useSpeech } from '@/hooks/useSpeech';
 import type { MockQuestion, Turn } from '@/lib/interview';
+import { newTurn, splitQuestion, step, TURN } from '@/lib/turnTaking';
 import { Countdown } from './Countdown';
 import { Credit } from './Credit';
-import { Mascot, type Mood } from './Mascot';
+import { VoiceOrb } from './VoiceOrb';
 
 // shortcut: bản ghi dài quá thì máy chủ từ chối (2 MB), nên quá 3 phút là tự gửi
 const MAX_RECORD_MS = 180_000;
@@ -23,7 +24,6 @@ const STATUS = {
   listening: 'Đang nghe bạn',
   thinking: 'Đang xem câu trả lời',
 };
-const MOODS: Record<keyof typeof STATUS, Mood> = { speaking: 'talking', listening: 'listening', thinking: 'thinking' };
 
 type Props = {
   question: MockQuestion;
@@ -40,14 +40,6 @@ type Props = {
   onMute: () => void;
   onDone: (text: string, timeUp: boolean) => void;
 };
-
-// ký hiệu nghề bay quanh người phỏng vấn
-const CHIPS = [
-  { text: '</>', place: '-left-10 top-4 sm:-left-20' },
-  { text: '{ }', place: '-right-10 top-16 sm:-right-20' },
-  { text: 'API', place: '-left-12 bottom-10 sm:-left-24' },
-  { text: 'SQL', place: '-right-11 bottom-2 sm:-right-20' },
-];
 
 /** Một câu hỏi trong phòng phỏng vấn: người phỏng vấn đọc câu hỏi, nghe, đáp lại, có thể hỏi xoáy. */
 export function InterviewRoom(props: Props) {
@@ -78,17 +70,35 @@ export function InterviewRoom(props: Props) {
     write(`${latest.current} ${text}`.trim());
   });
   const sendRef = useRef<(last?: boolean) => unknown>(() => {});
-  const recorder = useRecorder();
+  const hearRef = useRef<(level: number) => void>(() => {});
+  const recorder = useRecorder((level) => hearRef.current(level));
+  const turn = useRef(newTurn());
+  // việc làm tiếp khi người dùng chen ngang; null là đoạn đang đọc không cho chen
+  const interrupt = useRef<(() => void) | null>(null);
+  // phần của câu đang đọc đã phát tới đâu, 0..1
+  const [progress, setProgress] = useState(0);
+  // đã im một lúc sau khi nói: báo trước là sắp gửi
+  const [closing, setClosing] = useState(false);
 
-  const say = async (text: string, then: () => void, src?: string, voiced = text) => {
+  const say = async (text: string, then: () => void, src?: string, voiced = text, bargeable = false) => {
     const current = run.current;
     dictation.stop();
     setPhase('speaking');
     setLine(text);
-    await speak(voiced, mutedRef.current, src);
-    if (run.current === current) then();
+    setProgress(0);
+    turn.current = newTurn();
+    interrupt.current = bargeable ? then : null;
+    if (bargeable && cloudText && !typingRef.current) void recorder.open();
+    await speak(voiced, mutedRef.current, src, (done) => {
+      if (run.current === current) setProgress(done);
+    });
+    if (run.current !== current) return;
+    turn.current = newTurn();
+    then();
   };
   const listen = () => {
+    interrupt.current = null;
+    setClosing(false);
     setPhase('listening');
     if (typingRef.current) return;
     if (cloudText) void recorder.start();
@@ -121,7 +131,7 @@ export function InterviewRoom(props: Props) {
       const stay = run.current;
       setTimeout(() => run.current === stay && finish(), 1500);
     };
-    say(next.reply, next.followup ? listen : leave, src);
+    say(next.reply, next.followup ? listen : leave, src, next.reply, next.followup);
   };
 
   /** Gửi câu trả lời; last là hết giờ nên không hỏi thêm nữa. */
@@ -151,8 +161,8 @@ export function InterviewRoom(props: Props) {
     }
     if (last || over.current) return finish(text);
     if (!text) {
-      setFailure('Mình chưa nghe rõ, bạn ghi âm lại giúp mình nhé.');
-      setPhase('listening');
+      setFailure('Mình chưa nghe rõ, bạn nói lại giúp mình nhé.');
+      listen();
       return;
     }
     dictation.stop();
@@ -173,7 +183,25 @@ export function InterviewRoom(props: Props) {
     return () => clearTimeout(timer);
   }, [recorder.recording]);
 
+  // mỗi nhịp micro: đang đọc thì dò chen ngang, đang nghe thì dò xem đã nói xong chưa
+  const hear = (level: number) => {
+    if (!cloudText || typing) return;
+    if (phase === 'speaking') {
+      const then = interrupt.current;
+      if (!then || step(turn.current, level, true) !== 'barge') return;
+      interrupt.current = null;
+      run.current++;
+      cancel();
+      then();
+    } else if (phase === 'listening' && recorder.recording) {
+      const action = step(turn.current, level, false);
+      setClosing(turn.current.spoken >= TURN.minSpeechMs && turn.current.quiet >= 1000);
+      if (action === 'send') void send();
+    }
+  };
+
   useEffect(() => {
+    hearRef.current = hear;
     sendRef.current = send;
     mutedRef.current = muted;
     typingRef.current = typing;
@@ -187,6 +215,7 @@ export function InterviewRoom(props: Props) {
         listen,
         cloudVoice ? voiceUrl(question.id) : undefined,
         `Câu ${index + 1}. ${question.title}`,
+        true,
       );
     const timer = setTimeout(() => {
       if (index === 0) say(INTRO, ask, cloudVoice ? introUrl() : undefined);
@@ -211,7 +240,7 @@ export function InterviewRoom(props: Props) {
 
   const toggleTyping = () => {
     if (!typing) {
-      void recorder.stop();
+      recorder.close();
       dictation.stop();
       setUnsent(null);
       setFailure('');
@@ -222,12 +251,18 @@ export function InterviewRoom(props: Props) {
     setFailure('');
     setUnsent(null);
     if (!cloudText) return dictation.toggle();
-    if (recorder.recording) void recorder.stop();
-    else void recorder.start();
+    turn.current = newTurn();
+    setClosing(false);
+    // đang ghi mà bấm thì bỏ bản cũ, ghi lại từ đầu
+    void recorder.stop();
+    void recorder.start();
   };
 
   const thinking = phase === 'thinking';
-  const ring = phase === 'speaking' ? 'border-sun' : active ? 'border-emerald-400' : 'border-white/10';
+  const speaking = phase === 'speaking';
+  const words = line.split(' ');
+  const spoken = Math.ceil(progress * words.length);
+  const { ask, rest } = splitQuestion(line);
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 pb-5">
@@ -270,69 +305,29 @@ export function InterviewRoom(props: Props) {
 
       <div className="flex flex-1 flex-col items-center justify-center text-center">
         <h1 className="sr-only">Phỏng vấn thử, câu {index + 1}</h1>
-        <div className="relative mt-4">
-          {(phase === 'speaking' || active) && (
-            <>
-              <span className={`absolute -inset-3 rounded-full border-2 motion-safe:animate-pulse ${ring}`} />
-              <span className={`absolute -inset-7 rounded-full border opacity-40 motion-safe:animate-pulse ${ring}`} />
-            </>
-          )}
-          <div
-            className={`relative grid h-44 w-44 place-items-end justify-center overflow-hidden rounded-full border-4 bg-gradient-to-b from-sky-300/30 to-white/5 shadow-2xl transition-colors duration-500 sm:h-72 sm:w-72 ${ring}`}
-          >
-            <Mascot key={phase} mood={MOODS[phase]} className="h-40 w-40 sm:h-[17rem] sm:w-[17rem]" />
-          </div>
-          {thinking && (
-            <span
-              aria-hidden="true"
-              className="absolute -inset-3 animate-spin rounded-full border-4 border-transparent border-t-sun motion-reduce:animate-none"
-            />
-          )}
-          {CHIPS.map((chip, i) => (
-            <span
-              key={chip.text}
-              aria-hidden="true"
-              className={`chip absolute rounded-xl bg-white/10 px-2.5 py-1 font-mono text-sm font-bold text-sun backdrop-blur ${chip.place}`}
-              style={{ animationDelay: `${i * -1.2}s` }}
-            >
-              {chip.text}
-            </span>
-          ))}
-        </div>
-        <div className="mt-8 w-full max-w-xl overflow-hidden rounded-2xl bg-white text-left text-slate-900 shadow-2xl ring-1 ring-black/5">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-5 py-2.5">
-            <p className="truncate text-sm font-bold">
-              Tech Lead{' '}
-              <span className="font-medium text-slate-500">
-                <span className="hidden sm:inline">· Người phỏng vấn</span>
-              </span>
+        <VoiceOrb mode={phase} level={active ? recorder.level : 0} />
+        <p role="status" className="mt-6 text-sm font-semibold text-white/60">
+          Tech Lead · {closing && listening ? 'Sắp gửi, nói tiếp nếu chưa xong' : STATUS[phase]}
+        </p>
+        {/* chữ chạy theo tiếng; đọc xong thì câu hỏi hiện to */}
+        <div
+          aria-live={(cloudVoice || hasVoice) && !muted ? 'off' : 'polite'}
+          className="mt-3 min-h-32 w-full max-w-2xl text-pretty"
+        >
+          {thinking ? null : speaking ? (
+            <p className="text-xl leading-relaxed font-semibold">
+              {words.map((word, i) => (
+                <span key={i} className={`transition-opacity duration-200 ${i < spoken ? '' : 'opacity-0'}`}>
+                  {word}{' '}
+                </span>
+              ))}
             </p>
-            <p role="status" className="flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-500">
-              <span
-                aria-hidden="true"
-                className={`h-2 w-2 rounded-full ${active ? 'bg-emerald-500' : 'bg-amber-500'} ${listening && !active ? '' : 'motion-safe:animate-pulse'}`}
-              />
-              {STATUS[phase]}
-            </p>
-          </div>
-          {/* câu hỏi và lời đáp chỉ hiện ra đúng lúc được nói */}
-          <div className="min-h-24 px-5 py-4">
-            {thinking ? (
-              <div className="space-y-3 py-1 motion-safe:animate-pulse" aria-hidden="true">
-                <div className="h-3 w-11/12 rounded-full bg-slate-200" />
-                <div className="h-3 w-4/5 rounded-full bg-slate-200" />
-                <div className="h-3 w-3/5 rounded-full bg-slate-200" />
-              </div>
-            ) : (
-              <p
-                key={line}
-                aria-live={(cloudVoice || hasVoice) && !muted ? 'off' : 'polite'}
-                className="text-lg leading-relaxed font-semibold text-pretty motion-safe:animate-[pop_.3s_ease-out]"
-              >
-                {line}
-              </p>
-            )}
-          </div>
+          ) : (
+            <div key={line} className="motion-safe:animate-[pop_.3s_ease-out]">
+              {rest && <p className="mb-3 text-base text-white/65">{rest}</p>}
+              <p className="font-display text-2xl leading-snug font-extrabold sm:text-3xl">{ask}</p>
+            </div>
+          )}
         </div>
         {!cloudVoice && !hasVoice && (
           <p className="mt-3 text-sm text-white/70">
@@ -354,10 +349,7 @@ export function InterviewRoom(props: Props) {
           ) : recordMode ? (
             <div className="flex min-h-14 flex-1 items-center gap-3 px-2 text-white/70">
               {recorder.recording ? (
-                <>
-                  <LevelBars level={recorder.level} />
-                  Đang ghi âm. Trả lời xong thì bấm nút gửi.
-                </>
+                'Cứ nói tự nhiên, ngừng lại là mình tự nhận.'
               ) : listening ? (
                 'Bấm micro rồi trả lời.'
               ) : (
@@ -431,20 +423,5 @@ export function InterviewRoom(props: Props) {
       </div>
       <Credit />
     </div>
-  );
-}
-
-/** Vạch âm lượng: người dùng thấy micro đang nghe mình. */
-function LevelBars({ level }: { level: number }) {
-  return (
-    <span className="flex h-6 items-center gap-1" aria-hidden="true">
-      {[0.6, 1, 0.8, 1, 0.6].map((weight, i) => (
-        <span
-          key={i}
-          className="w-1.5 rounded-full bg-emerald-400 transition-[height] duration-100"
-          style={{ height: `${Math.max(0.2, Math.min(1, level * weight * 1.5)) * 100}%` }}
-        />
-      ))}
-    </span>
   );
 }

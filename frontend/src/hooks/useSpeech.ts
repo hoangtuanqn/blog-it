@@ -39,10 +39,14 @@ export function unlockSpeech() {
 }
 
 /** Phát file tiếng; false là không phát được. */
-function play(src: string) {
+function play(src: string, onProgress?: (done: number) => void) {
   return new Promise<boolean>((resolve) => {
     const audio = (player ??= new Audio());
+    const timer = setInterval(() => {
+      if (audio.duration > 0 && Number.isFinite(audio.duration)) onProgress?.(audio.currentTime / audio.duration);
+    }, 80);
     const done = (played: boolean) => {
+      clearInterval(timer);
       audio.onended = audio.onerror = null;
       stopAudio = undefined;
       resolve(played);
@@ -84,10 +88,10 @@ export function useSpeech() {
   }, []);
   useEffect(() => cancel, [cancel]);
 
-  const speak = useCallback(async (text: string, muted: boolean, src?: string) => {
+  const speak = useCallback(async (text: string, muted: boolean, src?: string, onProgress?: (done: number) => void) => {
     if (src && !muted) {
       setSpeaking(true);
-      const played = await play(src);
+      const played = await play(src, onProgress);
       setSpeaking(false);
       // file tiếng hỏng thì rơi xuống giọng của trình duyệt
       if (played) return;
@@ -95,7 +99,16 @@ export function useSpeech() {
     await new Promise<void>((resolve) => {
       const voice = viVoice();
       // không có giọng Việt thì thôi đọc (giọng Anh đọc tiếng Việt không nghe nổi), chỉ chờ người dùng kịp đọc chữ
-      if (muted || !voice) return void setTimeout(resolve, Math.min(1000 + text.length * 30, 4000));
+      if (muted || !voice) {
+        // không đọc thì chữ vẫn chạy trong lúc chờ người dùng đọc
+        const wait = Math.min(1000 + text.length * 30, 4000);
+        const began = Date.now();
+        const timer = setInterval(() => onProgress?.((Date.now() - began) / wait), 80);
+        return void setTimeout(() => {
+          clearInterval(timer);
+          resolve();
+        }, wait);
+      }
       speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(pronounce(text));
       utterance.voice = voice;
@@ -106,9 +119,18 @@ export function useSpeech() {
       const deadline = setTimeout(done, 3000 + text.length * 120);
       function done() {
         clearTimeout(deadline);
+        clearInterval(estimate);
         setSpeaking(false);
         resolve();
       }
+      utterance.onboundary = (event) => onProgress?.(event.charIndex / utterance.text.length);
+      // giọng không báo vị trí từng từ thì ước lượng theo thời gian
+      const began = Date.now();
+      let precise = false;
+      const estimate = setInterval(() => {
+        if (!precise) onProgress?.((Date.now() - began) / (text.length * 70));
+      }, 80);
+      utterance.addEventListener('boundary', () => (precise = true));
       utterance.onend = done;
       utterance.onerror = done;
       setSpeaking(true);
