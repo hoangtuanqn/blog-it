@@ -14,10 +14,28 @@ export const slugify = (s: string) =>
 
 const SAFE_URL = /^(https?:|mailto:|\/|#)/i;
 
+const CALLOUTS: Record<string, { variant: string; label: string }> = {
+  NOTE: { variant: 'info', label: 'Lưu ý' },
+  TIP: { variant: 'tip', label: 'Mẹo' },
+  WARNING: { variant: 'warning', label: 'Cảnh báo' },
+  CAUTION: { variant: 'danger', label: 'Nguy hiểm' },
+};
+const CALLOUT_MARKER = /^\[!(NOTE|TIP|WARNING|CAUTION)\]\s*/i;
+
 const md = new Marked({
   renderer: {
     // nội dung từ DB: không cho HTML thô lọt qua
     html: ({ text }) => esc(text),
+    // `> [!TIP]` là khối nhấn; blockquote thường là câu chốt ý
+    blockquote({ tokens }) {
+      const first = tokens[0];
+      const lead = first?.type === 'paragraph' ? (first as Tokens.Paragraph).tokens[0] : undefined;
+      const kind = lead?.type === 'text' ? CALLOUT_MARKER.exec((lead as Tokens.Text).text)?.[1] : undefined;
+      if (!kind) return `<blockquote>${this.parser.parse(tokens)}</blockquote>`;
+      (lead as Tokens.Text).text = (lead as Tokens.Text).text.replace(CALLOUT_MARKER, '');
+      const { variant, label } = CALLOUTS[kind.toUpperCase()];
+      return `<aside class="callout" data-variant="${variant}" data-label="${label}">${this.parser.parse(tokens)}</aside>\n`;
+    },
     link({ href, tokens }) {
       const safe = SAFE_URL.test(href) ? href : '#';
       const ext = /^https?:/i.test(safe);
