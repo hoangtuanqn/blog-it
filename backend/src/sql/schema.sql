@@ -251,3 +251,19 @@ CREATE TABLE IF NOT EXISTS interview_questions (
   UNIQUE KEY uq_slug (set_id, slug),
   FOREIGN KEY (set_id) REFERENCES interview_sets(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- expires_at chỉ có khi đã trả; hạn VIP của một người = expires_at lớn nhất
+CREATE TABLE IF NOT EXISTS orders (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  plan VARCHAR(10) NOT NULL,
+  months TINYINT UNSIGNED NOT NULL,
+  amount INT UNSIGNED NOT NULL,
+  code VARCHAR(20) NOT NULL UNIQUE,
+  status VARCHAR(10) NOT NULL DEFAULT 'pending',
+  sepay_id BIGINT NULL,
+  paid_at DATETIME NULL,
+  expires_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_orders_user (user_id, expires_at)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

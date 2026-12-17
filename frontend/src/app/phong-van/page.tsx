@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatPrice, getPlans, getSample, getSet, getTopics, LEVELS } from '@/lib/interview';
+import { formatPrice, getPricing, getSample, getSet, getTopics, LEVELS } from '@/lib/interview';
 import { renderMarkdown } from '@/lib/markdown';
 import { pageMetadata } from '@/lib/seo';
 import { PracticeCard } from './_components/PracticeCard';
@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function InterviewHome() {
-  const [topics, sample, plans] = await Promise.all([getTopics(), getSample(), getPlans()]);
+  const [topics, sample, { items: plans }] = await Promise.all([getTopics(), getSample(), getPricing()]);
   const sets = topics.flatMap((topic) => topic.sets.map((set) => ({ ...set, topic })));
   const total = sets.reduce((sum, set) => sum + set.total, 0);
   const free = sets.reduce((sum, set) => sum + set.free, 0);

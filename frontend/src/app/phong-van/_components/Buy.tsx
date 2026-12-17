@@ -1,0 +1,49 @@
+'use client';
+
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { createOrder, fetchVip } from '@/api-requests/interview';
+import { useMe } from '@/hooks/useMe';
+import { openLogin } from '@/lib/auth';
+
+export const formatDate = (value: string) => new Date(value).toLocaleDateString('vi-VN');
+
+export function BuyButton({ plan, open, best }: { plan: string; open: boolean; best: boolean }) {
+  const me = useMe();
+  const router = useRouter();
+  const order = useMutation({
+    mutationFn: () => createOrder(plan),
+    onSuccess: (code) => router.push(`/phong-van/thanh-toan/${code}`),
+  });
+  const tone = best ? 'bg-sun text-onsun' : 'bg-accent text-onacc';
+  return (
+    <div className="mt-auto">
+      <button
+        type="button"
+        // chưa biết đã đăng nhập chưa thì chờ, tránh mở nhầm popup đăng nhập
+        disabled={!open || me === undefined || order.isPending}
+        onClick={() => (me ? order.mutate() : openLogin())}
+        className={`min-h-12 w-full rounded-xl font-bold transition hover:opacity-90 disabled:border disabled:border-line disabled:bg-card disabled:text-muted ${tone}`}
+      >
+        {!open ? 'Thanh toán sắp mở' : order.isPending ? 'Đang tạo đơn...' : 'Mua gói này'}
+      </button>
+      {order.isError && (
+        <p role="alert" className="mt-2 text-sm text-rose-600">
+          {order.error.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Người còn hạn cần biết mua thêm thì không mất số ngày đang có. */
+export function VipNotice() {
+  const me = useMe();
+  const { data: until } = useQuery({ queryKey: ['interview-vip'], queryFn: fetchVip, enabled: Boolean(me) });
+  if (!until) return null;
+  return (
+    <p className="relative -mt-24 mb-24 rounded-xl bg-sun px-4 py-3 text-center text-sm font-semibold text-onsun">
+      Bạn đang là VIP đến {formatDate(until)}. Mua thêm sẽ được cộng dồn.
+    </p>
+  );
+}

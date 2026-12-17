@@ -17,6 +17,17 @@ export type SearchResult = { items: Card[]; total: number; perPage: number };
 export type Sample = Omit<Card, 'locked'> & { excerpt: string };
 export type InterviewTopic = { slug: string; name: string; sets: InterviewSet[] };
 export type Plan = { id: string; months: number; price: number };
+export type Order = {
+  code: string;
+  months: number;
+  amount: number;
+  status: 'pending' | 'paid';
+  expiresAt: string | null;
+  account: string;
+  bank: string;
+  holder: string;
+  qr: string;
+};
 export type QuestionRow = {
   id: number;
   slug: string;
@@ -72,7 +83,8 @@ async function getAsVisitor<T>(path: string): Promise<T | null> {
 export const getTopics = async () =>
   (await getAsVisitor<{ items: InterviewTopic[] }>(API_ROUTES.interview.topics))!.items;
 
-export const getPlans = async () => (await getAsVisitor<{ items: Plan[] }>(API_ROUTES.interview.plans))!.items;
+export const getPricing = async () =>
+  (await getAsVisitor<{ items: Plan[]; open: boolean }>(API_ROUTES.interview.plans))!;
 
 export const getSet = (topic: string, set: string, query: string) =>
   getAsVisitor<SetPage>(`${API_ROUTES.interview.set(topic, set)}?${query}`);
