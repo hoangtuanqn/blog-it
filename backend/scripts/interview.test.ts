@@ -4,6 +4,7 @@ import assert from 'node:assert';
 import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 import { gradeAnswer } from '~/services/grading';
+import { reply, type Turn } from '~/services/interviewer';
 import { dueQuestions } from '~/services/review';
 import { parseInterviewFile } from '~/services/interviewImport';
 
@@ -98,4 +99,20 @@ test('review: failed comes back next day, passed waits 3 then 7 days, three pass
   // hai lần trong một ngày chỉ tính lần cuối
   assert.equal(due([at(0, 9), at(0, 9)], 3), 1);
   assert.deepEqual(dueQuestions([at(5, 2, 1), at(0, 2, 2)], start + 9 * day), [2, 1]);
+});
+
+test('talk: stops asking follow-ups once the turn limit is reached', async () => {
+  const fake = {
+    messages: {
+      create: async () => ({
+        stop_reason: 'end_turn',
+        content: [{ type: 'text', text: '{"reply":"Gì nữa?","followup":true}' }],
+      }),
+    },
+  };
+  const rubric = { title: 't', answer_md: '', key_points_md: '', mistakes_md: '' };
+  const said: Turn = { who: 'ban', text: 'x' };
+  const ask = (turns: Turn[]) => reply(rubric, turns, fake as never);
+  assert.equal((await ask([said])).followup, true);
+  assert.equal((await ask([said, said, said])).followup, false);
 });
