@@ -1,24 +1,25 @@
-// Dời ảnh bài từ "assets/<file>" sang "media/<slug>/<file>" trong DB (thumbnail + content_md).
-// Chạy lại được (idempotent). Cách dùng: npx tsx scripts/move-media.ts
-import 'dotenv/config';
 import type { RowDataPacket } from 'mysql2';
-import pool from '../src/db';
+import pool from '~/db';
+import { MEDIA_MIGRATION_PREFIX } from '~/config/constants';
 
-// slug -> tiền tố tên file cũ (chỉ bài có tiền tố khác slug mới cần khai báo)
-const PREFIX: Record<string, string> = { 'replay-attack-la-gi': 'replay-reflection-' };
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-(async () => {
+async function main() {
   const [posts] = await pool.query<RowDataPacket[]>('SELECT id, slug, thumbnail, content_md FROM posts');
-  for (const p of posts) {
-    const pre = PREFIX[p.slug] ?? p.slug.replace(/-la-gi$/, '-');
-    const re = new RegExp(`(/?)assets/(${pre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^\\s)"']+)`, 'g');
-    const to = (_: string, s: string, f: string) => `${s}media/${p.slug}/${f}`;
-    const thumbnail = p.thumbnail.replace(re, to);
-    const content = p.content_md.replace(re, to);
-    if (thumbnail !== p.thumbnail || content !== p.content_md) {
-      await pool.execute('UPDATE posts SET thumbnail=?, content_md=? WHERE id=?', [thumbnail, content, p.id]);
-      console.log('updated', p.slug, thumbnail);
-    }
+
+  for (const post of posts) {
+    const prefix = MEDIA_MIGRATION_PREFIX[post.slug] ?? post.slug.replace(/-la-gi$/, '-');
+    const oldPath = new RegExp(`(/?)assets/(${escapeRegExp(prefix)}[^\\s)"']+)`, 'g');
+    const toNewPath = (_: string, slash: string, file: string) => `${slash}media/${post.slug}/${file}`;
+
+    const thumbnail = post.thumbnail.replace(oldPath, toNewPath);
+    const content = post.content_md.replace(oldPath, toNewPath);
+    if (thumbnail === post.thumbnail && content === post.content_md) continue;
+
+    await pool.execute('UPDATE posts SET thumbnail=?, content_md=? WHERE id=?', [thumbnail, content, post.id]);
+    console.log('updated', post.slug, thumbnail);
   }
   await pool.end();
-})();
+}
+
+main();

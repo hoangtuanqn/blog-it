@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { list } from '../controllers/tags';
+import { list } from '~/controllers/tags';
 
 const router = Router();
 router.get('/', list);

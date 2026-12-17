@@ -1,4 +1,3 @@
-// req.user is attached by loadUser in auth.ts
 declare global {
   namespace Express {
     interface User {

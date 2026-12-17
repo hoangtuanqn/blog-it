@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import * as c from '../controllers/posts';
+import * as c from '~/controllers/posts';
 
 const router = Router();
 
