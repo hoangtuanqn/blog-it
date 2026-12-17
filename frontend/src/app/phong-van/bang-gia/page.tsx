@@ -45,7 +45,7 @@ const yes = (
 );
 
 export default async function PricingPage() {
-  const [{ items: plans, open, trial }, topics] = await Promise.all([getPricing(), getTopics()]);
+  const [{ items: plans, open, trial, grading }, topics] = await Promise.all([getPricing(), getTopics()]);
   const sets = topics.flatMap((topic) => topic.sets);
   const total = sets.reduce((sum, set) => sum + set.total, 0);
   const free = sets.reduce((sum, set) => sum + set.free, 0);
@@ -57,6 +57,7 @@ export default async function PricingPage() {
     ['Ý chính, câu nối tiếp, lỗi thường gặp', `${free} câu`, `${total} câu`],
     ['Xem thử câu VIP', `${trial} câu mỗi ngày`, 'Không giới hạn'],
     ['Đánh dấu và theo dõi câu đã luyện', yes, yes],
+    ...(grading ? [['AI chấm câu trả lời', `${grading.free} lượt thử`, `${grading.vip} lượt mỗi 30 ngày`]] : []),
   ];
 
   return (
@@ -108,6 +109,7 @@ export default async function PricingPage() {
                       : 'Mở đủ mọi đáp án khi đề lên',
                     'Ý chính, câu hỏi nối tiếp và lỗi thường gặp',
                     'Xem không giới hạn số câu mỗi ngày',
+                    ...(grading ? [`AI chấm ${grading.vip} câu trả lời mỗi 30 ngày`] : []),
                     `Dùng trọn ${plan.months} tháng, không tự gia hạn`,
                   ].map((perk) => (
                     <li key={perk} className="flex items-start gap-2.5">

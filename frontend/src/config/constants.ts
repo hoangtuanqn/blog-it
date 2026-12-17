@@ -36,6 +36,7 @@ export const API_ROUTES = {
     orders: '/interview/orders',
     order: (code: string) => `/interview/orders/${encodeURIComponent(code)}`,
     vip: '/interview/vip',
+    grade: (id: number) => `/interview/grade/${id}`,
   },
   adClick: (id: number) => `/ads/${id}/click`,
   tags: '/tags',
@@ -102,6 +103,7 @@ export const STORAGE_KEYS = {
   savedSynced: 'saved-synced',
   practiced: 'pv-practiced',
   hideAnswer: 'pv-hide-answer',
+  draft: (questionId: number) => `pv-draft-${questionId}`,
 } as const;
 
 export const EVENTS = {

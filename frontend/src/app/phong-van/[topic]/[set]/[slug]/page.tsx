@@ -5,6 +5,7 @@ import { getQuestion } from '@/lib/interview';
 import { renderMarkdown } from '@/lib/markdown';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
 import { Paywall } from '../../../_components/Paywall';
+import { AnswerPractice } from '../../../_components/AnswerPractice';
 import { AnswerCover } from '../../../_components/AnswerCover';
 import { PracticedMark, PracticedToggle } from '../../../_components/Practiced';
 import { QuestionEffects } from '../../../_components/QuestionEffects';
@@ -164,6 +165,10 @@ export default async function QuestionPage({ params }: Props) {
                 Mở khóa tất cả
               </Link>
             </p>
+          )}
+
+          {question.gradable && (
+            <AnswerPractice key={question.id} id={question.id} best={question.best} gradesLeft={question.gradesLeft} />
           )}
 
           {question.locked ? (
