@@ -25,7 +25,7 @@ function menuLinks(me: Me) {
   return [
     ['/danh-cho-ban', 'Dành cho bạn'],
     ['/tai-khoan', 'Tài khoản và hoạt động'],
-    ...(me.isAdmin ? [['/admin', 'Quản trị bình luận']] : []),
+    ...(me.isAdmin ? [['/admin', 'Trang quản trị']] : []),
   ];
 }
 

@@ -94,6 +94,57 @@ export function SearchBox({ label, value, onChange }: { label: string; value: st
   );
 }
 
+export function Pager({
+  total,
+  page,
+  pages,
+  setPage,
+}: {
+  total: number;
+  page: number;
+  pages: number;
+  setPage: (page: number) => void;
+}) {
+  const step = (label: string, symbol: string, to: number) => (
+    <button
+      type="button"
+      className={ghost}
+      aria-label={label}
+      disabled={to < 1 || to > pages}
+      onClick={() => setPage(to)}
+    >
+      {symbol}
+    </button>
+  );
+  return (
+    <div className="tablenav-pages">
+      <span>{total} mục</span>
+      {pages > 1 && (
+        <>
+          {step('Trang trước', '‹', page - 1)}
+          <span>
+            {page} trên {pages}
+          </span>
+          {step('Trang sau', '›', page + 1)}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Phủ hiệu ứng tải khi `at` đổi; lần mở đầu đã có hiệu ứng của cả trang. */
+export function ReloadArea({ at, children }: { at: string | number; children: ReactNode }) {
+  const [first] = useState(at);
+  const [changed, setChanged] = useState(false);
+  if (!changed && at !== first) setChanged(true);
+  return (
+    <div className="relative min-w-0">
+      {changed && <div key={at} className="wp-loading" aria-hidden="true" />}
+      {children}
+    </div>
+  );
+}
+
 export function Avatar({ name, src }: { name: string; src: string }) {
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element

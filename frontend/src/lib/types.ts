@@ -75,6 +75,8 @@ export type PostInput = {
   created_at: string;
   tags: string[];
 };
+export type Paged<T> = { items: T[]; total: number };
+export type ContentPage<T> = Paged<T> & { counts: Record<PostStatus | 'all', number>; months: string[] };
 export type AdminPost = PostInput & { id: string; updated_at: string; comments?: number };
 export type StaticPageData = {
   slug: string;

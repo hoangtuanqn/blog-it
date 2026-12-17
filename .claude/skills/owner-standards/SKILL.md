@@ -99,6 +99,7 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 17/12/2026 (vòng 15, bài Chrome P-256): văn phong còn nghe như AI; chủ blog chọn giữ skill `vn-humanize` (bỏ `humanizer` tiếng Anh) và đưa vào quy trình `blog-writer` (bước 5b); câu suy luận viết thẳng “Theo mình suy luận là ...” thay vì báo trước “Phần này là mình suy ra”.
 - 17/12/2026 (vòng 17, khu quản trị): “giống WordPress” là bản **cổ điển** quen mắt (menu tối, xanh #2271b1, Dashicons, Classic Editor), không phải trình soạn khối hay màu xanh tím của bản mới, và không tự chế kiểu riêng. Trang tĩnh (chính sách, điều khoản) phải sửa được trong admin ở mục “Trang”.
 - 17/12/2026 (vòng 18, admin): chữ dính icon (nút flex thiếu gap); tên chuyên mục, thẻ, số bài trông bấm được thì phải dẫn tới danh sách bài đã lọc, có tiêu đề ghi rõ đang lọc gì; chuyển trang hoặc đổi bộ lọc phải có hiệu ứng tải đủ lâu để thấy. Được báo một lỗi giao diện thì quét mọi trang tìm lỗi cùng loại.
+- 17/12/2026 (vòng 19, admin): danh sách admin phải phân trang và tìm kiếm ở DB (không lọc ở trình duyệt), ô tìm có debounce; dùng `useAdminList` + `Pager`. Lối vào admin ở menu tài khoản phải ghi đúng tên (“Trang quản trị”): đổi phạm vi tính năng thì sửa cả nhãn dẫn tới nó.
 
 ## Checklist trước khi báo "xong"
 
