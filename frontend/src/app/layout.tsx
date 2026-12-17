@@ -10,6 +10,7 @@ import { WebMcpTools } from '@/components/layout/WebMcpTools';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { AUTHOR, DEFAULT_OG, GTM_ID, RSS_TYPES, SITE_DESC, SITE_LOCALE, SITE_NAME, SITE_TITLE } from '@/config/site';
 import { SITE_URL } from '@/config/env';
+import { agentMetaTags } from '@/lib/agentSearch';
 import '@/styles/globals.css';
 
 const beVietnam = Be_Vietnam_Pro({
@@ -48,6 +49,7 @@ export const metadata: Metadata = {
   alternates: { types: RSS_TYPES },
   openGraph: { siteName: SITE_NAME, locale: SITE_LOCALE, type: 'website', images: [DEFAULT_OG] },
   twitter: { card: 'summary_large_image' },
+  other: agentMetaTags(),
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
