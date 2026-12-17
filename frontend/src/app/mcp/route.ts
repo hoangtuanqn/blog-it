@@ -49,15 +49,19 @@ export async function POST(req: Request) {
     );
   }
 
-  const token = bearerOf(req);
+  let saved;
   if (callsPersonalTool(parsedBody)) {
+    const token = bearerOf(req);
     if (!token) return challenge(401);
-    const { status } = await getAgentSaved(token);
-    if (status === 401) return challenge(401, 'invalid_token');
-    if (status === 403) return challenge(403, 'insufficient_scope');
+    const result = await getAgentSaved(token);
+    if (result.status === 401) return challenge(401, 'invalid_token');
+    if (result.status === 403) return challenge(403, 'insufficient_scope');
+    if (result.status !== 200)
+      return new Response('Upstream unavailable', { status: 503, headers: { 'Retry-After': '30' } });
+    saved = result.posts;
   }
 
-  const server = createMcpServer(token);
+  const server = createMcpServer(saved);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
@@ -66,7 +70,7 @@ export async function POST(req: Request) {
   return transport.handleRequest(req, { parsedBody });
 }
 
-const bearerOf = (req: Request) => /^Bearer (.+)$/.exec(req.headers.get('authorization') ?? '')?.[1];
+const bearerOf = (req: Request) => /^Bearer\s+(\S+)$/i.exec(req.headers.get('authorization') ?? '')?.[1];
 
 const callsPersonalTool = (body: unknown) =>
   [body].flat().some((message) => {

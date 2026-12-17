@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { getAgentSaved, getPost, getPosts, getTags } from '@/lib/api';
+import { getPost, getPosts, getTags } from '@/lib/api';
+import type { Post } from '@/lib/types';
 import { MCP } from '@/config/constants';
 import { absUrl } from '@/lib/seo';
 
@@ -8,7 +9,7 @@ const asText = (value: unknown) => ({
   content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value) }],
 });
 
-export function createMcpServer(token?: string) {
+export function createMcpServer(saved?: Post[]) {
   const server = new McpServer({ name: MCP.name, version: MCP.version });
 
   server.registerTool(
@@ -67,11 +68,9 @@ export function createMcpServer(token?: string) {
       annotations: { readOnlyHint: true },
     },
     async () => {
-      if (!token) return { ...asText('Authentication required'), isError: true };
-      const { status, posts } = await getAgentSaved(token);
-      if (status !== 200) return { ...asText('Authentication failed'), isError: true };
+      if (!saved) return { ...asText('Authentication required'), isError: true };
       return asText(
-        posts.map((p) => ({ slug: p.slug, title: p.title, summary: p.meta_description, url: absUrl(`/${p.slug}`) })),
+        saved.map((p) => ({ slug: p.slug, title: p.title, summary: p.meta_description, url: absUrl(`/${p.slug}`) })),
       );
     },
   );
