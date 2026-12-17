@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test:oauth": "tsx --test scripts/oauth.test.ts",
     "test:ads": "tsx --test scripts/ads.test.ts",
-    "test:list": "tsx --test scripts/list.test.ts"
+    "test:list": "tsx --test scripts/list.test.ts",
+    "test:interview": "tsx --test scripts/interview.test.ts"
   },
   "dependencies": {
     "cors": "^2.8.6",
