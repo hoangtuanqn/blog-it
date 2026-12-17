@@ -11,7 +11,7 @@ export function ConfirmButton({
   onConfirm,
   className = 'hover:text-accent',
 }: {
-  label: string;
+  label: React.ReactNode;
   title?: string;
   question?: string;
   confirmLabel?: string;

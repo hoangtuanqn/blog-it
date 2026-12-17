@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { LuKeyboard, LuLogOut, LuMic, LuRotateCcw, LuSend, LuSkipForward, LuVolume2, LuVolumeX } from 'react-icons/lu';
 import { useEffect, useRef, useState } from 'react';
 import { introUrl, talk, transcribe, voiceUrl, warmVoice } from '@/api-requests/interview';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
@@ -216,12 +217,17 @@ export function InterviewRoom(props: Props) {
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 pb-5">
       <div className="flex items-center gap-3 py-3">
         <ConfirmButton
-          label="Rời phòng"
+          label={
+            <span title="Rời phòng">
+              <LuLogOut aria-hidden="true" />
+              <span className="sr-only">Rời phòng</span>
+            </span>
+          }
           title="Rời buổi phỏng vấn?"
           question="Buổi này sẽ không có tổng kết."
           confirmLabel="Rời phòng"
           onConfirm={() => router.push('/phong-van')}
-          className="min-h-11 shrink-0 text-sm font-semibold text-white/70 hover:text-white"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20 text-xl text-white/80 transition hover:border-sun hover:text-white"
         />
         <ol className="flex flex-1 gap-1.5" aria-label={`Câu ${index + 1} trên ${total}`}>
           {Array.from({ length: total }, (_, i) => (
@@ -238,9 +244,11 @@ export function InterviewRoom(props: Props) {
             props.onMute();
           }}
           aria-pressed={muted}
-          className="min-h-11 shrink-0 text-sm font-semibold text-white/70 hover:text-white"
+          aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
+          title={muted ? 'Bật tiếng' : 'Tắt tiếng'}
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20 text-xl text-white/80 transition hover:border-sun hover:text-white"
         >
-          {muted ? 'Bật tiếng' : 'Tắt tiếng'}
+          {muted ? <LuVolumeX aria-hidden="true" /> : <LuVolume2 aria-hidden="true" />}
         </button>
       </div>
 
@@ -301,10 +309,10 @@ export function InterviewRoom(props: Props) {
               {recorder.recording ? (
                 <>
                   <LevelBars level={recorder.level} />
-                  Đang ghi âm. Trả lời xong thì bấm “Nói xong”.
+                  Đang ghi âm. Trả lời xong thì bấm nút gửi.
                 </>
               ) : listening ? (
-                'Bấm ghi âm rồi trả lời.'
+                'Bấm micro rồi trả lời.'
               ) : (
                 'Chờ nghe xong câu hỏi'
               )}
@@ -337,34 +345,42 @@ export function InterviewRoom(props: Props) {
               onClick={toggleRecord}
               disabled={!listening}
               aria-pressed={active}
-              className={`min-h-14 rounded-full px-5 font-bold whitespace-nowrap transition disabled:opacity-40 ${active ? 'bg-rose-600 text-white' : 'bg-sun text-onsun'}`}
+              aria-label={active ? 'Ghi lại từ đầu' : 'Ghi âm'}
+              title={active ? 'Ghi lại từ đầu' : 'Ghi âm'}
+              className={`grid h-14 w-14 shrink-0 place-items-center rounded-full text-2xl transition disabled:opacity-40 ${active ? 'bg-rose-600 text-white' : 'bg-sun text-onsun'}`}
             >
-              {active ? 'Ghi lại từ đầu' : 'Ghi âm'}
+              {active ? <LuRotateCcw aria-hidden="true" /> : <LuMic aria-hidden="true" />}
             </button>
           )}
           {cloudText && (
             <button
               type="button"
               onClick={toggleTyping}
-              className="order-last min-h-11 basis-full text-sm font-semibold whitespace-nowrap text-white/70 underline hover:text-white sm:order-none sm:basis-auto"
+              aria-label={typing ? 'Trả lời bằng giọng' : 'Gõ thay vì nói'}
+              title={typing ? 'Trả lời bằng giọng' : 'Gõ thay vì nói'}
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20 text-xl text-white/80 transition hover:border-sun hover:text-white"
             >
-              {typing ? 'Trả lời bằng giọng' : 'Gõ thay vì nói'}
+              {typing ? <LuMic aria-hidden="true" /> : <LuKeyboard aria-hidden="true" />}
             </button>
           )}
           <button
             type="button"
             onClick={() => finish(latest.current)}
-            className="ml-auto min-h-11 px-2 text-sm font-semibold whitespace-nowrap text-white/70 hover:text-white"
+            aria-label="Bỏ qua câu này"
+            title="Bỏ qua câu này"
+            className="ml-auto grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20 text-xl text-white/80 transition hover:border-sun hover:text-white"
           >
-            Bỏ qua
+            <LuSkipForward aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => send()}
             disabled={!canSend || Boolean(dictation.interim)}
-            className="min-h-14 rounded-full bg-white px-6 font-bold whitespace-nowrap text-slate-900 transition disabled:opacity-40"
+            aria-label={unsent && listening ? 'Gửi lại' : 'Nói xong'}
+            title={unsent && listening ? 'Gửi lại' : 'Nói xong, gửi câu trả lời'}
+            className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-2xl text-slate-900 transition disabled:opacity-40"
           >
-            {unsent && listening ? 'Gửi lại' : 'Nói xong'}
+            <LuSend aria-hidden="true" />
           </button>
         </div>
       </div>
