@@ -1,5 +1,6 @@
 import { PostCard } from '@/components/post/PostCard';
 import { ContinueReading } from '@/components/post/ContinueReading';
+import { PostRow } from '@/components/post/PostRow';
 import { ForYou } from '@/components/post/ForYou';
 import { getCategories, getPosts, getTags } from '@/lib/api';
 import { postToCard } from '@/lib/format';
@@ -31,6 +32,7 @@ export const metadata = {
 const SIDE_POSTS_MIN_REST = 3;
 const MAX_SIDE_POSTS = 8;
 const RECENT_POSTS_COUNT = 3;
+const MOBILE_SIDE_POSTS = 3;
 
 export default async function HomePage() {
   const [{ items }, tags, categories] = await Promise.all([
@@ -51,10 +53,17 @@ export default async function HomePage() {
       <h1 className="sr-only">{SITE_TITLE}</h1>
 
       <section className="pt-6 sm:pt-8" aria-label="Bài nổi bật">
-        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-5 sm:gap-y-7 lg:grid-cols-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-5 sm:gap-y-7 lg:grid-cols-4">
           <FeaturedPost post={main} hasSidePosts={side.length > 0} />
-          {side.map((p) => (
-            <PostCard key={p.href} post={p} showDesc />
+          {side.map((p, i) => (
+            <div key={p.href} className={i >= MOBILE_SIDE_POSTS ? 'max-sm:hidden' : ''}>
+              <div className="sm:hidden">
+                <PostRow post={p} />
+              </div>
+              <div className="max-sm:hidden">
+                <PostCard post={p} showDesc />
+              </div>
+            </div>
           ))}
         </div>
       </section>
@@ -62,7 +71,9 @@ export default async function HomePage() {
       <div className="mt-16 pb-16">
         <ContinueReading />
         <ForYou />
-        {latest.length > 0 && <LatestSection posts={latest} categories={categories} />}
+        {(latest.length > 0 || side.length > MOBILE_SIDE_POSTS) && (
+          <LatestSection posts={latest} mobileExtra={side.slice(MOBILE_SIDE_POSTS)} categories={categories} />
+        )}
 
         <div className={`${latest.length ? 'mt-16 border-t border-line pt-10' : 'mt-14'} grid gap-10 md:grid-cols-3`}>
           <RecentPosts posts={all.slice(0, RECENT_POSTS_COUNT)} />
