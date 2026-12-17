@@ -91,6 +91,10 @@ button[aria-busy='true'] {
 .article img {
   cursor: zoom-in;
 }
+/* ảnh vẽ nền trắng bớt chói trong chế độ tối */
+.dark .article img {
+  filter: brightness(0.9);
+}
 @media (pointer: coarse) {
   #theme,
   #burger {
