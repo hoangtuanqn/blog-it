@@ -177,7 +177,7 @@ Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người �
 3. Số lượng tham khảo: bài giải thích khái niệm 2-4 ảnh, bài tin 0-2, deep dive có demo 3-5 (gồm biểu đồ kết quả). Đây là gợi ý, thấy thừa thì bỏ, thiếu thì thêm.
 4. Vẽ bằng skill `blog-visuals` (kiểu `figure`). Số trên ảnh phải khớp số trong bài.
 
-**Cách chèn trong Markdown:** `![mô tả ngắn cho alt](media/<slug>/ten-anh.png "Chú thích: điều cần nhìn trong hình")`. Đặt ảnh **sau** câu dẫn nhắc tới nó ("Hình dưới cho thấy ..."), không đặt trước mục đầu tiên của H2. Chú thích nói điều người đọc nên nhìn, không lặp lại title ảnh. Có dòng "Nguồn ảnh: ..." **chỉ khi** ảnh trích từ bên ngoài.
+**Cách chèn trong Markdown:** `![mô tả ngắn cho alt](media/<slug>/ten-anh.avif "Chú thích: điều cần nhìn trong hình")`. Đặt ảnh **sau** câu dẫn nhắc tới nó ("Hình dưới cho thấy ..."), không đặt trước mục đầu tiên của H2. Chú thích nói điều người đọc nên nhìn, không lặp lại title ảnh. Có dòng "Nguồn ảnh: ..." **chỉ khi** ảnh trích từ bên ngoài.
 
 **Ảnh bìa là ngoại lệ, luôn có và phải phủ hết phạm vi title:** title nói "so sánh các version" thì bìa phải thể hiện nhiều version, không chỉ một kết luận con.
 
