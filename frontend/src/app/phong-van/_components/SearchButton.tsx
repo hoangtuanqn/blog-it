@@ -16,15 +16,14 @@ export function SearchButton({ big = false }: { big?: boolean }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-label={big ? undefined : 'Tìm câu hỏi'}
         className={
           big
             ? 'flex min-h-14 w-full items-center gap-3 rounded-2xl border border-line bg-bg px-5 text-left text-muted shadow-lg shadow-black/5 transition hover:border-accent'
-            : 'flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-line bg-card px-3 text-sm md:px-4 text-muted transition hover:border-accent hover:text-fg'
+            : 'flex min-h-11 w-full items-center gap-2 text-left rounded-full border border-line bg-card px-4 text-sm text-muted transition hover:border-accent hover:text-fg'
         }
       >
         <SearchIcon />
-        <span className={big ? 'min-w-0 flex-1 truncate' : 'hidden md:inline'}>
+        <span className="min-w-0 flex-1 truncate">
           {big ? 'Tìm câu hỏi: goroutine, channel, context...' : 'Tìm câu hỏi'}
         </span>
       </button>
