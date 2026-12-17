@@ -187,3 +187,22 @@ export function FileButton({ label, busy, onFile }: { label: string; busy: boole
     </label>
   );
 }
+
+const TONES = {
+  ok: 'bg-[#edfaef] text-[#00712b] ring-[#68de7c]',
+  wait: 'bg-[#fcf9e8] text-[#8a5300] ring-[#f0c33c]',
+  bad: 'bg-[#fcf0f1] text-[#b32d2e] ring-[#f86368]',
+  off: 'bg-[#f0f0f1] text-[#50575e] ring-[#c3c4c7]',
+  info: 'bg-[#f0f6fc] text-[#135e96] ring-[#72aee6]',
+};
+
+/** Nhãn trạng thái: luôn có chữ, màu chỉ giúp quét nhanh. */
+export function StatusBadge({ tone, children }: { tone: keyof typeof TONES; children: React.ReactNode }) {
+  return (
+    <span
+      className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ring-1 ${TONES[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}

@@ -8,6 +8,18 @@ export const categoryHref = (c: string) => `/category/${encodeURIComponent(c.toL
 
 const TZ = 'Asia/Ho_Chi_Minh';
 export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ });
+/** Trang quản trị cần cả giờ phút để đối soát; chưa có mốc nào (chưa từng đăng nhập) thì hiện gạch. */
+export const fmtDateTime = (iso: string | null | undefined) =>
+  iso
+    ? new Date(iso).toLocaleString('en-GB', {
+        timeZone: TZ,
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '—';
 export const fmtIsoDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ });
 
 export const publicPath = (p: string) => (/^(https?:)?\/\//.test(p) || p.startsWith('/') ? p : `/${p}`);

@@ -2,7 +2,7 @@
 
 import { API_ROUTES } from '@/config/constants';
 import { useAdminList } from '@/hooks/useAdmin';
-import { fmtDate } from '@/lib/format';
+import { fmtDateTime } from '@/lib/format';
 import type { AdminUser, Paged } from '@/lib/types';
 import { Avatar, DataState, PageTitle, Pager, ReloadArea, SearchBox } from '../_components/ui';
 
@@ -39,8 +39,8 @@ export default function UsersPage() {
                       <td>
                         <a href={`mailto:${u.email}`}>{u.email}</a>
                       </td>
-                      <td>{fmtDate(u.createdAt)}</td>
-                      <td>{fmtDate(u.lastLoginAt)}</td>
+                      <td>{fmtDateTime(u.createdAt)}</td>
+                      <td>{fmtDateTime(u.lastLoginAt)}</td>
                       <td>{u.comments}</td>
                     </tr>
                   ))}
