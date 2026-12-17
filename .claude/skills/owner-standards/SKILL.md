@@ -97,6 +97,7 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 17/12/2026 (vòng 13, bài Agent Readiness): title không được ghi tên miền công cụ (“isitagentready.com”) vì người đọc chưa biết thì không search; muốn title kiểu quyền lợi “Cách kiểm tra website của bạn có được … đọc”, giữ thuật ngữ ở đầu, dài hơn 55 ký tự cũng được; tiêu đề xuống dòng bình thường, không ép cân bằng; hình vẽ phải đúng chiều chủ ngữ (AI agent đọc site, không phải site đọc agent). Đã sửa mục Title ở `owner-standards` và `blog-writer`, ngưỡng độ dài trong `check-post.ts`.
 - 17/12/2026 (vòng 14, bài Chrome P-256): viết bài tin từ link người khác phải tìm nguồn gốc (blog Google) thay vì tin bài thứ cấp; dùng Chrome của chủ blog chụp công cụ kiểm tra làm hình; giải thích “vì sao” nhưng tách rõ lời nguồn và suy luận của mình; liên kết hai chiều: bài mới link bài cũ và bài cũ link ngược (đã thành mục “Liên kết nội bộ hai chiều và bản đồ cụm chủ đề” trong `blog-writer`).
 - 17/12/2026 (vòng 15, bài Chrome P-256): văn phong còn nghe như AI; chủ blog chọn giữ skill `vn-humanize` (bỏ `humanizer` tiếng Anh) và đưa vào quy trình `blog-writer` (bước 5b); câu suy luận viết thẳng “Theo mình suy luận là ...” thay vì báo trước “Phần này là mình suy ra”.
+- 17/12/2026 (vòng 17, khu quản trị): “giống WordPress” là bản **cổ điển** quen mắt (menu tối, xanh #2271b1, Dashicons, Classic Editor), không phải trình soạn khối hay màu xanh tím của bản mới, và không tự chế kiểu riêng. Trang tĩnh (chính sách, điều khoản) phải sửa được trong admin ở mục “Trang”.
 
 ## Checklist trước khi báo "xong"
 
