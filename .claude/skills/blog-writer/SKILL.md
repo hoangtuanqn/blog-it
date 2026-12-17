@@ -168,7 +168,7 @@ Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người �
 3. Số lượng tham khảo: bài giải thích khái niệm 2-4 ảnh, bài tin 0-2, deep dive có demo 3-5 (gồm biểu đồ kết quả). Đây là gợi ý, thấy thừa thì bỏ, thiếu thì thêm.
 4. Vẽ bằng skill `blog-visuals` (kiểu `figure`). Số trên ảnh phải khớp số trong bài.
 
-**Cách chèn trong Markdown:** `![mô tả ngắn cho alt](assets/ten-anh.png "Chú thích: điều cần nhìn trong hình")`. Đặt ảnh **sau** câu dẫn nhắc tới nó ("Hình dưới cho thấy ..."), không đặt trước mục đầu tiên của H2. Chú thích nói điều người đọc nên nhìn, không lặp lại title ảnh. Có dòng "Nguồn ảnh: ..." **chỉ khi** ảnh trích từ bên ngoài.
+**Cách chèn trong Markdown:** `![mô tả ngắn cho alt](media/<slug>/ten-anh.png "Chú thích: điều cần nhìn trong hình")`. Đặt ảnh **sau** câu dẫn nhắc tới nó ("Hình dưới cho thấy ..."), không đặt trước mục đầu tiên của H2. Chú thích nói điều người đọc nên nhìn, không lặp lại title ảnh. Có dòng "Nguồn ảnh: ..." **chỉ khi** ảnh trích từ bên ngoài.
 
 **Ảnh bìa là ngoại lệ, luôn có và phải phủ hết phạm vi title:** title nói "so sánh các version" thì bìa phải thể hiện nhiều version, không chỉ một kết luận con.
 
@@ -181,7 +181,7 @@ Bài nên trộn ảnh tự vẽ (sơ đồ, biểu đồ số đo) với **ản
 1. **Tìm ở nơi có giấy phép rõ:** trang tài liệu/blog chính thức của dự án mã nguồn mở (ví dụ go.dev, kubernetes.io, rust-lang.org), slide hội nghị mà tác giả công khai, Wikimedia Commons, Unsplash/Pexels, ảnh gắn CC BY / CC BY-SA / CC0. Dùng WebSearch với `site:` hoặc `allowed_domains` để khoanh vùng; thêm từ khóa "license", "CC BY", "images".
 2. **Đọc giấy phép của đúng ảnh đó**, không suy từ giấy phép của cả website. Ghi lại: tên giấy phép (và phiên bản), tác giả, URL trang chứa ảnh. Không tìm được giấy phép thì **không dùng**.
 3. **Bỏ qua:** ảnh trong blog cá nhân/công ty không ghi giấy phép, ảnh stock trả phí, ảnh chụp màn hình sản phẩm của hãng khác, ảnh có watermark, ảnh có mặt người thật. Muốn nhắc ý của một bài blog thì **link tới bài đó và tự vẽ lại hình** bằng skill `blog-visuals`, không tải ảnh về.
-4. **Tải về host trên site của mình** (`assets/`), không hotlink sang trang khác (trang gốc đổi hoặc xóa ảnh thì bài vỡ). Đặt tên file có nghĩa, kiểm tra ảnh mở được và đủ nét, mở ra xem bằng mắt trước khi chèn.
+4. **Tải về host trên site của mình** (`media/<slug>/`), không hotlink sang trang khác (trang gốc đổi hoặc xóa ảnh thì bài vỡ). Đặt tên file có nghĩa, kiểm tra ảnh mở được và đủ nét, mở ra xem bằng mắt trước khi chèn.
 5. **Ghi nguồn ngay dưới ảnh** theo mẫu: `Hình n. <điều cần nhìn>. Ảnh: <tác giả>, <giấy phép>, <tên trang nguồn> (<URL>).` Giấy phép yêu cầu ghi công (CC BY) thì bắt buộc có tác giả và giấy phép. Nếu mình chỉnh sửa ảnh (cắt, tô màu), ghi thêm "đã chỉnh sửa".
 6. **Ảnh trang trí không thay cho ảnh giải thích.** Ảnh có sẵn phải chỉ ra một ý trong bài (một khái niệm, một cảnh minh họa), không chèn cho đẹp. Số đo và cơ chế cụ thể vẫn dùng ảnh tự vẽ để khớp từng số trong bài.
 7. **Ghi vào `## Nguồn tham khảo`** một dòng cho mỗi nguồn ảnh: "Tên nguồn: ảnh dùng cho hình n, giấy phép ...".
