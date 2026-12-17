@@ -41,6 +41,11 @@
       "service_auth"
     ],
     "register_uri": "https://tuanitz.com/api/oauth/register",
-    "revocation_uri": "https://tuanitz.com/api/oauth/revoke"
+    "revocation_uri": "https://tuanitz.com/api/oauth/revoke",
+    "claim_uri": "https://tuanitz.com/agent/claim",
+    "credential_types_supported": [
+      "access_token",
+      "refresh_token"
+    ]
   }
 }
