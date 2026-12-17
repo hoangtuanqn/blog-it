@@ -13,7 +13,10 @@ export function UserAvatar({ name, src, vip, className = 'h-9 w-9', shape = 'rou
   return (
     <span className={`${className} relative block shrink-0`} title={vip ? `${name} (thành viên VIP)` : undefined}>
       {vip && (
-        <span className="vip-ring absolute -inset-1 rounded-full motion-safe:animate-[spin_4s_linear_infinite]" />
+        // ô vuông đang xoay thò góc ra ngoài làm bảng hiện thanh cuộn, nên cắt trong một khung tròn đứng yên
+        <span className="absolute -inset-1 overflow-hidden rounded-full">
+          <span className="vip-ring block h-full w-full rounded-full motion-safe:animate-[spin_4s_linear_infinite]" />
+        </span>
       )}
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
