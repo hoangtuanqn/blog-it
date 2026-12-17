@@ -117,3 +117,16 @@ export type MediaFile = { folder: string; name: string; url: string };
 export type ForYouResult = { items: Post[]; personalized: boolean };
 export type NotifyState = { status: 'off' | 'active'; topics: string[]; email: string };
 export type Credentials = Record<string, string>;
+
+export type AdminOrder = {
+  id: number;
+  code: string;
+  months: number;
+  amount: number;
+  status: 'pending' | 'paid';
+  sepayId: number | null;
+  createdAt: string;
+  expiresAt: string | null;
+  name: string;
+  email: string;
+};
