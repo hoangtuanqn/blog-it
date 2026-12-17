@@ -91,3 +91,11 @@ export const ACTIVE_HEADING_OFFSET_PX = 140;
 export const COMMENT_NEAR_LIMIT_RATIO = 0.9;
 
 export const TOC_SPLIT_AFTER_HEADINGS = 6;
+
+export const MCP = {
+  name: 'tuanitz-blog',
+  version: '1.0.0',
+  maxLimit: 50,
+  defaultLimit: 10,
+  maxBodyBytes: 16_384,
+} as const;

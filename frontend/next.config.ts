@@ -50,6 +50,8 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: '/.well-known/api-catalog', headers: [{ key: 'Content-Type', value: 'application/linkset+json' }] },
+      { source: '/.well-known/mcp/server-card.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
+      { source: '/.well-known/agent-skills/index.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
       { source: '/.well-known/ai-catalog.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
       {
         source: '/assets/:path*',
