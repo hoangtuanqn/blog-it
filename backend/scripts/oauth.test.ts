@@ -332,6 +332,7 @@ test('email claim: another account cannot use the code, and denial ends the clai
 
 test('email claim: expired code can be reissued with the claim token', async () => {
   const claim = await startClaim();
+  assert.equal((await post('/api/agent/identity/claim', { claim_token: claim.claim_token })).status, 400);
   await db.execute('UPDATE agent_claims SET expires_at = DATE_SUB(NOW(), INTERVAL 1 MINUTE) WHERE claim_hash = ?', [
     sha256(claim.claim_token),
   ]);
