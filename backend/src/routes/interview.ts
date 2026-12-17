@@ -23,13 +23,15 @@ const seenToday = (req: Request) => readMeter(cookies(req)[INTERVIEW.meterCookie
 const PUBLISHED = `interview_questions q JOIN interview_sets s ON s.id = q.set_id
   JOIN interview_topics t ON t.id = s.topic_id`;
 
+// đã xóa dữ liệu thì dòng chỉ còn để đếm lượt chấm
+const KEPT = "answer <> ''";
 const SCORE = `JSON_UNQUOTE(JSON_EXTRACT(result, '$.score')) + 0`;
 
 /** Điểm cao nhất từng câu của một người; khách thì rỗng. */
 async function bestScores(userId?: number) {
   if (!userId) return new Map<number, number>();
   const [rows] = await db.execute<RowDataPacket[]>(
-    `SELECT question_id AS id, MAX(${SCORE}) AS best FROM interview_attempts WHERE user_id = ? GROUP BY question_id`,
+    `SELECT question_id AS id, MAX(${SCORE}) AS best FROM interview_attempts WHERE user_id = ? AND ${KEPT} GROUP BY question_id`,
     [userId],
   );
   return new Map(rows.map((row) => [Number(row.id), Number(row.best)]));
@@ -291,7 +293,7 @@ router.get(
   handle(async (req, res) => {
     const [rows] = await db.execute<RowDataPacket[]>(
       `SELECT id, answer, result, UNIX_TIMESTAMP(created_at) AS at FROM interview_attempts
-       WHERE user_id = ? AND question_id = ? ORDER BY id DESC LIMIT 10`,
+       WHERE user_id = ? AND question_id = ? AND ${KEPT} ORDER BY id DESC LIMIT 10`,
       [req.user!.id, Number(req.params.id) || 0],
     );
     res.json({
@@ -311,7 +313,7 @@ router.get(
     if (!req.user) return res.json({ items: [] });
     const [attempts] = await db.execute<(RowDataPacket & Scored)[]>(
       `SELECT question_id AS questionId, ${SCORE} AS score, UNIX_TIMESTAMP(created_at) AS at
-       FROM interview_attempts WHERE user_id = ?`,
+       FROM interview_attempts WHERE user_id = ? AND ${KEPT}`,
       [req.user.id],
     );
     const due = dueQuestions(
@@ -361,6 +363,16 @@ router.post(
     );
     if (!items.length) return res.status(404).json({ error: 'Đề này chưa có câu ở cấp độ đó' });
     res.json({ items });
+  }),
+);
+
+// không xóa hẳn dòng: lượt chấm đếm theo dòng, xóa là ai cũng tự nạp lại được lượt
+router.delete(
+  '/attempts',
+  requireUser,
+  handle(async (req, res) => {
+    await db.execute("UPDATE interview_attempts SET answer = '', result = '{}' WHERE user_id = ?", [req.user!.id]);
+    res.status(204).end();
   }),
 );
 

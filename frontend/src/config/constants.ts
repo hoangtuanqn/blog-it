@@ -34,6 +34,7 @@ export const API_ROUTES = {
     view: (id: number) => `/interview/views/${id}`,
     search: '/interview/search',
     review: '/interview/review',
+    allAttempts: '/interview/attempts',
     mock: '/interview/mock',
     orders: '/interview/orders',
     order: (code: string) => `/interview/orders/${encodeURIComponent(code)}`,
