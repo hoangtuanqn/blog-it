@@ -12,12 +12,13 @@ import type { Grade, MockQuestion } from '@/lib/interview';
 import { reaction, say } from '@/lib/mascot';
 import { ANSWER_MIN } from './AnswerBox';
 import { Confetti } from './Confetti';
+import { Credit } from './Credit';
 import { GradeResult } from './GradeResult';
 import { InterviewRoom } from './InterviewRoom';
 import { Interviewer } from './Interviewer';
+import { SetPicker, type SetOption } from './SetPicker';
 import { LevelBadge, PASS_SCORE, ScoreRing } from './ui';
 
-type SetOption = { topic: string; set: string; name: string };
 /** Undefined là đang chấm, null là bỏ qua, chuỗi là lỗi. */
 type Outcome = Omit<Grade, 'remaining'> | string | null | undefined;
 
@@ -139,6 +140,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
           >
             Thoát
           </Link>
+          <Credit />
         </section>
         <ul className="space-y-3 rounded-3xl bg-bg p-3 text-fg">
           {questions.map((question, i) => {
@@ -214,9 +216,6 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
       >
         Nghe thử giọng phỏng vấn
       </button>
-      <p className="text-xs text-white/60">
-        Giọng đọc được tạo bằng AI.{cloudText && ' Đoạn ghi âm câu trả lời được gửi tới ElevenLabs để chép thành chữ.'}
-      </p>
       {!cloudVoice && voices.length > 1 && (
         <label className="w-full max-w-md text-left text-sm font-semibold">
           Giọng đọc
@@ -233,26 +232,22 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
           Trình duyệt này không có giọng đọc tiếng Việt, lời thoại sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
         </p>
       )}
-      <div className="mt-4 grid w-full max-w-md gap-3 text-left sm:grid-cols-2">
-        <label className="text-sm font-semibold">
-          Đề
-          <select value={choice} onChange={(event) => setChoice(Number(event.target.value))} className={field}>
-            {sets.map((set, i) => (
-              <option key={`${set.topic}/${set.set}`} value={i}>
-                {set.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm font-semibold">
-          Cấp độ
-          <select value={level} onChange={(event) => setLevel(event.target.value)} className={field}>
-            <option value="">Trộn mọi cấp độ</option>
-            {levels.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
+      <div className="mt-4 w-full max-w-md text-left">
+        <p className="mb-1 text-sm font-semibold">Đề</p>
+        <SetPicker sets={sets} value={choice} onChange={setChoice} />
+        <div role="group" aria-label="Cấp độ" className="mt-3 flex flex-wrap justify-center gap-2">
+          {['', ...levels].map((name) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => setLevel(name)}
+              aria-pressed={level === name}
+              className="min-h-11 rounded-full border border-white/20 px-4 text-sm font-semibold transition first-letter:uppercase hover:border-sun aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-onsun"
+            >
+              {name || 'Mọi cấp độ'}
+            </button>
+          ))}
+        </div>
       </div>
       {me && !allowed ? (
         <Link
@@ -280,6 +275,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
           {start.error.message}
         </p>
       )}
+      <Credit />
     </section>
   );
 }

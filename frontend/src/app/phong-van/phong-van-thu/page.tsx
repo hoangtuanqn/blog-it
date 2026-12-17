@@ -16,7 +16,7 @@ export default async function MockPage() {
       topic.sets.map((set) => ({
         topic: topic.slug,
         set: set.slug,
-        name: `${set.name} (${set.total} câu)`,
+        name: set.name,
         total: set.total,
       })),
     )
