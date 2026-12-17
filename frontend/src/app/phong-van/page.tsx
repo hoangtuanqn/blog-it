@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatPrice, getPlans, getSample, getTopics } from '@/lib/interview';
+import { formatPrice, getPlans, getSample, getSet, getTopics, LEVELS } from '@/lib/interview';
 import { renderMarkdown } from '@/lib/markdown';
 import { pageMetadata } from '@/lib/seo';
 import { PracticeCard } from './_components/PracticeCard';
+import { QuestionList } from './_components/QuestionList';
 import { SearchButton } from './_components/SearchButton';
 import { LevelBar } from './_components/ui';
 
@@ -14,36 +15,48 @@ export const metadata: Metadata = pageMetadata({
   path: '/phong-van',
 });
 
-const HELPS = [
-  ['Đáp án mẫu', 'Một cách trả lời mạch lạc, kèm code khi câu hỏi cần.'],
-  ['Ý chính', 'Vài gạch đầu dòng để bạn nhớ và nói lại bằng lời của mình.'],
-  ['Câu hỏi nối tiếp', 'Người phỏng vấn thường hỏi gì sau câu đó.'],
-  ['Lỗi thường gặp', 'Những chỗ ứng viên hay trả lời sai.'],
-];
+const LEVEL_HINTS: Record<string, string> = {
+  Fresher: 'Khái niệm nền, cú pháp và công cụ.',
+  Junior: 'Dùng đúng trong việc hằng ngày.',
+  Mid: 'Hiểu bên trong chạy ra sao, gỡ được lỗi.',
+  Senior: 'Thiết kế, đánh đổi và sự cố trên production.',
+};
 
 export default async function InterviewHome() {
   const [topics, sample, plans] = await Promise.all([getTopics(), getSample(), getPlans()]);
-  const sets = topics.flatMap((topic) => topic.sets);
+  const sets = topics.flatMap((topic) => topic.sets.map((set) => ({ ...set, topic })));
   const total = sets.reduce((sum, set) => sum + set.total, 0);
   const free = sets.reduce((sum, set) => sum + set.free, 0);
-  const monthly = plans.map((plan) => Math.round(plan.price / plan.months / 1000) * 1000);
+  const featured = [...sets].sort((a, b) => b.total - a.total)[0];
+  const preview = featured ? await getSet(featured.topic.slug, featured.slug, '') : null;
+  const featuredHref = featured ? `/phong-van/${featured.topic.slug}/${featured.slug}` : '/phong-van';
 
   return (
     <main id="main" className="pb-24">
-      <section className="border-b border-line bg-gradient-to-b from-accent/10 to-transparent">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+      <section className="stage">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1fr_28rem] lg:py-20">
           <div className="min-w-0">
-            <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-balance md:text-6xl">
-              Trả lời được trước khi vào phòng phỏng vấn
+            <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.15] tracking-tight text-balance md:text-6xl">
+              Vào phỏng vấn với <span className="text-sun">câu trả lời</span> đã tập trước
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted">
-              {total > 0
-                ? `${total} câu hỏi chia theo cấp độ từ Fresher đến Senior. ${free} câu đọc trọn miễn phí, không cần đăng nhập.`
-                : 'Bộ câu hỏi đang được chuẩn bị.'}
+            <p className="mt-6 max-w-lg text-lg text-white/75">
+              Được hỏi, tự trả lời, rồi đối chiếu với đáp án mẫu. Không cần đăng nhập để bắt đầu.
             </p>
-            <div className="mt-8 max-w-xl">
+            <div className="mt-8 max-w-lg text-fg">
               <SearchButton big />
             </div>
+            <dl className="mt-10 flex gap-10">
+              {[
+                [total, 'câu hỏi'],
+                [free, 'câu miễn phí'],
+                [LEVELS.length, 'cấp độ'],
+              ].map(([value, label]) => (
+                <div key={label} className="flex flex-col-reverse">
+                  <dt className="text-sm text-white/60">{label}</dt>
+                  <dd className="font-display text-3xl font-extrabold">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
           {sample && (
             <PracticeCard
@@ -58,75 +71,100 @@ export default async function InterviewHome() {
       </section>
 
       <div className="mx-auto max-w-6xl px-4">
-        <section className="pt-14">
-          <h2 className="font-display text-2xl font-bold md:text-3xl">Chọn đề bạn sắp bị hỏi</h2>
-          {topics.length === 0 && (
-            <p className="mt-4 rounded-xl border border-line bg-card p-6 text-muted">
-              Đề đang được chuẩn bị. Trong lúc chờ, bạn có thể{' '}
-              <Link href="/" className="text-accent underline">
-                đọc bài mới nhất
-              </Link>
-              .
-            </p>
-          )}
-          {topics.map((topic) => (
-            <div key={topic.slug} id={topic.slug} className="mt-8 scroll-mt-24">
-              <h3 className="font-semibold text-muted">{topic.name}</h3>
-              <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {topic.sets.map((set) => (
-                  <li key={set.slug}>
-                    <Link
-                      href={`/phong-van/${topic.slug}/${set.slug}`}
-                      className="block h-full rounded-3xl border border-line bg-card p-5 transition hover:-translate-y-1 hover:border-accent hover:shadow-lg hover:shadow-black/5"
-                    >
-                      <span className="flex items-center gap-3">
-                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent font-display text-lg font-extrabold text-onacc">
-                          {set.name.slice(0, 2)}
-                        </span>
-                        <span>
-                          <span className="block font-display text-lg font-bold">{set.name}</span>
-                          <span className="block text-sm text-muted">
-                            {set.total} câu, {set.free} miễn phí
-                          </span>
-                        </span>
-                      </span>
-                      <span className="mt-5 block">
-                        <LevelBar levels={set.levels} />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-
-        <section className="mt-16">
-          <h2 className="font-display text-2xl font-bold md:text-3xl">Mỗi câu hỏi có gì</h2>
-          <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-            {HELPS.map(([name, text]) => (
-              <div key={name} className="border-t-2 border-accent pt-4">
-                <dt className="font-semibold">{name}</dt>
-                <dd className="mt-1 text-sm text-muted">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        {monthly.length > 0 && (
-          <section className="mt-16 flex flex-col items-start justify-between gap-5 rounded-3xl bg-accent p-8 text-onacc md:flex-row md:items-center">
-            <div>
-              <h2 className="font-display text-2xl font-bold">
-                Mở mọi đáp án, từ {formatPrice(Math.min(...monthly))} mỗi tháng
-              </h2>
-              <p className="mt-1 opacity-90">Trả một lần, không tự động trừ tiền.</p>
-            </div>
-            <Link
-              href="/phong-van/bang-gia"
-              className="flex min-h-12 items-center rounded-full bg-bg px-6 font-semibold text-fg hover:opacity-90"
-            >
-              Xem gói VIP
+        {!featured && (
+          <p className="mt-12 rounded-xl border border-line bg-card p-6 text-muted">
+            Đề đang được chuẩn bị. Trong lúc chờ, bạn có thể{' '}
+            <Link href="/" className="text-accent underline">
+              đọc bài mới nhất
             </Link>
+            .
+          </p>
+        )}
+
+        {featured && (
+          <section className="pt-16">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight">Bạn đang ứng tuyển cấp nào?</h2>
+            <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+              {LEVELS.map((level) => (
+                <li key={level} className="bg-bg">
+                  <Link
+                    href={`${featuredHref}?level=${level}`}
+                    className="group flex h-full flex-col p-6 transition hover:bg-accent/5"
+                  >
+                    <span className="font-display text-xl font-bold group-hover:text-accent">{level}</span>
+                    <span className="mt-2 flex-1 text-sm text-muted">{LEVEL_HINTS[level]}</span>
+                    <span className="mt-6 text-sm font-semibold text-accent">
+                      {featured.levels[level] ?? 0} câu {featured.name}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {featured && (
+          <section className="mt-16 grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+            <div>
+              <h2 className="font-display text-3xl font-extrabold tracking-tight">Đề luyện</h2>
+              {topics.map((topic) => (
+                <div key={topic.slug} id={topic.slug} className="mt-6 scroll-mt-24">
+                  <h3 className="text-sm font-semibold text-muted">{topic.name}</h3>
+                  <ul className="mt-2 space-y-3">
+                    {topic.sets.map((set) => (
+                      <li key={set.slug}>
+                        <Link
+                          href={`/phong-van/${topic.slug}/${set.slug}`}
+                          className="block rounded-2xl border border-line p-5 transition hover:border-accent hover:shadow-lg hover:shadow-black/5"
+                        >
+                          <span className="flex items-baseline justify-between gap-3">
+                            <span className="font-display text-2xl font-extrabold">{set.name}</span>
+                            <span className="text-sm text-muted">{set.total} câu</span>
+                          </span>
+                          <span className="mt-4 block">
+                            <LevelBar levels={set.levels} />
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            {preview && (
+              <div className="min-w-0">
+                <div className="mb-4 flex items-end justify-between gap-4">
+                  <h3 className="font-display text-xl font-bold">Vài câu trong đề {featured.name}</h3>
+                  <Link href={featuredHref} className="py-2 text-sm font-semibold text-accent hover:underline">
+                    Xem cả {featured.total} câu
+                  </Link>
+                </div>
+                <QuestionList
+                  rows={preview.items.slice(0, 6).map((item) => ({ ...item, href: `${featuredHref}/${item.slug}` }))}
+                />
+              </div>
+            )}
+          </section>
+        )}
+
+        {plans.length > 0 && (
+          <section className="stage mt-20 grid items-center gap-8 rounded-3xl p-8 md:p-12 lg:grid-cols-[1fr_auto]">
+            <div>
+              <h2 className="font-display text-3xl font-extrabold tracking-tight">Mở khóa toàn bộ đáp án</h2>
+              <p className="mt-3 text-white/75">Trả một lần, không tự động trừ tiền.</p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              {plans.map((plan, i) => (
+                <Link
+                  key={plan.id}
+                  href="/phong-van/bang-gia"
+                  className={`min-w-44 rounded-2xl p-5 transition hover:-translate-y-0.5 ${i === plans.length - 1 ? 'bg-sun text-onsun' : 'border border-white/25 hover:border-white/60'}`}
+                >
+                  <span className="block text-sm font-semibold">{plan.months} tháng</span>
+                  <span className="mt-1 block font-display text-2xl font-extrabold">{formatPrice(plan.price)}</span>
+                </Link>
+              ))}
+            </div>
           </section>
         )}
       </div>

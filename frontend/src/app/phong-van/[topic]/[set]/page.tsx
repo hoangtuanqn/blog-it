@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSet, LEVELS } from '@/lib/interview';
+import { getSet, getTopics, LEVELS } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
 import { QuestionList } from '../../_components/QuestionList';
 import { RandomButton } from '../../_components/RandomButton';
 import { SearchButton } from '../../_components/SearchButton';
-import { Crumbs } from '../../_components/ui';
+import { Crumbs, LevelBar, SearchIcon } from '../../_components/ui';
 
 type Props = {
   params: Promise<{ topic: string; set: string }>;
@@ -38,8 +38,9 @@ export default async function SetQuestions({ params, searchParams }: Props) {
   const page = Math.max(Math.floor(Number(filters.page)) || 1, 1);
   const level = LEVELS.includes(filters.level ?? '') ? filters.level : undefined;
   const q = typeof filters.q === 'string' ? filters.q : undefined;
-  const data = await getSet(topic, set, queryString({ level, q, page }));
+  const [data, topics] = await Promise.all([getSet(topic, set, queryString({ level, q, page })), getTopics()]);
   if (!data) notFound();
+  const levels = topics.find((entry) => entry.slug === topic)?.sets.find((entry) => entry.slug === set)?.levels ?? {};
 
   const base = `/phong-van/${topic}/${set}`;
   const href = (next: { level?: string; page?: number }) => {
@@ -47,82 +48,78 @@ export default async function SetQuestions({ params, searchParams }: Props) {
     return query ? `${base}?${query}` : base;
   };
   const pages = Math.max(Math.ceil(data.matched / data.perPage), 1);
-  const chip = (on: boolean) =>
-    `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition ${on ? 'border-accent bg-accent/10 text-accent' : 'border-line text-muted hover:text-fg hover:border-accent'}`;
-  const pageLink = 'inline-flex min-h-11 items-center rounded-full border border-line px-4 hover:border-accent';
+  const tab = (on: boolean) =>
+    `flex min-h-12 shrink-0 items-center gap-2 border-b-[3px] px-4 text-sm font-semibold transition ${on ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`;
+  const pageLink =
+    'inline-flex min-h-11 items-center rounded-xl border border-line px-5 font-semibold hover:border-accent';
 
   return (
-    <main id="main" className="mx-auto max-w-6xl px-4 pb-24">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <Crumbs
-          items={[{ name: 'Luyện phỏng vấn', href: '/phong-van' }, { name: data.topicName }, { name: data.name }]}
-        />
-        <SearchButton />
-      </div>
-      <header className="mt-4 rounded-3xl border border-line bg-gradient-to-br from-accent/15 to-transparent p-6 md:p-10">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-5xl">
-          Câu hỏi phỏng vấn {data.name}
-        </h1>
-        <p className="mt-3 text-muted">
-          {data.total} câu hỏi, {data.vip ? 'bạn đang mở toàn bộ' : `${data.free} câu đọc miễn phí`}
-        </p>
-        <RandomButton
-          topic={topic}
-          set={set}
-          className="mt-6 min-h-12 rounded-full bg-accent px-6 font-semibold text-onacc transition hover:opacity-90"
-        />
+    <main id="main" className="pb-24">
+      <header className="stage">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 lg:grid-cols-[1fr_22rem] lg:items-end">
+          <div className="min-w-0">
+            <div className="text-white/70 [&_a:hover]:text-sun [&_nav]:text-white/70">
+              <Crumbs
+                items={[{ name: 'Luyện phỏng vấn', href: '/phong-van' }, { name: data.topicName }, { name: data.name }]}
+              />
+            </div>
+            <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
+              Câu hỏi phỏng vấn <span className="text-sun">{data.name}</span>
+            </h1>
+            <p className="mt-4 text-lg text-white/75">
+              {data.total} câu hỏi, {data.vip ? 'bạn đang mở toàn bộ' : `${data.free} câu đọc trọn miễn phí`}
+            </p>
+            <RandomButton
+              topic={topic}
+              set={set}
+              className="mt-7 min-h-12 rounded-xl bg-sun px-6 font-bold text-onsun transition hover:brightness-105"
+            />
+          </div>
+          <div className="rounded-2xl bg-bg p-5 text-fg">
+            <p className="mb-3 text-sm font-semibold">Phân bố cấp độ</p>
+            <LevelBar levels={levels} />
+          </div>
+        </div>
       </header>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-          <form action={base} role="search" className="flex gap-2">
-            {level && <input type="hidden" name="level" value={level} />}
-            <input
-              type="search"
-              name="q"
-              defaultValue={q}
-              maxLength={100}
-              aria-label="Lọc trong đề này"
-              placeholder="Lọc trong đề này"
-              className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-3 outline-none focus:border-accent"
-            />
-            <button
-              type="submit"
-              className="min-h-11 rounded-xl border border-line px-3 font-semibold hover:border-accent"
-            >
-              Lọc
-            </button>
-          </form>
-          <div>
-            <h2 className="text-sm font-semibold">Cấp độ</h2>
-            <div className="mt-2 flex flex-wrap gap-2 lg:flex-col">
-              <Link href={href({})} className={chip(!level)} aria-current={!level || undefined}>
-                Tất cả
-              </Link>
-              {LEVELS.map((name) => (
-                <Link
-                  key={name}
-                  href={href({ level: name })}
-                  className={chip(level === name)}
-                  aria-current={level === name || undefined}
-                >
-                  {name}
-                </Link>
-              ))}
-            </div>
-          </div>
-          {!data.vip && (
-            <Link
-              href="/phong-van/bang-gia"
-              className="hidden rounded-2xl bg-accent p-5 text-onacc hover:opacity-90 lg:block"
-            >
-              <span className="block font-display font-bold">Mở {data.total - data.free} đáp án còn lại</span>
-              <span className="mt-1 block text-sm opacity-90">Xem gói VIP</span>
+      <div className="sticky top-16 z-20 border-b border-line bg-bg/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4">
+          <nav aria-label="Lọc theo cấp độ" className="flex max-w-full overflow-x-auto">
+            <Link href={href({})} className={tab(!level)} aria-current={!level || undefined}>
+              Tất cả
             </Link>
-          )}
-        </aside>
+            {LEVELS.map((name) => (
+              <Link
+                key={name}
+                href={href({ level: name })}
+                className={tab(level === name)}
+                aria-current={level === name || undefined}
+              >
+                {name}
+                <span className="rounded-md bg-card px-1.5 text-xs text-muted">{levels[name] ?? 0}</span>
+              </Link>
+            ))}
+          </nav>
+          <form action={base} role="search" className="flex w-full items-center gap-2 py-2 sm:w-72">
+            {level && <input type="hidden" name="level" value={level} />}
+            <label className="flex min-h-11 flex-1 items-center gap-2 rounded-xl border border-line bg-card px-3 text-muted focus-within:border-accent">
+              <SearchIcon />
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                maxLength={100}
+                aria-label="Lọc trong đề này"
+                placeholder="Lọc trong đề, nhấn Enter"
+                className="min-w-0 flex-1 bg-transparent text-fg outline-none focus-visible:outline-none"
+              />
+            </label>
+          </form>
+        </div>
+      </div>
 
-        <div>
+      <div className="mx-auto mt-8 grid max-w-6xl gap-8 px-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="min-w-0">
           {data.items.length === 0 ? (
             <p className="rounded-xl border border-line bg-card p-6 text-muted">
               Không có câu hỏi nào khớp.{' '}
@@ -161,6 +158,19 @@ export default async function SetQuestions({ params, searchParams }: Props) {
             </nav>
           )}
         </div>
+        <aside className="space-y-4 lg:sticky lg:top-36 lg:self-start">
+          <SearchButton />
+          {!data.vip && (
+            <Link href="/phong-van/bang-gia" className="stage block rounded-2xl p-6 transition hover:brightness-110">
+              <span className="block font-display text-xl font-extrabold">
+                Còn <span className="text-sun">{data.total - data.free}</span> đáp án đang khóa
+              </span>
+              <span className="mt-4 flex min-h-11 items-center justify-center rounded-xl bg-sun font-bold text-onsun">
+                Xem gói VIP
+              </span>
+            </Link>
+          )}
+        </aside>
       </div>
     </main>
   );
