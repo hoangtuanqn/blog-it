@@ -73,6 +73,7 @@ export type Question = {
   metered: boolean;
   gradable: boolean;
   best: number | null;
+  gradesLeft: number | null;
   remaining: number;
   answer: string;
   keyPoints?: string;
