@@ -50,8 +50,8 @@ export function useDictation(onText: (text: string) => void) {
 
   useEffect(() => () => current.current?.abort(), []);
 
-  const toggle = () => {
-    if (listening) return current.current?.stop();
+  const start = () => {
+    if (current.current) return;
     const Engine = engine();
     if (!Engine) return;
     const recognition = new Engine();
@@ -69,6 +69,7 @@ export function useDictation(onText: (text: string) => void) {
     };
     recognition.onerror = (event) => setError(MESSAGES[event.error] ?? 'Không nghe được, thử lại hoặc gõ tay.');
     recognition.onend = () => {
+      if (current.current === recognition) current.current = null;
       setListening(false);
       setInterim('');
     };
@@ -80,5 +81,7 @@ export function useDictation(onText: (text: string) => void) {
 
   const stop = () => current.current?.stop();
 
-  return { supported, listening, interim, error, toggle, stop };
+  const toggle = () => (current.current ? stop() : start());
+
+  return { supported, listening, interim, error, start, toggle, stop };
 }
