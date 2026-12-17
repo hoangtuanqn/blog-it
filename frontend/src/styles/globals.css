@@ -489,3 +489,10 @@ html:has(dialog[open]) {
 .stage :focus-visible {
   outline-color: rgb(var(--sun));
 }
+
+@keyframes confetti {
+  to {
+    translate: var(--drift) 105vh;
+    rotate: var(--turn);
+  }
+}
