@@ -46,6 +46,35 @@ Tác giả đã chọn hướng "học thuật, minh bạch, không giống ản
 - **Thumbnail trang chủ (hàng loạt):** bố cục 2 cột, trái là tiêu đề + dòng mô tả (lấy từ excerpt), cột phải là hình line-art theo chuyên mục, vạch dọc mờ ở giữa. Site đã phủ chip chuyên mục ở góc trái trên nên **không vẽ nhãn chuyên mục** và chừa 110px phía trên. Ví dụ chạy được: `data/make_home_covers.py` của dự án blog (tạo `assets/home/*.png` và `index-preview.html`, không sửa `index.html`).
 - Khi viết `render.py` theme mới: `glow` chỉ được là **một** lớp gradient (CSS `background: màu lớp1, lớp2` sai cú pháp khi màu đứng trước nhiều lớp).
 
+## Quy ước vẽ sơ đồ (cập nhật 17/12/2026)
+
+Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT, 82,5k sao khi kiểm tra): chỉ lấy quy ước, **không cài** skill (cỡ chữ mặc định 8px trên khung 960px là quá nhỏ cho ảnh trong bài; phụ thuộc Google Fonts, Chromium của Playwright; trùng nhiệm vụ với skill này). Đã dùng thật cho các hình handshake TLS, luồng ACME và sơ đồ chọn nơi cấp chứng chỉ của bài `tls-ssl-la-gi`.
+
+**Sơ đồ tuần tự (giao thức, luồng gọi giữa các bên):**
+- Các bên là ô ở hàng trên, mỗi bên một **đường dọc nét đứt** (lifeline). Thời gian chảy từ trên xuống; không bao giờ vẽ mũi tên đi lên.
+- **Bản tin gọi:** nét liền, đầu mũi tên đặc. **Bản tin trả lời:** nét **đứt**, đầu mũi tên đặc. **Bản tin một chiều (async):** nét đứt, đầu mũi tên rỗng. Không dùng đầu rỗng cho trả lời.
+- **Thanh activation** (hình chữ nhật hẹp, nền mờ) trên đường dọc của bên đang giữ quyền điều khiển.
+- **Khung nhóm** (viền mờ, nền ink 2%) bao một đoạn có chung đặc điểm (ví dụ "ĐÃ MÃ HÓA"); nhãn là tab chữ mono viết hoa **nằm trên mép khung**, không đè lên mũi tên. Tối đa một khung mỗi hình, không lồng.
+- **Mô tả bản tin đặt TRÊN mũi tên của nó** (tên in đậm, dòng mô tả nhỏ dưới tên, rồi mới đến mũi tên). Không đặt mô tả dưới mũi tên: người đọc sẽ không biết nó thuộc mũi tên trên hay dưới. Nhãn không được nằm đè lên đường dọc của bên khác.
+- **Giới hạn:** tối đa 5 đường dọc và 12 bản tin mỗi hình; vượt thì tách thành hai hình (luồng chính và luồng lỗi). Khoảng cách giữa hai nhóm bản tin tối thiểu 90px trên khung 1280px.
+
+**Màu nhấn và mật độ:**
+- Màu nhấn dành cho **1-2 phần tử**: bên chính (viền cam) và một bản tin quan trọng nhất (mũi tên cam). Dùng cho 5 phần tử là mất tín hiệu.
+- Mật độ mục tiêu 4/10: chưa quá 9 nút mỗi hình; hai nút luôn đi cùng nhau thì gộp; đường nối nào người đọc tự suy ra được thì bỏ. Trước khi vẽ tự hỏi "hình này dạy thêm gì so với một đoạn văn hoặc một bảng?". Không trả lời được thì không vẽ.
+
+**Thành phần để đỡ nhàm (dùng tiết chế, mỗi hình thêm một hai thứ, bài nào cũng không dùng đủ):**
+- **Icon:** thư viện Tabler Icons (MIT, 24x24, nét 1,5px, `currentColor`), phóng khoảng 1,5 lần trong ô của bên tham gia (laptop, server, ổ khóa). Chỉ dùng icon chung; logo hãng chỉ khi có file chính thức và giấy phép rõ.
+- **Chú thích bên lề:** chữ nghiêng 20px, đường dẫn nét đứt cong, chấm cam ở đầu trỏ. Cần chừa lề phải khoảng 240px nên chỉ dùng cho hình có chỗ trống. Tối đa một chú thích mỗi hình.
+- **Xen kẽ dạng hình:** không để ba hình liên tiếp cùng một khuôn (sơ đồ tuần tự, bảng, sơ đồ chọn, biểu đồ). Sơ đồ chọn theo hoàn cảnh (cây quyết định) là một dạng hữu ích cho phần "nên dùng cái nào".
+
+**Cỡ chữ và kiểm tra:**
+- Trên khung 1280px: tên bản tin và nhãn chính 22px trở lên; dòng mô tả phụ không dưới 18px. Không dùng thang chữ 8-11px của skill gốc.
+- Bo góc nhẹ 4-6px chấp nhận được cho ô sơ đồ tuần tự; hình bit/byte và bảng vẫn dùng góc vuông.
+- Script tự kiểm của diagram-design (`self_check.py`, `verify_geometry.py`) báo sạch cả khi khung đè lên chữ, nên **bắt buộc mở ảnh ra xem** sau mỗi lần vẽ: mũi tên không xuyên chữ, khung/tab không đè đầu mũi tên, chú thích không chạm mép.
+- Chụp PNG bằng Chrome hoặc Edge có sẵn, không cần Playwright: `chrome --headless=new --disable-gpu --hide-scrollbars --virtual-time-budget=6000 --window-size=1280,<cao> --screenshot=<ra.png> file:///<đường-dẫn.html>`. Font Be Vietnam Pro (chữ), JetBrains Mono (tên bản tin, mã); kiểm tra chữ có dấu hiển thị đúng.
+
+**Đã khảo sát và không dùng** (17/12/2026): `excalidraw-diagram-skill` (không có giấy phép, tải bundle từ esm.sh khi render, chữ Việt chưa kiểm), `claude-code-og-image-skill` (chỉ chạy trên macOS; SKILL.md yêu cầu chèn quảng cáo gói trả phí sau mỗi tác vụ), `canvas-design` của Anthropic (làm poster nghệ thuật "90% hình, 10% chữ", ngược với yêu cầu bìa phải nêu rõ chủ đề). Gặp skill ảnh mới thì khảo sát tương tự: đọc giấy phép, script có gọi mạng hay chạy lệnh không, có hỗ trợ chữ Việt không, rồi chỉ lấy quy ước đáng học.
+
 ## Quy tắc nội dung
 
 0. **Bìa phải phủ hết phạm vi title bài (kiểm trước khi vẽ).** Viết ra: "title bài nói về ___; người xem nhìn bìa phải thấy ngay ___". Chủ thể của bìa là chủ thể của title, không phải một kết luận con trong bài. Ví dụ sai: bài "UUID là gì? Khác nhau giữa các version" mà bìa chỉ vẽ "v4 hay v7?". Ví dụ đúng: bìa vẽ chính chuỗi UUID có tô ô version, kèm hàng các version v1 đến v8. Nếu title có hai vế (khái niệm + so sánh), bìa phải có cả hai.
@@ -98,3 +127,5 @@ Biểu đồ, bảng kết quả demo: sinh SVG bằng code từ dữ liệu đo
 - [ ] Không chữ/nét chạm mép; không nhãn bị cắt hoặc chồng nhau.
 - [ ] Đọc được khi thu nhỏ còn 320px rộng.
 - [ ] Alt text = title bài (bìa) hoặc mô tả ngắn nội dung (figure); `og:image` trỏ tới file bìa.
+- [ ] Sơ đồ tuần tự: phản hồi nét đứt, mô tả nằm trên mũi tên của nó, màu nhấn không quá 2 phần tử, nhãn chính >= 22px, đã mở ảnh xem và không có chữ bị khung hoặc mũi tên đè.
+- [ ] Không ba hình liên tiếp cùng một khuôn; mỗi hình thêm tối đa một hai thành phần (icon, chú thích bên lề).

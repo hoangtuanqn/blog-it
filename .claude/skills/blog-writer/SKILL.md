@@ -146,6 +146,15 @@ $id = Uuid::uuid4()->toString();
 
 Dòng khác biệt kèm theo: "PHP không có hàm sinh UUID trong thư viện chuẩn nên cần gói `ramsey/uuid`; ba ngôn ngữ còn lại có sẵn."
 
+## Khối nhấn: callout và câu chốt (rất tiết chế)
+
+Học từ 200lab (khảo sát 20 bài: chỉ 3 bài có callout, 5 bài có câu chốt, mỗi loại đúng một khối). Khối nhấn có tác dụng vì hiếm; dùng nhiều thì mất tác dụng.
+
+- **Cú pháp:** `> [!TIP]`, `> [!NOTE]`, `> [!WARNING]` hoặc `> [!CAUTION]` ở dòng đầu, câu nội dung ở dòng `>` kế tiếp. Blockquote thường (`> ...`) là **câu chốt**. Không dùng emoji; nhãn (Mẹo, Lưu ý, Cảnh báo, Nguy hiểm) do giao diện tự thêm.
+- **Callout** chỉ cho điều người đọc dễ làm sai hoặc mất (tiền, dữ liệu, bảo mật) nếu lướt qua: WARNING/CAUTION cho rủi ro, TIP cho mẹo đổi cách làm, NOTE cho điều kiện hoặc ngoại lệ. Một đến hai câu, không code block, không danh sách, không tiêu đề.
+- **Câu chốt:** luận điểm của bài viết lại thành 1-2 câu, đặt cuối một phần lớn hoặc gần Kết luận, không lặp nguyên văn Kết luận.
+- **Giới hạn:** tối đa 1 callout và 1 câu chốt mỗi bài; bài tin hoặc bài ngắn có thể không cần; không đặt hai khối nhấn liền nhau; không dùng thay đoạn văn thường; không in đậm cả câu để "nhấn thêm".
+
 ## Hình minh họa (linh hoạt, không bắt buộc)
 
 Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người đọc hiểu nhanh hơn chữ; bỏ ảnh khi một đoạn văn hoặc một bảng đã đủ.
@@ -283,6 +292,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Đã tự chấm bảng 21 câu: không còn câu hụt, riêng #18 bài có ít nhất một dấu vết trải nghiệm thật (lệnh đã chạy, lỗi đã gặp, ảnh chụp từ lần chạy của mình).
 - [ ] Bài có 3-6 tag đúng chủ đề (nguồn của thẻ `keywords`); sau deploy `curl` trang bài thấy đủ `robots`, `googlebot`, `publisher`, `author`, `keywords`, và `curl -I` thấy header `X-Robots-Tag`.
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
+- [ ] Khối nhấn: tối đa 1 callout và 1 câu chốt, mỗi khối có lý do (rủi ro thật hoặc luận điểm chính); không có khối nào chỉ để trang trí.
 - [ ] Đã duyệt từng H2 theo bảng "Hình minh họa": mỗi chỗ cấu trúc/so sánh/luồng/kết quả đo có ảnh, hoặc có lý do rõ để không cần.
 - [ ] Ảnh bìa (qua skill `blog-visuals`) đọc lên khớp với **toàn bộ** title, không chỉ một phần.
 - [ ] Bài dài có trộn ảnh có sẵn (có giấy phép) với ảnh tự vẽ; mỗi ảnh có sẵn đã đọc giấy phép, tải về `assets/`, ghi tác giả + giấy phép + URL dưới ảnh và trong Nguồn tham khảo. Không tải ảnh từ blog không rõ giấy phép.
