@@ -187,3 +187,12 @@ export const GRADING = {
   mockSize: 8,
   ipLimit: { max: 40, windowMs: HOUR_MS },
 };
+
+// trò chuyện trong buổi phỏng vấn thử
+export const TALK = {
+  maxTurns: 3,
+  maxChars: 4000,
+  maxTokens: 2000,
+  timeoutMs: 20_000,
+  userLimit: { max: 80, windowMs: HOUR_MS },
+};

@@ -2,13 +2,14 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import type { RowDataPacket } from 'mysql2';
 import db from '~/db';
 import { cookies, loadUser, rand, requireUser, setCookie } from '~/auth';
-import { GRADING, INTERVIEW, SECONDS_PER_DAY } from '~/config/constants';
+import { GRADING, INTERVIEW, SECONDS_PER_DAY, TALK } from '~/config/constants';
 import { gradeAnswer, gradingEnabled, type Rubric } from '~/services/grading';
 import { listInput, sqlFilter } from '~/services/listQuery';
 import { clientIp, isRateLimited } from '~/services/rateLimit';
 import { hasQuestions } from '~/services/orders';
 import { paymentOpen } from '~/services/sepay';
 import { loadVip } from '~/services/vip';
+import { reply, type Turn } from '~/services/interviewer';
 import { dueQuestions, type Scored } from '~/services/review';
 import { meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 
@@ -373,6 +374,32 @@ router.delete(
   handle(async (req, res) => {
     await db.execute("UPDATE interview_attempts SET answer = '', result = '{}' WHERE user_id = ?", [req.user!.id]);
     res.status(204).end();
+  }),
+);
+
+router.post(
+  '/talk/:id',
+  requireUser,
+  handle(async (req, res) => {
+    if (!gradingEnabled()) return res.status(503).json({ error: 'Chấm bằng AI chưa mở' });
+    if (!req.vip) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
+    const turns: Turn[] = Array.isArray(req.body?.turns) ? req.body.turns : [];
+    const valid =
+      turns.length > 0 &&
+      turns.length < TALK.maxTurns * 2 &&
+      turns.every((turn) => (turn?.who === 'sep' || turn?.who === 'ban') && typeof turn.text === 'string') &&
+      turns.reduce((sum, turn) => sum + turn.text.length, 0) <= TALK.maxChars;
+    if (!valid) return res.status(400).json({ error: 'Hội thoại không hợp lệ' });
+    if (isRateLimited(`talk:${req.user!.id}`, TALK.userLimit)) {
+      return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
+    }
+    const [[question]] = await db.execute<(RowDataPacket & Rubric)[]>(
+      `SELECT q.title, q.answer_md, q.key_points_md, q.mistakes_md FROM ${PUBLISHED}
+       WHERE q.status = 'published' AND q.id = ?`,
+      [Number(req.params.id) || 0],
+    );
+    if (!question) return res.status(404).json({ error: 'Không tìm thấy câu hỏi' });
+    res.json(await reply(question, turns));
   }),
 );
 
