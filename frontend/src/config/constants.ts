@@ -36,6 +36,7 @@ export const API_ROUTES = {
     review: '/interview/review',
     allAttempts: '/interview/attempts',
     mock: '/interview/mock',
+    talk: (id: number) => `/interview/talk/${id}`,
     orders: '/interview/orders',
     order: (code: string) => `/interview/orders/${encodeURIComponent(code)}`,
     vip: '/interview/vip',

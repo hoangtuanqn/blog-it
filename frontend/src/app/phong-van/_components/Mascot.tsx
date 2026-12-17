@@ -1,9 +1,10 @@
-export type Mood = 'idle' | 'listening' | 'thinking' | 'happy' | 'sassy' | 'shocked';
+export type Mood = 'talking' | 'idle' | 'listening' | 'thinking' | 'happy' | 'sassy' | 'shocked';
 
 const ink = '#3b2410';
 
 // mỗi tâm trạng chỉ đổi lông mày, mắt và miệng
 const FACES: Record<Mood, { brows: string; mouth: string; lids: number; pupil: number }> = {
+  talking: { brows: 'M62 67q10-7 20 0 M118 67q10-7 20 0', mouth: 'M88 123q12 22 24 0z', lids: 0, pupil: 7 },
   idle: { brows: 'M62 70q10-6 20 0 M118 70q10-6 20 0', mouth: 'M88 126q12 9 24 0', lids: 0, pupil: 6 },
   listening: { brows: 'M62 66q10-7 20-1 M118 65q10-6 20 1', mouth: 'M92 127q8 5 16 0', lids: 0, pupil: 8 },
   thinking: { brows: 'M62 72l20-2 M118 62q10-6 20 2', mouth: 'M90 130q12-4 22 1', lids: 5, pupil: 5 },
@@ -61,7 +62,7 @@ export function Mascot({ mood, className = '' }: { mood: Mood; className?: strin
         <path
           className="mascot-mouth"
           d={face.mouth}
-          fill={mood === 'happy' || mood === 'shocked' ? '#8c2f39' : 'none'}
+          fill={mood === 'happy' || mood === 'shocked' || mood === 'talking' ? '#8c2f39' : 'none'}
           stroke={ink}
           strokeWidth="3.5"
           strokeLinecap="round"
