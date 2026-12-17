@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatPrice, getOutline, getPricing, getSet, getTopics } from '@/lib/interview';
+import { formatPrice, getPricing, getSet, getTopics } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
-import { ProgressCard } from './_components/ProgressCard';
+import { HowToPractice } from './_components/HowToPractice';
 import { QuestionList } from './_components/QuestionList';
 import { SearchButton } from './_components/SearchButton';
 import { TechIcon } from './_components/TechIcon';
@@ -17,15 +17,8 @@ export const metadata: Metadata = pageMetadata({
 export default async function InterviewHome() {
   const [topics, { items: plans }] = await Promise.all([getTopics(), getPricing()]);
   const sets = topics.flatMap((topic) => topic.sets.map((set) => ({ ...set, topic })));
-  const total = sets.reduce((sum, set) => sum + set.total, 0);
-  const free = sets.reduce((sum, set) => sum + set.free, 0);
   const featured = [...sets].sort((a, b) => b.total - a.total)[0];
-  const [preview, outline] = featured
-    ? await Promise.all([
-        getSet(featured.topic.slug, featured.slug, ''),
-        getOutline(featured.topic.slug, featured.slug),
-      ])
-    : [null, []];
+  const preview = featured ? await getSet(featured.topic.slug, featured.slug, '') : null;
   const featuredHref = featured ? `/phong-van/${featured.topic.slug}/${featured.slug}` : '/phong-van';
 
   return (
@@ -37,20 +30,13 @@ export default async function InterviewHome() {
               Vào phỏng vấn với <span className="scribble text-sun">câu trả lời</span> đã tập trước
             </h1>
             <p className="mt-6 max-w-lg text-lg text-white/75">
-              Được hỏi, tự trả lời, rồi đối chiếu với đáp án mẫu. Không cần đăng nhập để bắt đầu.
+              Đáp án mẫu, ý chính và lỗi thường gặp cho từng câu hỏi. Không cần đăng nhập để bắt đầu.
             </p>
             <div className="mt-8 max-w-lg text-fg">
               <SearchButton big />
             </div>
-            <p className="mt-5 text-sm text-white/60">
-              {total} câu hỏi theo cấp độ, {free} câu mở trọn đáp án cho mọi người.
-            </p>
           </div>
-          {featured && (
-            <div className="min-w-0">
-              <ProgressCard name={featured.name} href={featuredHref} items={outline} />
-            </div>
-          )}
+          <HowToPractice />
         </div>
       </section>
 

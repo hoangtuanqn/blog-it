@@ -78,20 +78,6 @@ router.get(
   }),
 );
 
-/** Mọi câu của đề, chỉ phần cần để tính tiến độ. */
-router.get(
-  '/sets/:topic/:set/outline',
-  handle(async (req, res) => {
-    const { topic, set } = req.params as Record<string, string>;
-    const [rows] = await db.execute<RowDataPacket[]>(
-      `SELECT q.id, q.slug, q.title, q.level, q.position, q.is_free FROM ${PUBLISHED}
-       WHERE t.slug = ? AND s.slug = ? AND q.status = 'published' ORDER BY q.position`,
-      [topic, set],
-    );
-    res.json({ items: rows.map(({ is_free, ...row }) => ({ ...row, locked: !req.vip && !is_free })) });
-  }),
-);
-
 router.get(
   '/sets/:topic/:set',
   handle(async (req, res) => {

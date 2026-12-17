@@ -23,6 +23,14 @@ const faq = (open: boolean) => [
     : ['Bao giờ mua được?', 'Phần thanh toán đang được hoàn thiện. Trong lúc đó bạn cứ luyện các câu miễn phí.'],
 ];
 
+// bốn thứ mỗi câu VIP có mà bản miễn phí của câu đó không có; màu khớp với trang câu hỏi
+const PERKS = [
+  ['Đáp án mẫu trọn vẹn', 'Trả lời đủ ý, kèm code ví dụ ở câu cần code.', 'border-accent'],
+  ['Ý chính cần nói được', 'Nhớ vài gạch đầu dòng là không sót ý khi bị hỏi.', 'border-emerald-500'],
+  ['Câu họ có thể hỏi tiếp', 'Chuẩn bị trước cho lượt đào sâu của người phỏng vấn.', 'border-sky-500'],
+  ['Lỗi khiến mất điểm', 'Biết câu nào đừng nói trước khi lỡ miệng.', 'border-rose-500'],
+];
+
 const STEPS = [
   ['Chọn gói', 'Đăng nhập rồi bấm mua gói bạn cần.'],
   ['Quét VietQR', 'Số tiền và nội dung đã điền sẵn trong mã.'],
@@ -48,17 +56,13 @@ export default async function PricingPage() {
     ['Đáp án mẫu đầy đủ', `${free} câu`, `${total} câu`],
     ['Ý chính, câu nối tiếp, lỗi thường gặp', `${free} câu`, `${total} câu`],
     ['Xem thử câu VIP', `${trial} câu mỗi ngày`, 'Không giới hạn'],
-    ['Đánh dấu câu đã luyện', yes, yes],
+    ['Đánh dấu và theo dõi câu đã luyện', yes, yes],
   ];
-  // điện thoại: tên quyền lợi chiếm cả hàng, ba cột giá trị nằm dưới
-  const grid = 'grid grid-cols-3 md:grid-cols-[1.7fr_1fr_1fr_1fr]';
-  const label = 'col-span-3 pt-4 font-medium md:col-span-1 md:py-4';
-  const cell = 'self-center py-3 text-center md:py-4';
 
   return (
     <main id="main" className="pb-24">
       <header className="stage">
-        <div className="mx-auto max-w-4xl px-4 pb-14 text-center">
+        <div className="mx-auto max-w-4xl px-4 pb-36 text-center">
           <div className="flex justify-center [&_a:hover]:text-sun [&_nav]:text-white/70">
             <Crumbs items={[{ name: 'Luyện phỏng vấn', href: '/phong-van' }, { name: 'Bảng giá' }]} />
           </div>
@@ -71,65 +75,115 @@ export default async function PricingPage() {
       </header>
 
       <div className="mx-auto max-w-4xl px-4">
-        <div role="table" aria-label="So sánh các gói" className="mt-10 text-sm">
-          <div role="row" className={`${grid} items-end border-b-2 border-fg pb-5 text-center`}>
-            <span role="columnheader" className="hidden md:block">
-              <span className="sr-only">Quyền lợi</span>
-            </span>
-            <div role="columnheader">
-              <p className="font-semibold">Free</p>
-              <p className="mt-2 font-display text-xl font-extrabold md:text-3xl">0đ</p>
-              <p className="mt-1 text-xs text-muted">mãi mãi</p>
-            </div>
-            {plans.map((plan) => (
-              <div role="columnheader" key={plan.id}>
-                <p className="font-semibold">VIP {plan.months} tháng</p>
-                <p className="mt-2 font-display text-xl font-extrabold md:text-3xl">{formatPrice(plan.price)}</p>
-                <p className="mt-1 text-xs text-muted">{formatPrice(Math.round(monthly(plan) / 1000) * 1000)}/tháng</p>
-              </div>
-            ))}
-          </div>
-          {rows.map(([name, freeValue, vipValue]) => (
-            <div role="row" key={String(name)} className={`${grid} border-b border-line`}>
-              <span role="rowheader" className={label}>
-                {name}
-              </span>
-              <span role="cell" className={`${cell} text-muted`}>
-                {freeValue}
-              </span>
-              {plans.map((plan) => (
-                <span role="cell" key={plan.id} className={`${cell} font-semibold`}>
-                  {vipValue}
-                </span>
-              ))}
-            </div>
-          ))}
-          <div role="row" className={`${grid} items-start pt-5`}>
-            <span role="cell" className="hidden md:block" />
-            <span role="cell" className="px-1 text-center">
-              <Link
-                href="/phong-van"
-                className="flex min-h-12 items-center justify-center font-semibold text-accent underline underline-offset-4"
+        <ul className="-mt-24 grid gap-5 md:grid-cols-2">
+          {plans.map((plan, i) => {
+            const best = i > 0 && i === plans.length - 1;
+            const cheaper = Math.round((1 - monthly(plan) / monthly(plans[0])) * 100);
+            return (
+              <li
+                key={plan.id}
+                className={`flex flex-col rounded-3xl p-7 shadow-2xl md:p-8 ${best ? 'stage border-2 border-sun shadow-black/30' : 'border border-line bg-bg shadow-black/10'}`}
               >
-                Luyện miễn phí
-              </Link>
-            </span>
-            {plans.map((plan, i) => (
-              <span role="cell" key={plan.id} className="px-1">
-                <BuyButton plan={plan.id} open={open} best={i === plans.length - 1} />
-              </span>
+                <div className="flex min-h-8 items-center justify-between gap-2">
+                  <h2 className="font-display text-xl font-bold">VIP {plan.months} tháng</h2>
+                  {best && cheaper > 0 && (
+                    <span className="rounded-full bg-sun px-3 py-1 text-xs font-bold text-onsun">
+                      Rẻ hơn {cheaper}% mỗi tháng
+                    </span>
+                  )}
+                </div>
+                <p className={`mt-1 text-sm ${best ? 'text-white/70' : 'text-muted'}`}>
+                  {best ? 'Vừa ôn vừa phỏng vấn nhiều đợt, không vội.' : 'Đủ cho một đợt tìm việc.'}
+                </p>
+                <p className={`mt-6 font-display text-5xl font-extrabold tracking-tight ${best ? 'text-sun' : ''}`}>
+                  {formatPrice(plan.price)}
+                </p>
+                <p className={`mt-2 mb-7 text-sm ${best ? 'text-white/70' : 'text-muted'}`}>
+                  Khoảng {formatPrice(Math.round(monthly(plan) / 1000) * 1000)} mỗi tháng
+                </p>
+                <ul className="mb-8 space-y-3 text-sm">
+                  {[
+                    `Mở đủ ${total} đáp án, thêm ${total - free} câu so với Free`,
+                    'Ý chính, câu hỏi nối tiếp và lỗi thường gặp',
+                    'Xem không giới hạn số câu mỗi ngày',
+                    `Dùng trọn ${plan.months} tháng, không tự gia hạn`,
+                  ].map((perk) => (
+                    <li key={perk} className="flex items-start gap-2.5">
+                      <span className={`mt-0.5 ${best ? 'text-sun' : 'text-accent'}`}>
+                        <CheckIcon />
+                      </span>
+                      {perk}
+                    </li>
+                  ))}
+                </ul>
+                <BuyButton plan={plan.id} open={open} best={best} />
+              </li>
+            );
+          })}
+        </ul>
+
+        <section className="mt-20">
+          <h2 className="text-center font-display text-3xl font-extrabold tracking-tight text-balance">
+            Mỗi câu hỏi, bạn có thêm bốn thứ
+          </h2>
+          <p className="mt-3 text-center text-muted">Áp dụng cho cả {total - free} câu đang khóa.</p>
+          <ul className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
+            {PERKS.map(([title, text, tone]) => (
+              <li key={title} className={`border-l-4 pl-5 ${tone}`}>
+                <h3 className="font-display text-lg font-bold">{title}</h3>
+                <p className="mt-1 text-muted">{text}</p>
+              </li>
             ))}
+          </ul>
+        </section>
+
+        <section className="mt-20">
+          <h2 className="text-center font-display text-2xl font-bold">So với gói Free</h2>
+          <div className="mt-6 overflow-hidden rounded-3xl border border-line">
+            <table className="w-full text-sm">
+              <thead className="bg-card">
+                <tr>
+                  <th scope="col" className="p-4 text-left font-semibold">
+                    Quyền lợi
+                  </th>
+                  <th scope="col" className="w-24 p-4 font-semibold md:w-40">
+                    Free
+                  </th>
+                  <th scope="col" className="w-24 bg-accent/10 p-4 font-bold text-accent md:w-40">
+                    VIP
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(([label, freeValue, vipValue]) => (
+                  <tr key={String(label)} className="border-t border-line">
+                    <th scope="row" className="p-4 text-left font-medium">
+                      {label}
+                    </th>
+                    <td className="p-4 text-center text-muted">{freeValue}</td>
+                    <td className="bg-accent/5 p-4 text-center font-semibold">{vipValue}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+          <p className="mt-4 text-center text-sm text-muted">
+            Chưa muốn mua?{' '}
+            <Link href="/phong-van" className="font-semibold text-accent underline">
+              Luyện {free} câu miễn phí trước
+            </Link>
+          </p>
+        </section>
 
         <section className="mt-20">
           <h2 className="text-center font-display text-2xl font-bold">Mua trong một phút</h2>
-          <ol className="mt-8 grid gap-6 md:grid-cols-3">
+          <ol className="mt-8 grid gap-8 md:grid-cols-3">
             {STEPS.map(([title, text], i) => (
-              <li key={title} className="border-t border-line pt-4">
-                <h3 className="font-display font-bold">
-                  {i + 1}. {title}
-                </h3>
+              <li key={title} className="text-center">
+                <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-sun font-display text-lg font-extrabold text-onsun">
+                  {i + 1}
+                </span>
+                <h3 className="mt-3 font-display font-bold">{title}</h3>
                 <p className="mt-1 text-sm text-muted">{text}</p>
               </li>
             ))}
