@@ -133,3 +133,15 @@ export function sendReset(user: MailUser, token: string) {
 export function sendDigest(user: MailUser, token: string, posts: DigestPost[]) {
   return send({ to: user.email, ...renderDigest(user, token, posts) });
 }
+
+export function sendContact(to: string, from: MailUser, message: string) {
+  const body =
+    `<p><strong>${esc(from.name)}</strong> (<a href="mailto:${esc(from.email)}">${esc(from.email)}</a>) vừa nhắn:</p>` +
+    `<p style="white-space:pre-wrap">${esc(message)}</p>`;
+
+  return send({
+    to,
+    subject: `Lời nhắn mới từ ${from.name}`,
+    html: wrap(body, 'Xem tất cả lời nhắn trong trang quản trị.'),
+  });
+}
