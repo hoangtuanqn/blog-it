@@ -1,9 +1,13 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
 app.use(express.json());
+
+// ảnh bài: media/<slug>/<file> trên server, ngoài bản build frontend
+app.use('/media', express.static(process.env.MEDIA_DIR || path.resolve(__dirname, '../../media'), { maxAge: '30d' }));
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', require('./routes/auth'));

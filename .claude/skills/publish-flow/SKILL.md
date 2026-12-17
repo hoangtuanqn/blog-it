@@ -9,15 +9,15 @@ Người dùng không muốn nhắc từng bước. Hai luồng dưới đây **
 
 ## Luồng 1: bài viết
 
-Bài nằm trong MySQL (không có trong git), ảnh nằm ở `frontend/public/assets/`.
+Bài nằm trong MySQL (không có trong git), ảnh nằm ở `media/<slug>/` (backend phục vụ `/media`, Next rewrite; ảnh chung của site như og-default vẫn ở `frontend/public/assets/`).
 
 1. **Viết xong thì chỉ đẩy vào DB local**, status `published`, để người dùng xem ở `localhost:3000/<slug>`. Chưa đụng VPS. Báo link, tóm tắt ngắn.
 2. **Chờ người dùng nói OK** (các kiểu: "ok", "được", "đăng đi", "deploy"). Còn họ yêu cầu sửa thì sửa trong DB local, chưa deploy.
 3. **Khi đã OK, deploy ngay, không hỏi thêm:**
-   - Copy ảnh mới của bài: `scp -i <key> frontend/public/assets/<slug-prefix>-* fepass@<ip>:~/blog-it/web/public/assets/`.
+   - Copy ảnh mới của bài: `scp -r -i <key> media/<slug> fepass@<ip>:~/blog-it/media/` (không cần restart).
    - Xuất bài: `node .claude/skills/publish-flow/scripts/export-post.js <slug> <scratchpad>/post.json`.
    - Gửi `post.json` và `scripts/import-post.js` vào `~/blog-it/backend/` trên VPS, chạy `node import-post.js post.json` ở đó, rồi xóa hai file (script phải nằm trong thư mục `backend` mới tìm thấy `node_modules`).
-   - `pm2 restart blog-it-web` (Next chỉ phục vụ file ảnh mới trong `public/` sau khi restart).
+   - `pm2 restart blog-it-web` (chỉ cần khi frontend đổi; ảnh mới trong `media/` có hiệu lực ngay).
    - Kiểm tra: `curl` API `localhost:4000/api/posts/<slug>` và `localhost:3010/<slug>` trả 200, đếm thẻ `<img>` đủ số ảnh.
 4. Commit ảnh mới theo luồng 2 (`docs(content): add <slug> images`) để repo không thiếu ảnh.
 5. Báo kết quả một đoạn ngắn: đã lên, kiểm tra gì, còn gì chưa kiểm.

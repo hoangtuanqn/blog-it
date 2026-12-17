@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     // same-origin /api so the login cookie is first-party; API_PROXY_URL is baked at build time (VPS backend = localhost:4000)
-    return [{ source: "/api/:path*", destination: `${process.env.API_PROXY_URL ?? "http://localhost:4000"}/api/:path*` }];
+    return [{ source: "/media/:path*", destination: `${process.env.API_PROXY_URL ?? "http://localhost:4000"}/media/:path*` }, { source: "/api/:path*", destination: `${process.env.API_PROXY_URL ?? "http://localhost:4000"}/api/:path*` }];
   },
   async redirects() {
     // URL cũ của bản HTML tĩnh: /uuid-la-gi.html -> /uuid-la-gi
