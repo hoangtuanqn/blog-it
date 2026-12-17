@@ -9,7 +9,7 @@ type Props = { posts: CardPost[]; mobileExtra: CardPost[]; categories: Category[
 
 export function LatestSection({ posts, mobileExtra, categories }: Props) {
   return (
-    <section aria-label="Bài mới nhất">
+    <section aria-label="Bài mới nhất" className={posts.length ? undefined : 'sm:hidden'}>
       <div>
         <h2 className="font-display text-3xl font-extrabold tracking-tight">Mới nhất</h2>
         <p className="mt-1 text-sm text-muted">Bài viết mới nhất trên blog</p>
