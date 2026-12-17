@@ -62,7 +62,6 @@ src/
   controllers/      xử lý request -> gọi SQL -> trả JSON
   sql/schema.sql    CREATE TABLE
 scripts/
-  seed.js           import từ backend/data/posts.json vào MySQL (chạy lại được, idempotent)
 .env  .env.example
 ```
 
@@ -76,5 +75,4 @@ Quy tắc:
 
 ## Kiểm tra trước khi báo xong
 - `cd frontend && npx tsc --noEmit && npm run build`
-- `cd backend && node scripts/seed.js` rồi `curl localhost:4000/api/posts`
 - Mở thử `/`, một bài, một category và 404 để chắc không lỗi hydration/console.
