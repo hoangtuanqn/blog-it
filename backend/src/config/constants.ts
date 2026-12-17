@@ -109,3 +109,20 @@ export const AGENT_OAUTH = {
     decision: { max: 30, windowMs: 60e3 },
   },
 };
+
+export const AGENT_CLAIM = {
+  clientId: 'agent-email-claim-0000',
+  clientName: 'Agent (email claim)',
+  grantType: 'urn:workos:agent-auth:grant-type:claim',
+  codeMax: 1_000_000,
+  ttlSec: 600,
+  intervalSec: 5,
+  reclaimWindowMin: 60,
+  scope: 'saved:read',
+  collisionRetries: 5,
+  rateLimit: {
+    identityIp: { max: 5, windowMs: HOUR_MS },
+    identityEmail: { max: 5, windowMs: HOUR_MS },
+    claimUser: { max: 10, windowMs: 10 * 60e3 },
+  },
+};
