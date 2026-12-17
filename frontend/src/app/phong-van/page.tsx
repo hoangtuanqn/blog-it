@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatPrice, getPricing, getSample, getSet, getTopics, LEVELS } from '@/lib/interview';
-import { renderMarkdown } from '@/lib/markdown';
+import { formatPrice, getOutline, getPricing, getSet, getTopics } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
-import { PracticeCard } from './_components/PracticeCard';
+import { ProgressCard } from './_components/ProgressCard';
 import { QuestionList } from './_components/QuestionList';
 import { SearchButton } from './_components/SearchButton';
 import { TechIcon } from './_components/TechIcon';
@@ -16,12 +15,17 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function InterviewHome() {
-  const [topics, sample, { items: plans }] = await Promise.all([getTopics(), getSample(), getPricing()]);
+  const [topics, { items: plans }] = await Promise.all([getTopics(), getPricing()]);
   const sets = topics.flatMap((topic) => topic.sets.map((set) => ({ ...set, topic })));
   const total = sets.reduce((sum, set) => sum + set.total, 0);
   const free = sets.reduce((sum, set) => sum + set.free, 0);
   const featured = [...sets].sort((a, b) => b.total - a.total)[0];
-  const preview = featured ? await getSet(featured.topic.slug, featured.slug, '') : null;
+  const [preview, outline] = featured
+    ? await Promise.all([
+        getSet(featured.topic.slug, featured.slug, ''),
+        getOutline(featured.topic.slug, featured.slug),
+      ])
+    : [null, []];
   const featuredHref = featured ? `/phong-van/${featured.topic.slug}/${featured.slug}` : '/phong-van';
 
   return (
@@ -38,33 +42,18 @@ export default async function InterviewHome() {
             <div className="mt-8 max-w-lg text-fg">
               <SearchButton big />
             </div>
-            <dl className="mt-10 flex divide-x divide-white/15">
-              {[
-                [total, 'câu hỏi'],
-                [free, 'câu miễn phí'],
-                [LEVELS.length, 'cấp độ'],
-              ].map(([value, label]) => (
-                <div key={label} className="flex flex-col-reverse px-6 first:pl-0 md:px-8">
-                  <dt className="text-sm text-white/60">{label}</dt>
-                  <dd className="font-display text-3xl font-extrabold">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <p className="mt-5 text-sm text-white/60">
+              {total} câu hỏi theo cấp độ, {free} câu mở trọn đáp án cho mọi người.
+            </p>
           </div>
-          {sample && (
-            // hai lớp thẻ phía sau gợi một xấp câu hỏi còn đang chờ
-            <div className="relative min-w-0">
-              <div className="absolute inset-x-6 -bottom-4 h-10 rounded-2xl bg-white/15" aria-hidden="true" />
-              <div className="absolute inset-x-3 -bottom-2 h-10 rounded-2xl bg-white/30" aria-hidden="true" />
-              <div className="relative">
-                <PracticeCard
-                  title={sample.title}
-                  level={sample.level}
-                  setName={sample.setName}
-                  path={sample.path}
-                  answerHtml={renderMarkdown(sample.excerpt).sections.join('\n')}
-                />
-              </div>
+          {featured && (
+            <div className="min-w-0">
+              <ProgressCard
+                name={featured.name}
+                href={featuredHref}
+                icon={<TechIcon slug={featured.slug} name={featured.name} />}
+                items={outline}
+              />
             </div>
           )}
         </div>

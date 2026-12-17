@@ -15,7 +15,9 @@ export function BuyButton({ plan, open, best }: { plan: string; open: boolean; b
     mutationFn: () => createOrder(plan),
     onSuccess: (code) => router.push(`/phong-van/thanh-toan/${code}`),
   });
-  const tone = best ? 'bg-sun text-onsun' : 'bg-accent text-onacc';
+  const tone = best
+    ? 'bg-sun text-onsun disabled:border-white/25 disabled:bg-transparent disabled:text-white/70'
+    : 'bg-accent text-onacc disabled:border-line disabled:bg-card disabled:text-muted';
   return (
     <div className="mt-auto">
       <button
@@ -23,7 +25,7 @@ export function BuyButton({ plan, open, best }: { plan: string; open: boolean; b
         // chưa biết đã đăng nhập chưa thì chờ, tránh mở nhầm popup đăng nhập
         disabled={!open || me === undefined || order.isPending}
         onClick={() => (me ? order.mutate() : openLogin())}
-        className={`min-h-12 w-full rounded-xl font-bold transition hover:opacity-90 disabled:border disabled:border-line disabled:bg-card disabled:text-muted ${tone}`}
+        className={`min-h-12 w-full rounded-xl font-bold transition hover:opacity-90 disabled:border ${tone}`}
       >
         {!open ? 'Thanh toán sắp mở' : order.isPending ? 'Đang tạo đơn...' : 'Mua gói này'}
       </button>
@@ -42,7 +44,7 @@ export function VipNotice() {
   const { data: until } = useQuery({ queryKey: ['interview-vip'], queryFn: fetchVip, enabled: Boolean(me) });
   if (!until) return null;
   return (
-    <p className="relative -mt-24 mb-24 rounded-xl bg-sun px-4 py-3 text-center text-sm font-semibold text-onsun">
+    <p className="mt-5 inline-block rounded-full bg-sun px-5 py-2 text-sm font-semibold text-onsun">
       Bạn đang là VIP đến {formatDate(until)}. Mua thêm sẽ được cộng dồn.
     </p>
   );

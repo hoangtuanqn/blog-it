@@ -25,7 +25,7 @@ const handle =
     work(req, res).catch(next);
 
 router.get('/plans', (req, res) => {
-  res.json({ items: INTERVIEW.plans, open: paymentOpen() });
+  res.json({ items: INTERVIEW.plans, open: paymentOpen(), trial: INTERVIEW.meterPerDay });
 });
 
 router.get(
@@ -78,18 +78,17 @@ router.get(
   }),
 );
 
-/** Một câu miễn phí bất kỳ để khách thử ngay ở trang đầu. */
+/** Mọi câu của đề, chỉ phần cần để tính tiến độ. */
 router.get(
-  '/sample',
+  '/sets/:topic/:set/outline',
   handle(async (req, res) => {
-    const [[row]] = await db.query<RowDataPacket[]>(
-      `SELECT ${CARD}, q.answer_md FROM ${PUBLISHED}
-       WHERE q.status = 'published' AND q.is_free = 1 ORDER BY RAND() LIMIT 1`,
+    const { topic, set } = req.params as Record<string, string>;
+    const [rows] = await db.execute<RowDataPacket[]>(
+      `SELECT q.id, q.slug, q.title, q.level, q.position, q.is_free FROM ${PUBLISHED}
+       WHERE t.slug = ? AND s.slug = ? AND q.status = 'published' ORDER BY q.position`,
+      [topic, set],
     );
-    if (!row) return res.json({ item: null });
-    const { answer_md, is_free, ...card } = row;
-    const excerpt = String(answer_md).split('```')[0].trim().split('\n\n').slice(0, 2).join('\n\n');
-    res.json({ item: { ...card, excerpt } });
+    res.json({ items: rows.map(({ is_free, ...row }) => ({ ...row, locked: !req.vip && !is_free })) });
   }),
 );
 
