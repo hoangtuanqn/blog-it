@@ -93,21 +93,21 @@ export default function PostsPage() {
           <option value="draft">Chuyển về nháp</option>
           <option value="delete">Xóa vĩnh viễn</option>
         </select>
-        {action === 'delete' && chosen.length ? (
+        {action && chosen.length ? (
           <ConfirmButton
             label="Áp dụng"
-            title="Xóa nhiều bài"
-            question={`${chosen.length} bài cùng bình luận, lượt lưu và lịch sử đọc sẽ bị xóa vĩnh viễn.`}
+            title={action === 'delete' ? 'Xóa nhiều bài' : 'Chuyển bài về nháp'}
+            question={
+              action === 'delete'
+                ? `${chosen.length} bài cùng bình luận, lượt lưu và lịch sử đọc sẽ bị xóa vĩnh viễn.`
+                : `Người đọc sẽ không mở được ${chosen.length} bài này cho tới khi bạn xuất bản lại.`
+            }
+            confirmLabel={action === 'delete' ? 'Xóa' : 'Chuyển về nháp'}
             className={ghost}
-            onConfirm={() => apply('delete')}
+            onConfirm={() => apply(action === 'delete' ? 'delete' : 'draft')}
           />
         ) : (
-          <button
-            type="button"
-            className={ghost}
-            disabled={action !== 'draft' || !chosen.length || bulk.isPending}
-            onClick={() => apply('draft')}
-          >
+          <button type="button" className={ghost} disabled>
             Áp dụng
           </button>
         )}
