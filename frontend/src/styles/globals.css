@@ -490,6 +490,22 @@ html:has(dialog[open]) {
   outline-color: rgb(var(--sun));
 }
 
+/* ký hiệu bay lên xuống quanh người phỏng vấn */
+.chip {
+  animation: chip 4.8s ease-in-out infinite alternate;
+}
+@keyframes chip {
+  to {
+    translate: 0 -10px;
+    rotate: 4deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    animation: none;
+  }
+}
+
 @keyframes confetti {
   to {
     translate: var(--drift) 105vh;
