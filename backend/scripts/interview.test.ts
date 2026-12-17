@@ -3,6 +3,7 @@ import { findOrderCode, newOrderCode, validSignature } from '~/services/sepay';
 import assert from 'node:assert';
 import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
+import { gradeAnswer } from '~/services/grading';
 import { parseInterviewFile } from '~/services/interviewImport';
 
 const block = (n: number, title: string) => `<a id="q${n}"></a>
@@ -71,4 +72,15 @@ test('payment: order code is found inside bank text, signature covers the raw bo
   assert.ok(!validSignature('key', '101', body, good));
   assert.ok(!validSignature('key', '100', Buffer.from('{"id":2}'), good));
   assert.ok(!validSignature('key', '100', body, ''));
+});
+
+test('grading: score is clamped, a cut-off reply is an error', async () => {
+  const rubric = { title: 'q', answer_md: 'a', key_points_md: '- k', mistakes_md: '' };
+  const reply = (stop_reason: string) => {
+    const text = JSON.stringify({ score: 14, covered: [], missing: ['k'], wrong: [], better: 'x' });
+    const create = async () => ({ stop_reason, content: [{ type: 'text', text }] });
+    return { messages: { create } } as unknown as Parameters<typeof gradeAnswer>[2];
+  };
+  assert.equal((await gradeAnswer(rubric, 'trả lời', reply('end_turn'))).score, 10);
+  await assert.rejects(gradeAnswer(rubric, 'trả lời', reply('max_tokens')), /max_tokens/);
 });

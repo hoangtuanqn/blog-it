@@ -38,6 +38,7 @@ export const env = {
     holder: process.env.SEPAY_HOLDER || '',
     secret: process.env.SEPAY_WEBHOOK_SECRET || '',
   },
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY,
   adminEmails: (process.env.ADMIN_EMAILS || '')
     .toLowerCase()
     .split(',')

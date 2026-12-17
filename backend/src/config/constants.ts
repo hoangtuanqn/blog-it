@@ -173,3 +173,15 @@ export const PAYMENT = {
   payMinutes: 30,
   qrUrl: 'https://vietqr.app/img',
 };
+
+export const GRADING = {
+  model: 'claude-haiku-5-5',
+  // phần suy nghĩ của model cũng tính vào đây
+  maxTokens: 4000,
+  timeoutMs: 60_000,
+  answerMin: 20,
+  answerMax: 4000,
+  freeTrial: 3,
+  vipMonthly: 150,
+  ipLimit: { max: 40, windowMs: HOUR_MS },
+};

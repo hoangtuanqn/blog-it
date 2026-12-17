@@ -13,6 +13,7 @@
     "test:interview": "tsx --test scripts/interview.test.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
