@@ -1,6 +1,7 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { loadUser } from '~/auth';
-import { AGENT_OAUTH } from '~/config/constants';
+import { AGENT_CLAIM, AGENT_OAUTH } from '~/config/constants';
+import { exchangeClaim } from '~/services/agentClaim';
 import { isRateLimited } from '~/services/rateLimit';
 import {
   OAuthError,
@@ -10,7 +11,7 @@ import {
   publicJwks,
   refreshTokens,
   registerClient,
-  revokeRefreshToken,
+  revokeToken,
   validateAuthRequest,
 } from '~/services/agentOauth';
 
@@ -121,8 +122,10 @@ router.post(
       });
     } else if (body.grant_type === 'refresh_token') {
       tokens = await refreshTokens({ refreshToken: body.refresh_token, clientId: body.client_id, scope: body.scope });
+    } else if (body.grant_type === AGENT_CLAIM.grantType) {
+      tokens = await exchangeClaim(body.claim_token);
     } else {
-      throw new OAuthError('unsupported_grant_type', 'grant_type must be authorization_code or refresh_token');
+      throw new OAuthError('unsupported_grant_type', 'Unsupported grant_type');
     }
     noStore(res).json(tokens);
   }),
@@ -132,7 +135,7 @@ router.post(
 router.post(
   '/revoke',
   guarded(async (req, res) => {
-    await revokeRefreshToken(req.body?.token, req.body?.client_id);
+    await revokeToken(req.body?.token, req.body?.client_id);
     noStore(res).status(200).json({});
   }),
 );
