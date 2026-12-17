@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 export type Shot = { src: string; alt: string; caption: string };
 
-const ARTICLE_IMAGE_SELECTOR = '.article img';
+const ARTICLE_IMAGE_SELECTOR = '.article img:not([data-no-zoom])';
 
 type OnOpen = (shots: Shot[], index: number) => void;
 

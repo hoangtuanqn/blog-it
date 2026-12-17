@@ -21,9 +21,17 @@ export function AdSlot({ ad }: { ad: Ad }) {
         onAuxClick={count}
         className="block overflow-hidden rounded-xl border border-line transition hover:border-accent"
       >
-        {/* img thường: không để trình phóng to ảnh trong bài bắt cú bấm */}
+        {/* data-no-zoom: bấm banner phải mở link, không phóng to như ảnh trong bài */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={ad.image} alt={ad.title} width={1200} height={630} loading="lazy" className="h-auto w-full" />
+        <img
+          data-no-zoom
+          src={ad.image}
+          alt={ad.title}
+          width={1200}
+          height={630}
+          loading="lazy"
+          className="h-auto w-full"
+        />
       </a>
     </aside>
   );
