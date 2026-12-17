@@ -28,6 +28,7 @@ ${categories.map((c) => `- [${categoryLabel(c.name)}](${absUrl(categoryHref(c.na
 - [Về tác giả](${absUrl('/about')}): ${AUTHOR.name}, ${AUTHOR.jobTitle}, Founder ${AUTHOR.org}
 - [RSS feed](${absUrl('/feed.xml')})
 - [Sitemap](${absUrl('/sitemap.xml')})
+- [MCP server (chỉ đọc)](${absUrl('/mcp')}): server card tại ${absUrl('/.well-known/mcp/server-card.json')}
 - [Toàn bộ nội dung dạng markdown](${absUrl('/llms-full.txt')})
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

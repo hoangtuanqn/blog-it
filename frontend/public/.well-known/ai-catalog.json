@@ -1,6 +1,9 @@
 {
   "specVersion": "1.0",
-  "host": { "displayName": "Tuấn IT", "url": "https://tuanitz.com" },
+  "host": {
+    "displayName": "Tuấn IT",
+    "url": "https://tuanitz.com"
+  },
   "entries": [
     {
       "identifier": "urn:air:tuanitz.com:api:blog",
@@ -11,6 +14,17 @@
         "List the latest blog posts about backend",
         "Get the markdown of a blog post by slug",
         "List blog tags and categories"
+      ]
+    },
+    {
+      "identifier": "urn:air:tuanitz.com:mcp:blog",
+      "displayName": "Tuấn IT blog MCP server (read-only)",
+      "type": "application/json",
+      "url": "https://tuanitz.com/.well-known/mcp/server-card.json",
+      "representativeQueries": [
+        "Search blog posts about OAuth",
+        "Read the markdown of a blog post by slug",
+        "List the blog's tags"
       ]
     }
   ]
