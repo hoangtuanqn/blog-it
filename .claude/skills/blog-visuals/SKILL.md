@@ -36,11 +36,37 @@ Có 3 kiểu: **explainer** (bìa dạng "poster"), **news** (bìa dạng "split
 
 `render.py` tải phông từ Google Fonts; máy offline thì tự rơi về Segoe UI, ảnh vẫn đúng nhưng chữ hơi khác độ rộng, nên kiểm tra tràn nhãn.
 
+## Phong cách vẽ tay (hiện hành từ 17/12/2026, dùng cho mọi sơ đồ và bìa)
+
+Chủ blog duyệt kiểu "whiteboard viết tay": nét hai lớp hơi rung, hộp bo góc, mũi tên cong đầu mở, icon nguệch ngoạc, chữ viết tay. Bản trước (bộ lọc `feDisplacementMap`) bị chê xấu vì bóp méo cả chữ; kiểu đúng là vẽ bằng **rough.js** thật như Excalidraw. Quy tắc tổng hợp từ các skill cộng đồng đã đọc (không cài): [muthuishere/hand-drawn-diagrams](https://github.com/muthuishere/hand-drawn-diagrams) (MIT), plugin excalidraw của [agents365-ai/365-skills](https://github.com/agents365-ai/365-skills), [hand-drawn-infographic-creator](https://github.com/curiositech/some_claude_skills) (MIT).
+
+**Cách vẽ:** viết file `draw.js` dùng hàm trong `scripts/sketch/rd.js`, rồi chạy (từ thư mục skill):
+`python -I scripts/sketch/build.py draw.js out.png --w 1280 --h <cao> --theme sci` (bìa: `--theme ocean --height 720`, viewBox 1280x620).
+Muốn cắt khoảng trắng: dòng đầu `draw.js` đặt `svg.setAttribute("viewBox","0 <y0> 1280 <h>")` và truyền `--h` bằng `<h>`.
+
+**Hàm có sẵn (rd.js):** `cfg({ink,acc,halo})`, `rrect(x,y,w,h,opts,r)`, `line`, `circle(cx,cy,đường kính)`, `ellipse`, `path(d)`, `text(x,y,chuỗi,cỡ,{anchor,fill,bold,mono,sans,halo})`, `arrow(x1,y1,x2,y2,{bend,stroke,dash,sw})`, `num(x,y,n,màu)` (huy hiệu số), icon `iBrowser iDb iLock iServer iTerm`, `table(x,y,độ-rộng-cột[],cao-hàng,hàng[][],{size,accent:[[r,c]]})`. Mọi nét đi qua rough.js (độ rung `roughness` 1,1; `strokeWidth` 3; `seed` tăng dần nên ảnh vẽ lại giống hệt).
+
+**Doodle cho bớt nhàm (dùng tiết chế):** `sparkle` (tia sáng nhỏ), `check`/`cross` (dấu tích, dấu X), `strike` (gạch bỏ, cho phiên bản cũ hoặc thứ không còn dùng), `marker` (nền nhấn nhạt), `sticky` (giấy ghi chú dán nghiêng, thay cho chú thích bên lề), `stamp` (con dấu tròn), `G(transform, fn)` và `ico(x,y,tỉ-lệ,fn)` để xoay hoặc thu nhỏ một nhóm; icon thêm `iEye(…,slash) iShield iCloud iCube iClock iCalendar iFile iGlobe`. Quy tắc: **mỗi hình 1-2 loại doodle**, không lặp cùng một loại ở ba hình liền nhau, không thêm doodle nào mang nội dung mới (con số, khẳng định) chưa có trong bài. Ví dụ đã dùng ở bài TLS: gạch bỏ SSL 2.0-TLS 1.1 và tia sáng ở TLS 1.2-1.3 (hình lịch sử); dấu tích và dấu X ở ô kết luận (bảng); giấy dán cho chú thích "Từ ServerHello trở đi..." (handshake); con dấu "TIN CẬY" cạnh gốc (chuỗi chứng chỉ); mốc 16/01, 16/02 và icon lịch (hình 90 ngày).
+
+**Bảng màu và chữ:**
+- Nền trắng (`sci`): mực navy `#1e2a5a`, nhấn cam `#c2410c`, nền nhạt `#e9eef5` (hộp thường) và `#fdeee3` (hộp nhấn), chữ phụ `#4a557f`. Bìa `ocean`: mực `#f2fbfa`, nhấn vàng `#fbbf24`, chữ phụ `#d3f0f5`.
+- **Một màu nhấn**, dùng cho 1-2 thứ (bên chính, bản tin quan trọng, ô "Có"). Màu nhấn đi cùng viền cam + nền cam nhạt như mẫu của chủ blog.
+- **Chữ viết tay Patrick Hand** (có dấu Việt; chỉ một độ đậm nên tăng đậm bằng `bold:0.8` cho nhãn, `bold:2.5-3` cho tiêu đề bìa). Mã, lệnh, đường dẫn dùng `mono:true`. Cỡ trên khung 1280px: tiêu đề hộp 36-44, nhãn 30-34, mô tả phụ 26-30; không nhỏ hơn 26 (phông này thấp, nhỏ hơn sẽ khó đọc). Chữ **không** đi qua bộ lọc rung.
+- **Bìa:** tiêu đề cũng bằng chữ viết tay (từ khóa vàng, gạch chân vẽ bằng `arrow` cong nét 5), sơ đồ bên phải cỡ lớn, một khung chú thích ở dưới; không nhãn dán, không thẻ trắng (trông như ảnh AI).
+
+**Quy tắc bố cục (từ các skill cộng đồng):**
+- Nhãn 1-5 từ mỗi hộp; chú thích dài đặt ở khung dưới cùng hoặc chữ trôi tự do, không nhồi vào hộp. Hộp chỉ cho thành phần thật; mốc thời gian và cây dùng đường + chữ trôi.
+- Bộ hình lặp lại ít: chữ nhật = bên hoặc bước, mũi tên = đi, đường nét đứt = đường dọc hoặc việc phụ. Icon nhỏ kiểu nguệch ngoạc, một bộ icon duy nhất trong cả bài, không dùng bộ icon bóng bẩy.
+- Khoảng cách hai phần tử tối thiểu 40px; không nhãn chạm đường dọc hoặc hộp khác (lỗi hay gặp khi nhãn dài ở sơ đồ tuần tự: rút ngắn nhãn, đặt huy hiệu số ở đầu mũi tên, chữ bắt đầu sau huy hiệu).
+- Nét dày/mảnh theo cấp bậc: hộp chính 3,2-3,4; đường dọc và chi tiết 2,4-2,8; nét nhấn tối đa 2-3 chỗ mỗi hình.
+- Bảng dùng `table()` (hàng tiêu đề nền nhạt, ô nhấn chữ cam đậm), không dựng bảng bằng từng hộp.
+- Luôn **mở ảnh ra xem**: kiểm chữ chạm nét, nhãn đè lên đường dọc, dấu tiếng Việt.
+
 ## Phong cách hiện hành (ưu tiên hơn `paper` khi tác giả không nói khác)
 
 Tác giả đã chọn hướng "học thuật, minh bạch, không giống ảnh AI". Áp dụng cho ảnh bìa và ảnh trong bài:
 
-- **Ảnh trong bài: theme `sci`** (nền trắng `#ffffff`, mực `#1b1b1b`, nhấn cam đậm `#c2410c`, ô xám `#e6e6e6`). Nét mảnh 1,4-1,8px, **góc vuông**, không bóng, không thẻ bo tròn, không nhãn dán. Dạng ảnh: bảng có hàng tiêu đề, sơ đồ bit/byte kiểu RFC (có chỉ số byte, ngoặc nhóm), biểu đồ có **trục, vạch chia, đơn vị**; biểu đồ đo hiển thị cả từng lần chạy (chấm) lẫn trung bình (thanh) kèm điều kiện đo (n, môi trường). Sơ đồ minh họa cơ chế thì KHÔNG ghi "minh họa, không phải số đo" hay chú thích tương tự, cả trong ảnh lẫn chú thích Markdown: người đọc không cần biết. Chỉ biểu đồ có số thật mới ghi điều kiện đo (n, môi trường).
+- **Ảnh trong bài: theme `sci` (nền trắng, vẽ theo mục "Phong cách vẽ tay" ở trên; mô tả dưới đây chỉ còn đúng cho nền và các biểu đồ số đo)** (nền trắng `#ffffff`, mực `#1b1b1b`, nhấn cam đậm `#c2410c`, ô xám `#e6e6e6`). Nét mảnh 1,4-1,8px, **góc vuông**, không bóng, không thẻ bo tròn, không nhãn dán. Dạng ảnh: bảng có hàng tiêu đề, sơ đồ bit/byte kiểu RFC (có chỉ số byte, ngoặc nhóm), biểu đồ có **trục, vạch chia, đơn vị**; biểu đồ đo hiển thị cả từng lần chạy (chấm) lẫn trung bình (thanh) kèm điều kiện đo (n, môi trường). Sơ đồ minh họa cơ chế thì KHÔNG ghi "minh họa, không phải số đo" hay chú thích tương tự, cả trong ảnh lẫn chú thích Markdown: người đọc không cần biết. Chỉ biểu đồ có số thật mới ghi điều kiện đo (n, môi trường).
 - **Chú thích đánh số "Hình n."** trong Markdown; ảnh dựa trên chuẩn thì dẫn mục trong chú thích ("RFC 9562, mục 5.1"). Vẫn không ghi "Nguồn ảnh" cho ảnh tự vẽ.
 - **Ảnh bìa và thumbnail: theme `ocean`** (nền xanh teal `#0e4a5c` có vệt sáng xanh ngọc góc phải trên, chữ `#f2fbfa`, nhấn vàng hổ phách `#fbbf24`), vẫn dùng template `figure` 1280x720 với `"theme":"ocean"`. **Không đưa domain/tên site lên ảnh.** Bìa bài: tiêu đề chữ lớn trên trái + một sơ đồ thật của chủ đề (ví dụ 16 byte của một UUID thật), chữ nhãn nhỏ bên dưới.
 - **Thumbnail trang chủ (hàng loạt):** bố cục 2 cột, trái là tiêu đề + dòng mô tả (lấy từ excerpt), cột phải là hình line-art theo chuyên mục, vạch dọc mờ ở giữa. Site đã phủ chip chuyên mục ở góc trái trên nên **không vẽ nhãn chuyên mục** và chừa 110px phía trên. Ví dụ chạy được: `data/make_home_covers.py` của dự án blog (tạo `assets/home/*.png` và `index-preview.html`, không sửa `index.html`).
