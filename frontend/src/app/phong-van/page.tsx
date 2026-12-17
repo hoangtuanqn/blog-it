@@ -6,7 +6,7 @@ import { DeleteData } from './_components/DeleteData';
 import { HowToPractice } from './_components/HowToPractice';
 import { Mascot } from './_components/Mascot';
 import { SearchButton } from './_components/SearchButton';
-import { TechIcon } from './_components/TechIcon';
+import { TechLogo } from './_components/TechLogo';
 import { TopicTabs } from './_components/TopicTabs';
 
 export const metadata: Metadata = pageMetadata({
@@ -18,6 +18,8 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function InterviewHome() {
   const [topics, { items: plans }, due] = await Promise.all([getTopics(), getPricing(), getReview()]);
+  const sets = topics.flatMap((topic) => topic.sets);
+  const questions = sets.reduce((sum, set) => sum + set.total, 0);
   const tabs = topics
     .filter((topic) => topic.sets.length > 0)
     .sort((a, b) => b.sets.length - a.sets.length)
@@ -26,17 +28,19 @@ export default async function InterviewHome() {
       name: topic.name,
       count: topic.sets.length,
       panel: (
-        <ul className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
+        <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {topic.sets.map((set) => (
             <li key={set.slug}>
               <Link
                 href={`/phong-van/${topic.slug}/${set.slug}`}
-                className="flex h-full items-center gap-2.5 rounded-xl border border-line bg-card p-2 transition hover:border-accent hover:bg-accent/5"
+                className="group flex h-full min-h-16 items-center gap-3 rounded-2xl border border-line bg-bg p-3 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg hover:shadow-black/5 motion-reduce:hover:translate-y-0"
               >
-                <TechIcon slug={set.slug} name={set.name} small />
+                <TechLogo slug={set.slug} name={set.name} small />
                 <span className="min-w-0">
-                  <span className="line-clamp-2 text-sm font-semibold leading-snug">{set.name}</span>
-                  <span className="block text-xs text-muted">{set.total} câu hỏi</span>
+                  <span className="line-clamp-2 text-sm leading-snug font-semibold group-hover:text-accent">
+                    {set.name}
+                  </span>
+                  <span className="block text-xs text-muted tabular-nums">{set.total} câu</span>
                 </span>
               </Link>
             </li>
@@ -48,15 +52,30 @@ export default async function InterviewHome() {
   return (
     <main id="main" className="pb-24">
       <section className="stage">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1fr_28rem] lg:py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 lg:grid-cols-[1fr_28rem] lg:py-20">
           <div className="min-w-0">
-            <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.15] tracking-tight text-balance md:text-6xl">
+            <h1 className="font-display text-[2.5rem] leading-[1.15] font-extrabold tracking-tight text-balance md:text-6xl">
               Vào phỏng vấn với <span className="scribble text-sun">câu trả lời</span> đã tập trước
             </h1>
             <p className="mt-6 max-w-lg text-lg text-white/75">
-              Đáp án mẫu, ý chính và lỗi thường gặp cho từng câu hỏi. Không cần đăng nhập để bắt đầu.
+              {questions.toLocaleString('vi-VN')} câu hỏi có đáp án mẫu, ý chính và lỗi thường gặp. Không cần đăng nhập
+              để bắt đầu.
             </p>
-            <div className="mt-8 max-w-lg text-fg">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/phong-van/phong-van-thu"
+                className="flex min-h-12 items-center rounded-full bg-sun px-7 font-bold text-onsun shadow-lg shadow-black/20 hover:opacity-90"
+              >
+                Phỏng vấn thử bằng giọng nói
+              </Link>
+              <a
+                href="#de-luyen"
+                className="flex min-h-12 items-center rounded-full border border-white/25 px-6 font-semibold hover:border-sun"
+              >
+                Xem {sets.length} đề luyện
+              </a>
+            </div>
+            <div className="mt-4 max-w-lg text-fg">
               <SearchButton big />
             </div>
           </div>
@@ -77,17 +96,6 @@ export default async function InterviewHome() {
             </span>
           </Link>
         )}
-        <Link
-          href="/phong-van/phong-van-thu"
-          className="stage mt-8 flex flex-wrap items-center gap-5 rounded-3xl p-5 transition hover:brightness-110 md:p-7"
-        >
-          <Mascot mood="sassy" className="h-28 w-28 shrink-0" />
-          <span className="min-w-0 flex-1 basis-56">
-            <span className="block font-display text-2xl font-extrabold">Phỏng vấn thử với Tech Lead</span>
-            <span className="mt-1 block text-white/75">8 câu, có đồng hồ, trả lời bằng miệng, chấm thẳng tay.</span>
-          </span>
-          <span className="flex min-h-12 items-center rounded-full bg-sun px-7 font-bold text-onsun">Vào thử</span>
-        </Link>
         {tabs.length === 0 && (
           <p className="mt-12 rounded-xl border border-line bg-card p-6 text-muted">
             Đề đang được chuẩn bị. Trong lúc chờ, bạn có thể{' '}
@@ -99,21 +107,23 @@ export default async function InterviewHome() {
         )}
 
         {tabs.length > 0 && (
-          <section className="pt-16">
+          <section id="de-luyen" className="scroll-mt-20 pt-14">
             <h2 className="font-display text-3xl font-extrabold tracking-tight">Đề luyện</h2>
             <TopicTabs tabs={tabs} />
           </section>
         )}
 
         {plans.length > 0 && (
-          <section className="mt-20 flex flex-wrap items-center justify-between gap-5 border-t border-line pt-8">
+          <section className="stage mt-16 flex flex-wrap items-center justify-between gap-5 rounded-3xl p-6 md:p-8">
             <div>
               <h2 className="font-display text-2xl font-extrabold tracking-tight">Mở khóa toàn bộ đáp án</h2>
-              <p className="mt-1 text-muted">Từ {formatPrice(plans[0].price)}, trả một lần, không tự động trừ tiền.</p>
+              <p className="mt-1 text-white/75">
+                Từ {formatPrice(plans[0].price)}, trả một lần, không tự động trừ tiền.
+              </p>
             </div>
             <Link
               href="/phong-van/bang-gia"
-              className="flex min-h-11 items-center rounded-full bg-accent px-7 font-semibold text-onacc hover:opacity-90"
+              className="flex min-h-12 items-center rounded-full bg-sun px-7 font-bold text-onsun hover:opacity-90"
             >
               Xem bảng giá
             </Link>
