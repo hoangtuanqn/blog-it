@@ -337,6 +337,33 @@ router.get(
   }),
 );
 
+router.post(
+  '/mock',
+  requireUser,
+  handle(async (req, res) => {
+    if (!gradingEnabled()) return res.status(503).json({ error: 'Chấm bằng AI chưa mở' });
+    if (!req.vip) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
+    const { left } = await gradeQuota(req.user!.id, true);
+    if (left < GRADING.mockSize) {
+      return res.status(429).json({ error: `Cần còn ít nhất ${GRADING.mockSize} lượt chấm, bạn còn ${left}` });
+    }
+
+    const filter = sqlFilter();
+    filter.add("q.status = 'published'");
+    filter.add('t.slug = ? AND s.slug = ?', String(req.body?.topic ?? ''), String(req.body?.set ?? ''));
+    if (INTERVIEW.levels.includes(req.body?.level)) filter.add('q.level = ?', req.body.level);
+    const done = [...(await bestScores(req.user!.id)).keys()];
+    // câu chưa làm lên trước; chỉ gửi đề bài, đáp án ở lại máy chủ
+    const [items] = await db.query<RowDataPacket[]>(
+      `SELECT q.id, q.title, q.level, CONCAT(t.slug, '/', s.slug, '/', q.slug) AS path FROM ${PUBLISHED}
+       ${filter.where()} ORDER BY ${done.length ? 'q.id IN (?), ' : ''}RAND() LIMIT ?`,
+      [...filter.params, ...(done.length ? [done] : []), GRADING.mockSize],
+    );
+    if (!items.length) return res.status(404).json({ error: 'Đề này chưa có câu ở cấp độ đó' });
+    res.json({ items });
+  }),
+);
+
 router.post('/views/:id', (req, res) => {
   const id = Number(req.params.id);
   const seen = seenToday(req);
