@@ -72,7 +72,7 @@ function Stepper({ current }: { current: number }) {
             />
           )}
           <span
-            className={`relative mx-auto grid h-8 w-8 place-items-center rounded-full text-sm font-bold ${i <= current ? 'bg-sun text-onsun' : 'border-2 border-white/30 bg-[rgb(var(--stage))] text-white/70'}`}
+            className={`relative z-10 mx-auto grid h-8 w-8 place-items-center rounded-full text-sm font-bold ${i <= current ? 'bg-sun text-onsun' : 'border-2 border-white/30 bg-[rgb(var(--stage))] text-white/70'}`}
           >
             {i < current ? <CheckIcon /> : i + 1}
           </span>
