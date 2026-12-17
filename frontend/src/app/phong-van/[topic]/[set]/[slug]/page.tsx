@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getPlans, getQuestion } from '@/lib/interview';
+import { getQuestion } from '@/lib/interview';
 import { renderMarkdown } from '@/lib/markdown';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
 import { Paywall } from '../../../_components/Paywall';
@@ -37,7 +37,6 @@ export default async function QuestionPage({ params }: Props) {
   if (!question) notFound();
 
   const base = `/phong-van/${topic}/${set}`;
-  const plans = question.locked ? await getPlans() : [];
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -71,7 +70,7 @@ export default async function QuestionPage({ params }: Props) {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(data) }} />
       ))}
       <QuestionEffects key={question.id} meteredId={question.metered ? question.id : null} />
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex items-end justify-between gap-3">
         <Crumbs
           items={[
             { name: 'Luyện phỏng vấn', href: '/phong-van' },
@@ -82,7 +81,7 @@ export default async function QuestionPage({ params }: Props) {
         <SearchButton />
       </div>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="mt-3 grid gap-10 md:mt-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className="order-last lg:order-none">
           <div className="lg:sticky lg:top-24">
             <p className="flex justify-between text-sm font-semibold">
@@ -124,9 +123,9 @@ export default async function QuestionPage({ params }: Props) {
         </aside>
 
         <article className="min-w-0 max-w-3xl">
-          <header className="stage relative overflow-hidden rounded-3xl p-6 shadow-xl shadow-black/15 md:p-9">
+          <header className="stage relative overflow-hidden rounded-3xl p-4 shadow-lg shadow-black/15 md:px-7 md:py-6">
             <span
-              className="pointer-events-none absolute -bottom-8 right-4 font-display text-[9rem] font-extrabold leading-none text-white/[0.06] select-none"
+              className="pointer-events-none absolute -bottom-5 right-4 font-display text-[6rem] font-extrabold leading-none text-white/[0.06] select-none"
               aria-hidden="true"
             >
               {question.position}
@@ -138,19 +137,10 @@ export default async function QuestionPage({ params }: Props) {
               <span>{question.kind}</span>
               {!question.premium && <span className="font-semibold text-sun">Miễn phí</span>}
             </div>
-            <h1 className="relative mt-4 font-display text-2xl font-extrabold leading-snug tracking-tight text-pretty md:text-4xl md:leading-tight">
+            <h1 className="relative mt-3 font-display text-xl font-bold leading-snug text-pretty md:text-2xl">
               {question.title}
             </h1>
           </header>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <PracticedToggle id={question.id} />
-            <RandomButton
-              topic={topic}
-              set={set}
-              className="min-h-11 rounded-xl border border-line px-4 font-semibold transition hover:border-accent"
-            />
-          </div>
-
           {question.metered && (
             <p className="mt-6 rounded-xl border border-sun bg-sun/15 px-4 py-3 text-sm">
               Đây là câu VIP, bạn đang được xem thử.{' '}
@@ -162,16 +152,16 @@ export default async function QuestionPage({ params }: Props) {
           )}
 
           {question.locked ? (
-            <section className="mt-10">
-              <h2 className="font-display text-2xl font-bold">Đáp án mẫu</h2>
-              <div className="article mt-4" dangerouslySetInnerHTML={html(question.answer)} />
-              <Paywall plans={plans} />
+            <section className="mt-4 md:mt-6">
+              <h2 className="font-display text-lg font-bold">Đáp án mẫu</h2>
+              <div className="article mt-2" dangerouslySetInnerHTML={html(question.answer)} />
+              <Paywall />
             </section>
           ) : (
             <div className={question.premium ? 'paywall' : undefined}>
-              <details open className="group mt-10">
+              <details open className="group mt-6">
                 <summary className="flex min-h-12 flex-wrap items-center justify-between gap-2">
-                  <span className="font-display text-2xl font-bold">Đáp án mẫu</span>
+                  <span className="font-display text-lg font-bold">Đáp án mẫu</span>
                   <span className="rounded-full border border-line px-4 py-1.5 text-sm font-semibold text-accent">
                     <span className="hidden group-open:inline">Ẩn để tự trả lời trước</span>
                     <span className="group-open:hidden">Xem đáp án</span>
@@ -185,6 +175,17 @@ export default async function QuestionPage({ params }: Props) {
                   </section>
                 ))}
               </details>
+            </div>
+          )}
+
+          {!question.locked && (
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <PracticedToggle id={question.id} />
+              <RandomButton
+                topic={topic}
+                set={set}
+                className="min-h-11 rounded-xl border border-line px-4 font-semibold transition hover:border-accent"
+              />
             </div>
           )}
 

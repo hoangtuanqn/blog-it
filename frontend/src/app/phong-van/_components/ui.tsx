@@ -35,7 +35,7 @@ export function LockIcon({ className = 'w-4 h-4' }: { className?: string }) {
 
 export function Crumbs({ items }: { items: { name: string; href?: string }[] }) {
   return (
-    <nav aria-label="Đường dẫn" className="pt-8 text-sm text-muted">
+    <nav aria-label="Đường dẫn" className="min-w-0 pt-3 text-sm text-muted md:pt-8">
       <ol className="flex flex-wrap items-center gap-x-2">
         {items.map((item, i) => (
           <li key={item.name} className="flex items-center gap-2">
