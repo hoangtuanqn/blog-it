@@ -88,7 +88,7 @@ button[aria-busy='true'] {
   background: rgb(var(--accent) / 0.25);
 }
 /* ảnh trong bài bấm được để phóng to */
-.article img {
+.article img:not([data-no-zoom]) {
   cursor: zoom-in;
 }
 /* ảnh vẽ nền trắng bớt chói trong chế độ tối */
