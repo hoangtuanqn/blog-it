@@ -39,8 +39,14 @@ export async function listMedia() {
       .filter((folder) => folder.isDirectory() && FOLDER_PATTERN.test(folder.name))
       .map(async (folder) => {
         const names = await fs.readdir(path.join(env.mediaDir, folder.name));
-        return names.map((name) => ({ folder: folder.name, name, url: `/media/${folder.name}/${name}` }));
+        return Promise.all(
+          names.map(async (name) => {
+            const { mtimeMs } = await fs.stat(path.join(env.mediaDir, folder.name, name));
+            return { folder: folder.name, name, url: `/media/${folder.name}/${name}`, mtimeMs };
+          }),
+        );
       }),
   );
-  return files.flat();
+  // mới nhất lên đầu để ảnh vừa tải nằm ngay trang 1
+  return files.flat().sort((a, b) => b.mtimeMs - a.mtimeMs);
 }
