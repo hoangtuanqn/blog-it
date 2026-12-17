@@ -1,0 +1,16 @@
+{
+  "serverInfo": { "name": "tuanitz-blog", "title": "Tuấn IT blog (read-only)", "version": "1.0.0" },
+  "description": "Search and read published posts of the Vietnamese tech blog tuanitz.com. Read-only, no authentication.",
+  "transport": { "type": "streamable-http", "endpoint": "https://tuanitz.com/mcp" },
+  "endpoint": "https://tuanitz.com/mcp",
+  "authentication": { "required": false },
+  "capabilities": {
+    "tools": [
+      { "name": "search_posts", "description": "Search published blog posts by keyword, category or tag." },
+      { "name": "get_post", "description": "Get the full markdown content of one post by slug." },
+      { "name": "list_tags", "description": "List all blog tags with post counts." }
+    ],
+    "resources": [],
+    "prompts": []
+  }
+}

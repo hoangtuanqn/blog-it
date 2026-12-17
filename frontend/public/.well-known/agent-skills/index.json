@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "blog-reader",
+      "type": "skill-md",
+      "description": "Find and read posts on the Vietnamese tech blog tuanitz.com through its read-only MCP server.",
+      "url": "https://tuanitz.com/.well-known/agent-skills/blog-reader/SKILL.md",
+      "digest": "sha256:f01dae39195be4897189850a9b42f939637bbda4f62287f2c39fa41e2c75508f"
+    }
+  ]
+}
