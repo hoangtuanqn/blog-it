@@ -115,6 +115,8 @@ AVIF nhỏ hơn PNG khoảng 3-4 lần với ảnh vẽ phẳng (đo trên 59 �
 - DB (`thumbnail`, `content_md`) ghi đường dẫn `.avif`. Không đổi tên file khi sửa ảnh thì người đọc cũ vẫn thấy ảnh cũ đến 30 ngày (cache trình duyệt); đổi tên khi sửa ảnh đã đăng nếu cần thấy ngay.
 - Đã gặp: JPG xám mang hồ sơ màu xám thì AVIF lưu ra Chrome **không giải mã được** (ảnh trống, không báo lỗi). `to_avif.py` đã bỏ hồ sơ ICC; nếu tự dùng Pillow thì thêm `icc_profile=None`.
 - Sau khi chuyển, **cho Chrome giải mã thử** (`new Image().decode()` hoặc mở trang bài và đếm `naturalWidth > 0`); Pillow đọc được không có nghĩa là Chrome đọc được.
+- **Xem trên điện thoại (đo 17/12/2026):** ảnh rộng 1280px hiển thị khoảng 343px trên màn 390px (thu 0,27 lần), chữ 26px chỉ còn khoảng 7px. Người đọc phải bấm vào ảnh để phóng to. Vì vậy: ảnh nào nhiều chữ (bảng, sơ đồ tuần tự) thì giảm số chữ, rút nhãn còn 1-3 từ và đưa phần giải thích xuống chú thích Markdown; ảnh quan trọng dùng chữ 34-40px thay vì 26px; bìa phải đọc được ở chiều rộng 320px.
+- **Chế độ tối:** ảnh vẽ nền trắng hiện thành khung trắng giữa trang tối. Chấp nhận vì không làm bản nền tối riêng; frontend đã làm ảnh trong bài tối nhẹ (`.dark .article img` trong `globals.css`). Không vẽ chữ trắng hay nền trong suốt vì sẽ mất chữ ở chế độ sáng.
 
 ## Quy tắc nội dung
 
