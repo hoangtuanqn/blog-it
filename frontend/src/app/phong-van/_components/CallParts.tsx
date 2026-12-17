@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, type ReactNode } from 'react';
 
 const ICONS = {
@@ -55,27 +56,40 @@ export function RoundButton({
   );
 }
 
-/** Góc làm việc sau lưng người phỏng vấn, để khung hình giống cuộc gọi thật. */
-export function Office() {
+// ảnh người do AI tạo, không phải người thật
+export const INTERVIEWER_PHOTO = '/assets/interviewer.jpg';
+
+export function InterviewerAvatar({ className = 'h-24 w-24' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 400 260"
-      preserveAspectRatio="xMidYMid slice"
-      className="absolute inset-0 h-full w-full"
-      aria-hidden="true"
-    >
-      <rect width="400" height="260" fill="#1d3a4f" />
-      <rect x="24" y="22" width="112" height="130" rx="4" fill="#8fc7d8" />
-      <path d="M80 22v130 M24 86h112" stroke="#1d3a4f" strokeWidth="6" />
-      <path d="M36 152v-38h18v38z M60 152v-58h22v58z M96 152v-46h26v46z" fill="#5f9fb6" />
-      <rect x="272" y="62" width="112" height="7" fill="#c8955c" />
-      <rect x="272" y="124" width="112" height="7" fill="#c8955c" />
-      <path d="M284 62V30h12v32z M300 62V36h10v26z M314 62l8-30 11 3-8 27z" fill="#e0a43a" />
-      <path d="M288 124V96h14v28z M306 124v-22h10v22z" fill="#6cc4a1" />
-      <path d="M352 124v-18h18v18z" fill="#c4694f" />
-      <path d="M361 106c-14-8-14-22-4-28 2 10 6 12 4 28 2-16 8-22 16-22 0 14-6 20-16 22z" fill="#4f9f6e" />
-      <rect y="226" width="400" height="34" fill="#132a3a" />
-    </svg>
+    <Image
+      src={INTERVIEWER_PHOTO}
+      alt="Người phỏng vấn (nhân vật AI)"
+      width={384}
+      height={384}
+      className={`shrink-0 rounded-full object-cover ${className}`}
+    />
+  );
+}
+
+/** Vạch nhấp nhô cạnh tên khi người phỏng vấn đang nói. */
+export function Speaking() {
+  return (
+    <span className="call-bars flex h-3 items-center gap-0.5" aria-hidden="true">
+      {[0, 0.25, 0.1].map((delay) => (
+        <span key={delay} className="h-full w-0.5 rounded-full bg-[#8ab4f8]" style={{ animationDelay: `${delay}s` }} />
+      ))}
+    </span>
+  );
+}
+
+/** Ba chấm như lúc đối phương đang nghĩ. */
+export function Dots() {
+  return (
+    <span className="call-bars flex h-2 items-center gap-1" aria-hidden="true">
+      {[0, 0.2, 0.4].map((delay) => (
+        <span key={delay} className="h-2 w-2 rounded-full bg-white/80" style={{ animationDelay: `${delay}s` }} />
+      ))}
+    </span>
   );
 }
 

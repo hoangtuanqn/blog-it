@@ -13,12 +13,10 @@ import { openLogin } from '@/lib/auth';
 import type { Grade, MockQuestion } from '@/lib/interview';
 import { reaction, say } from '@/lib/mascot';
 import { ANSWER_MIN } from './AnswerBox';
-import { Icon, LevelBars, Office, RoundButton, SelfView } from './CallParts';
+import { Dots, Icon, InterviewerAvatar, LevelBars, RoundButton, SelfView } from './CallParts';
 import { Confetti } from './Confetti';
 import { GradeResult } from './GradeResult';
 import { InterviewRoom } from './InterviewRoom';
-import { Interviewer } from './Interviewer';
-import { Mascot } from './Mascot';
 import { LevelBadge, PASS_SCORE, ScoreRing } from './ui';
 
 // phòng chờ chỉ đo âm lượng, không tự dừng
@@ -114,7 +112,13 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
     if (pending) {
       return (
         <section className="grid min-h-dvh place-content-center px-4">
-          <Interviewer big mood="thinking" line={`Còn ${pending} câu nữa. ${say('thinking', pending)}`} />
+          <div className="call-in flex flex-col items-center gap-4 text-center">
+            <InterviewerAvatar />
+            <p className="font-semibold">
+              Còn {pending} câu nữa. {say('thinking', pending)}
+            </p>
+            <Dots />
+          </div>
         </section>
       );
     }
@@ -124,13 +128,14 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
     );
     const total = scored.reduce((sum, score) => sum + score, 0);
     const average = scored.length ? Math.round((total / scored.length) * 10) / 10 : 0;
-    const { mood, kind } = reaction(average);
+    const { kind } = reaction(average);
     return (
       <div className="mx-auto max-w-3xl px-4 pb-10">
         {average >= PASS_SCORE && <Confetti />}
         <section className="py-8 text-center">
-          <Interviewer big mood={mood} line={say(kind, questions[0].id)} />
-          <p className="mt-6 font-display text-7xl font-extrabold text-sun motion-safe:animate-[pop_.6s_ease-out]">
+          <InterviewerAvatar className="mx-auto h-28 w-28" />
+          <p className="mt-4 text-lg font-semibold">{say(kind, questions[0].id)}</p>
+          <p className="mt-6 font-display text-7xl font-extrabold text-[#8ab4f8] motion-safe:animate-[pop_.6s_ease-out]">
             {average.toLocaleString('vi-VN')}
             <span className="text-2xl text-white/60">/10</span>
           </p>
@@ -143,7 +148,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
               setQuestions([]);
               setIndex(0);
             }}
-            className="mt-6 min-h-12 rounded-full bg-sun px-8 font-bold text-onsun hover:opacity-90"
+            className="mt-6 min-h-12 rounded-full bg-[#8ab4f8] px-8 font-bold text-[#0b1f3a] hover:opacity-90"
           >
             Phỏng vấn lại
           </button>
@@ -205,15 +210,15 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
         Thoát
       </Link>
       <h1 className="font-display text-3xl font-extrabold tracking-tight text-pretty md:text-4xl">
-        Phỏng vấn thử với <span className="scribble text-sun">Tech Lead</span>
+        Phỏng vấn thử với Tech Lead
       </h1>
       <p className="mt-3 max-w-xl text-white/75">
         Tối đa tám câu, như một buổi gọi video. Bạn trả lời bằng miệng, chỗ nào chưa rõ sẽ được hỏi sâu thêm. Hết buổi
         mới biết điểm.
       </p>
       <div className="mt-6 grid flex-1 content-start gap-5 md:grid-cols-[3fr_2fr]">
-        <section aria-label="Thử thiết bị">
-          <div className="relative aspect-video overflow-hidden rounded-3xl border border-white/15">
+        <section aria-label="Thử thiết bị" className="call-in">
+          <div className="relative aspect-video overflow-hidden rounded-2xl">
             <SelfView stream={camera.stream} />
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 p-3">
               <RoundButton
@@ -235,7 +240,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
               : 'Bấm micro để thử. Nên đeo tai nghe để tiếng loa không lọt vào micro.'}
           </p>
           {(mic.error || camera.error) && (
-            <p role="alert" className="mt-1 text-sm font-semibold text-sun">
+            <p role="alert" className="mt-1 text-sm font-semibold text-[#8ab4f8]">
               {mic.error || camera.error}
             </p>
           )}
@@ -246,12 +251,9 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
               : 'Giọng nói được trình duyệt chuyển thành chữ.'}
           </p>
         </section>
-        <section className="rounded-3xl border border-white/15 bg-black/25 p-4">
+        <section className="call-in rounded-2xl bg-[#1b1c1f] p-4">
           <div className="flex items-center gap-3">
-            <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-2xl">
-              <Office />
-              <Mascot mood="idle" className="absolute inset-x-0 bottom-0 mx-auto h-20 w-20" />
-            </div>
+            <InterviewerAvatar className="h-20 w-20" />
             <div>
               <p className="font-bold">Tech Lead đang đợi bạn</p>
               <button
@@ -260,11 +262,11 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
                   unlockSpeech();
                   speak(INTRO, false, cloudVoice && allowed ? introUrl() : undefined);
                 }}
-                className="min-h-11 text-sm font-semibold text-sun underline"
+                className="min-h-11 text-sm font-semibold text-[#8ab4f8] underline"
               >
                 Nghe lời chào
               </button>
-              <p className="text-xs text-white/60">Giọng đọc được tạo bằng AI.</p>
+              <p className="text-xs text-white/60">Người phỏng vấn là nhân vật AI: cả hình và giọng.</p>
             </div>
           </div>
           {!cloudVoice && voices.length > 1 && (
@@ -307,7 +309,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
           {me && !allowed ? (
             <Link
               href="/phong-van/bang-gia"
-              className="mt-5 inline-flex w-full justify-center min-h-14 items-center rounded-full bg-sun px-10 text-lg font-extrabold text-onsun hover:opacity-90"
+              className="mt-5 inline-flex w-full justify-center min-h-14 items-center rounded-full bg-[#8ab4f8] px-10 text-lg font-extrabold text-[#0b1f3a] hover:opacity-90"
             >
               Mở khóa với VIP
             </Link>
@@ -320,13 +322,13 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
                 start.mutate();
               }}
               disabled={me === undefined || start.isPending || !sets.length}
-              className="mt-5 min-h-14 w-full rounded-full bg-sun px-10 text-lg font-extrabold text-onsun shadow-lg shadow-sun/30 transition hover:scale-105 disabled:opacity-50"
+              className="mt-5 min-h-14 w-full rounded-full bg-[#8ab4f8] px-10 text-lg font-extrabold text-[#0b1f3a] transition hover:brightness-110 disabled:opacity-50"
             >
               {start.isPending ? 'Đang chọn câu...' : me ? 'Vào phòng phỏng vấn' : 'Đăng nhập để bắt đầu'}
             </button>
           )}
           {start.isError && (
-            <p role="alert" className="mt-4 text-sm font-semibold text-sun">
+            <p role="alert" className="mt-4 text-sm font-semibold text-[#8ab4f8]">
               {start.error.message}
             </p>
           )}
