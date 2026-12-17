@@ -2,7 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import { loadUser } from '~/auth';
 import { AGENT_CLAIM, AGENT_OAUTH } from '~/config/constants';
 import { exchangeClaim } from '~/services/agentClaim';
-import { isRateLimited } from '~/services/rateLimit';
+import { clientIp, isRateLimited } from '~/services/rateLimit';
 import {
   OAuthError,
   createAuthCode,
@@ -16,8 +16,6 @@ import {
 } from '~/services/agentOauth';
 
 const router = Router();
-
-const clientIp = (req: Request) => String(req.headers['x-real-ip'] || req.ip || '');
 
 function sendError(res: Response, err: OAuthError) {
   res.status(err.status).json({ error: err.error, error_description: err.description });
