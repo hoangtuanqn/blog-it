@@ -25,9 +25,38 @@ function subscribe(notify: () => void) {
   return () => speechSynthesis.removeEventListener('voiceschanged', notify);
 }
 
+// một thẻ audio dùng chung: iOS chỉ cho phát trên thẻ đã được chính cú bấm mở khóa
+let player: HTMLAudioElement | undefined;
+let stopAudio: (() => void) | undefined;
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+
 /** Phải gọi ngay trong cú bấm: iOS chỉ cho đọc sau khi người dùng đã chạm. */
 export function unlockSpeech() {
+  player ??= new Audio();
+  player.src = SILENCE;
+  player.play().catch(() => {});
   if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+}
+
+/** Phát file tiếng; false là không phát được. */
+function play(src: string) {
+  return new Promise<boolean>((resolve) => {
+    const audio = (player ??= new Audio());
+    const done = (played: boolean) => {
+      audio.onended = audio.onerror = null;
+      stopAudio = undefined;
+      resolve(played);
+    };
+    stopAudio?.();
+    audio.src = src;
+    audio.onended = () => done(true);
+    audio.onerror = () => done(false);
+    stopAudio = () => {
+      audio.pause();
+      done(true);
+    };
+    audio.play().catch(() => done(false));
+  });
 }
 
 /** Đọc tiếng Việt bằng giọng có sẵn của trình duyệt. */
@@ -48,12 +77,20 @@ export function useSpeech() {
   const [speaking, setSpeaking] = useState(false);
 
   const cancel = useCallback(() => {
+    stopAudio?.();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   }, []);
   useEffect(() => cancel, [cancel]);
 
-  const speak = useCallback((text: string, muted: boolean) => {
-    return new Promise<void>((resolve) => {
+  const speak = useCallback(async (text: string, muted: boolean, src?: string) => {
+    if (src && !muted) {
+      setSpeaking(true);
+      const played = await play(src);
+      setSpeaking(false);
+      // file tiếng hỏng thì rơi xuống giọng của trình duyệt
+      if (played) return;
+    }
+    await new Promise<void>((resolve) => {
       const voice = viVoice();
       // không có giọng Việt thì thôi đọc (giọng Anh đọc tiếng Việt không nghe nổi), chỉ chờ người dùng kịp đọc chữ
       if (muted || !voice) return void setTimeout(resolve, Math.min(1000 + text.length * 30, 4000));

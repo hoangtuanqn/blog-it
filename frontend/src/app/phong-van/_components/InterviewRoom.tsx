@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { talk } from '@/api-requests/interview';
+import { talk, voiceUrl, warmVoice } from '@/api-requests/interview';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { useDictation } from '@/hooks/useDictation';
 import { useSpeech } from '@/hooks/useSpeech';
@@ -27,12 +27,15 @@ type Props = {
   index: number;
   total: number;
   muted: boolean;
+  /** Máy chủ tạo được giọng; không thì dùng giọng trình duyệt */
+  cloudVoice: boolean;
+  nextId?: number;
   onMute: () => void;
   onDone: (answer: string) => void;
 };
 
 /** Một câu hỏi trong phòng phỏng vấn: sếp đọc câu hỏi, nghe, đáp lại, có thể hỏi xoáy. */
-export function InterviewRoom({ question, index, total, muted, onMute, onDone }: Props) {
+export function InterviewRoom({ question, index, total, muted, cloudVoice, nextId, onMute, onDone }: Props) {
   const router = useRouter();
   const { hasVoice, speak, cancel } = useSpeech();
   const [phase, setPhase] = useState<keyof typeof STATUS>('speaking');
@@ -56,12 +59,12 @@ export function InterviewRoom({ question, index, total, muted, onMute, onDone }:
     write(`${latest.current} ${text}`.trim());
   });
 
-  const say = async (text: string, then: () => void) => {
+  const say = async (text: string, then: () => void, src?: string) => {
     const current = run.current;
     dictation.stop();
     setPhase('speaking');
     setLine(text);
-    await speak(text || `Câu ${index + 1}. ${question.title}`, mutedRef.current);
+    await speak(text || `Câu ${index + 1}. ${question.title}`, mutedRef.current, src);
     if (run.current === current) then();
   };
   const listen = () => {
@@ -90,10 +93,12 @@ export function InterviewRoom({ question, index, total, muted, onMute, onDone }:
     const next = await talk(question.id, turns.current).catch(() => ({
       reply: 'Sếp ghi lại rồi. Mình qua câu tiếp nhé.',
       followup: false,
+      audio: undefined,
     }));
     if (run.current !== current) return;
     turns.current.push({ who: 'sep', text: next.reply });
-    say(next.reply, next.followup ? listen : () => finish());
+    const src = next.audio && `data:audio/wav;base64,${next.audio}`;
+    say(next.reply, next.followup ? listen : () => finish(), src);
   };
   const sendRef = useRef(send);
 
@@ -104,7 +109,10 @@ export function InterviewRoom({ question, index, total, muted, onMute, onDone }:
 
   useEffect(() => {
     // trì hoãn một nhịp để lần gắn thử của React (dev) không đọc hai lần
-    const timer = setTimeout(() => say('', listen));
+    const timer = setTimeout(() => {
+      say('', listen, cloudVoice ? voiceUrl(question.id) : undefined);
+      if (cloudVoice && nextId) warmVoice(nextId);
+    });
     return () => {
       clearTimeout(timer);
       // bộ đếm chứ không phải ref tới DOM, cần giá trị mới nhất
@@ -176,13 +184,13 @@ export function InterviewRoom({ question, index, total, muted, onMute, onDone }:
         {line && (
           <p
             key={line}
-            aria-live={hasVoice && !muted ? 'off' : 'polite'}
+            aria-live={(cloudVoice || hasVoice) && !muted ? 'off' : 'polite'}
             className="mt-2 max-w-xl rounded-2xl bg-white px-5 py-3 font-semibold text-slate-900 shadow-xl motion-safe:animate-[pop_.3s_ease-out]"
           >
             {line}
           </p>
         )}
-        {!hasVoice && (
+        {!cloudVoice && !hasVoice && (
           <p className="mt-3 text-sm text-white/70">
             Trình duyệt này không có giọng đọc tiếng Việt. Mở bằng Microsoft Edge để nghe sếp nói.
           </p>
