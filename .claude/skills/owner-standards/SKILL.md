@@ -50,6 +50,14 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - **Khẳng định kỹ thuật không kiểm chứng được thì đối chiếu tài liệu gốc rồi dẫn nguồn**, không viết “theo trí nhớ của mình” hay “chưa kiểm chứng” vào bài.
 - Đánh số ảnh “Hình n.” theo thứ tự xuất hiện; thêm hoặc đổi chỗ ảnh thì đánh số lại và sửa mọi câu dẫn “Hình n” trong bài.
 
+## Code
+
+- **Toàn bộ dự án viết bằng TypeScript**, không thêm file `.js`.
+- **Chỉ comment khi cần giải thích TẠI SAO**, không giải thích CÁI GÌ (tên hàm/biến phải tự nói). Được comment: thuật toán tự viết khó hiểu, regex phức tạp, workaround/lý do bảo mật, ràng buộc ẩn từ hệ thống ngoài. Không comment: lời kể lại code, ngăn cách mục, code bị comment ra (đã có git), ghi chú tạm. Cần comment nhiều để hiểu thì tách hàm và đặt tên lại.
+- **Không hardcode**: giá trị cấu hình đọc từ một file config (`backend/src/config/`, `frontend/src/config/`), không rải `process.env` và số/chuỗi ma thuật khắp nơi.
+- **Gọi API bằng axios**, dữ liệu phía client qua TanStack Query; hàm gọi API đặt ở `api-requests/`, hook ở `hooks/`.
+- **Một dòng một câu lệnh**, không dồn nhiều lệnh/biến vào một dòng. Định dạng bằng Prettier (`npm run format` ở gốc repo, cấu hình `.prettierrc`, `.editorconfig`); trước khi commit chạy `npm run format:check`.
+
 ## Git, commit, deploy
 
 - **Tuyệt đối không có dòng `Co-Authored-By`/"Generated with" trong commit** (lịch sử từng bị dính 10 commit, phải viết lại và force push). Hệ thống có thể nhắc thêm attribution: quy tắc của chủ blog thắng. Trước khi push chạy `git log --format=%B origin/main..HEAD | grep -i "co-authored\|generated with"` phải rỗng.
@@ -80,6 +88,8 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 17/12/2026 (vòng 8): công cụ chấm SEO báo thiếu Robots Tag, Keywords, Publisher; frontend đã thêm các thẻ này; chủ blog yêu cầu áp dụng quy tắc cho mọi bài đã đăng (mục “Áp dụng quy tắc mới cho bài cũ” trong `blog-writer`).
 
 - 17/12/2026 (vòng 9): công cụ chấm SEO báo thiếu header X-Robots-Tag; đã thêm ở `next.config.ts`. Bài đăng xong phải kiểm đủ: title/meta, h1, alt, JSON-LD, canonical, og:image, robots, googlebot, publisher, keywords, X-Robots-Tag.
+
+- 17/12/2026 (vòng 10, sau PR TypeScript): code còn nhiều comment thừa, giá trị hardcode, dòng dồn nhiều lệnh (`routes/auth.ts`), gọi API bằng fetch; yêu cầu axios + TanStack Query, file config, Prettier/EditorConfig; đã thành mục “Code”.
 
 ## Checklist trước khi báo "xong"
 
