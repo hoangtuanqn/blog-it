@@ -64,3 +64,20 @@ test('requests over the rate limit get 429', async () => {
   for (let i = 0; i < 70; i++) statuses.push((await fetch(`${BASE}/mcp`, { method: 'POST', headers, body })).status);
   assert.ok(statuses.includes(429));
 });
+
+test('agent search returns markdown with the required heading', async () => {
+  const res = await fetch(`${BASE}/.well-known/search?q=oauth`);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type') ?? '', /text\/markdown/);
+  assert.match(await res.text(), /^# Search results for: "oauth"/);
+});
+
+test('agent search rejects an empty query', async () => {
+  assert.equal((await fetch(`${BASE}/.well-known/search`)).status, 400);
+});
+
+test('poppy manifest is served and oauth-protected-resource is 404', async () => {
+  const poppy = await (await fetch(`${BASE}/.well-known/poppy.json`)).json();
+  assert.equal(poppy.organization.domain, 'tuanitz.com');
+  assert.equal((await fetch(`${BASE}/.well-known/oauth-protected-resource`)).status, 404);
+});
