@@ -1,20 +1,42 @@
-import type { MetadataRoute } from "next";
-import { getCategories, getPosts, getTags } from "@/lib/api";
-import { categoryHref } from "@/lib/format";
-import { absUrl } from "@/lib/seo";
+import type { MetadataRoute } from 'next';
+import { getCategories, getPosts, getTags } from '@/lib/api';
+import { categoryHref } from '@/lib/format';
+import { PAGE_SIZE, REVALIDATE_SECONDS } from '@/config/constants';
+import { absUrl } from '@/lib/seo';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ items }, categories, tags] = await Promise.all([getPosts({ limit: 1000 }, 3600), getCategories(3600), getTags()]);
+  const [{ items }, categories, tags] = await Promise.all([
+    getPosts({ limit: PAGE_SIZE.sitemap }, REVALIDATE_SECONDS),
+    getCategories(REVALIDATE_SECONDS),
+    getTags(),
+  ]);
   const latest = items.reduce((m, p) => Math.max(m, +new Date(p.updated_at)), 0);
   return [
-    { url: absUrl("/"), lastModified: latest ? new Date(latest) : undefined, changeFrequency: "daily", priority: 1 },
-    ...items.map((p) => ({ url: absUrl(`/${p.slug}`), lastModified: new Date(p.updated_at), changeFrequency: "monthly" as const, priority: 0.8 })),
-    ...categories.map((c) => ({ url: absUrl(categoryHref(c.name)), changeFrequency: "weekly" as const, priority: 0.6 })),
-    ...tags.map((t) => ({ url: absUrl(`/tag/${encodeURIComponent(t.name)}`), changeFrequency: "weekly" as const, priority: 0.4 })),
-    ...["/topics", "/series"].map((p) => ({ url: absUrl(p), changeFrequency: "weekly" as const, priority: 0.5 })),
-    { url: absUrl("/about"), changeFrequency: "yearly", priority: 0.4 },
-    ...["/chinh-sach-bao-mat", "/dieu-khoan"].map((p) => ({ url: absUrl(p), changeFrequency: "yearly" as const, priority: 0.2 })),
+    { url: absUrl('/'), lastModified: latest ? new Date(latest) : undefined, changeFrequency: 'daily', priority: 1 },
+    ...items.map((p) => ({
+      url: absUrl(`/${p.slug}`),
+      lastModified: new Date(p.updated_at),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
+    ...categories.map((c) => ({
+      url: absUrl(categoryHref(c.name)),
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    })),
+    ...tags.map((t) => ({
+      url: absUrl(`/tag/${encodeURIComponent(t.name)}`),
+      changeFrequency: 'weekly' as const,
+      priority: 0.4,
+    })),
+    ...['/topics', '/series'].map((p) => ({ url: absUrl(p), changeFrequency: 'weekly' as const, priority: 0.5 })),
+    { url: absUrl('/about'), changeFrequency: 'yearly', priority: 0.4 },
+    ...['/chinh-sach-bao-mat', '/dieu-khoan'].map((p) => ({
+      url: absUrl(p),
+      changeFrequency: 'yearly' as const,
+      priority: 0.2,
+    })),
   ];
 }

@@ -1,0 +1,41 @@
+import 'dotenv/config';
+import path from 'path';
+
+const siteUrl = process.env.SITE_URL || '';
+
+export const env = {
+  port: process.env.PORT || 4000,
+  siteUrl,
+  siteUrlOrDefault: siteUrl || 'http://localhost:3000',
+  isSecure: siteUrl.startsWith('https://'),
+  corsOrigin: process.env.CORS_ORIGIN || '*',
+  mediaDir: process.env.MEDIA_DIR || path.resolve(process.cwd(), '../media'),
+  dryRun: Boolean(process.env.DRY_RUN),
+  db: {
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT) || 3306,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+  },
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    redirectUri: process.env.GOOGLE_REDIRECT_URI,
+  },
+  github: {
+    clientId: process.env.GITHUB_CLIENT_ID,
+    clientSecret: process.env.GITHUB_CLIENT_SECRET,
+  },
+  mail: {
+    resendApiKey: process.env.RESEND_API_KEY,
+    from: process.env.MAIL_FROM,
+    fromName: process.env.MAIL_FROM_NAME || 'Tuấn IT',
+  },
+  adminEmails: (process.env.ADMIN_EMAILS || '')
+    .toLowerCase()
+    .split(',')
+    .map((email) => email.trim())
+    .filter(Boolean),
+  commentMax: Number(process.env.COMMENT_MAX) || 1000,
+};

@@ -1,9 +1,9 @@
-import Image from "next/image";
-import Link from "next/link";
-import type { CardPost } from "@/lib/types";
+import Image from 'next/image';
+import Link from 'next/link';
+import type { CardPost } from '@/lib/types';
 
 const titleLink =
-  "after:absolute after:inset-0 bg-gradient-to-r from-accent to-accent bg-[length:0%_2px] bg-left-bottom bg-no-repeat transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]";
+  'after:absolute after:inset-0 bg-gradient-to-r from-accent to-accent bg-[length:0%_2px] bg-left-bottom bg-no-repeat transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]';
 
 function Thumb({ post, priority, badge = true }: { post: CardPost; priority?: boolean; badge?: boolean }) {
   return (
@@ -16,7 +16,11 @@ function Thumb({ post, priority, badge = true }: { post: CardPost; priority?: bo
         priority={priority}
         className="object-cover"
       />
-      {badge && <span className="absolute left-3 top-3 rounded-md bg-bg/85 backdrop-blur px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-accent">{post.category}</span>}
+      {badge && (
+        <span className="absolute left-3 top-3 rounded-md bg-bg/85 backdrop-blur px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-accent">
+          {post.category}
+        </span>
+      )}
     </div>
   );
 }
@@ -31,9 +35,18 @@ function Meta({ post }: { post: CardPost }) {
   );
 }
 
-/** variant "wide": chiếm 2 cột, ảnh trái / chữ phải (bài đầu trong lưới). */
-export function PostCard({ post, variant = "default", priority, showDesc }: { post: CardPost; variant?: "default" | "wide"; priority?: boolean; showDesc?: boolean }) {
-  if (variant === "wide")
+export function PostCard({
+  post,
+  variant = 'default',
+  priority,
+  showDesc,
+}: {
+  post: CardPost;
+  variant?: 'default' | 'wide';
+  priority?: boolean;
+  showDesc?: boolean;
+}) {
+  if (variant === 'wide')
     return (
       <article className="group relative sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
         <div className="sm:w-1/2 shrink-0">
@@ -52,21 +65,30 @@ export function PostCard({ post, variant = "default", priority, showDesc }: { po
         </div>
       </article>
     );
-  // showDesc (lưới trang chủ): mobile xếp ngang, ảnh nhỏ trái / chữ phải
-  const row = showDesc ? "max-sm:flex-row max-sm:gap-2.5 max-sm:rounded-2xl max-sm:border max-sm:border-line max-sm:p-2.5" : "";
+  const row = showDesc
+    ? 'max-sm:flex-row max-sm:gap-2.5 max-sm:rounded-2xl max-sm:border max-sm:border-line max-sm:p-2.5'
+    : '';
   return (
     <article className={`group relative flex flex-col ${row}`}>
-      <div className={showDesc ? "max-sm:w-[130px] min-[480px]:max-sm:w-[45%] max-sm:shrink-0 max-sm:self-start" : ""}>
+      <div className={showDesc ? 'max-sm:w-[130px] min-[480px]:max-sm:w-[45%] max-sm:shrink-0 max-sm:self-start' : ''}>
         <Thumb post={post} priority={priority} badge={!showDesc} />
       </div>
       <div className="min-w-0">
-        {showDesc && <p className="mt-3 max-sm:hidden font-mono text-[11px] font-bold uppercase tracking-wider text-accent">{post.category}</p>}
-        <h3 className={`${showDesc ? "mt-1 max-sm:mt-0" : "mt-4"} text-lg max-sm:text-sm max-sm:line-clamp-3 font-bold leading-snug`}>
+        {showDesc && (
+          <p className="mt-3 max-sm:hidden font-mono text-[11px] font-bold uppercase tracking-wider text-accent">
+            {post.category}
+          </p>
+        )}
+        <h3
+          className={`${showDesc ? 'mt-1 max-sm:mt-0' : 'mt-4'} text-lg max-sm:text-sm max-sm:line-clamp-3 font-bold leading-snug`}
+        >
           <Link href={post.href} className={titleLink}>
             {post.title}
           </Link>
         </h3>
-        {showDesc && post.desc && <p className="mt-1.5 text-sm text-muted leading-relaxed line-clamp-2 max-sm:hidden">{post.desc}</p>}
+        {showDesc && post.desc && (
+          <p className="mt-1.5 text-sm text-muted leading-relaxed line-clamp-2 max-sm:hidden">{post.desc}</p>
+        )}
         <div className="mt-2">
           <Meta post={post} />
         </div>

@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert';
+import { check, slugify } from './check-post.ts';
+
+const ids = (raw: string, o?: { keyword?: string; slug?: string }) =>
+  check(raw, o)
+    .filter((r) => r.level === 'FAIL')
+    .map((r) => r.id);
+const meta = '**Meta description:** ' + 'a'.repeat(150);
+
+test('slugify strips Vietnamese diacritics', () => {
+  assert.strictEqual(slugify('Replay Attack là gì?'), 'replay-attack-la-gi');
+  assert.strictEqual(slugify('Đăng nhập'), 'dang-nhap');
+});
+
+test('flags banned phrase, bad figure order and missing sections', () => {
+  const raw =
+    `# Replay Attack là gì?\n\n${meta}\n\nTình huống. **Replay Attack là** gì đó. Mình chưa chạy thử.\n\n` +
+    `![a](/x.png "Hình 2. sai thứ tự")\n\nXem Hình 5.\n\n## Mục\n\nNội dung.\n`;
+  const f = ids(raw, { keyword: 'replay attack' });
+  for (const id of ['banned-phrases', 'figure-order', 'figure-ref', 'has-conclusion', 'has-sources'])
+    assert.ok(f.includes(id), id);
+});
+
+test('flags announcement opening and keyword missing from first 100 words', () => {
+  const raw = `# Gì đó là gì?\n\n${meta}\n\nBài viết này của TuanITz.com sẽ giúp bạn hiểu rõ mọi thứ.\n\n## A\n\nb.\n`;
+  const f = ids(raw, { keyword: 'replay attack' });
+  assert.ok(f.includes('opening-announce'));
+  assert.ok(f.includes('kw-lead'));
+});
+
+test('passes a clean figure caption and a named source link', () => {
+  const raw =
+    `# Replay Attack là gì?\n\n${meta}\n\nTình huống. **Replay Attack là** kiểu tấn công. Xem Hình 1.\n\n` +
+    `![mô tả](/x.png "Hình 1. đúng")\n\n## Replay Attack hoạt động ra sao?\n\nCâu ngắn.\n\n## Nguồn tham khảo\n\n- [A](https://a.com): dùng cho Hình 1\n`;
+  const f = ids(raw, { keyword: 'replay attack' });
+  for (const id of ['figure-order', 'figure-ref', 'banned-phrases', 'kw-lead', 'opening-announce'])
+    assert.ok(!f.includes(id), id);
+});

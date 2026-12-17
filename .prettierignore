@@ -1,0 +1,10 @@
+node_modules
+.next
+dist
+media
+_workspace
+package-lock.json
+*.md
+*.sql
+.claude/skills/playwright-cli
+next-env.d.ts

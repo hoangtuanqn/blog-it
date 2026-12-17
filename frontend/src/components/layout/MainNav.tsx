@@ -1,29 +1,45 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { categoryHref, categoryLabel } from "@/lib/format";
-import type { Category } from "@/lib/types";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { categoryHref, categoryLabel } from '@/lib/format';
+import type { Category } from '@/lib/types';
 
-const on = "text-fg border-b-2 border-accent py-5 -mb-px";
-const off = "hover:text-fg py-5 -mb-px";
+const on = 'text-fg border-b-2 border-accent py-5 -mb-px';
+const off = 'hover:text-fg py-5 -mb-px';
 
 export function MainNav({ categories }: { categories: Category[] }) {
   const p = usePathname();
   const is = (s: string) => p === s || p.startsWith(`${s}/`);
-  const topics = is("/topics");
-  const series = is("/series");
-  const about = is("/about");
+  const topics = is('/topics');
+  const series = is('/series');
+  const about = is('/about');
   const posts = !topics && !series && !about;
   return (
-    <nav aria-label="Chính" className="hidden lg:flex items-center gap-7 whitespace-nowrap text-sm font-medium text-muted">
+    <nav
+      aria-label="Chính"
+      className="hidden lg:flex items-center gap-7 whitespace-nowrap text-sm font-medium text-muted"
+    >
       <Link href="/" className={posts ? on : off}>
         Bài viết
       </Link>
       <div className="relative group">
-        <Link href="/topics" aria-haspopup="true" className={`${topics ? "text-fg" : "hover:text-fg group-hover:text-fg"} flex items-center gap-1 py-5 -mb-px`}>
+        <Link
+          href="/topics"
+          aria-haspopup="true"
+          className={`${topics ? 'text-fg' : 'hover:text-fg group-hover:text-fg'} flex items-center gap-1 py-5 -mb-px`}
+        >
           Chủ đề
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="transition group-hover:rotate-180">
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            className="transition group-hover:rotate-180"
+          >
             <path d="m6 9 6 6 6-6" />
           </svg>
         </Link>
@@ -31,7 +47,11 @@ export function MainNav({ categories }: { categories: Category[] }) {
           <div className="rounded-xl border border-line bg-bg shadow-lg shadow-black/10 p-2">
             <div className="grid grid-cols-2">
               {categories.map((c) => (
-                <Link key={c.name} href={categoryHref(c.name)} className="block rounded-lg px-3 py-2.5 hover:bg-card transition">
+                <Link
+                  key={c.name}
+                  href={categoryHref(c.name)}
+                  className="block rounded-lg px-3 py-2.5 hover:bg-card transition"
+                >
                   <span className="flex items-baseline justify-between font-semibold text-fg">
                     {categoryLabel(c.name)}
                   </span>
@@ -39,7 +59,10 @@ export function MainNav({ categories }: { categories: Category[] }) {
                 </Link>
               ))}
             </div>
-            <Link href="/topics" className="mt-1 block rounded-lg border-t border-line px-3 py-2.5 text-sm font-semibold text-accent hover:bg-card transition">
+            <Link
+              href="/topics"
+              className="mt-1 block rounded-lg border-t border-line px-3 py-2.5 text-sm font-semibold text-accent hover:bg-card transition"
+            >
               Xem tất cả chủ đề →
             </Link>
           </div>
