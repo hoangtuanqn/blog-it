@@ -5,9 +5,9 @@ import { getQuestion } from '@/lib/interview';
 import { renderMarkdown } from '@/lib/markdown';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
 import { Paywall } from '../../../_components/Paywall';
-import { PracticedToggle } from '../../../_components/Practiced';
+import { AnswerCover } from '../../../_components/AnswerCover';
+import { PracticedMark, PracticedToggle } from '../../../_components/Practiced';
 import { QuestionEffects } from '../../../_components/QuestionEffects';
-import { RandomButton } from '../../../_components/RandomButton';
 import { SearchButton } from '../../../_components/SearchButton';
 import { Crumbs, LevelBadge, LockIcon } from '../../../_components/ui';
 
@@ -104,7 +104,7 @@ export default async function QuestionPage({ params }: Props) {
                       aria-current={here ? 'page' : undefined}
                       className={`flex gap-3 rounded-xl px-3 py-2.5 text-sm transition ${here ? 'bg-accent/10 font-semibold text-accent' : 'text-muted hover:bg-card hover:text-fg'}`}
                     >
-                      <span className="w-6 shrink-0 tabular-nums">{item.position}</span>
+                      <PracticedMark id={item.id} position={item.position} small />
                       <span className="line-clamp-2 flex-1">{item.title}</span>
                       {item.locked && (
                         <span className="pt-0.5 opacity-60">
@@ -136,6 +136,11 @@ export default async function QuestionPage({ params }: Props) {
               </span>
               <span>{question.kind}</span>
               {!question.premium && <span className="font-semibold text-sun">Miễn phí</span>}
+              {!question.locked && (
+                <span className="ml-auto">
+                  <PracticedToggle id={question.id} />
+                </span>
+              )}
             </div>
             <h1 className="relative mt-3 font-display text-xl font-bold leading-snug text-pretty md:text-2xl">
               {question.title}
@@ -159,33 +164,15 @@ export default async function QuestionPage({ params }: Props) {
             </section>
           ) : (
             <div className={question.premium ? 'paywall' : undefined}>
-              <details open className="group mt-6">
-                <summary className="flex min-h-12 flex-wrap items-center justify-between gap-2">
-                  <span className="font-display text-lg font-bold">Đáp án mẫu</span>
-                  <span className="rounded-full border border-line px-4 py-1.5 text-sm font-semibold text-accent">
-                    <span className="hidden group-open:inline">Ẩn để tự trả lời trước</span>
-                    <span className="group-open:hidden">Xem đáp án</span>
-                  </span>
-                </summary>
-                <div className="reveal article mt-4" dangerouslySetInnerHTML={html(question.answer)} />
+              <AnswerCover key={question.id}>
+                <div className="article mt-2" dangerouslySetInnerHTML={html(question.answer)} />
                 {extras.map((extra) => (
                   <section key={extra.heading} className={`mt-6 rounded-r-2xl border-l-4 p-5 md:p-6 ${extra.tone}`}>
                     <h2 className="font-display text-lg font-bold">{extra.heading}</h2>
                     <div className="article mt-3" dangerouslySetInnerHTML={html(extra.body!)} />
                   </section>
                 ))}
-              </details>
-            </div>
-          )}
-
-          {!question.locked && (
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              <PracticedToggle id={question.id} />
-              <RandomButton
-                topic={topic}
-                set={set}
-                className="min-h-11 rounded-xl border border-line px-4 font-semibold transition hover:border-accent"
-              />
+              </AnswerCover>
             </div>
           )}
 

@@ -54,7 +54,7 @@ export type Question = {
   keyPoints?: string;
   followups?: string;
   mistakes?: string;
-  nearby: { slug: string; title: string; position: number; locked: boolean }[];
+  nearby: { id: number; slug: string; title: string; position: number; locked: boolean }[];
   prev: { slug: string; title: string } | null;
   next: { slug: string; title: string } | null;
 };

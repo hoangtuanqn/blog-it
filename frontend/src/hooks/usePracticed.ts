@@ -1,17 +1,5 @@
-import { useSyncExternalStore } from 'react';
 import { STORAGE_KEYS } from '@/config/constants';
-
-const CHANGE = 'practiced-change';
-const read = () => localStorage.getItem(STORAGE_KEYS.practiced) ?? '[]';
-
-function subscribe(notify: () => void) {
-  addEventListener(CHANGE, notify);
-  addEventListener('storage', notify);
-  return () => {
-    removeEventListener(CHANGE, notify);
-    removeEventListener('storage', notify);
-  };
-}
+import { useStorage } from './useStorage';
 
 function parse(raw: string) {
   try {
@@ -24,12 +12,12 @@ function parse(raw: string) {
 
 // shortcut: chỉ lưu trên trình duyệt này; đưa vào DB khi người dùng cần đồng bộ nhiều thiết bị
 export function usePracticed() {
-  const ids = parse(useSyncExternalStore(subscribe, read, () => '[]'));
+  const [raw, save] = useStorage(STORAGE_KEYS.practiced, '[]');
+  const ids = parse(raw);
   const toggle = (id: number) => {
-    const next = parse(read());
+    const next = parse(raw);
     if (!next.delete(id)) next.add(id);
-    localStorage.setItem(STORAGE_KEYS.practiced, JSON.stringify([...next]));
-    dispatchEvent(new Event(CHANGE));
+    save(JSON.stringify([...next]));
   };
   return { ids, toggle };
 }

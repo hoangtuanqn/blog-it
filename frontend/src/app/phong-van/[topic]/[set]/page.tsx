@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { getSet, getTopics, LEVELS } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
 import { QuestionList } from '../../_components/QuestionList';
-import { RandomButton } from '../../_components/RandomButton';
 import { Crumbs, LevelBar, SearchIcon } from '../../_components/ui';
 
 type Props = {
@@ -75,11 +74,6 @@ export default async function SetQuestions({ params, searchParams }: Props) {
             <p className="mt-4 text-lg text-white/75">
               {data.total} câu hỏi, {data.vip ? 'bạn đang mở toàn bộ' : `${data.free} câu đọc trọn miễn phí`}
             </p>
-            <RandomButton
-              topic={topic}
-              set={set}
-              className="mt-7 min-h-12 rounded-xl bg-sun px-6 font-bold text-onsun transition hover:brightness-105"
-            />
           </div>
           <div className="rounded-2xl bg-bg p-5 text-fg shadow-2xl shadow-black/30">
             <p className="mb-3 text-sm font-semibold">Phân bố cấp độ</p>

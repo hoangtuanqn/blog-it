@@ -34,7 +34,6 @@ export const API_ROUTES = {
     view: (id: number) => `/interview/views/${id}`,
     search: '/interview/search',
     sample: '/interview/sample',
-    random: '/interview/random',
   },
   adClick: (id: number) => `/ads/${id}/click`,
   tags: '/tags',
@@ -98,6 +97,7 @@ export const STORAGE_KEYS = {
   welcome: 'welcome',
   savedSynced: 'saved-synced',
   practiced: 'pv-practiced',
+  hideAnswer: 'pv-hide-answer',
 } as const;
 
 export const EVENTS = {
