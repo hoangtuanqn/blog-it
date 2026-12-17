@@ -12,6 +12,7 @@ export const API_ROUTES = {
     google: '/auth/google',
     github: '/auth/github',
   },
+  page: (slug: string) => `/pages/${encodeURIComponent(slug)}`,
   posts: {
     list: '/posts',
     detail: (slug: string) => `/posts/${encodeURIComponent(slug)}`,
@@ -22,6 +23,7 @@ export const API_ROUTES = {
     context: '/oauth/authorize/context',
     decision: '/oauth/authorize/decision',
   },
+  contact: '/contact',
   adClick: (id: number) => `/ads/${id}/click`,
   tags: '/tags',
   categories: '/categories',
@@ -30,9 +32,26 @@ export const API_ROUTES = {
     report: (id: number) => `/comments/${id}/report`,
   },
   admin: {
-    reports: '/admin/reports',
+    stats: '/admin/stats',
+    postsBulk: '/admin/posts-bulk',
+    pagesBulk: '/admin/pages-bulk',
+    pages: '/admin/pages',
+    page: (id: string) => `/admin/pages/${encodeURIComponent(id)}`,
+    ads: '/admin/ads',
+    ad: (id: number) => `/admin/ads/${id}`,
+    posts: '/admin/posts',
+    post: (id: string) => `/admin/posts/${encodeURIComponent(id)}`,
+    comments: '/admin/comments',
     commentStatus: (id: number) => `/admin/comments/${id}/status`,
     commentDismiss: (id: number) => `/admin/comments/${id}/dismiss`,
+    users: '/admin/users',
+    messages: '/admin/messages',
+    message: (id: number) => `/admin/messages/${id}`,
+    messageRead: (id: number) => `/admin/messages/${id}/read`,
+    tags: '/admin/tags',
+    tag: (name: string) => `/admin/tags/${encodeURIComponent(name)}`,
+    media: '/admin/media',
+    mediaFile: (folder: string, name: string) => `/admin/media?${new URLSearchParams({ folder, name })}`,
   },
   me: {
     profile: '/me',
@@ -57,7 +76,6 @@ export const QUERY_KEYS = {
   history: ['history'],
   notify: ['notify'],
   tags: ['tags'],
-  adminReports: ['admin-reports'],
 } as const;
 
 export const STORAGE_KEYS = {

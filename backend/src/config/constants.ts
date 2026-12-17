@@ -24,8 +24,11 @@ export const RATE_LIMIT = {
   forgotIp: { max: 5, windowMs: HOUR_MS },
   forgotMail: { max: 3, windowMs: HOUR_MS },
   reset: { max: 10, windowMs: HOUR_MS },
+  contact: { max: 5, windowMs: HOUR_MS },
   adClick: { max: 3, windowMs: HOUR_MS },
 };
+
+export const CONTACT_MESSAGE_MAX = 3000;
 
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 200;
@@ -37,7 +40,6 @@ export const SCRYPT_SALT_BYTES = 16;
 
 export const COMMENTS_PER_MINUTE = 5;
 export const REPORT_REASON_MAX = 255;
-export const ADMIN_REPORTS_LIMIT = 100;
 
 export const PAGINATION = {
   postsDefault: 20,
@@ -129,3 +131,16 @@ export const AGENT_CLAIM = {
 
 export const AD_MAX_PER_POST = 2;
 export const AD_SECOND_MIN_WORDS = 1200;
+
+export const ADMIN_LIST_LIMIT = 200;
+export const TITLE_MAX = 255;
+export const CATEGORY_MAX = 100;
+export const WORDS_PER_MINUTE = 220;
+export const UPLOAD_LIMIT = '5mb';
+export const POST_BODY_LIMIT = '1mb';
+// trùng tên thư mục route ở frontend/src/app: bài mang slug này sẽ không bao giờ mở được
+export const LEGAL_PAGE_SLUGS = ['chinh-sach-bao-mat', 'dieu-khoan'];
+export const RESERVED_SLUGS =
+  'about admin agent api assets category chinh-sach-bao-mat dang-nhap danh-cho-ban dat-lai-mat-khau dieu-khoan md media mcp oauth quen-mat-khau saved series tag tai-khoan thong-bao topics xac-minh'.split(
+    ' ',
+  );

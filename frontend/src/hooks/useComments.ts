@@ -21,7 +21,6 @@ export function useDeleteComment() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['comments'] }),
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.myComments }),
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.adminReports }),
       ]),
   });
 }
