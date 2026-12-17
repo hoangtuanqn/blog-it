@@ -126,7 +126,7 @@ export default async function QuestionPage({ params }: Props) {
                 );
               })}
             </ol>
-            <Link href={base} className="mt-2 block px-3 py-2 text-sm font-semibold text-accent hover:underline">
+            <Link href={base} className="mt-2 block px-3 py-2.5 text-sm font-semibold text-accent hover:underline">
               Xem cả {question.total} câu
             </Link>
           </div>
@@ -147,7 +147,7 @@ export default async function QuestionPage({ params }: Props) {
               <span>{question.kind}</span>
               {!question.premium && <span className="font-semibold text-sun">Miễn phí</span>}
               {!question.locked && (
-                <span className="ml-auto">
+                <span className="order-last w-full sm:ml-auto sm:w-auto">
                   <PracticedToggle id={question.id} />
                 </span>
               )}

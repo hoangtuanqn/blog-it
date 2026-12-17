@@ -11,7 +11,7 @@ export function PracticedToggle({ id }: { id: number }) {
       type="button"
       aria-pressed={done}
       onClick={() => toggle(id)}
-      className={`flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-white/30 text-white hover:border-sun'}`}
+      className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-white/30 text-white hover:border-sun'}`}
     >
       {done && <CheckIcon />}
       {done ? 'Đã luyện xong' : 'Đánh dấu đã luyện'}

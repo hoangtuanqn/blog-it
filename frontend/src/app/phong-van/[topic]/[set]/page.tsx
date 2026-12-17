@@ -47,7 +47,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
   };
   const pages = Math.max(Math.ceil(data.matched / data.perPage), 1);
   const tab = (on: boolean) =>
-    `flex min-h-12 shrink-0 items-center gap-2 border-b-[3px] px-4 text-sm font-semibold transition ${on ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`;
+    `flex min-h-12 shrink-0 items-center gap-2 border-b-[3px] px-1.5 text-sm min-[360px]:px-2.5 sm:px-4 font-semibold transition ${on ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`;
   const pageLink =
     'inline-flex min-h-11 items-center rounded-xl border border-line px-5 font-semibold hover:border-accent';
 
@@ -82,7 +82,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
         </div>
       </header>
 
-      <div className="sticky top-16 z-20 border-b border-line bg-bg/95 backdrop-blur">
+      <div className="top-16 z-20 [@media(min-height:600px)]:sticky border-b border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4">
           <nav aria-label="Lọc theo cấp độ" className="flex max-w-full overflow-x-auto">
             <Link href={href({})} className={tab(!level)} aria-current={!level || undefined}>
@@ -96,11 +96,11 @@ export default async function SetQuestions({ params, searchParams }: Props) {
                 aria-current={level === name || undefined}
               >
                 {name}
-                <span className="rounded-md bg-card px-1.5 text-xs text-muted">{levels[name] ?? 0}</span>
+                <span className="rounded-md bg-card px-1.5 text-xs text-muted max-sm:hidden">{levels[name] ?? 0}</span>
               </Link>
             ))}
           </nav>
-          <form action={base} role="search" className="w-full py-2 sm:w-72">
+          <form action={base} role="search" className="w-full py-2 lg:w-72">
             {level && <input type="hidden" name="level" value={level} />}
             <label className="flex h-11 items-center gap-2.5 rounded-full border border-line bg-bg px-4 text-sm text-muted transition hover:border-accent/50 focus-within:border-accent focus-within:text-accent">
               <SearchIcon />

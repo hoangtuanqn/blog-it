@@ -86,7 +86,7 @@ export default async function InterviewHome() {
               <div className="min-w-0">
                 <div className="mb-4 flex items-end justify-between gap-4">
                   <h3 className="font-display text-xl font-bold">Vài câu trong đề {featured.name}</h3>
-                  <Link href={featuredHref} className="py-2 text-sm font-semibold text-accent hover:underline">
+                  <Link href={featuredHref} className="py-2.5 text-sm font-semibold text-accent hover:underline">
                     Xem cả {featured.total} câu
                   </Link>
                 </div>
