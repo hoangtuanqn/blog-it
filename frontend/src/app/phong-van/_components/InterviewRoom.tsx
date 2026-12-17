@@ -57,7 +57,6 @@ export function InterviewRoom(props: Props) {
   const [phase, setPhase] = useState<keyof typeof STATUS>('speaking');
   const [line, setLine] = useState('');
   const [answer, setAnswer] = useState('');
-  const [heard, setHeard] = useState('');
   const [failure, setFailure] = useState('');
   const [typing, setTyping] = useState(false);
   const turns = useRef<Turn[]>([]);
@@ -108,7 +107,6 @@ export function InterviewRoom(props: Props) {
   const reply = async (text: string) => {
     const current = run.current;
     turns.current.push({ who: 'ban', text });
-    setHeard(text);
     write('');
     const next = await talk(question.id, turns.current).catch(() => ({
       reply: 'Mình ghi lại rồi. Mình sang câu tiếp theo nhé.',
@@ -228,6 +226,7 @@ export function InterviewRoom(props: Props) {
     else void recorder.start();
   };
 
+  const thinking = phase === 'thinking';
   const ring = phase === 'speaking' ? 'border-sun' : active ? 'border-emerald-400' : 'border-white/10';
 
   return (
@@ -283,6 +282,12 @@ export function InterviewRoom(props: Props) {
           >
             <Mascot key={phase} mood={MOODS[phase]} className="h-40 w-40 sm:h-[17rem] sm:w-[17rem]" />
           </div>
+          {thinking && (
+            <span
+              aria-hidden="true"
+              className="absolute -inset-3 animate-spin rounded-full border-4 border-transparent border-t-sun motion-reduce:animate-none"
+            />
+          )}
           {CHIPS.map((chip, i) => (
             <span
               key={chip.text}
@@ -294,24 +299,41 @@ export function InterviewRoom(props: Props) {
             </span>
           ))}
         </div>
-        <p role="status" className="mt-6 text-sm font-semibold text-sun">
-          {STATUS[phase]}
-        </p>
-        {/* câu hỏi và lời đáp chỉ hiện ra đúng lúc được nói */}
-        {line && (
-          <p
-            key={line}
-            aria-live={(cloudVoice || hasVoice) && !muted ? 'off' : 'polite'}
-            className="mt-2 max-w-xl rounded-2xl bg-white px-5 py-3 text-lg font-bold text-pretty text-slate-900 shadow-xl motion-safe:animate-[pop_.3s_ease-out]"
-          >
-            {line}
-          </p>
-        )}
-        {heard && (
-          <p key={heard} className="mt-3 line-clamp-2 max-w-xl text-sm text-white/60">
-            <span className="font-semibold text-white/90">Bạn:</span> {heard}
-          </p>
-        )}
+        <div className="mt-8 w-full max-w-xl overflow-hidden rounded-2xl bg-white text-left text-slate-900 shadow-2xl ring-1 ring-black/5">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-5 py-2.5">
+            <p className="truncate text-sm font-bold">
+              Tech Lead{' '}
+              <span className="font-medium text-slate-500">
+                <span className="hidden sm:inline">· Người phỏng vấn</span>
+              </span>
+            </p>
+            <p role="status" className="flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-500">
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full ${active ? 'bg-emerald-500' : 'bg-amber-500'} ${listening && !active ? '' : 'motion-safe:animate-pulse'}`}
+              />
+              {STATUS[phase]}
+            </p>
+          </div>
+          {/* câu hỏi và lời đáp chỉ hiện ra đúng lúc được nói */}
+          <div className="min-h-24 px-5 py-4">
+            {thinking ? (
+              <div className="space-y-3 py-1 motion-safe:animate-pulse" aria-hidden="true">
+                <div className="h-3 w-11/12 rounded-full bg-slate-200" />
+                <div className="h-3 w-4/5 rounded-full bg-slate-200" />
+                <div className="h-3 w-3/5 rounded-full bg-slate-200" />
+              </div>
+            ) : (
+              <p
+                key={line}
+                aria-live={(cloudVoice || hasVoice) && !muted ? 'off' : 'polite'}
+                className="text-lg leading-relaxed font-semibold text-pretty motion-safe:animate-[pop_.3s_ease-out]"
+              >
+                {line}
+              </p>
+            )}
+          </div>
+        </div>
         {!cloudVoice && !hasVoice && (
           <p className="mt-3 text-sm text-white/70">
             Trình duyệt này không có giọng đọc tiếng Việt. Mở bằng Microsoft Edge để nghe câu hỏi.
@@ -321,7 +343,15 @@ export function InterviewRoom(props: Props) {
 
       <div className="mt-5 rounded-3xl border border-white/15 bg-black/30 p-3 backdrop-blur">
         <div className="flex items-start gap-3">
-          {recordMode ? (
+          {thinking ? (
+            <div className="flex min-h-14 flex-1 items-center gap-3 px-2 font-semibold text-white">
+              <span
+                aria-hidden="true"
+                className="h-5 w-5 animate-spin rounded-full border-2 border-white/25 border-t-sun motion-reduce:animate-none"
+              />
+              Đang xử lý câu trả lời
+            </div>
+          ) : recordMode ? (
             <div className="flex min-h-14 flex-1 items-center gap-3 px-2 text-white/70">
               {recorder.recording ? (
                 <>
