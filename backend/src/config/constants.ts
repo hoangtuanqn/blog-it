@@ -190,7 +190,7 @@ export const GRADING = {
 
 // trò chuyện trong buổi phỏng vấn thử
 export const TALK = {
-  maxTurns: 3,
+  maxTurns: 2,
   maxChars: 4000,
   maxTokens: 2000,
   timeoutMs: 20_000,
