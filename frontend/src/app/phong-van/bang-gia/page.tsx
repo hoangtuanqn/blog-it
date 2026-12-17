@@ -2,13 +2,22 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { formatPrice, getPlans } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
-import { Crumbs } from '../_components/ui';
+import { CheckIcon, Crumbs } from '../_components/ui';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Gói VIP luyện phỏng vấn',
   description: 'So sánh gói Free, VIP 3 tháng và VIP 8 tháng. Trả một lần, không tự động trừ tiền.',
   path: '/phong-van/bang-gia',
 });
+
+const FAQ = [
+  [
+    'Gói Free được xem gì?',
+    'Mọi câu hỏi đều hiện. 20% số câu của mỗi đề mở trọn đáp án, các câu còn lại hiện đoạn mở đầu.',
+  ],
+  ['Có tự động gia hạn không?', 'Không. Bạn trả một lần cho số tháng đã chọn, hết hạn thì thôi.'],
+  ['Bao giờ mua được?', 'Phần thanh toán đang được hoàn thiện. Trong lúc đó bạn cứ luyện các câu miễn phí.'],
+];
 
 export default async function PricingPage() {
   const plans = await getPlans();
@@ -31,7 +40,7 @@ export default async function PricingPage() {
         {cards.map((card) => (
           <li
             key={card.id}
-            className={`flex flex-col rounded-2xl border p-6 ${card.best ? 'border-accent bg-accent/5' : 'border-line bg-card'}`}
+            className={`flex flex-col rounded-3xl p-6 ${card.best ? 'border-2 border-accent bg-accent/10 shadow-xl shadow-black/10 md:-my-3' : 'border border-line bg-card'}`}
           >
             <span className="min-h-6 text-xs font-bold uppercase tracking-wider text-accent">
               {card.best && 'Đáng mua nhất'}
@@ -39,11 +48,24 @@ export default async function PricingPage() {
             <h2 className="font-display text-xl font-bold">{card.name}</h2>
             <p className="mt-2 font-display text-3xl font-extrabold">{formatPrice(card.price)}</p>
             <p className="mt-1 text-sm text-muted">{card.note}</p>
-            <p className="mt-4 mb-6 text-sm">
-              {card.months
-                ? `Xem toàn bộ đáp án của mọi đề, không giới hạn, trong ${card.months} tháng.`
-                : 'Mở trọn 20% số câu của mỗi đề.'}
-            </p>
+            <ul className="mt-5 mb-6 space-y-2.5 text-sm">
+              {(card.months
+                ? [
+                    'Đáp án mẫu của mọi câu hỏi',
+                    'Ý chính và lỗi thường gặp',
+                    'Câu hỏi nối tiếp',
+                    `Dùng trong ${card.months} tháng`,
+                  ]
+                : ['Xem mọi câu hỏi', '20% số câu mở trọn đáp án', 'Đánh dấu câu đã luyện']
+              ).map((feature) => (
+                <li key={feature} className="flex items-start gap-2">
+                  <span className="mt-0.5 text-accent">
+                    <CheckIcon />
+                  </span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
             {card.months ? (
               <button
                 type="button"
@@ -63,6 +85,15 @@ export default async function PricingPage() {
           </li>
         ))}
       </ul>
+      <section className="mt-14 max-w-2xl">
+        <h2 className="font-display text-2xl font-bold">Câu hỏi thường gặp</h2>
+        {FAQ.map(([question, answer]) => (
+          <details key={question} className="border-b border-line">
+            <summary className="flex min-h-14 items-center font-semibold">{question}</summary>
+            <p className="pb-4 text-muted">{answer}</p>
+          </details>
+        ))}
+      </section>
     </main>
   );
 }

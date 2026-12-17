@@ -32,6 +32,9 @@ export const API_ROUTES = {
     question: (topic: string, set: string, slug: string) =>
       `/interview/questions/${[topic, set, slug].map(encodeURIComponent).join('/')}`,
     view: (id: number) => `/interview/views/${id}`,
+    search: '/interview/search',
+    sample: '/interview/sample',
+    random: '/interview/random',
   },
   adClick: (id: number) => `/ads/${id}/click`,
   tags: '/tags',
@@ -94,6 +97,7 @@ export const STORAGE_KEYS = {
   reading: 'reading',
   welcome: 'welcome',
   savedSynced: 'saved-synced',
+  practiced: 'pv-practiced',
 } as const;
 
 export const EVENTS = {

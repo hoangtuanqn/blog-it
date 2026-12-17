@@ -53,3 +53,59 @@ export function Crumbs({ items }: { items: { name: string; href?: string }[] }) 
     </nav>
   );
 }
+
+const iconProps = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2.2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+} as const;
+
+export function SearchIcon() {
+  return (
+    <svg {...iconProps} className="h-4 w-4 shrink-0">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-4-4" />
+    </svg>
+  );
+}
+
+export function CheckIcon() {
+  return (
+    <svg {...iconProps} className="h-4 w-4 shrink-0">
+      <path d="M5 13l4 4L19 7" />
+    </svg>
+  );
+}
+
+const LEVEL_BARS: Record<string, string> = {
+  Fresher: 'bg-emerald-500',
+  Junior: 'bg-sky-500',
+  Mid: 'bg-amber-500',
+  Senior: 'bg-rose-500',
+};
+
+/** Đề này khó cỡ nào: tỷ lệ số câu theo cấp độ. */
+export function LevelBar({ levels }: { levels: Record<string, number> }) {
+  const present = Object.keys(LEVEL_BARS).filter((level) => levels[level]);
+  return (
+    <span className="block">
+      <span className="flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+        {present.map((level) => (
+          <span key={level} className={LEVEL_BARS[level]} style={{ flexGrow: levels[level] }} />
+        ))}
+      </span>
+      <span className="mt-2 flex flex-wrap gap-x-3 text-xs text-muted">
+        {present.map((level) => (
+          <span key={level} className="flex items-center gap-1">
+            <span className={`h-2 w-2 rounded-full ${LEVEL_BARS[level]}`} aria-hidden="true" />
+            {level} {levels[level]}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}

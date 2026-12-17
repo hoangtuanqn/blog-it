@@ -3,10 +3,22 @@ import { cookies, headers } from 'next/headers';
 import { API_ROUTES } from '@/config/constants';
 import { serverHttp } from './http';
 
-export type InterviewSet = { slug: string; name: string; total: number; free: number };
+export const LEVELS = ['Fresher', 'Junior', 'Mid', 'Senior'];
+
+export type InterviewSet = {
+  slug: string;
+  name: string;
+  total: number;
+  free: number;
+  levels: Record<string, number>;
+};
+export type Card = { id: number; path: string; title: string; level: string; setName: string; locked: boolean };
+export type SearchResult = { items: Card[]; total: number; perPage: number };
+export type Sample = Omit<Card, 'locked'> & { excerpt: string };
 export type InterviewTopic = { slug: string; name: string; sets: InterviewSet[] };
 export type Plan = { id: string; months: number; price: number };
 export type QuestionRow = {
+  id: number;
   slug: string;
   title: string;
   level: string;
@@ -31,6 +43,7 @@ export type Question = {
   level: string;
   kind: string;
   position: number;
+  total: number;
   topicName: string;
   setName: string;
   premium: boolean;
@@ -68,3 +81,8 @@ export const getQuestion = cache((topic: string, set: string, slug: string) =>
 );
 
 export const formatPrice = (price: number) => `${price.toLocaleString('vi-VN')}đ`;
+
+export const getSample = async () => (await getAsVisitor<{ item: Sample | null }>(API_ROUTES.interview.sample))!.item;
+
+export const searchQuestionsOnServer = async (query: string) =>
+  (await getAsVisitor<SearchResult>(`${API_ROUTES.interview.search}?${query}`))!;
