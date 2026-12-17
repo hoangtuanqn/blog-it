@@ -37,6 +37,7 @@ export const API_ROUTES = {
     allAttempts: '/interview/attempts',
     mock: '/interview/mock',
     talk: (id: number) => `/interview/talk/${id}`,
+    transcribe: '/interview/transcribe',
     // 0 là câu nghe thử
     voice: (id: number) => `/interview/voice/${id}`,
     orders: '/interview/orders',

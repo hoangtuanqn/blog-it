@@ -22,6 +22,14 @@ export const talk = async (id: number, turns: Turn[]) =>
   (await http.post<{ reply: string; followup: boolean; audio?: string }>(API_ROUTES.interview.talk(id), { turns }))
     .data;
 
+export const transcribe = async (audio: Blob) =>
+  (
+    await http.post<{ text: string }>(API_ROUTES.interview.transcribe, audio, {
+      headers: { 'Content-Type': audio.type || 'audio/webm' },
+      timeout: 40_000,
+    })
+  ).data.text;
+
 export const voiceUrl = (id: number) => `${API_BASE_PATH}${API_ROUTES.interview.voice(id)}`;
 // trình duyệt giữ file một ngày: đổi lời chào thì tăng số để không phát bản cũ
 export const introUrl = () => `${voiceUrl(0)}?v=3`;
