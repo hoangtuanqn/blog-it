@@ -73,12 +73,19 @@ def main(spec_path, out_path):
         page = os.path.join(d, "t.html")
         open(page, "w", encoding="utf8").write(tpl)
         out = os.path.abspath(out_path)
+        want_avif = out.lower().endswith(".avif")
+        final = out
+        if want_avif:
+            out = os.path.join(d, "shot.png")
         subprocess.run([os.environ.get("CHROME_PATH") or find_browser(), "--headless", "--disable-gpu",
                         "--hide-scrollbars", "--virtual-time-budget=6000",  # lets the web font load
                          "--window-size=1280,%d" % h, "--force-device-scale-factor=1",
                         "--screenshot=" + out, "file:///" + page.replace("\\", "/")],
                        check=True, capture_output=True, timeout=60)
-    print(out)
+        if want_avif:
+            from PIL import Image
+            Image.open(out).convert("RGB").save(final, "AVIF", quality=60, speed=6)
+    print(final)
 
 
 if __name__ == "__main__":
