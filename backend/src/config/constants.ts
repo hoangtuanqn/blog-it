@@ -24,7 +24,10 @@ export const RATE_LIMIT = {
   forgotIp: { max: 5, windowMs: HOUR_MS },
   forgotMail: { max: 3, windowMs: HOUR_MS },
   reset: { max: 10, windowMs: HOUR_MS },
+  contact: { max: 5, windowMs: HOUR_MS },
 };
+
+export const CONTACT_MESSAGE_MAX = 3000;
 
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 200;
