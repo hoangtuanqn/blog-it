@@ -1,10 +1,7 @@
 import { Marked, type Token, type Tokens } from 'marked';
+import { TOC_SPLIT_AFTER_HEADINGS } from '@/config/constants';
 import { publicPath } from './format';
-
-// shortcut: highlighter chỉ tô từ khoá/chuỗi/comment (như bản Python), cần chính xác hơn thì thay bằng highlight.js.
-
-export const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+import { esc, highlight, LANG } from './highlight';
 
 export const slugify = (s: string) =>
   s
@@ -14,63 +11,6 @@ export const slugify = (s: string) =>
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-
-export const LANG: Record<string, string> = {
-  js: 'JavaScript',
-  ts: 'TypeScript',
-  python: 'Python',
-  php: 'PHP',
-  sql: 'SQL',
-  go: 'Go',
-  java: 'Java',
-  rust: 'Rust',
-  bash: 'Bash',
-  sh: 'Shell',
-  json: 'JSON',
-  html: 'HTML',
-  css: 'CSS',
-  cpp: 'C++',
-  c: 'C',
-  cs: 'C#',
-};
-const KW: Record<string, string> = {
-  js: 'import from const function return new await async',
-  ts: 'import from const function return new await async',
-  python: 'import from def return as',
-  php: 'function return const echo',
-  sql: 'CREATE TABLE PRIMARY KEY DEFAULT NOT NULL SELECT FROM WHERE INSERT INTO VALUES UPDATE DELETE JOIN',
-  go: 'package import func return var const type struct interface go chan select defer range if else for switch case',
-  rust: 'fn let mut use pub struct enum impl match return if else for while loop',
-  java: 'import class public private static void return new if else for while try catch',
-  bash: 'if then else fi for do done while echo export cd',
-  sh: 'if then else fi for do done while echo export cd',
-  json: 'true false null',
-  html: 'html head body div span a p ul ol li script style link meta title img button input form h1 h2 h3 section nav main header footer',
-  css: 'display flex grid color background margin padding border width height position font none auto',
-  c: 'include define int char float double void struct typedef return if else for while switch case static const sizeof',
-  cpp: 'include define int char float double void struct class template typename namespace using return if else for while switch case static const auto new delete',
-  cs: 'using namespace class public private static void int string var new return if else for foreach while try catch async await',
-};
-const GENERIC =
-  'const let var function return if else for while class import from export new await async true false null def';
-
-export function highlight(lang: string, code: string) {
-  const kw = new Set((KW[lang] ?? GENERIC).split(' '));
-  const com =
-    lang === 'python' || lang === 'bash' || lang === 'sh' ? '#[^\\n]*' : lang === 'sql' ? '--[^\\n]*' : '//[^\\n]*';
-  const re = new RegExp(
-    `(${com})|("(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*'|\`[^\`]*\`)|([A-Za-z_]\\w*)|(\\s+|.)`,
-    'gs',
-  );
-  let out = '';
-  for (const m of code.matchAll(re)) {
-    if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
-    else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`;
-    else if (m[3] && kw.has(m[3])) out += `<span class="k">${m[3]}</span>`;
-    else out += esc(m[0]);
-  }
-  return out;
-}
 
 const SAFE_URL = /^(https?:|mailto:|\/|#)/i;
 
@@ -110,52 +50,67 @@ function codeGroup(blocks: Tokens.Code[]) {
 
 export type RenderedPost = { before: string; after: string; toc: { id: string; text: string }[]; hasSplit: boolean };
 
+const isCodeToken = (t: Token): t is Tokens.Code => t.type === 'code';
+const isSubheading = (t: Token): t is Tokens.Heading => t.type === 'heading' && (t as Tokens.Heading).depth === 2;
+
+function standaloneImageOf(t: Token): Tokens.Image | null {
+  if (t.type !== 'paragraph') return null;
+  const { tokens } = t as Tokens.Paragraph;
+  return tokens.length === 1 && tokens[0].type === 'image' ? (tokens[0] as Tokens.Image) : null;
+}
+
+function collectConsecutiveCode(tokens: Token[], start: number) {
+  const blocks = [tokens[start] as Tokens.Code];
+  let end = start + 1;
+  while (end < tokens.length && (tokens[end].type === 'space' || isCodeToken(tokens[end]))) {
+    if (isCodeToken(tokens[end])) blocks.push(tokens[end] as Tokens.Code);
+    end++;
+  }
+  return { blocks, lastIndex: end - 1 };
+}
+
+function renderHeading(heading: Tokens.Heading, id: string) {
+  return `<h2 id="${id}"><a href="#${id}" class="anchor" aria-label="Liên kết tới mục này">#</a>${md.parseInline(heading.text)}</h2>`;
+}
+
+function renderFigure(img: Tokens.Image) {
+  const caption = img.title
+    ? `<figcaption class="mt-2 text-center text-xs text-muted">${md.parseInline(img.title)}</figcaption>`
+    : '';
+  return `<figure class="not-prose"><img src="${esc(publicPath(img.href))}" alt="${esc(img.text)}" loading="lazy" class="w-full h-auto rounded-xl border border-line">${caption}</figure>`;
+}
+
 export function renderMarkdown(src: string): RenderedPost {
   const tokens = md.lexer(src);
-  const out: string[] = [];
+  const html: string[] = [];
   const toc: RenderedPost['toc'] = [];
   let splitAt = -1;
 
   for (let i = 0; i < tokens.length; i++) {
-    const t: Token = tokens[i];
-    if (t.type === 'space') continue;
-    if (t.type === 'code') {
-      const group = [t as Tokens.Code];
-      let j = i + 1;
-      while (j < tokens.length && (tokens[j].type === 'space' || tokens[j].type === 'code')) {
-        if (tokens[j].type === 'code') group.push(tokens[j] as Tokens.Code);
-        j++;
-      }
-      i = j - 1;
-      out.push(codeGroup(group));
-    } else if (t.type === 'heading' && (t as Tokens.Heading).depth === 2) {
-      const h = t as Tokens.Heading;
-      const id = slugify(h.text);
-      toc.push({ id, text: h.text });
-      if (toc.length === 6) splitAt = out.length;
-      out.push(
-        `<h2 id="${id}"><a href="#${id}" class="anchor" aria-label="Liên kết tới mục này">#</a>${md.parseInline(h.text)}</h2>`,
-      );
-    } else if (
-      t.type === 'paragraph' &&
-      (t as Tokens.Paragraph).tokens.length === 1 &&
-      (t as Tokens.Paragraph).tokens[0].type === 'image'
-    ) {
-      const img = (t as Tokens.Paragraph).tokens[0] as Tokens.Image;
-      const cap = img.title
-        ? `<figcaption class="mt-2 text-center text-xs text-muted">${md.parseInline(img.title)}</figcaption>`
-        : '';
-      out.push(
-        `<figure class="not-prose"><img src="${esc(publicPath(img.href))}" alt="${esc(img.text)}" loading="lazy" class="w-full h-auto rounded-xl border border-line">${cap}</figure>`,
-      );
+    const token = tokens[i];
+    const image = standaloneImageOf(token);
+    if (token.type === 'space') continue;
+    if (isCodeToken(token)) {
+      const { blocks, lastIndex } = collectConsecutiveCode(tokens, i);
+      i = lastIndex;
+      html.push(codeGroup(blocks));
+    } else if (isSubheading(token)) {
+      const id = slugify(token.text);
+      toc.push({ id, text: token.text });
+      if (toc.length === TOC_SPLIT_AFTER_HEADINGS) splitAt = html.length;
+      html.push(renderHeading(token, id));
+    } else if (image) {
+      html.push(renderFigure(image));
     } else {
-      out.push(md.parser([t]));
+      html.push(md.parser([token]));
     }
   }
+
+  const hasSplit = splitAt >= 0;
   return {
-    before: out.slice(0, splitAt < 0 ? out.length : splitAt).join('\n'),
-    after: splitAt < 0 ? '' : out.slice(splitAt).join('\n'),
+    before: html.slice(0, hasSplit ? splitAt : html.length).join('\n'),
+    after: hasSplit ? html.slice(splitAt).join('\n') : '',
     toc,
-    hasSplit: splitAt >= 0,
+    hasSplit,
   };
 }

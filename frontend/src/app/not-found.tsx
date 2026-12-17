@@ -6,6 +6,10 @@ import { PostCard } from '@/components/post/PostCard';
 import { getCategories, getPosts, getTags } from '@/lib/api';
 import { categoryHref, categoryLabel, postToCard } from '@/lib/format';
 
+const PILL_LINK_CLASS =
+  'rounded-full border border-line px-4 py-2 text-sm text-muted transition hover:border-accent hover:text-accent';
+const POPULAR_TAGS_COUNT = 12;
+
 export const metadata: Metadata = { title: 'Không tìm thấy trang', robots: { index: false, follow: false } };
 
 export default async function NotFound() {
@@ -67,11 +71,7 @@ export default async function NotFound() {
           <h2 className="font-display text-lg font-bold">Chuyên mục</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {categories.map((c) => (
-              <Link
-                key={c.name}
-                href={categoryHref(c.name)}
-                className="rounded-full border border-line px-4 py-2 text-sm text-muted transition hover:border-accent hover:text-accent"
-              >
+              <Link key={c.name} href={categoryHref(c.name)} className={PILL_LINK_CLASS}>
                 {categoryLabel(c.name)}
               </Link>
             ))}
@@ -80,12 +80,8 @@ export default async function NotFound() {
         <div>
           <h2 className="font-display text-lg font-bold">Chủ đề phổ biến</h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            {tags.slice(0, 12).map((t) => (
-              <Link
-                key={t.name}
-                href={`/tag/${encodeURIComponent(t.name)}`}
-                className="rounded-full border border-line px-4 py-2 text-sm text-muted transition hover:border-accent hover:text-accent"
-              >
+            {tags.slice(0, POPULAR_TAGS_COUNT).map((t) => (
+              <Link key={t.name} href={`/tag/${encodeURIComponent(t.name)}`} className={PILL_LINK_CLASS}>
                 {t.name}
               </Link>
             ))}
