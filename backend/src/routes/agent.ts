@@ -1,5 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import type { RowDataPacket } from 'mysql2';
+import { errors } from 'jose';
 import db from '~/db';
 import { BRIEF, withTags } from '~/controllers/posts';
 import { verifyAccessToken } from '~/services/agentOauth';
@@ -17,8 +18,9 @@ const requireScope = (scope: string) => async (req: Request, res: Response, next
     if (!token.scope.includes(scope)) return unauthorized('insufficient_scope', 403);
     res.locals.userId = token.userId;
     next();
-  } catch {
-    unauthorized('invalid_token', 401);
+  } catch (err) {
+    if (err instanceof errors.JOSEError) return unauthorized('invalid_token', 401);
+    next(err);
   }
 };
 

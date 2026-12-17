@@ -133,8 +133,11 @@ test('code exchange needs the right verifier and works once', async () => {
   const wrong = await form({ ...base, code_verifier: rand(32) });
   assert.equal((await wrong.json()).error, 'invalid_grant');
 
-  const retry = await form({ ...base, code_verifier: verifier });
-  assert.equal((await retry.json()).error, 'invalid_grant');
+  const good = await form({ ...base, code_verifier: verifier });
+  assert.equal(good.status, 200);
+
+  const replay = await form({ ...base, code_verifier: verifier });
+  assert.equal((await replay.json()).error, 'invalid_grant');
 });
 
 test('an expired code is rejected', async () => {
@@ -238,4 +241,23 @@ test('jwks exposes only the public key', async () => {
   assert.equal(keys.length, 1);
   assert.equal(keys[0].d, undefined);
   assert.equal(keys[0].alg, 'ES256');
+});
+
+test('an unverified account cannot authorize an agent', async () => {
+  const [user] = await db.execute<ResultSetHeader>('INSERT INTO users (email, name) VALUES (?, ?)', [
+    `oauth-unverified-${rand(6)}@example.test`,
+    'Unverified',
+  ]);
+  const session = rand();
+  await db.execute('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 DAY))', [
+    sha256(session),
+    user.insertId,
+  ]);
+  try {
+    const query = new URLSearchParams(authParams(rand(32))).toString();
+    const res = await fetch(`${BASE}/api/oauth/authorize/context?${query}`, { headers: { cookie: `sid=${session}` } });
+    assert.equal(res.status, 403);
+  } finally {
+    await db.execute('DELETE FROM users WHERE id = ?', [user.insertId]);
+  }
 });

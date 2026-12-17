@@ -1,12 +1,12 @@
 import crypto from 'crypto';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
-import { SignJWT, exportJWK, generateKeyPair, importJWK, jwtVerify, type JWK } from 'jose';
+import { SignJWT, errors, exportJWK, generateKeyPair, importJWK, jwtVerify, type JWK } from 'jose';
 import db from '~/db';
 import { env } from '~/config/env';
 import { AGENT_OAUTH } from '~/config/constants';
 import { rand, sha256 } from '~/auth';
 
-export const issuer = () => env.siteUrlOrDefault;
+export const issuer = () => new URL(env.siteUrlOrDefault).origin;
 
 const SUPPORTED_SCOPES = Object.keys(AGENT_OAUTH.scopes);
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -181,6 +181,14 @@ export async function exchangeCode(params: {
   const row = rows[0];
   if (!row || row.client_id !== client.id) throw new OAuthError('invalid_grant', 'Invalid code');
 
+  if (row.used_at) {
+    await revokeFamily(row.family_id);
+    throw new OAuthError('invalid_grant', 'Code already used');
+  }
+  if (row.expired || row.redirect_uri !== params.redirectUri || !pkceMatches(params.verifier, row.code_challenge)) {
+    throw new OAuthError('invalid_grant', 'Code expired or redirect_uri / code_verifier mismatch');
+  }
+
   const [claimed] = await db.execute<ResultSetHeader>(
     'UPDATE oauth_codes SET used_at = NOW() WHERE code_hash = ? AND used_at IS NULL',
     [row.code_hash],
@@ -188,10 +196,6 @@ export async function exchangeCode(params: {
   if (claimed.affectedRows !== 1) {
     await revokeFamily(row.family_id);
     throw new OAuthError('invalid_grant', 'Code already used');
-  }
-
-  if (row.expired || row.redirect_uri !== params.redirectUri || !pkceMatches(params.verifier, row.code_challenge)) {
-    throw new OAuthError('invalid_grant', 'Code expired or redirect_uri / code_verifier mismatch');
   }
   return issueTokens(row.family_id, client.id, row.user_id, row.scope);
 }
@@ -258,7 +262,7 @@ export async function publicJwks() {
 
 async function issueTokens(familyId: string, clientId: string, userId: number, scope: string) {
   const { key, kid } = await loadSigningKey();
-  const accessToken = await new SignJWT({ scope, client_id: clientId })
+  const accessToken = await new SignJWT({ scope, client_id: clientId, fid: familyId })
     .setProtectedHeader({ alg: 'ES256', kid })
     .setIssuer(issuer())
     .setAudience(issuer())
@@ -284,6 +288,13 @@ export async function verifyAccessToken(token: string) {
     audience: issuer(),
     algorithms: ['ES256'],
   });
+
+  // access tokens are stateless, so revocation is enforced through the refresh-token family
+  const [rows] = await db.execute<RowDataPacket[]>(
+    'SELECT 1 FROM oauth_refresh_tokens WHERE family_id = ? AND revoked_at IS NULL LIMIT 1',
+    [String(payload.fid)],
+  );
+  if (!rows.length) throw new errors.JWTInvalid('Token family revoked');
   return { userId: Number(payload.sub), scope: String(payload.scope ?? '').split(' ') };
 }
 
@@ -291,4 +302,14 @@ export async function generateSigningJwk() {
   const { privateKey } = await generateKeyPair('ES256', { extractable: true });
   const jwk = await exportJWK(privateKey);
   return JSON.stringify({ ...jwk, kid: rand(8), alg: 'ES256', use: 'sig' });
+}
+
+export async function pruneOauth() {
+  await db.execute('DELETE FROM oauth_codes WHERE expires_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
+  await db.execute('DELETE FROM oauth_refresh_tokens WHERE expires_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
+  await db.execute(
+    `DELETE FROM oauth_clients WHERE created_at < DATE_SUB(NOW(), INTERVAL 7 DAY)
+     AND NOT EXISTS (SELECT 1 FROM oauth_codes WHERE client_id = oauth_clients.id)
+     AND NOT EXISTS (SELECT 1 FROM oauth_refresh_tokens WHERE client_id = oauth_clients.id)`,
+  );
 }
