@@ -10,6 +10,7 @@ const BASE = process.env.OAUTH_TEST_BASE ?? 'http://localhost:4000';
 const REDIRECT = 'https://agent.example/callback';
 
 let userId = 0;
+let email = '';
 let cookie = '';
 let clientId = '';
 const challengeOf = (verifier: string) => crypto.createHash('sha256').update(verifier).digest('base64url');
@@ -66,9 +67,10 @@ async function getTokens() {
 }
 
 before(async () => {
+  email = `oauth-test-${rand(6)}@example.test`;
   const [user] = await db.execute<ResultSetHeader>(
     'INSERT INTO users (email, name, email_verified_at) VALUES (?, ?, NOW())',
-    [`oauth-test-${rand(6)}@example.test`, 'OAuth Test'],
+    [email, 'OAuth Test'],
   );
   userId = user.insertId;
   const session = rand();
@@ -84,6 +86,7 @@ before(async () => {
 });
 
 after(async () => {
+  await db.execute('DELETE FROM agent_claims WHERE email = ?', [email]);
   await db.execute('DELETE FROM users WHERE id = ?', [userId]);
   await db.execute('DELETE FROM oauth_clients WHERE id = ?', [clientId]);
   await db.end();
@@ -260,4 +263,99 @@ test('an unverified account cannot authorize an agent', async () => {
   } finally {
     await db.execute('DELETE FROM users WHERE id = ?', [user.insertId]);
   }
+});
+
+const CLAIM_GRANT = 'urn:workos:agent-auth:grant-type:claim';
+const reader = () => ({ cookie, origin: env.siteUrlOrDefault });
+const startClaim = async (loginHint = email) =>
+  (await post('/api/agent/identity', { type: 'service_auth', login_hint: loginHint })).json();
+const poll = async (claimToken: string) => {
+  await db.execute('UPDATE agent_claims SET last_poll_at = NULL WHERE claim_hash = ?', [sha256(claimToken)]);
+  return form({ grant_type: CLAIM_GRANT, claim_token: claimToken });
+};
+
+test('identity rejects unsupported types and bad emails', async () => {
+  assert.equal((await post('/api/agent/identity', { type: 'anonymous' })).status, 400);
+  assert.equal((await post('/api/agent/identity', { type: 'service_auth', login_hint: 'not-an-email' })).status, 400);
+});
+
+test('email claim: pending, slow_down, approve, then tokens once', async () => {
+  const claim = await startClaim();
+  assert.equal(claim.registration_type, 'service_auth');
+  assert.match(claim.claim.user_code, /^\d{6}$/);
+
+  assert.equal((await (await poll(claim.claim_token)).json()).error, 'authorization_pending');
+  assert.equal(
+    (await (await form({ grant_type: CLAIM_GRANT, claim_token: claim.claim_token })).json()).error,
+    'slow_down',
+  );
+
+  const wrong = await post(
+    '/api/agent/claim/complete',
+    { user_code: '000000', approve: true, approved_scopes: ['saved:read'] },
+    reader(),
+  );
+  assert.equal(wrong.status, 404);
+
+  const context = await post('/api/agent/claim/context', { user_code: claim.claim.user_code }, reader());
+  assert.equal(context.status, 200);
+  const done = await post(
+    '/api/agent/claim/complete',
+    { user_code: claim.claim.user_code, approve: true, approved_scopes: ['saved:read'] },
+    reader(),
+  );
+  assert.equal((await done.json()).approved, true);
+
+  const tokens = await (await poll(claim.claim_token)).json();
+  assert.ok(tokens.access_token && tokens.refresh_token && tokens.client_id);
+  assert.equal(
+    (await fetch(`${BASE}/api/agent/saved`, { headers: { authorization: `Bearer ${tokens.access_token}` } })).status,
+    200,
+  );
+
+  const refreshed = await (
+    await form({ grant_type: 'refresh_token', client_id: tokens.client_id, refresh_token: tokens.refresh_token })
+  ).json();
+  assert.ok(refreshed.access_token);
+  assert.equal((await (await poll(claim.claim_token)).json()).error, 'invalid_grant');
+});
+
+test('email claim: another account cannot use the code, and denial ends the claim', async () => {
+  const claim = await startClaim(`someone-else-${rand(4)}@example.test`);
+  const stolen = await post('/api/agent/claim/context', { user_code: claim.claim.user_code }, reader());
+  assert.equal(stolen.status, 404);
+
+  const mine = await startClaim();
+  await post('/api/agent/claim/complete', { user_code: mine.claim.user_code, approve: false }, reader());
+  assert.equal((await (await poll(mine.claim_token)).json()).error, 'access_denied');
+});
+
+test('email claim: expired code can be reissued with the claim token', async () => {
+  const claim = await startClaim();
+  await db.execute('UPDATE agent_claims SET expires_at = DATE_SUB(NOW(), INTERVAL 1 MINUTE) WHERE claim_hash = ?', [
+    sha256(claim.claim_token),
+  ]);
+  assert.equal((await (await poll(claim.claim_token)).json()).error, 'expired_token');
+
+  const fresh = await (await post('/api/agent/identity/claim', { claim_token: claim.claim_token })).json();
+  assert.match(fresh.claim.user_code, /^\d{6}$/);
+  await post(
+    '/api/agent/claim/complete',
+    { user_code: fresh.claim.user_code, approve: true, approved_scopes: ['saved:read'] },
+    reader(),
+  );
+  assert.ok((await (await poll(claim.claim_token)).json()).access_token);
+});
+
+test('revoke accepts an access token and ends the grant', async () => {
+  const tokens = await getTokens();
+  await fetch(`${BASE}/api/oauth/revoke`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ token: tokens.access_token }),
+  });
+  assert.equal(
+    (await fetch(`${BASE}/api/agent/saved`, { headers: { authorization: `Bearer ${tokens.access_token}` } })).status,
+    401,
+  );
 });
