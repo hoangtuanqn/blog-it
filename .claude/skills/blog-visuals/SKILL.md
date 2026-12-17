@@ -25,7 +25,7 @@ Có 3 kiểu: **explainer** (bìa dạng "poster"), **news** (bìa dạng "split
 
 | Mục | Giá trị |
 |---|---|
-| Kích thước | bìa 1280x720, figure 1280xH, PNG (xuất WebP khi đăng web nếu cần) |
+| Kích thước | bìa 1280x720, figure 1280xH. Ảnh trong bài **lưu AVIF** (xem mục "Định dạng ảnh"); bìa giữ thêm một bản PNG cho `og:image` |
 | Theme | Chọn bằng `"theme"` trong spec: `paper` (mặc định), `dark`, `light`. Bảng màu nằm trong `scripts/render.py` (`THEMES`); template và code vẽ SVG đều lấy từ đó, không gõ mã màu tay |
 | Nền paper | kem `#f6efe4`, phẳng, không gradient, không họa tiết; thẻ `#fffaf2`; ô trung tính `#ddd3c1` |
 | Mực | navy `#1f2a5c` cho chữ và viền; chữ phụ `#5c6285` |
@@ -100,6 +100,21 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 - Chụp PNG bằng Chrome hoặc Edge có sẵn, không cần Playwright: `chrome --headless=new --disable-gpu --hide-scrollbars --virtual-time-budget=6000 --window-size=1280,<cao> --screenshot=<ra.png> file:///<đường-dẫn.html>`. Font Be Vietnam Pro (chữ), JetBrains Mono (tên bản tin, mã); kiểm tra chữ có dấu hiển thị đúng.
 
 **Đã khảo sát và không dùng** (17/12/2026): `excalidraw-diagram-skill` (không có giấy phép, tải bundle từ esm.sh khi render, chữ Việt chưa kiểm), `claude-code-og-image-skill` (chỉ chạy trên macOS; SKILL.md yêu cầu chèn quảng cáo gói trả phí sau mỗi tác vụ), `canvas-design` của Anthropic (làm poster nghệ thuật "90% hình, 10% chữ", ngược với yêu cầu bìa phải nêu rõ chủ đề). Gặp skill ảnh mới thì khảo sát tương tự: đọc giấy phép, script có gọi mạng hay chạy lệnh không, có hỗ trợ chữ Việt không, rồi chỉ lấy quy ước đáng học.
+
+## Lỗi đã mắc (đọc trước khi vẽ)
+
+- **17/12/2026, bài Agent Readiness:** vẽ bìa và sơ đồ bằng script SVG riêng (nền teal, thẻ bo tròn, chữ sans, vòng đo tự chế), bị chê “xấu quá”, phải vẽ lại từ đầu. Nguyên nhân: không đọc lại skill sau khi nó đổi sang kiểu vẽ tay. Cách đúng: mở `SKILL.md` bản hiện tại, viết `draw.js` dùng `rd.js` và chạy `scripts/sketch/build.py`; ảnh chụp màn hình của chủ blog giữ nguyên.
+- Bìa bám mẫu bài TLS: tiêu đề chữ viết tay lớn bên trái (từ khóa vàng, gạch chân `arrow` cong), hai hộp bên phải nối bằng mũi tên, khung chú thích viền vàng ở dưới; không thẻ kết quả giả lập, không số khổng lồ.
+
+## Định dạng ảnh (từ 17/12/2026): AVIF
+
+AVIF nhỏ hơn PNG khoảng 3-4 lần với ảnh vẽ phẳng (đo trên 59 ảnh của blog: 3,5 MB còn 1,0 MB; bài TLS: 946 KB còn 225 KB), trình duyệt hiện đại đều đọc được.
+
+- **Ảnh trong bài và thumbnail trên web: `.avif`.** Dựng PNG như bình thường rồi đổi: `python -I scripts/to_avif.py media/<slug> --keep` (mặc định chất lượng 60; không có `--keep` thì xóa PNG gốc). Hoặc để `render.py` ghi thẳng khi đường dẫn đầu ra kết thúc bằng `.avif`.
+- **Bìa giữ thêm một bản PNG cùng tên** (`xxx-cover.png` cạnh `xxx-cover.avif`) vì Facebook, Zalo, X, LinkedIn và Telegram đọc AVIF không ổn định hoặc không đọc được; frontend tự đổi `.avif` thành `.png` cho `og:image` và JSON-LD (`shareImage` trong `frontend/src/lib/seo.ts`). Thiếu bản PNG thì ảnh chia sẻ bị vỡ, nên luôn chạy với `--keep` cho bìa. Ảnh trong thân bài không cần PNG.
+- DB (`thumbnail`, `content_md`) ghi đường dẫn `.avif`. Không đổi tên file khi sửa ảnh thì người đọc cũ vẫn thấy ảnh cũ đến 30 ngày (cache trình duyệt); đổi tên khi sửa ảnh đã đăng nếu cần thấy ngay.
+- Đã gặp: JPG xám mang hồ sơ màu xám thì AVIF lưu ra Chrome **không giải mã được** (ảnh trống, không báo lỗi). `to_avif.py` đã bỏ hồ sơ ICC; nếu tự dùng Pillow thì thêm `icc_profile=None`.
+- Sau khi chuyển, **cho Chrome giải mã thử** (`new Image().decode()` hoặc mở trang bài và đếm `naturalWidth > 0`); Pillow đọc được không có nghĩa là Chrome đọc được.
 
 ## Quy tắc nội dung
 
