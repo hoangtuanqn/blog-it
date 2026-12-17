@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Suspense, useState, type ReactNode } from 'react';
 import { Gate } from '@/components/ui/Gate';
 import { API_ROUTES } from '@/config/constants';
 import { SITE_NAME } from '@/config/site';
@@ -28,6 +28,7 @@ const MENU: (Entry | 'separator')[] = [
     children: [
       { href: '/admin/posts', label: 'Tất cả bài viết' },
       { href: '/admin/posts/new', label: 'Viết bài mới' },
+      { href: '/admin/categories', label: 'Chuyên mục' },
       { href: '/admin/tags', label: 'Thẻ' },
     ],
   },
@@ -132,6 +133,12 @@ function AdminBar({ me, onToggle }: { me: Me; onToggle: () => void }) {
   );
 }
 
+/** Mỗi lần đổi đường dẫn thì dựng lại lớp phủ để hiệu ứng chạy lại, cho người dùng kịp thấy trang đã đổi. */
+function PageReload() {
+  const at = `${usePathname()}?${useSearchParams()}`;
+  return <div key={at} className="wp-loading" aria-hidden="true" />;
+}
+
 export function AdminShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [folded, setFolded] = useState(false);
@@ -155,7 +162,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </button>
           </nav>
           <div id="wpcontent">
-            <main id="wpbody">{children}</main>
+            <main id="wpbody">
+              <Suspense>
+                <PageReload />
+              </Suspense>
+              {children}
+            </main>
           </div>
         </div>
       )}

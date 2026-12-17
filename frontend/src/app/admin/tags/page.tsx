@@ -56,10 +56,15 @@ export default function TagsPage() {
                   .map((tag) => (
                     <tr key={tag.name}>
                       <td>
-                        <strong className="row-title">{tag.name}</strong>
+                        <Link href={`/admin/posts?tags=${encodeURIComponent(tag.name)}`} className="row-title">
+                          {tag.name}
+                        </Link>
                         <div className="row-actions">
+                          <Link href={`/admin/posts?tags=${encodeURIComponent(tag.name)}`} className={link}>
+                            Xem bài viết
+                          </Link>
                           <Link href={`/tag/${tag.name}`} className={link}>
-                            Xem
+                            Xem trên blog
                           </Link>
                           <ConfirmButton
                             label="Xóa"
@@ -70,7 +75,9 @@ export default function TagsPage() {
                           />
                         </div>
                       </td>
-                      <td>{tag.count}</td>
+                      <td>
+                        <Link href={`/admin/posts?tags=${encodeURIComponent(tag.name)}`}>{tag.count}</Link>
+                      </td>
                     </tr>
                   ))}
               </tbody>
