@@ -453,7 +453,8 @@ router.get(
       text = question.title;
     }
     res
-      .set('Cache-Control', 'private, max-age=86400')
+      // hỏi lại mỗi lần (ETag trả 304) để đổi giọng là nghe được ngay
+      .set('Cache-Control', 'private, no-cache')
       .type('audio/wav')
       .send(await cachedVoice(text));
   }),
