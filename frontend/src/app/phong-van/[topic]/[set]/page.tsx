@@ -8,13 +8,20 @@ import { Crumbs, LevelBar, SearchIcon } from '../../_components/ui';
 
 type Props = {
   params: Promise<{ topic: string; set: string }>;
-  searchParams: Promise<{ level?: string; q?: string; page?: string }>;
+  searchParams: Promise<{ level?: string; q?: string; page?: string; status?: string }>;
 };
 
-function queryString(filters: { level?: string; q?: string; page?: number }) {
+const STATUSES = [
+  ['', 'Mọi câu'],
+  ['todo', 'Chưa làm'],
+  ['weak', 'Còn yếu'],
+];
+
+function queryString(filters: { level?: string; q?: string; page?: number; status?: string }) {
   const query = new URLSearchParams();
   if (filters.level) query.set('level', filters.level);
   if (filters.q) query.set('q', filters.q);
+  if (filters.status) query.set('status', filters.status);
   if (filters.page && filters.page > 1) query.set('page', String(filters.page));
   return query.toString();
 }
@@ -36,13 +43,14 @@ export default async function SetQuestions({ params, searchParams }: Props) {
   const page = Math.max(Math.floor(Number(filters.page)) || 1, 1);
   const level = LEVELS.includes(filters.level ?? '') ? filters.level : undefined;
   const q = typeof filters.q === 'string' ? filters.q : undefined;
-  const [data, topics] = await Promise.all([getSet(topic, set, queryString({ level, q, page })), getTopics()]);
+  const status = STATUSES.some(([value]) => value === filters.status) ? filters.status : undefined;
+  const [data, topics] = await Promise.all([getSet(topic, set, queryString({ level, q, page, status })), getTopics()]);
   if (!data) notFound();
   const levels = topics.find((entry) => entry.slug === topic)?.sets.find((entry) => entry.slug === set)?.levels ?? {};
 
   const base = `/phong-van/${topic}/${set}`;
-  const href = (next: { level?: string; page?: number }) => {
-    const query = queryString({ q, ...next });
+  const href = (next: { level?: string; page?: number; status?: string }) => {
+    const query = queryString({ q, status, ...next });
     return query ? `${base}?${query}` : base;
   };
   const pages = Math.max(Math.ceil(data.matched / data.perPage), 1);
@@ -120,6 +128,20 @@ export default async function SetQuestions({ params, searchParams }: Props) {
 
       <div className="mx-auto mt-8 grid max-w-6xl gap-8 px-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0">
+          {data.signedIn && (
+            <nav aria-label="Lọc theo kết quả chấm" className="mb-4 flex gap-2">
+              {STATUSES.map(([value, label]) => (
+                <Link
+                  key={value}
+                  href={href({ level, status: value })}
+                  aria-current={(status ?? '') === value || undefined}
+                  className={`flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold transition ${(status ?? '') === value ? 'border-accent bg-accent/10 text-accent' : 'border-line text-muted hover:text-fg'}`}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          )}
           {data.items.length === 0 ? (
             <p className="rounded-xl border border-line bg-card p-6 text-muted">
               Không có câu hỏi nào khớp.{' '}

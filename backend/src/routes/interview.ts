@@ -22,6 +22,32 @@ const seenToday = (req: Request) => readMeter(cookies(req)[INTERVIEW.meterCookie
 const PUBLISHED = `interview_questions q JOIN interview_sets s ON s.id = q.set_id
   JOIN interview_topics t ON t.id = s.topic_id`;
 
+const SCORE = `JSON_UNQUOTE(JSON_EXTRACT(result, '$.score')) + 0`;
+
+/** Điểm cao nhất từng câu của một người; khách thì rỗng. */
+async function bestScores(userId?: number) {
+  if (!userId) return new Map<number, number>();
+  const [rows] = await db.execute<RowDataPacket[]>(
+    `SELECT question_id AS id, MAX(${SCORE}) AS best FROM interview_attempts WHERE user_id = ? GROUP BY question_id`,
+    [userId],
+  );
+  return new Map(rows.map((row) => [Number(row.id), Number(row.best)]));
+}
+
+// đạt từ điểm này thì không còn tính là câu yếu
+const PASS = GRADING.passScore;
+
+// VIP tính trong 30 ngày gần nhất, người thường chỉ có số lượt thử một lần
+async function gradeQuota(userId: number, vip: boolean) {
+  const [[{ used }]] = await db.execute<RowDataPacket[]>(
+    `SELECT COUNT(*) AS used FROM interview_attempts
+     WHERE user_id = ?${vip ? ' AND created_at > NOW() - INTERVAL 30 DAY' : ''}`,
+    [userId],
+  );
+  const limit = vip ? GRADING.vipMonthly : GRADING.freeTrial;
+  return { limit, left: Math.max(0, limit - Number(used)) };
+}
+
 const handle =
   (work: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
     work(req, res).catch(next);
@@ -101,6 +127,14 @@ router.get(
     filter.add("set_id = ? AND status = 'published'", info.id);
     if (INTERVIEW.levels.includes(text('level'))) filter.add('level = ?', text('level'));
     if (q) filter.add('title LIKE ?', like);
+    const scores = await bestScores(req.user?.id);
+    const status = text('status');
+    if (req.user && (status === 'todo' || status === 'weak')) {
+      const ids = [...scores].filter(([, best]) => status === 'todo' || best < PASS).map(([id]) => id);
+      const marks = ids.map(() => '?').join(', ');
+      if (status === 'weak') filter.add(ids.length ? `id IN (${marks})` : 'FALSE', ...ids);
+      else if (ids.length) filter.add(`id NOT IN (${marks})`, ...ids);
+    }
 
     const [[{ matched }]] = await db.query<RowDataPacket[]>(
       `SELECT COUNT(*) AS matched FROM interview_questions ${filter.where()}`,
@@ -120,7 +154,13 @@ router.get(
       matched,
       perPage,
       vip,
-      items: rows.map(({ is_free, ...row }) => ({ ...row, free: !!is_free, locked: !vip && !is_free })),
+      signedIn: Boolean(req.user),
+      items: rows.map(({ is_free, ...row }) => ({
+        ...row,
+        free: !!is_free,
+        locked: !vip && !is_free,
+        best: scores.get(row.id) ?? null,
+      })),
     });
   }),
 );
@@ -153,16 +193,8 @@ router.get(
       [row.set_id],
     );
     const here = around.findIndex((other) => other.position === row.position);
-    let best: number | null = null;
+    const scores = await bestScores(req.user?.id);
     const gradesLeft = req.user ? (await gradeQuota(req.user.id, vip)).left : null;
-    if (req.user) {
-      const [[attempt]] = await db.execute<RowDataPacket[]>(
-        `SELECT MAX(JSON_UNQUOTE(JSON_EXTRACT(result, '$.score')) + 0) AS best FROM interview_attempts
-         WHERE user_id = ? AND question_id = ?`,
-        [req.user.id, row.id],
-      );
-      if (attempt.best !== null) best = Number(attempt.best);
-    }
     // chữ bị khóa không được rời server
     const body = locked
       ? { answer: teaser(row.answer_md) }
@@ -185,28 +217,21 @@ router.get(
       premium,
       locked,
       gradable: gradingEnabled() && (vip || !premium),
-      best,
+      best: scores.get(row.id) ?? null,
       gradesLeft,
       metered,
       remaining: metered ? INTERVIEW.meterPerDay - new Set([...seen, row.id]).size : 0,
       prev: around[here - 1] ?? null,
       next: around[here + 1] ?? null,
-      nearby: around.map(({ is_free, ...other }) => ({ ...other, locked: !vip && !is_free })),
+      nearby: around.map(({ is_free, ...other }) => ({
+        ...other,
+        locked: !vip && !is_free,
+        best: scores.get(other.id) ?? null,
+      })),
       ...body,
     });
   }),
 );
-
-// VIP tính trong 30 ngày gần nhất, người thường chỉ có số lượt thử một lần
-async function gradeQuota(userId: number, vip: boolean) {
-  const [[{ used }]] = await db.execute<RowDataPacket[]>(
-    `SELECT COUNT(*) AS used FROM interview_attempts
-     WHERE user_id = ?${vip ? ' AND created_at > NOW() - INTERVAL 30 DAY' : ''}`,
-    [userId],
-  );
-  const limit = vip ? GRADING.vipMonthly : GRADING.freeTrial;
-  return { limit, left: Math.max(0, limit - Number(used)) };
-}
 
 // mỗi người chỉ một lượt đang chấm, để bấm dồn không vượt hạn mức
 const inFlight = new Set<number>();
@@ -256,6 +281,26 @@ router.post(
     } finally {
       inFlight.delete(userId);
     }
+  }),
+);
+
+router.get(
+  '/attempts/:id',
+  requireUser,
+  handle(async (req, res) => {
+    const [rows] = await db.execute<RowDataPacket[]>(
+      `SELECT id, answer, result, UNIX_TIMESTAMP(created_at) AS at FROM interview_attempts
+       WHERE user_id = ? AND question_id = ? ORDER BY id DESC LIMIT 10`,
+      [req.user!.id, Number(req.params.id) || 0],
+    );
+    res.json({
+      items: rows.map(({ result, at, ...row }) => ({
+        ...row,
+        at: Number(at) * 1000,
+        // MariaDB trả JSON về dạng chuỗi, MySQL thì đã parse sẵn
+        ...(typeof result === 'string' ? JSON.parse(result) : result),
+      })),
+    });
   }),
 );
 
