@@ -81,7 +81,7 @@ export function CheckIcon() {
   );
 }
 
-const LEVEL_BARS: Record<string, string> = {
+export const LEVEL_BARS: Record<string, string> = {
   Fresher: 'bg-emerald-500',
   Junior: 'bg-sky-500',
   Mid: 'bg-amber-500',
