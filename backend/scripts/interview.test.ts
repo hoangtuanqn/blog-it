@@ -5,6 +5,7 @@ import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 import { gradeAnswer } from '~/services/grading';
 import { reply, type Turn } from '~/services/interviewer';
+import { synthesize } from '~/services/voice';
 import { dueQuestions } from '~/services/review';
 import { parseInterviewFile } from '~/services/interviewImport';
 
@@ -115,4 +116,15 @@ test('talk: stops asking follow-ups once the turn limit is reached', async () =>
   const ask = (turns: Turn[]) => reply(rubric, turns, fake as never);
   assert.equal((await ask([said])).followup, true);
   assert.equal((await ask([said, said, said])).followup, false);
+});
+
+test('voice: reads the last audio block and fails loudly without one', async () => {
+  const respond = (body: unknown, ok = true) =>
+    (async () => ({ ok, status: ok ? 200 : 429, json: async () => body })) as never;
+  const audio = {
+    steps: [{ type: 'model_output', content: [{ type: 'audio', data: Buffer.from('RIFF').toString('base64') }] }],
+  };
+  assert.equal((await synthesize('a', 'm', respond(audio))).toString(), 'RIFF');
+  await assert.rejects(synthesize('a', 'm', respond({ steps: [] })));
+  await assert.rejects(synthesize('a', 'm', respond({}, false)));
 });

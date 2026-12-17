@@ -39,6 +39,8 @@ export const env = {
     secret: process.env.SEPAY_WEBHOOK_SECRET || '',
   },
   anthropicApiKey: process.env.ANTHROPIC_API_KEY,
+  geminiApiKey: process.env.GEMINI_API_KEY,
+  voiceDir: process.env.VOICE_DIR || path.resolve(process.cwd(), '../voice-cache'),
   adminEmails: (process.env.ADMIN_EMAILS || '')
     .toLowerCase()
     .split(',')

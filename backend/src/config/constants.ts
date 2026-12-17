@@ -196,3 +196,15 @@ export const TALK = {
   timeoutMs: 20_000,
   userLimit: { max: 80, windowMs: HOUR_MS },
 };
+
+// giọng Sếp Mướp: câu hỏi dùng bản hay (tạo một lần), lời đáp dùng bản rẻ và nhanh
+export const VOICE = {
+  url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
+  questionModel: 'gemini-3.8-flash-tts',
+  replyModel: 'gemini-3.8-flash-lite-tts',
+  name: 'Charon',
+  style: 'Trưởng nhóm kỹ thuật người Việt đang phỏng vấn: giọng nam trầm, rõ, to, tự tin, nói tự nhiên như trò chuyện',
+  sample: 'Chào bạn, mời ngồi. Mình sẽ hỏi về API, database và cache nhé.',
+  timeoutMs: 30_000,
+  userLimit: { max: 120, windowMs: HOUR_MS },
+};
