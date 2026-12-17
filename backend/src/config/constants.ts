@@ -129,6 +129,9 @@ export const AGENT_CLAIM = {
   },
 };
 
+export const AD_MAX_PER_POST = 2;
+export const AD_SECOND_MIN_WORDS = 1200;
+
 export const ADMIN_LIST_LIMIT = 200;
 export const TITLE_MAX = 255;
 export const CATEGORY_MAX = 100;

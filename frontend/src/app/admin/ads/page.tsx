@@ -8,12 +8,13 @@ import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
 import type { AdminAd } from '@/lib/types';
 import { button, card, danger, DataState, FileButton, ghost, input, link, PageTitle } from '../_components/ui';
 
-const EMPTY: AdInput = { title: '', link: '', image: '', keywords: '', active: 1 };
+const EMPTY: AdInput = { title: '', link: '', image: '', image_wide: '', keywords: '', active: 1 };
 
 const FIELDS = [
   { key: 'title', label: 'Tên quảng cáo' },
   { key: 'link', label: 'Link affiliate (https://…)' },
-  { key: 'image', label: 'Ảnh banner (tỉ lệ 1200×630)' },
+  { key: 'image', label: 'Ảnh banner (nên dùng ảnh ngang 1200×630)' },
+  { key: 'image_wide', label: 'Ảnh ngang 728×90, chỉ hiện trên máy tính (bỏ trống nếu không có)' },
   { key: 'keywords', label: 'Từ khóa khớp với thẻ hoặc chuyên mục bài, cách nhau bằng dấu phẩy' },
 ] as const;
 
@@ -32,7 +33,8 @@ export default function AdsPage() {
         </button>
       </PageTitle>
       <p className="mb-4 text-sm text-muted">
-        Mỗi bài hiện một banner ở giữa bài: banner khớp nhiều từ khóa nhất, không khớp thì chia đều giữa các bài.
+        Bài dài hiện 2 banner, bài ngắn 1. Sản phẩm khớp nhiều từ khóa được ưu tiên; hai banner trong một bài luôn khác
+        sản phẩm.
       </p>
 
       {form && (
@@ -87,7 +89,12 @@ export default function AdsPage() {
             {items.map((ad) => (
               <li key={ad.id} className={`${card} overflow-hidden`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ad.image} alt={ad.title} loading="lazy" className="aspect-[1200/630] w-full object-cover" />
+                <img
+                  src={ad.image}
+                  alt={ad.title}
+                  loading="lazy"
+                  className="aspect-[1200/630] w-full bg-card object-contain"
+                />
                 <div className="px-4 py-2 text-sm">
                   <p className="font-semibold">{ad.title}</p>
                   <p className="text-xs text-muted">

@@ -195,7 +195,7 @@ router.get(
 );
 
 async function saveAd(req: Request, res: Response, id: number | null) {
-  const { title, link, image, keywords, active } = req.body ?? {};
+  const { title, link, image, image_wide, keywords, active } = req.body ?? {};
   const ad = {
     title: String(title ?? '')
       .trim()
@@ -206,6 +206,9 @@ async function saveAd(req: Request, res: Response, id: number | null) {
     image: String(image ?? '')
       .trim()
       .slice(0, 255),
+    image_wide: String(image_wide ?? '')
+      .trim()
+      .slice(0, 255),
     keywords: String(keywords ?? '')
       .trim()
       .slice(0, 500),
@@ -213,6 +216,9 @@ async function saveAd(req: Request, res: Response, id: number | null) {
   };
   if (!ad.title || !/^https:\/\//.test(ad.link) || !/^(\/media\/|https:\/\/)/.test(ad.image)) {
     return res.status(400).json({ error: 'Cần tên, link https và ảnh (/media/… hoặc https)' });
+  }
+  if (ad.image_wide && !/^(\/media\/|https:\/\/)/.test(ad.image_wide)) {
+    return res.status(400).json({ error: 'Ảnh ngang phải là /media/… hoặc https' });
   }
   if (id) await db.query('UPDATE ads SET ? WHERE id = ?', [ad, id]);
   else await db.query('INSERT INTO ads SET ?', [ad]);

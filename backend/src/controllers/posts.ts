@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import type { RowDataPacket } from 'mysql2';
 import pool from '~/db';
 import { PAGINATION } from '~/config/constants';
-import { pickAd, type Ad } from '~/services/ads';
+import { adCount, pickAds, type Ad } from '~/services/ads';
 
 export const BRIEF =
   'p.id, p.slug, p.title, p.meta_description, p.lede, p.category, p.read_minutes, p.thumbnail, p.author, p.created_at, p.updated_at';
@@ -78,10 +78,11 @@ export const get = async (req: Request, res: Response, next: NextFunction) => {
       relatedPosts = await withTags(relatedRows);
     }
     const [ads] = await pool.query<(Ad & RowDataPacket)[]>(
-      'SELECT id, title, link, image, keywords FROM ads WHERE active = 1 ORDER BY id',
+      'SELECT id, title, link, image, image_wide, keywords FROM ads WHERE active = 1 ORDER BY id',
     );
-    const ad = pickAd(ads, [...((postWithTags as RowDataPacket).tags ?? []), post.category], post.slug);
-    res.json({ ...postWithTags, related: relatedPosts, ad });
+    const topics = [...((postWithTags as RowDataPacket).tags ?? []), post.category];
+    const picked = pickAds(ads, topics, post.slug, adCount(post.content_md ?? ''));
+    res.json({ ...postWithTags, related: relatedPosts, ads: picked });
   } catch (e) {
     next(e);
   }
