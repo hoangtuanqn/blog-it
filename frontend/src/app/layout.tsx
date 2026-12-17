@@ -6,6 +6,7 @@ import { BottomNav } from '@/components/layout/BottomNav';
 import { Header } from '@/components/layout/Header';
 import { ThemeScript } from '@/components/layout/ThemeScript';
 import { Toast } from '@/components/ui/Toast';
+import { WebMcpTools } from '@/components/layout/WebMcpTools';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { AUTHOR, DEFAULT_OG, GTM_ID, RSS_TYPES, SITE_DESC, SITE_LOCALE, SITE_NAME, SITE_TITLE } from '@/config/site';
 import { SITE_URL } from '@/config/env';
@@ -74,6 +75,7 @@ gtag('js', new Date());`}
           <Footer />
           <BottomNav />
           <Toast />
+          <WebMcpTools />
         </QueryProvider>
       </body>
     </html>
