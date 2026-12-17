@@ -192,3 +192,14 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_created (created_at)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- affiliate banner shown in the middle of an article; keywords are matched against the post tags and category
+CREATE TABLE IF NOT EXISTS ads (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(150) NOT NULL,
+  link VARCHAR(1000) NOT NULL,
+  image VARCHAR(255) NOT NULL,
+  keywords VARCHAR(500) NOT NULL DEFAULT '',
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  clicks INT NOT NULL DEFAULT 0
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

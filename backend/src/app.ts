@@ -1,6 +1,7 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
 import adminRoutes from '~/routes/admin';
+import adRoutes from '~/routes/ads';
 import agentIdentityRoutes from '~/routes/agentIdentity';
 import agentRoutes from '~/routes/agent';
 import agentOauthRoutes from '~/routes/agentOauth';
@@ -33,6 +34,7 @@ app.use('/api/agent', agentIdentityRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/ads', adRoutes);
 app.use('/api/notify', notifyRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api', commentRoutes);

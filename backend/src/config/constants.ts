@@ -25,6 +25,7 @@ export const RATE_LIMIT = {
   forgotMail: { max: 3, windowMs: HOUR_MS },
   reset: { max: 10, windowMs: HOUR_MS },
   contact: { max: 5, windowMs: HOUR_MS },
+  adClick: { max: 3, windowMs: HOUR_MS },
 };
 
 export const CONTACT_MESSAGE_MAX = 3000;

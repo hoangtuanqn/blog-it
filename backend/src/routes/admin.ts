@@ -190,6 +190,52 @@ router.delete(
 );
 
 router.get(
+  '/ads',
+  handle(async (req, res) => res.json({ items: await rows('SELECT * FROM ads ORDER BY id') })),
+);
+
+async function saveAd(req: Request, res: Response, id: number | null) {
+  const { title, link, image, keywords, active } = req.body ?? {};
+  const ad = {
+    title: String(title ?? '')
+      .trim()
+      .slice(0, 150),
+    link: String(link ?? '')
+      .trim()
+      .slice(0, 1000),
+    image: String(image ?? '')
+      .trim()
+      .slice(0, 255),
+    keywords: String(keywords ?? '')
+      .trim()
+      .slice(0, 500),
+    active: active ? 1 : 0,
+  };
+  if (!ad.title || !/^https:\/\//.test(ad.link) || !/^(\/media\/|https:\/\/)/.test(ad.image)) {
+    return res.status(400).json({ error: 'Cần tên, link https và ảnh (/media/… hoặc https)' });
+  }
+  if (id) await db.query('UPDATE ads SET ? WHERE id = ?', [ad, id]);
+  else await db.query('INSERT INTO ads SET ?', [ad]);
+  res.status(id ? 200 : 201).json({ ok: true });
+}
+
+router.post(
+  '/ads',
+  handle((req, res) => saveAd(req, res, null)),
+);
+router.put(
+  '/ads/:id',
+  handle((req, res) => saveAd(req, res, Number(req.params.id) || -1)),
+);
+router.delete(
+  '/ads/:id',
+  handle(async (req, res) => {
+    await db.query('DELETE FROM ads WHERE id = ?', [Number(req.params.id)]);
+    res.json({ ok: true });
+  }),
+);
+
+router.get(
   '/media',
   handle(async (req, res) => res.json({ items: await listMedia() })),
 );
