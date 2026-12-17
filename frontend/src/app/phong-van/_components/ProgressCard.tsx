@@ -1,15 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { usePracticed } from '@/hooks/usePracticed';
 import type { OutlineItem } from '@/lib/interview';
 import { LEVEL_BARS } from './ui';
 
-type Props = { name: string; href: string; icon: ReactNode; items: OutlineItem[] };
+type Props = { name: string; href: string; items: OutlineItem[] };
 
 /** Người học cần biết mình đang ở đâu và bấm một lần là học tiếp được. */
-export function ProgressCard({ name, href, icon, items }: Props) {
+export function ProgressCard({ name, href, items }: Props) {
   const { ids } = usePracticed();
   const todo = items.filter((item) => !ids.has(item.id));
   const done = items.length - todo.length;
@@ -23,50 +22,43 @@ export function ProgressCard({ name, href, icon, items }: Props) {
     .filter((row) => row.total);
 
   return (
-    <div className="rounded-3xl bg-bg p-6 text-fg shadow-2xl shadow-black/30 md:p-7">
-      <div className="flex items-center gap-4">
-        {icon}
-        <div className="min-w-0">
-          <p className="font-display text-lg font-bold">Tiến độ đề {name}</p>
-          <p className="text-sm text-muted">
-            Đã luyện {done} trên {items.length} câu
-          </p>
-        </div>
-      </div>
-
-      <dl className="mt-6 space-y-3.5">
+    <div>
+      <p className="flex items-baseline justify-between gap-4 border-b border-white/20 pb-3">
+        <span className="font-display text-xl font-bold">Đề {name}</span>
+        <span className="text-sm text-white/70">
+          Đã luyện {done} trên {items.length} câu
+        </span>
+      </p>
+      <ul>
         {levels.map((row) => (
-          <div key={row.level} className="grid grid-cols-[4.5rem_1fr_3.5rem] items-center gap-3 text-sm">
-            <dt className="font-semibold">{row.level}</dt>
-            <dd className="h-2 overflow-hidden rounded-full bg-line/60" aria-hidden="true">
-              <span
-                className={`block h-full rounded-full transition-all ${LEVEL_BARS[row.level]}`}
-                style={{ width: `${(row.done / row.total) * 100}%` }}
-              />
-            </dd>
-            <dd className="text-right text-muted tabular-nums">
-              {row.done}/{row.total}
-            </dd>
-          </div>
+          <li key={row.level} className="border-b border-white/10">
+            <Link href={`${href}?level=${row.level}`} className="group flex min-h-14 items-center gap-4">
+              <span className="w-16 font-semibold group-hover:text-sun">{row.level}</span>
+              <span className="h-0.5 flex-1 bg-white/15" aria-hidden="true">
+                <span
+                  className={`block h-full transition-all ${LEVEL_BARS[row.level]}`}
+                  style={{ width: `${(row.done / row.total) * 100}%` }}
+                />
+              </span>
+              <span className="w-14 text-right text-sm text-white/70 tabular-nums">
+                {row.done}/{row.total}
+              </span>
+            </Link>
+          </li>
         ))}
-      </dl>
-
+      </ul>
       {next ? (
-        <Link
-          href={`${href}/${next.slug}`}
-          className="mt-7 block rounded-2xl bg-sun px-5 py-3.5 text-onsun transition hover:brightness-105"
-        >
-          <span className="block font-bold">
+        <Link href={`${href}/${next.slug}`} className="group mt-5 block">
+          <span className="block font-bold text-sun underline-offset-4 group-hover:underline">
             {done ? 'Học tiếp' : 'Bắt đầu'} từ câu {next.position}
           </span>
-          <span className="mt-0.5 line-clamp-1 text-sm">{next.title}</span>
+          <span className="mt-1 block text-white/75">{next.title}</span>
         </Link>
       ) : (
-        <Link href={href} className="mt-7 block rounded-2xl bg-sun px-5 py-3.5 text-center font-bold text-onsun">
+        <Link href={href} className="mt-5 block font-bold text-sun underline-offset-4 hover:underline">
           Bạn đã luyện hết, xem lại đề
         </Link>
       )}
-      <p className="mt-3 text-center text-xs text-muted">Tiến độ được lưu trên trình duyệt này.</p>
     </div>
   );
 }

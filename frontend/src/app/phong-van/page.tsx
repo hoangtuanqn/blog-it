@@ -48,12 +48,7 @@ export default async function InterviewHome() {
           </div>
           {featured && (
             <div className="min-w-0">
-              <ProgressCard
-                name={featured.name}
-                href={featuredHref}
-                icon={<TechIcon slug={featured.slug} name={featured.name} />}
-                items={outline}
-              />
+              <ProgressCard name={featured.name} href={featuredHref} items={outline} />
             </div>
           )}
         </div>
@@ -118,23 +113,17 @@ export default async function InterviewHome() {
         )}
 
         {plans.length > 0 && (
-          <section className="stage mt-20 grid items-center gap-8 rounded-3xl p-8 md:p-12 lg:grid-cols-[1fr_auto]">
+          <section className="mt-20 flex flex-wrap items-center justify-between gap-5 border-t border-line pt-8">
             <div>
-              <h2 className="font-display text-3xl font-extrabold tracking-tight">Mở khóa toàn bộ đáp án</h2>
-              <p className="mt-3 text-white/75">Trả một lần, không tự động trừ tiền.</p>
+              <h2 className="font-display text-2xl font-extrabold tracking-tight">Mở khóa toàn bộ đáp án</h2>
+              <p className="mt-1 text-muted">Từ {formatPrice(plans[0].price)}, trả một lần, không tự động trừ tiền.</p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              {plans.map((plan, i) => (
-                <Link
-                  key={plan.id}
-                  href="/phong-van/bang-gia"
-                  className={`min-w-44 rounded-2xl p-5 transition hover:-translate-y-0.5 ${i === plans.length - 1 ? 'bg-sun text-onsun' : 'border border-white/25 hover:border-white/60'}`}
-                >
-                  <span className="block text-sm font-semibold">{plan.months} tháng</span>
-                  <span className="mt-1 block font-display text-2xl font-extrabold">{formatPrice(plan.price)}</span>
-                </Link>
-              ))}
-            </div>
+            <Link
+              href="/phong-van/bang-gia"
+              className="flex min-h-11 items-center rounded-full bg-accent px-7 font-semibold text-onacc hover:opacity-90"
+            >
+              Xem bảng giá
+            </Link>
           </section>
         )}
       </div>
