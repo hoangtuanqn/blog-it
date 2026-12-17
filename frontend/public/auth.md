@@ -6,7 +6,7 @@ Most of the site is public and needs no authentication: read posts, search, and 
 
 ## Audience
 
-Agents acting on behalf of a human reader who has an account on tuanitz.com. There is no anonymous, machine-only or email-assertion registration: a human must approve every grant.
+Agents acting on behalf of a human reader who has an account on tuanitz.com. A human must approve every grant. Two ways to start: the browser flow (below) or email registration (`service_auth`). There is no `anonymous` or `identity_assertion` registration.
 
 ## Flow (OAuth 2.1 style: authorization code with PKCE)
 
@@ -17,6 +17,18 @@ Agents acting on behalf of a human reader who has an account on tuanitz.com. The
 5. Call the API with `Authorization: Bearer <access_token>`. Access tokens are JWTs (ES256, keys at `https://tuanitz.com/api/oauth/jwks`) and last 1 hour.
 6. Refresh: `grant_type=refresh_token` with `refresh_token` and `client_id`. Refresh tokens rotate on every use and last 30 days. Reusing an old refresh token revokes the whole grant, so store the newest one.
 7. Revoke: `POST https://tuanitz.com/api/oauth/revoke` with `token` (refresh token) and `client_id`. Access tokens stop working as soon as their grant is revoked.
+
+## Email registration (`service_auth`, no browser redirect)
+
+For agents that cannot receive a redirect.
+
+1. `POST https://tuanitz.com/api/agent/identity` with JSON `{"type": "service_auth", "login_hint": "<reader email>"}`. Show the reader the scopes you will request (`saved:read`) and get their agreement first. The response contains `claim_token` (keep it secret, in memory only), `claim.user_code` (6 digits), `claim.verification_uri`, `claim.expires_in` (600 seconds) and `claim.interval` (5 seconds).
+2. Tell the reader to open `verification_uri`, sign in with that same email, type the `user_code` and approve. The code only works for the account whose email you gave. Warn the reader to enter codes only from agents they started themselves.
+3. Poll `POST https://tuanitz.com/api/oauth/token` (`application/x-www-form-urlencoded`) with `grant_type=urn:workos:agent-auth:grant-type:claim` and `claim_token`, at least `interval` seconds apart. Errors: `authorization_pending` (keep polling), `slow_down` (poll less often), `expired_token` (the code expired, go to 4), `access_denied` (the reader said no), `invalid_grant` (unknown or already used).
+4. After `expired_token`, `POST https://tuanitz.com/api/agent/identity/claim` with `{"claim_token": "..."}` for a new `user_code`. A claim token is valid for 60 minutes; after `claim_expired` start again at step 1.
+5. Success returns `access_token`, `refresh_token`, `expires_in`, `scope` and `client_id`. Use the refresh and revoke steps above (`client_id` from the response).
+
+Limit: 5 registrations per hour per IP and per email.
 
 ## Scopes
 
