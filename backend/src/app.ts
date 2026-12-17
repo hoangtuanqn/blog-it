@@ -1,5 +1,7 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
+import agentRoutes from '~/routes/agent';
+import agentOauthRoutes from '~/routes/agentOauth';
 import authRoutes from '~/routes/auth';
 import meRoutes from '~/routes/me';
 import notifyRoutes from '~/routes/notify';
@@ -14,12 +16,15 @@ const app = express();
 
 app.use(cors({ origin: env.corsOrigin }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 app.use('/media', express.static(env.mediaDir, { maxAge: MEDIA_MAX_AGE }));
 
 app.get('/api/health', (req: Request, res: Response) => {
   res.json({ ok: true });
 });
 app.use('/api/auth', authRoutes);
+app.use('/api/oauth', agentOauthRoutes);
+app.use('/api/agent', agentRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/notify', notifyRoutes);
 app.use('/api', commentRoutes);
