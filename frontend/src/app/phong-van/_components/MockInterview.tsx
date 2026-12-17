@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
+import { LuLogIn, LuRotateCcw, LuVolume2, LuX } from 'react-icons/lu';
 import { useEffect, useRef, useState } from 'react';
 import { gradeAnswer, introUrl, startMock, warmVoice } from '@/api-requests/interview';
 import { INTRO } from '@/config/constants';
@@ -130,15 +131,18 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
               setQuestions([]);
               setIndex(0);
             }}
-            className="mt-6 min-h-12 rounded-full bg-sun px-8 font-bold text-onsun hover:opacity-90"
+            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-sun px-8 font-bold text-onsun hover:opacity-90"
           >
+            <LuRotateCcw aria-hidden="true" />
             Phỏng vấn lại
           </button>
           <Link
             href="/phong-van"
-            className="mx-auto mt-3 block w-fit py-2 text-sm font-semibold text-white/70 underline"
+            aria-label="Thoát"
+            title="Thoát"
+            className="mx-auto mt-3 grid h-12 w-12 place-items-center rounded-full border border-white/20 text-xl text-white/80 hover:border-sun hover:text-white"
           >
-            Thoát
+            <LuX aria-hidden="true" />
           </Link>
           <Credit />
         </section>
@@ -191,9 +195,11 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
     <section className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center justify-center px-4 py-8 text-center">
       <Link
         href="/phong-van"
-        className="absolute left-4 top-3 py-3 text-sm font-semibold text-white/70 hover:text-white"
+        aria-label="Thoát"
+        title="Thoát"
+        className="absolute left-4 top-3 grid h-12 w-12 place-items-center rounded-full border border-white/20 text-xl text-white/80 hover:border-sun hover:text-white"
       >
-        Thoát
+        <LuX aria-hidden="true" />
       </Link>
       <Interviewer
         big
@@ -212,9 +218,11 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
           unlockSpeech();
           speak(INTRO, false, cloudVoice && allowed ? introUrl() : undefined);
         }}
-        className="mt-3 min-h-11 text-sm font-semibold text-sun underline"
+        aria-label="Nghe thử giọng phỏng vấn"
+        title="Nghe thử giọng phỏng vấn"
+        className="mt-3 grid h-12 w-12 place-items-center rounded-full border border-sun/60 text-xl text-sun hover:bg-white/10"
       >
-        Nghe thử giọng phỏng vấn
+        <LuVolume2 aria-hidden="true" />
       </button>
       {!cloudVoice && voices.length > 1 && (
         <label className="w-full max-w-md text-left text-sm font-semibold">
@@ -267,6 +275,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
           disabled={me === undefined || start.isPending || !sets.length}
           className="mt-6 min-h-14 rounded-full bg-sun px-10 text-lg font-extrabold text-onsun shadow-lg shadow-sun/30 transition hover:scale-105 disabled:opacity-50"
         >
+          <LuLogIn className="mr-2 inline align-[-3px]" aria-hidden="true" />
           {start.isPending ? 'Đang chọn câu...' : me ? 'Vào phòng phỏng vấn' : 'Đăng nhập để bắt đầu'}
         </button>
       )}

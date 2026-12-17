@@ -210,7 +210,7 @@ export const VOICE = {
   style: 'Trưởng nhóm kỹ thuật người Việt đang phỏng vấn: giọng nam trầm, rõ, to, tự tin, nói tự nhiên như trò chuyện',
   // lời chào đầu buổi (và câu nghe thử); phải khớp INTRO ở frontend
   intro:
-    'Chào bạn, mời ngồi. Mình là Tech Lead, phụ trách buổi phỏng vấn hôm nay. Mình hỏi, bạn trả lời thành tiếng. Nói xong, bạn bấm nút “Nói xong” để mình ghi lại. Kết quả sẽ có khi kết thúc buổi. Mình bắt đầu nhé.',
+    'Chào bạn, mời ngồi. Mình là Tech Lead, phụ trách buổi phỏng vấn hôm nay. Mình hỏi, bạn trả lời thành tiếng. Nói xong, bạn bấm nút gửi để mình ghi lại. Kết quả sẽ có khi kết thúc buổi. Mình bắt đầu nhé.',
   timeoutMs: 30_000,
   userLimit: { max: 120, windowMs: HOUR_MS },
   // chép lời file ghi âm; 2 phút ở 32 kbps chưa tới 500 KB
