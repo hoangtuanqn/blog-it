@@ -153,6 +153,15 @@ router.get(
       [row.set_id],
     );
     const here = around.findIndex((other) => other.position === row.position);
+    let best: number | null = null;
+    if (req.user) {
+      const [[attempt]] = await db.execute<RowDataPacket[]>(
+        `SELECT MAX(JSON_UNQUOTE(JSON_EXTRACT(result, '$.score')) + 0) AS best FROM interview_attempts
+         WHERE user_id = ? AND question_id = ?`,
+        [req.user.id, row.id],
+      );
+      if (attempt.best !== null) best = Number(attempt.best);
+    }
     // chữ bị khóa không được rời server
     const body = locked
       ? { answer: teaser(row.answer_md) }
@@ -175,6 +184,7 @@ router.get(
       premium,
       locked,
       gradable: gradingEnabled() && (vip || !premium),
+      best,
       metered,
       remaining: metered ? INTERVIEW.meterPerDay - new Set([...seen, row.id]).size : 0,
       prev: around[here - 1] ?? null,
