@@ -93,7 +93,10 @@ export default async function QuestionPage({ params }: Props) {
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card" aria-hidden="true">
               <div className="h-full bg-accent" style={{ width: `${(question.position / question.total) * 100}%` }} />
             </div>
-            <ol className="mt-4 space-y-0.5">
+            <ol
+              data-outline
+              className="relative mt-4 max-h-96 space-y-0.5 overflow-y-auto overscroll-contain pr-1.5 [scrollbar-color:rgb(var(--line))_transparent] [scrollbar-width:thin] lg:max-h-[calc(100vh-15rem)]"
+            >
               {question.nearby.map((item) => {
                 const here = item.position === question.position;
                 return (
