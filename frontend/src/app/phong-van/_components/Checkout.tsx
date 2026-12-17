@@ -248,7 +248,7 @@ export function Checkout({ code }: { code: string }) {
               role="status"
             >
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-              Quá trình thanh toán diễn ra tự động sau khi bạn chuyển tiền
+              Hệ thống sẽ tự động kích hoạt sau khi bạn chuyển tiền thành công
             </p>
           )}
         </div>
