@@ -1,5 +1,6 @@
 'use client';
 
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useState } from 'react';
 import { useUpdateProfile } from '@/hooks/useAccount';
 import { toast } from '@/lib/toast';
@@ -22,11 +23,7 @@ export function ProfileForm({ me }: { me: Me }) {
     <section aria-label="Thông tin tài khoản">
       <h2 className="text-xl font-bold">Thông tin</h2>
       <form onSubmit={handleSubmit} className="mt-4 flex gap-4 items-start">
-        {me.picture ? (
-          <img src={me.picture} alt="" referrerPolicy="no-referrer" className="w-14 h-14 rounded-full shrink-0" />
-        ) : (
-          <span className="w-14 h-14 rounded-full bg-card shrink-0" />
-        )}
+        <UserAvatar name={me.name} src={me.picture} vip={me.vip} className="h-14 w-14" />
         <div className="flex-1 space-y-3">
           <label className="block text-sm">
             <span className="text-muted">Tên hiển thị (hiện công khai khi bình luận)</span>

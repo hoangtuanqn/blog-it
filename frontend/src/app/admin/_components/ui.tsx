@@ -1,5 +1,6 @@
 'use client';
 
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useState, type ReactNode } from 'react';
 import { LinesSkeleton } from '@/components/ui/Skeleton';
 
@@ -145,15 +146,8 @@ export function ReloadArea({ at, children }: { at: string | number; children: Re
   );
 }
 
-export function Avatar({ name, src }: { name: string; src: string }) {
-  return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" className="avatar" referrerPolicy="no-referrer" />
-  ) : (
-    <span aria-hidden="true" className="avatar grid place-items-center font-semibold uppercase">
-      {name.charAt(0)}
-    </span>
-  );
+export function Avatar({ name, src, vip }: { name: string; src: string; vip?: number }) {
+  return <UserAvatar name={name} src={src} vip={Boolean(vip)} className="avatar" shape="" />;
 }
 
 /** Đủ ba trạng thái đang tải, lỗi, rỗng cho mọi danh sách. */

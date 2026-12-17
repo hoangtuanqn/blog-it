@@ -82,7 +82,7 @@ export default function CommentsPage() {
                 {items.map((c) => (
                   <tr key={c.id}>
                     <td className="hidden md:table-cell">
-                      <Avatar name={c.name} src={c.picture} />
+                      <Avatar name={c.name} src={c.picture} vip={c.vip} />
                       <strong>{c.name}</strong>
                     </td>
                     <td>

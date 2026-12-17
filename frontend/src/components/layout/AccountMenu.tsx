@@ -1,5 +1,6 @@
 'use client';
 
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useLogout } from '@/hooks/useMe';
@@ -43,13 +44,15 @@ export function AccountMenu({ me }: { me: Me }) {
         aria-label={`Tài khoản của ${me.name}`}
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className="w-9 h-9 overflow-hidden rounded-full ring-1 ring-line bg-card"
+        className="block rounded-full"
       >
-        {me.picture ? (
-          <img src={me.picture} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
-        ) : (
-          <span className="text-sm font-semibold">{me.name.slice(0, 1)}</span>
-        )}
+        <UserAvatar
+          name={me.name}
+          src={me.picture}
+          vip={me.vip}
+          shape="rounded-full ring-1 ring-line"
+          className="h-9 w-9 text-sm"
+        />
       </button>
       {isOpen && (
         <div className="absolute right-0 mt-2 w-56 rounded-xl border border-line bg-bg shadow-lg p-2 text-sm">
