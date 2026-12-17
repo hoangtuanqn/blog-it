@@ -83,3 +83,11 @@ export const PAGE_SIZE = {
 
 export const DEFAULT_COMMENT_MAX = 1000;
 export const QUERY_STALE_MS = 60_000;
+
+export const COPY_FEEDBACK_MS = 1500;
+export const SWIPE_THRESHOLD_PX = 60;
+export const MOBILE_BAR_REVEAL_SCROLL_PX = 500;
+export const ACTIVE_HEADING_OFFSET_PX = 140;
+export const COMMENT_NEAR_LIMIT_RATIO = 0.9;
+
+export const TOC_SPLIT_AFTER_HEADINGS = 6;
