@@ -32,57 +32,75 @@ export function AnswerPractice({ id }: { id: number }) {
 
   return (
     <section className="mt-6">
-      <div className="overflow-hidden rounded-3xl border border-line bg-card transition focus-within:border-accent">
-        <div className="px-5 pt-5 md:px-6">
-          <h2 className="font-display text-lg font-bold">
-            <label htmlFor="practice-answer">Trả lời như đang phỏng vấn</label>
-          </h2>
-          <p className="text-sm text-muted">Nói đúng bản chất là được, không cần thuộc lòng đáp án.</p>
-        </div>
-        <textarea
-          id="practice-answer"
-          value={answer}
-          onChange={(event) => setAnswer(event.target.value)}
-          maxLength={ANSWER_MAX}
-          rows={5}
-          placeholder={dictation.supported ? 'Bấm micro rồi nói, hoặc gõ vào đây' : 'Gõ câu trả lời của bạn'}
-          className="block w-full resize-y bg-transparent px-5 py-4 text-base leading-relaxed outline-none placeholder:text-muted md:px-6"
-        />
-        {dictation.interim && <p className="px-5 pb-3 italic text-muted md:px-6">{dictation.interim}</p>}
-        <div className="flex flex-wrap items-center gap-3 border-t border-line bg-bg px-4 py-3 md:px-5">
+      <div className="rounded-3xl border border-line bg-bg px-4 pb-4 pt-7 shadow-xl shadow-black/5 md:px-6 md:pb-6">
+        <div className="text-center">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight">Đến lượt bạn</h2>
+          <p className="mt-1 text-sm text-muted">Nói đúng bản chất là được, không cần thuộc lòng đáp án.</p>
           {dictation.supported && (
             <button
               type="button"
               aria-pressed={dictation.listening}
               onClick={dictation.toggle}
-              className="group flex min-h-12 items-center gap-3 text-sm font-semibold"
+              className="group mt-4 inline-flex flex-col items-center gap-1 text-sm font-semibold"
             >
-              <span
-                className={`relative grid h-12 w-12 place-items-center rounded-full transition group-hover:scale-105 ${dictation.listening ? 'bg-rose-600 text-white' : 'bg-sun text-onsun'}`}
-              >
+              <span className="relative grid h-28 w-28 place-items-center">
+                <svg
+                  viewBox="0 0 64 64"
+                  className={`absolute inset-0 ${dictation.listening ? 'text-rose-500' : 'text-sun'}`}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M40 6C22 1 5 14 5 32s14 28 29 27 26-13 25-29S46 6 27 9" />
+                </svg>
                 {dictation.listening && (
-                  <span className="absolute inset-0 rounded-full bg-rose-600/40 motion-safe:animate-ping" />
+                  <span className="absolute h-20 w-20 rounded-full bg-rose-500/30 motion-safe:animate-ping" />
                 )}
-                <MicIcon />
+                <span
+                  className={`relative grid h-20 w-20 place-items-center rounded-full shadow-lg transition group-hover:scale-105 group-active:scale-95 ${dictation.listening ? 'bg-rose-600 text-white' : 'bg-sun text-onsun'}`}
+                >
+                  <MicIcon />
+                </span>
               </span>
-              {dictation.listening ? 'Đang nghe, bấm để dừng' : 'Nói câu trả lời'}
+              {dictation.listening ? 'Đang nghe, bấm để dừng' : 'Bấm để nói'}
             </button>
           )}
-          <span className="ml-auto text-sm tabular-nums text-muted">
-            {tooShort ? `Còn thiếu ${ANSWER_MIN - count} ký tự` : `${count} ký tự`}
+        </div>
+
+        <div className="mt-5 rounded-2xl bg-card ring-accent transition focus-within:ring-2">
+          <label htmlFor="practice-answer" className="sr-only">
+            Câu trả lời của bạn
+          </label>
+          <textarea
+            id="practice-answer"
+            value={answer}
+            onChange={(event) => setAnswer(event.target.value)}
+            maxLength={ANSWER_MAX}
+            rows={4}
+            placeholder={dictation.supported ? 'Lời bạn nói hiện ở đây, gõ cũng được' : 'Gõ câu trả lời của bạn'}
+            className="block w-full resize-y rounded-2xl bg-transparent px-4 py-4 text-base leading-relaxed outline-none placeholder:text-muted"
+          />
+          {dictation.interim && <p className="px-4 pb-3 italic text-muted">{dictation.interim}</p>}
+        </div>
+
+        <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-between">
+          <span className="text-sm tabular-nums text-muted">
+            {tooShort ? `Thêm ${ANSWER_MIN - count} ký tự nữa là chấm được` : `${count} ký tự`}
           </span>
           <button
             type="button"
             onClick={submit}
             disabled={me === undefined || tooShort || grading.isPending}
-            className="min-h-12 w-full rounded-full bg-accent px-8 font-semibold text-onacc transition hover:opacity-90 disabled:opacity-40 sm:w-auto"
+            className="min-h-12 w-full rounded-full bg-accent px-10 font-semibold text-onacc shadow-lg shadow-accent/25 transition hover:opacity-90 disabled:bg-card disabled:text-muted disabled:shadow-none sm:w-auto"
           >
-            {grading.isPending ? 'Đang chấm...' : 'Chấm điểm'}
+            {grading.isPending ? 'Đang chấm...' : grade ? 'Chấm lại' : 'Chấm điểm'}
           </button>
         </div>
       </div>
       {(dictation.error || grading.isError) && (
-        <p role="alert" className="mt-3 rounded-xl bg-rose-500/10 px-4 py-3 text-sm">
+        <p role="alert" className="mt-3 rounded-2xl bg-rose-500/10 px-4 py-3 text-sm">
           {dictation.error || grading.error?.message}
         </p>
       )}
@@ -92,18 +110,22 @@ export function AnswerPractice({ id }: { id: number }) {
   );
 }
 
+const VERDICTS = [
+  { from: 9, title: 'Xuất sắc!', band: 'bg-emerald-500/10', ring: 'text-emerald-500' },
+  { from: 7, title: 'Ổn rồi đó', band: 'bg-emerald-500/10', ring: 'text-emerald-500' },
+  { from: 4, title: 'Sắp tới rồi', band: 'bg-sun/15', ring: 'text-sun' },
+  { from: 0, title: 'Thử lại nhé', band: 'bg-rose-500/10', ring: 'text-rose-500' },
+];
+
 function Result({ grade }: { grade: Grade }) {
   const { score, covered, missing, wrong, better, remaining } = grade;
-  const tone = score >= 8 ? 'text-emerald-500' : score >= 5 ? 'text-sun' : 'text-rose-500';
-  const rows = [
-    ...covered.map((text) => ({ text, label: 'Đã nêu', mark: '✓', style: 'bg-emerald-500 text-white' })),
-    ...wrong.map((text) => ({ text, label: 'Nói sai', mark: '✕', style: 'bg-rose-600 text-white' })),
-    ...missing.map((text) => ({ text, label: 'Còn thiếu', mark: '+', style: 'border-2 border-dashed border-muted' })),
-  ];
+  const verdict = VERDICTS.find((item) => score >= item.from)!;
   return (
-    <div className="mt-4 rounded-3xl border border-line p-5 md:p-6">
-      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
-        <div className="relative grid h-24 w-24 shrink-0 place-items-center">
+    <div className="mt-4 overflow-hidden rounded-3xl border border-line bg-bg shadow-xl shadow-black/5">
+      <div
+        className={`flex flex-col items-center gap-4 p-5 text-center sm:flex-row sm:text-left md:p-6 ${verdict.band}`}
+      >
+        <div className="relative grid h-24 w-24 shrink-0 place-items-center rounded-full bg-bg">
           <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden="true">
             <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" className="stroke-line" />
             <circle
@@ -116,7 +138,7 @@ function Result({ grade }: { grade: Grade }) {
               strokeLinecap="round"
               pathLength="10"
               strokeDasharray={`${score} 10`}
-              className={tone}
+              className={verdict.ring}
             />
           </svg>
           <p className="font-display text-3xl font-extrabold">
@@ -124,30 +146,46 @@ function Result({ grade }: { grade: Grade }) {
             <span className="text-sm text-muted">/10</span>
           </p>
         </div>
-        <p className="leading-relaxed">{better}</p>
+        <div>
+          <h3 className="font-display text-xl font-extrabold">{verdict.title}</h3>
+          <p className="mt-1 leading-relaxed">{better}</p>
+        </div>
       </div>
-      <ul className="mt-6 divide-y divide-line border-t border-line">
-        {rows.map((row) => (
-          <li key={row.label + row.text} className="flex items-start gap-3 py-3">
+      <div className="space-y-5 p-5 md:p-6">
+        <Points title="Bạn nói đúng" items={covered} mark="✓" style="bg-emerald-500 text-white" />
+        <Points title="Cần sửa" items={wrong} mark="✕" style="bg-rose-600 text-white" />
+        <Points title="Bổ sung là tròn" items={missing} mark="+" style="bg-sun text-onsun" />
+        <p className="border-t border-line pt-4 text-sm text-muted">
+          Còn {remaining} lượt chấm. AI có thể chấm sai, hãy so với đáp án mẫu.{' '}
+          {remaining === 0 && (
+            <Link href="/phong-van/bang-gia" className="font-semibold text-accent underline">
+              Xem gói VIP
+            </Link>
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Points({ title, items, mark, style }: { title: string; items: string[]; mark: string; style: string }) {
+  if (!items.length) return null;
+  return (
+    <div>
+      <h4 className="text-sm font-semibold text-muted">{title}</h4>
+      <ul className="mt-2 space-y-2">
+        {items.map((item) => (
+          <li key={item} className="flex items-start gap-3 rounded-2xl bg-card px-4 py-3">
             <span
-              className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${row.style}`}
+              className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${style}`}
               aria-hidden="true"
             >
-              {row.mark}
+              {mark}
             </span>
-            <span className="flex-1">{row.text}</span>
-            <span className="shrink-0 pt-0.5 text-xs font-semibold text-muted">{row.label}</span>
+            <span>{item}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-sm text-muted">
-        Còn {remaining} lượt chấm. AI có thể chấm sai, hãy so với đáp án mẫu.{' '}
-        {remaining === 0 && (
-          <Link href="/phong-van/bang-gia" className="font-semibold text-accent underline">
-            Xem gói VIP
-          </Link>
-        )}
-      </p>
     </div>
   );
 }
@@ -156,7 +194,7 @@ function MicIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="relative h-5 w-5"
+      className="h-8 w-8"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
