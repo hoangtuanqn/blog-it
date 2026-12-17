@@ -8,8 +8,7 @@ import { useStorage } from '@/hooks/useStorage';
 export function AnswerCover({ children }: { children: ReactNode }) {
   const [saved, save] = useStorage(STORAGE_KEYS.hideAnswer, '0');
   const [revealed, setRevealed] = useState(false);
-  const on = saved === '1';
-  const covered = on && !revealed;
+  const covered = saved === '1' && !revealed;
   return (
     <section className="mt-6">
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
@@ -17,16 +16,16 @@ export function AnswerCover({ children }: { children: ReactNode }) {
         <button
           type="button"
           role="switch"
-          aria-checked={on}
+          aria-checked={covered}
           onClick={() => {
-            save(on ? '0' : '1');
+            save(covered ? '0' : '1');
             setRevealed(false);
           }}
           className="flex min-h-11 items-center gap-2 text-sm font-semibold text-muted hover:text-fg"
         >
           Ẩn để tự trả lời trước
-          <span className={`flex h-6 w-11 rounded-full p-1 transition ${on ? 'bg-accent' : 'bg-line'}`}>
-            <span className={`h-4 w-4 rounded-full bg-bg transition ${on ? 'translate-x-5' : ''}`} />
+          <span className={`flex h-6 w-11 rounded-full p-1 transition ${covered ? 'bg-accent' : 'bg-line'}`}>
+            <span className={`h-4 w-4 rounded-full bg-bg transition ${covered ? 'translate-x-5' : ''}`} />
           </span>
         </button>
       </div>
