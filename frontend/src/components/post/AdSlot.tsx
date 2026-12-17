@@ -11,8 +11,10 @@ export function AdSlot({ ad }: { ad: Ad }) {
   }
 
   return (
-    <aside aria-label="Quảng cáo" className="not-prose my-10">
-      <p className="mb-2 text-xs text-muted">Quảng cáo · Mình nhận hoa hồng nếu bạn mua qua liên kết này</p>
+    <aside aria-label="Quảng cáo" className="not-prose my-10 border-b border-line pb-6">
+      <p className="mb-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+        Quảng cáo
+      </p>
       <a
         href={ad.link}
         target="_blank"
