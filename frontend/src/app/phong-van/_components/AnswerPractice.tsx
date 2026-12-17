@@ -37,7 +37,7 @@ export function AnswerPractice({ id }: { id: number }) {
           <h2 className="font-display text-lg font-bold">
             <label htmlFor="practice-answer">Trả lời như đang phỏng vấn</label>
           </h2>
-          <p className="text-sm text-muted">AI chấm theo ý chính của đáp án mẫu.</p>
+          <p className="text-sm text-muted">Nói đúng bản chất là được, không cần thuộc lòng đáp án.</p>
         </div>
         <textarea
           id="practice-answer"
