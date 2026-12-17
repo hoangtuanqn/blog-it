@@ -16,6 +16,7 @@ const faq = (open: boolean) => [
     'Gói Free được xem gì?',
     'Mọi câu hỏi đều hiện. 20% số câu của mỗi đề mở trọn đáp án, các câu còn lại hiện đoạn mở đầu. Giọng nói, AI chấm và phỏng vấn thử dành cho VIP.',
   ],
+  ['Có hoàn tiền không?', 'Không. Phí đã thanh toán không được hoàn lại, bạn đọc thử các câu miễn phí trước khi mua.'],
   ['Có tự động gia hạn không?', 'Không. Bạn trả một lần cho số tháng đã chọn, hết hạn thì thôi.'],
   ['Đang còn hạn mà mua thêm thì sao?', 'Số tháng mới được cộng vào sau ngày hết hạn hiện tại.'],
   open
