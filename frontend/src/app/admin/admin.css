@@ -571,6 +571,10 @@
     min-height: 40px;
   }
 }
+.wp-admin .avatar:has(.vip-ring) {
+  background: none;
+}
+
 .wp-admin .avatar {
   float: left;
   width: 32px;

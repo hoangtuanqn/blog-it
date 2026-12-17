@@ -6,7 +6,18 @@ import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { API_ROUTES } from '@/config/constants';
 import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
 import type { AdminAd } from '@/lib/types';
-import { button, card, danger, DataState, FileButton, ghost, input, link, PageTitle } from '../_components/ui';
+import {
+  StatusBadge,
+  button,
+  card,
+  danger,
+  DataState,
+  FileButton,
+  ghost,
+  input,
+  link,
+  PageTitle,
+} from '../_components/ui';
 
 const EMPTY: AdInput = { title: '', link: '', image: '', image_wide: '', keywords: '', active: 1 };
 
@@ -98,7 +109,8 @@ export default function AdsPage() {
                 <div className="px-4 py-2 text-sm">
                   <p className="font-semibold">{ad.title}</p>
                   <p className="text-xs text-muted">
-                    {ad.clicks} lượt bấm · {ad.active ? 'Đang bật' : 'Đang tắt'} · {ad.keywords}
+                    <StatusBadge tone={ad.active ? 'ok' : 'off'}>{ad.active ? 'Đang bật' : 'Đang tắt'}</StatusBadge>{' '}
+                    {ad.clicks} lượt bấm · {ad.keywords}
                   </p>
                   <p className="flex gap-4">
                     <button type="button" className={link} onClick={() => setForm(ad)}>

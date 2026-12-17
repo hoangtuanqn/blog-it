@@ -5,12 +5,30 @@ import { activateOrder } from '@/api-requests/admin';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { API_ROUTES } from '@/config/constants';
 import { useAdminAction, useAdminList } from '@/hooks/useAdmin';
-import { fmtDate } from '@/lib/format';
+import { fmtDateTime } from '@/lib/format';
 import type { AdminOrder, Paged } from '@/lib/types';
-import { DataState, link, PageTitle, Pager, ReloadArea, SearchBox, Tabs } from '../_components/ui';
+import { StatusBadge, DataState, link, PageTitle, Pager, ReloadArea, SearchBox, Tabs } from '../_components/ui';
 
 type Status = 'all' | 'pending' | 'paid';
 type Orders = Paged<AdminOrder> & { counts: Record<Status, number> };
+
+function OrderStatus({ order }: { order: AdminOrder }) {
+  if (order.status === 'pending') {
+    return order.overdue ? (
+      <StatusBadge tone="bad">Quá hạn</StatusBadge>
+    ) : (
+      <StatusBadge tone="wait">Chờ tiền</StatusBadge>
+    );
+  }
+  return (
+    <>
+      <StatusBadge tone={order.ended ? 'off' : 'ok'}>{order.ended ? 'Đã hết hạn' : 'Đã trả'}</StatusBadge>
+      {!order.sepayId && <span className="ml-1 text-xs">bật tay</span>}
+      <br />
+      Hạn {fmtDateTime(order.expiresAt!)}
+    </>
+  );
+}
 
 export default function OrdersPage() {
   const [status, setStatus] = useState<Status>('all');
@@ -77,17 +95,9 @@ export default function OrdersPage() {
                       {order.amount.toLocaleString('vi-VN')}đ
                     </td>
                     <td>
-                      {order.status === 'paid' ? (
-                        <>
-                          Đã trả{order.sepayId ? '' : ' (bật tay)'}
-                          <br />
-                          Hạn {fmtDate(order.expiresAt!)}
-                        </>
-                      ) : (
-                        'Chờ tiền'
-                      )}
+                      <OrderStatus order={order} />
                     </td>
-                    <td>{fmtDate(order.createdAt)}</td>
+                    <td>{fmtDateTime(order.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>

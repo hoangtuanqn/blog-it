@@ -6,7 +6,7 @@ export function buildCommentTree(rows: RowDataPacket[], viewerId?: number) {
     parentId: row.parentId,
     body: row.body,
     createdAt: row.createdAt,
-    author: { name: row.name, picture: row.picture },
+    author: { name: row.name, picture: row.picture, vip: Boolean(row.vip) },
     mine: viewerId === row.userId,
   }));
   const topLevel = items.filter((item) => !item.parentId).reverse();

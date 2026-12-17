@@ -1,9 +1,10 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { fetchOrder } from '@/api-requests/interview';
+import { QUERY_KEYS } from '@/config/constants';
 import { useMe } from '@/hooks/useMe';
 import { openLogin } from '@/lib/auth';
 import type { Order } from '@/lib/interview';
@@ -126,6 +127,11 @@ const CONFETTI = [
 
 function Success({ order }: { order: Order }) {
   const expires = order.expiresAt ? formatDate(order.expiresAt) : '';
+  const queryClient = useQueryClient();
+  // tải lại hồ sơ để avatar trên header có khung VIP ngay, không chờ người dùng F5
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.me });
+  }, [queryClient]);
   return (
     <>
       <header className="stage relative overflow-hidden pt-8 pb-16 text-white" role="status">

@@ -14,7 +14,7 @@ import { renderMarkdown, slugify } from '@/lib/markdown';
 import { toast } from '@/lib/toast';
 import type { AdminPost, NameCount, Paged, PostInput, PostStatus } from '@/lib/types';
 import { MediaPicker } from './MediaLibrary';
-import { Box, button, card, danger, ghost, Icon, input, link, Notice, PageTitle } from './ui';
+import { StatusBadge, Box, button, card, danger, ghost, Icon, input, link, Notice, PageTitle } from './ui';
 
 const EMPTY: PostInput = {
   slug: '',
@@ -357,7 +357,8 @@ export function Editor({ kind, post }: { kind: ContentKind; post?: AdminPost }) 
               )}
             </div>
             <p className="misc-row">
-              <Icon name="post-status" /> Trạng thái: <strong>{published ? 'Đã đăng' : 'Bản nháp'}</strong>
+              <Icon name="post-status" /> Trạng thái:{' '}
+              <StatusBadge tone={published ? 'ok' : 'wait'}>{published ? 'Đã đăng' : 'Bản nháp'}</StatusBadge>
             </p>
             <p className="misc-row">
               <Icon name="visibility" /> Hiển thị: <strong>{published ? 'Công khai' : 'Riêng tư'}</strong>
