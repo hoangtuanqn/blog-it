@@ -155,22 +155,13 @@ router.get(
       metered = true;
     }
 
-    // cửa sổ câu lân cận cho thanh điều hướng bên trái
+    // cả đề, để thanh bên trái cuộn được tới câu bất kỳ
     const [around] = await db.execute<RowDataPacket[]>(
-      `(SELECT id, slug, title, position, is_free FROM interview_questions
-         WHERE set_id = ? AND status = 'published' AND position < ? ORDER BY position DESC LIMIT ${INTERVIEW.nearby})
-       UNION ALL
-       (SELECT id, slug, title, position, is_free FROM interview_questions
-         WHERE set_id = ? AND status = 'published' AND position >= ? ORDER BY position LIMIT ${INTERVIEW.nearby + 1})
-       ORDER BY position`,
-      [row.set_id, row.position, row.set_id, row.position],
-    );
-    const here = around.findIndex((other) => other.position === row.position);
-    const [[{ total }]] = await db.execute<RowDataPacket[]>(
-      "SELECT COUNT(*) AS total FROM interview_questions WHERE set_id = ? AND status = 'published'",
+      `SELECT id, slug, title, position, is_free FROM interview_questions
+       WHERE set_id = ? AND status = 'published' ORDER BY position`,
       [row.set_id],
     );
-
+    const here = around.findIndex((other) => other.position === row.position);
     // chữ bị khóa không được rời server
     const body = locked
       ? { answer: teaser(row.answer_md) }
@@ -187,7 +178,7 @@ router.get(
       level: row.level,
       kind: row.kind,
       position: row.position,
-      total: Number(total),
+      total: around.length,
       topicName: row.topicName,
       setName: row.setName,
       premium,

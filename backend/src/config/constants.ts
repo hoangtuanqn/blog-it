@@ -159,7 +159,6 @@ export const INTERVIEW = {
   teaserMin: 120,
   teaserMax: 400,
   pageSize: 30,
-  nearby: 4,
   plans: [
     { id: 'm3', months: 3, price: 199_000 },
     { id: 'm8', months: 8, price: 349_000 },
