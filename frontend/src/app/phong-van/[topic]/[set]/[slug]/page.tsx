@@ -23,11 +23,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const plain = question.answer
     .replace(/```[\s\S]*?```/g, '')
     .replace(/[*`#>]/g, '')
+    // bảng và link markdown đọc trong kết quả tìm kiếm chỉ thấy ký hiệu
+    .replace(/\|?\s*:?-{3,}:?\s*/g, ' ')
+    .replace(/\|/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
   return pageMetadata({
     title: `${question.title} (${question.setName})`,
-    description: plain.slice(0, 155),
+    // cắt ở ranh giới từ để mô tả không đứt giữa chữ
+    description: plain.length > 155 ? `${plain.slice(0, 154).replace(/\s+\S*$/, '')}…` : plain,
     path: `/phong-van/${topic}/${set}/${slug}`,
   });
 }

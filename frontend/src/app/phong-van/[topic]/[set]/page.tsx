@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSet, getTopics, LEVELS } from '@/lib/interview';
-import { pageMetadata } from '@/lib/seo';
+import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
 import { QuestionList } from '../../_components/QuestionList';
 import { Crumbs, LevelBar, SearchIcon } from '../../_components/ui';
 
@@ -30,9 +30,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [{ topic, set }, { page }] = await Promise.all([params, searchParams]);
   const data = await getSet(topic, set, '');
   if (!data) return {};
-  const suffix = queryString({ page: Number(page) || 1 });
+  const number = Math.max(Math.floor(Number(page)) || 1, 1);
+  const suffix = queryString({ page: number });
   return pageMetadata({
-    title: `${data.total} câu hỏi phỏng vấn ${data.name} kèm đáp án`,
+    title: `${data.total} câu hỏi phỏng vấn ${data.name} kèm đáp án${number > 1 ? ` - Trang ${number}` : ''}`,
     description: `Luyện phỏng vấn ${data.name}: ${data.total} câu hỏi từ Fresher đến Senior kèm đáp án mẫu, ${data.free} câu xem miễn phí.`,
     path: `/phong-van/${topic}/${set}${suffix && `?${suffix}`}`,
   });
@@ -61,6 +62,17 @@ export default async function SetQuestions({ params, searchParams }: Props) {
 
   return (
     <main id="main" className="pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdString(
+            breadcrumb([
+              { name: 'Luyện phỏng vấn', url: absUrl('/phong-van') },
+              { name: data.name, url: absUrl(base) },
+            ]),
+          ),
+        }}
+      />
       <header className="stage relative overflow-hidden">
         {/* tên đề phóng to làm hình nền, chỉ để trang trí */}
         <span
