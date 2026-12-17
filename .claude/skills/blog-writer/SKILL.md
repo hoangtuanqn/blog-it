@@ -73,7 +73,7 @@ Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho ngư
 
 ## Cấu trúc đoạn
 
-- **Title:** từ khóa chính + câu hỏi hoặc đánh đổi + (nếu có) con số. Ví dụ: "Consistent hashing là gì? Thêm server mà không phải xáo lại toàn bộ cache". Dưới 70 ký tự là tốt nhất, tối đa 90.
+- **Title:** hai vế: thuật ngữ chính (đứng đầu) + quyền lợi người đọc nhận được, viết như câu người ta gõ ("Cách ... của bạn có được ...", "... khác nhau thế nào"). Ví dụ: "Agent Readiness là gì? Cách kiểm tra website của bạn có được AI agent đọc", "Consistent hashing là gì? Thêm server mà không phải xáo lại toàn bộ cache". Không ghi tên miền hoặc tên công cụ ít người biết vào title (để ở meta, lede, thân bài). Nên 55-75 ký tự, tối đa 80; thuật ngữ và ý chính phải nằm trong 60 ký tự đầu vì Google cắt ở đó.
 - **Mở bài (3 đoạn ngắn):**
   1. Tình huống cụ thể hoặc sự kiện có ngày/version/con số (không mở bằng định nghĩa chung).
   2. Câu định nghĩa một dòng: "**X là** ...". Đây là đoạn mà công cụ tìm kiếm và AI sẽ trích.
