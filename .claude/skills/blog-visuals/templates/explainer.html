@@ -1,23 +1,31 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
-<style>
-  /* 1280x720 cover "poster": diagram card on top (hard offset shadow), title block underneath. */
-  {{THEME_CSS}}
-  body{width:1280px;height:720px}
-  .card{position:absolute;left:64px;right:76px;top:64px;height:440px;background:var(--card);border:3px solid var(--stroke);border-radius:24px;
-        box-shadow:12px 12px 0 var(--stroke);display:flex;align-items:center;justify-content:center;padding:20px 28px}
-  .card svg{max-width:100%;max-height:100%}
-  .tag{position:absolute;left:92px;top:34px;background:var(--accent);color:var(--onacc);font:700 20px "JetBrains Mono",Consolas,monospace;
-       letter-spacing:.16em;text-transform:uppercase;padding:6px 16px;border-radius:8px;transform:rotate(-2.5deg)}
-  h1{position:absolute;left:64px;top:540px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
-  mark{background:linear-gradient(transparent 56%,var(--hl) 56%);color:inherit;padding:0 6px;margin:0 -6px}
-  .sub{position:absolute;left:64px;top:626px;font-size:28px;font-weight:500;color:var(--muted)}
-  .logo{position:absolute;right:76px;top:560px}
-</style></head><body>
-  <div class="card">{{ART_SVG}}</div>
-  <div class="tag">{{TAG}}</div>
-  <h1>{{TITLE_HTML}}</h1>
-  <div class="sub">{{SUBTITLE}}</div>
-  <div class="logo">{{CORNER_SVG}}</div>
-</body></html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    />
+    <style>
+      /* 1280x720 cover "poster": diagram card on top (hard offset shadow), title block underneath. */
+      {{THEME_CSS}}
+      body{width:1280px;height:720px}
+      .card{position:absolute;left:64px;right:76px;top:64px;height:440px;background:var(--card);border:3px solid var(--stroke);border-radius:24px;
+            box-shadow:12px 12px 0 var(--stroke);display:flex;align-items:center;justify-content:center;padding:20px 28px}
+      .card svg{max-width:100%;max-height:100%}
+      .tag{position:absolute;left:92px;top:34px;background:var(--accent);color:var(--onacc);font:700 20px "JetBrains Mono",Consolas,monospace;
+           letter-spacing:.16em;text-transform:uppercase;padding:6px 16px;border-radius:8px;transform:rotate(-2.5deg)}
+      h1{position:absolute;left:64px;top:540px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+      mark{background:linear-gradient(transparent 56%,var(--hl) 56%);color:inherit;padding:0 6px;margin:0 -6px}
+      .sub{position:absolute;left:64px;top:626px;font-size:28px;font-weight:500;color:var(--muted)}
+      .logo{position:absolute;right:76px;top:560px}
+    </style>
+  </head>
+  <body>
+    <div class="card">{{ART_SVG}}</div>
+    <div class="tag">{{TAG}}</div>
+    <h1>{{TITLE_HTML}}</h1>
+    <div class="sub">{{SUBTITLE}}</div>
+    <div class="logo">{{CORNER_SVG}}</div>
+  </body>
+</html>
