@@ -5,7 +5,7 @@ import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 import { gradeAnswer } from '~/services/grading';
 import { reply, type Turn } from '~/services/interviewer';
-import { fromGemini } from '~/services/voice';
+import { fromElevenLabs, fromGemini } from '~/services/voice';
 import { dueQuestions } from '~/services/review';
 import { parseInterviewFile } from '~/services/interviewImport';
 
@@ -127,4 +127,16 @@ test('voice: reads the last audio block and fails loudly without one', async () 
   assert.equal((await fromGemini('a', 'm', respond(audio))).toString(), 'RIFF');
   await assert.rejects(fromGemini('a', 'm', respond({ steps: [] })));
   await assert.rejects(fromGemini('a', 'm', respond({}, false)));
+});
+
+test('elevenlabs trả nguyên file wav và báo lỗi khi bị từ chối', async () => {
+  let asked = '';
+  const ok = (async (url: string) => {
+    asked = url;
+    return new Response('RIFF');
+  }) as unknown as typeof fetch;
+  assert.equal((await fromElevenLabs('a', ok)).toString(), 'RIFF');
+  assert.match(asked, /output_format=wav_24000$/);
+  const refused = (async () => new Response('', { status: 402 })) as typeof fetch;
+  await assert.rejects(fromElevenLabs('a', refused), /402/);
 });

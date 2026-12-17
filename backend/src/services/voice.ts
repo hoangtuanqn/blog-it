@@ -4,15 +4,31 @@ import path from 'node:path';
 import { VOICE } from '~/config/constants';
 import { env } from '~/config/env';
 
-export const voiceEnabled = () => Boolean(env.vieneuUrl || env.geminiApiKey);
+const useEleven = () => Boolean(env.elevenApiKey && env.elevenVoiceId);
+export const voiceEnabled = () => useEleven() || Boolean(env.vieneuUrl || env.geminiApiKey);
 
 interface Step {
   type: string;
   content?: { type: string; data?: string }[];
 }
 
-/** Đổi chữ thành tiếng (WAV): app VieNeu tự chạy nếu có khai báo, không thì Gemini. */
-export const synthesize = (text: string, model: string) => (env.vieneuUrl ? fromVieneu(text) : fromGemini(text, model));
+/** Đổi chữ thành tiếng (WAV): ElevenLabs, rồi app VieNeu tự chạy, rồi Gemini, tùy cái nào được khai báo. */
+export function synthesize(text: string, model: string) {
+  if (useEleven()) return fromElevenLabs(text);
+  return env.vieneuUrl ? fromVieneu(text) : fromGemini(text, model);
+}
+
+export async function fromElevenLabs(text: string, request = fetch) {
+  const { url, model, speed } = VOICE.eleven;
+  const response = await request(`${url}/${env.elevenVoiceId}?output_format=wav_24000`, {
+    method: 'POST',
+    headers: { 'xi-api-key': env.elevenApiKey ?? '', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, model_id: model, language_code: 'vi', voice_settings: { speed } }),
+    signal: AbortSignal.timeout(VOICE.timeoutMs),
+  });
+  if (!response.ok) throw new Error(`Voice failed: ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
 
 async function fromVieneu(text: string) {
   const response = await fetch(`${env.vieneuUrl}/api/tts/generate`, {
@@ -56,12 +72,13 @@ export async function fromGemini(text: string, model: string, request = fetch): 
 const pending = new Map<string, Promise<Buffer>>();
 
 /** Câu cố định chỉ tạo một lần: lưu ra đĩa, lần sau đọc lại. Đổi giọng hay kiểu đọc thì tự tạo bản mới. */
+function cacheTag() {
+  if (useEleven()) return JSON.stringify([env.elevenVoiceId, VOICE.eleven]);
+  return env.vieneuUrl ? JSON.stringify(VOICE.local) : VOICE.questionModel + VOICE.name + VOICE.style;
+}
+
 export function cachedVoice(text: string) {
-  const key = createHash('sha256')
-    .update(
-      [env.vieneuUrl ? JSON.stringify(VOICE.local) : VOICE.questionModel + VOICE.name + VOICE.style, text].join('\n'),
-    )
-    .digest('hex');
+  const key = createHash('sha256').update([cacheTag(), text].join('\n')).digest('hex');
   const file = path.join(env.voiceDir, `${key}.wav`);
   const running =
     pending.get(key) ??
