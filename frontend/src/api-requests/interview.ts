@@ -1,5 +1,5 @@
 import { API_ROUTES } from '@/config/constants';
-import type { Attempt, Grade, Order, SearchResult } from '@/lib/interview';
+import type { Attempt, Grade, MockQuestion, Order, SearchResult } from '@/lib/interview';
 import { http } from '@/lib/http';
 
 export const recordQuestionView = (id: number) => http.post(API_ROUTES.interview.view(id));
@@ -12,6 +12,9 @@ export const gradeAnswer = async (id: number, answer: string) =>
 
 export const fetchAttempts = async (id: number) =>
   (await http.get<{ items: Attempt[] }>(API_ROUTES.interview.attempts(id))).data.items;
+
+export const startMock = async (body: { topic: string; set: string; level: string }) =>
+  (await http.post<{ items: MockQuestion[] }>(API_ROUTES.interview.mock, body)).data.items;
 
 export const createOrder = async (plan: string) =>
   (await http.post<{ code: string }>(API_ROUTES.interview.orders, { plan })).data.code;

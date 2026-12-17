@@ -54,6 +54,17 @@ export default async function InterviewHome() {
             </span>
           </Link>
         )}
+        <Link
+          href="/phong-van/phong-van-thu"
+          className="stage mt-8 flex flex-wrap items-center gap-5 rounded-3xl p-5 transition hover:brightness-110 md:p-7"
+        >
+          <Mascot mood="sassy" className="h-28 w-28 shrink-0" />
+          <span className="min-w-0 flex-1 basis-56">
+            <span className="block font-display text-2xl font-extrabold">Dám phỏng vấn thử với Sếp Mướp không?</span>
+            <span className="mt-1 block text-white/75">8 câu, có đồng hồ, trả lời bằng miệng, chấm thẳng tay.</span>
+          </span>
+          <span className="flex min-h-12 items-center rounded-full bg-sun px-7 font-bold text-onsun">Vào thử</span>
+        </Link>
         {!featured && (
           <p className="mt-12 rounded-xl border border-line bg-card p-6 text-muted">
             Đề đang được chuẩn bị. Trong lúc chờ, bạn có thể{' '}
