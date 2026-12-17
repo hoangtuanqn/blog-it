@@ -213,4 +213,6 @@ export const VOICE = {
     'Chào bạn, mời ngồi. Mình là Tech Lead, phụ trách buổi phỏng vấn hôm nay. Mình hỏi, bạn trả lời thành tiếng. Nói xong, bạn dừng vài giây để mình ghi lại. Kết quả sẽ có khi kết thúc buổi. Mình bắt đầu nhé.',
   timeoutMs: 30_000,
   userLimit: { max: 120, windowMs: HOUR_MS },
+  // chép lời file ghi âm; 2 phút ở 32 kbps chưa tới 500 KB
+  transcribe: { url: 'https://api.elevenlabs.io/v1/speech-to-text', model: 'scribe_v2', maxBytes: '2mb' },
 };
