@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/seo';
 import { PracticeCard } from './_components/PracticeCard';
 import { QuestionList } from './_components/QuestionList';
 import { SearchButton } from './_components/SearchButton';
-import { ChevronIcon, LEVEL_BARS, LevelBar } from './_components/ui';
+import { TechIcon } from './_components/TechIcon';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Luyện phỏng vấn IT: câu hỏi kèm đáp án mẫu',
@@ -14,13 +14,6 @@ export const metadata: Metadata = pageMetadata({
     'Câu hỏi phỏng vấn IT theo chủ đề và cấp độ Fresher, Junior, Mid, Senior, kèm đáp án mẫu, ý chính và lỗi thường gặp.',
   path: '/phong-van',
 });
-
-const LEVEL_HINTS: Record<string, string> = {
-  Fresher: 'Khái niệm nền, cú pháp và công cụ.',
-  Junior: 'Dùng đúng trong việc hằng ngày.',
-  Mid: 'Hiểu bên trong chạy ra sao, gỡ được lỗi.',
-  Senior: 'Thiết kế, đánh đổi và sự cố trên production.',
-};
 
 export default async function InterviewHome() {
   const [topics, sample, plans] = await Promise.all([getTopics(), getSample(), getPlans()]);
@@ -89,66 +82,35 @@ export default async function InterviewHome() {
         )}
 
         {featured && (
-          <section className="pt-16">
-            <h2 className="font-display text-3xl font-extrabold tracking-tight">Bạn đang ứng tuyển cấp nào?</h2>
-            <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-              {LEVELS.map((level) => (
-                <li key={level} className="relative bg-bg">
-                  <span className={`absolute inset-x-0 top-0 h-1 ${LEVEL_BARS[level]}`} aria-hidden="true" />
-                  <Link
-                    href={`${featuredHref}?level=${level}`}
-                    className="group flex h-full flex-col p-6 transition hover:bg-accent/5"
-                  >
-                    <span className="font-display text-xl font-bold group-hover:text-accent">{level}</span>
-                    <span className="mt-2 flex-1 text-sm text-muted">{LEVEL_HINTS[level]}</span>
-                    <span className="mt-6 flex items-end justify-between">
-                      <span className="text-sm text-muted">
-                        <span className="mr-1.5 font-display text-3xl font-extrabold text-fg">
-                          {featured.levels[level] ?? 0}
-                        </span>
-                        câu {featured.name}
-                      </span>
-                      <span
-                        className="grid h-9 w-9 place-items-center rounded-full border border-line transition group-hover:border-accent group-hover:bg-accent group-hover:text-onacc"
-                        aria-hidden="true"
-                      >
-                        <ChevronIcon />
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {featured && (
-          <section className="mt-16 grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+          <section className="grid gap-8 pt-16 lg:grid-cols-[20rem_minmax(0,1fr)]">
             <div>
               <h2 className="font-display text-3xl font-extrabold tracking-tight">Đề luyện</h2>
-              {topics.map((topic) => (
-                <div key={topic.slug} id={topic.slug} className="mt-6 scroll-mt-24">
-                  <h3 className="text-sm font-semibold text-muted">{topic.name}</h3>
-                  <ul className="mt-2 space-y-3">
-                    {topic.sets.map((set) => (
-                      <li key={set.slug}>
-                        <Link
-                          href={`/phong-van/${topic.slug}/${set.slug}`}
-                          className="block rounded-2xl border border-line p-5 transition hover:border-accent hover:shadow-lg hover:shadow-black/5"
-                        >
-                          <span className="flex items-baseline justify-between gap-3">
-                            <span className="font-display text-2xl font-extrabold">{set.name}</span>
-                            <span className="text-sm text-muted">{set.total} câu</span>
-                          </span>
-                          <span className="mt-4 block">
-                            <LevelBar levels={set.levels} />
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <div className="-mx-1 mt-4 px-1 pb-1 lg:max-h-[36rem] lg:overflow-y-auto">
+                {topics.map((topic) => (
+                  <div key={topic.slug} id={topic.slug} className="mt-4 scroll-mt-24 first:mt-0">
+                    <h3 className="text-sm font-semibold text-muted">{topic.name}</h3>
+                    <ul className="mt-2 space-y-2.5">
+                      {topic.sets.map((set) => {
+                        const shown = set.slug === featured.slug && topic.slug === featured.topic.slug;
+                        return (
+                          <li key={set.slug}>
+                            <Link
+                              href={`/phong-van/${topic.slug}/${set.slug}`}
+                              className={`flex items-center gap-4 rounded-2xl border p-3 transition hover:border-accent hover:bg-accent/5 ${shown ? 'border-accent bg-accent/5' : 'border-line bg-card'}`}
+                            >
+                              <TechIcon slug={set.slug} name={set.name} />
+                              <span className="min-w-0">
+                                <span className="block truncate font-display font-bold">{set.name}</span>
+                                <span className="block text-sm text-muted">{set.total} câu hỏi</span>
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
             {preview && (
               <div className="min-w-0">
