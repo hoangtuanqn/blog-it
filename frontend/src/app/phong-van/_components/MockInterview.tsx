@@ -21,9 +21,9 @@ type SetOption = { topic: string; set: string; name: string };
 /** Undefined là đang chấm, null là bỏ qua, chuỗi là lỗi. */
 type Outcome = Omit<Grade, 'remaining'> | string | null | undefined;
 
-type Props = { sets: SetOption[]; levels: string[]; cloudVoice: boolean };
+type Props = { sets: SetOption[]; levels: string[]; cloudVoice: boolean; cloudText: boolean };
 
-export function MockInterview({ sets, levels, cloudVoice }: Props) {
+export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
   const me = useMe();
   const [choice, setChoice] = useState(0);
   const [level, setLevel] = useState('');
@@ -87,6 +87,7 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
         total={questions.length}
         muted={muted}
         cloudVoice={cloudVoice}
+        cloudText={cloudText}
         nextId={questions[index + 1]?.id}
         onMute={() => setMuted(!muted)}
         onDone={next}
@@ -201,7 +202,7 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
         Phỏng vấn thử với <span className="scribble text-sun">Tech Lead</span>
       </h1>
       <p className="mx-auto mt-4 max-w-md text-white/75">
-        Nói chuyện bằng giọng thật, đeo tai nghe thì tốt nhất. Hết buổi mới biết điểm.
+        Nói chuyện bằng giọng thật, không xem trước đề, đeo tai nghe thì tốt nhất. Hết buổi mới biết điểm.
       </p>
       <button
         type="button"
@@ -213,7 +214,9 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
       >
         Nghe thử giọng phỏng vấn
       </button>
-      <p className="text-xs text-white/60">Giọng đọc được tạo bằng AI.</p>
+      <p className="text-xs text-white/60">
+        Giọng đọc được tạo bằng AI.{cloudText && ' Đoạn ghi âm câu trả lời được gửi tới ElevenLabs để chép thành chữ.'}
+      </p>
       {!cloudVoice && voices.length > 1 && (
         <label className="w-full max-w-md text-left text-sm font-semibold">
           Giọng đọc

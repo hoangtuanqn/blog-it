@@ -5,12 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 import { introUrl, talk, transcribe, voiceUrl, warmVoice } from '@/api-requests/interview';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { INTRO } from '@/config/constants';
-import type { useCamera } from '@/hooks/useCamera';
 import { useDictation } from '@/hooks/useDictation';
 import { useRecorder } from '@/hooks/useRecorder';
 import { useSpeech } from '@/hooks/useSpeech';
 import type { MockQuestion, Turn } from '@/lib/interview';
-import { Icon, LevelBars, Office, RoundButton, SelfView } from './CallParts';
 import { Countdown } from './Countdown';
 import { Mascot, type Mood } from './Mascot';
 
@@ -35,31 +33,22 @@ type Props = {
   cloudVoice: boolean;
   /** Máy chủ chép được lời từ file ghi âm; không thì nhận giọng bằng trình duyệt */
   cloudText: boolean;
-  camera: ReturnType<typeof useCamera>;
-  startedAt: number;
   nextId?: number;
   onMute: () => void;
   onDone: (answer: string) => void;
 };
 
-/** Đồng hồ buổi phỏng vấn, đếm từ lúc vào phòng. */
-function Elapsed({ since }: { since: number }) {
-  const [now, setNow] = useState(since);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const seconds = Math.max(0, Math.floor((now - since) / 1000));
-  return (
-    <span className="shrink-0 text-sm font-semibold tabular-nums text-white/70">
-      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
-    </span>
-  );
-}
+// ký hiệu nghề bay quanh người phỏng vấn
+const CHIPS = [
+  { text: '</>', place: '-left-10 top-4 sm:-left-20' },
+  { text: '{ }', place: '-right-10 top-16 sm:-right-20' },
+  { text: 'API', place: '-left-12 bottom-10 sm:-left-24' },
+  { text: 'SQL', place: '-right-11 bottom-2 sm:-right-20' },
+];
 
 /** Một câu hỏi trong phòng phỏng vấn: người phỏng vấn đọc câu hỏi, nghe, đáp lại, có thể hỏi xoáy. */
 export function InterviewRoom(props: Props) {
-  const { question, index, total, muted, cloudVoice, cloudText, camera, nextId, onDone } = props;
+  const { question, index, total, muted, cloudVoice, cloudText, nextId, onDone } = props;
   const router = useRouter();
   const { hasVoice, speak, cancel } = useSpeech();
   const [phase, setPhase] = useState<keyof typeof STATUS>('speaking');
@@ -91,12 +80,12 @@ export function InterviewRoom(props: Props) {
   const sendRef = useRef<(last?: boolean) => unknown>(() => {});
   const recorder = useRecorder(SILENCE_MS, () => sendRef.current());
 
-  const say = async (text: string, then: () => void, src?: string) => {
+  const say = async (text: string, then: () => void, src?: string, voiced = text) => {
     const current = run.current;
     dictation.stop();
     setPhase('speaking');
     setLine(text);
-    await speak(text || `Câu ${index + 1}. ${question.title}`, mutedRef.current, src);
+    await speak(voiced, mutedRef.current, src);
     if (run.current === current) then();
   };
   const listen = () => {
@@ -176,7 +165,13 @@ export function InterviewRoom(props: Props) {
 
   useEffect(() => {
     // trì hoãn một nhịp để lần gắn thử của React (dev) không đọc hai lần
-    const ask = () => say('', listen, cloudVoice ? voiceUrl(question.id) : undefined);
+    const ask = () =>
+      say(
+        question.title,
+        listen,
+        cloudVoice ? voiceUrl(question.id) : undefined,
+        `Câu ${index + 1}. ${question.title}`,
+      );
     const timer = setTimeout(() => {
       if (index === 0) say(INTRO, ask, cloudVoice ? introUrl() : undefined);
       else ask();
@@ -202,7 +197,7 @@ export function InterviewRoom(props: Props) {
   const listening = phase === 'listening';
   const recordMode = cloudText && !typing;
   const active = recorder.recording || dictation.listening;
-  const problem = failure || recorder.error || dictation.error || camera.error;
+  const problem = failure || recorder.error || dictation.error;
   const canSend = listening && (recordMode ? recorder.recording || Boolean(unsent) : Boolean(answer.trim()));
 
   const toggleTyping = () => {
@@ -222,151 +217,181 @@ export function InterviewRoom(props: Props) {
     else void recorder.start();
   };
 
+  const ring = phase === 'speaking' ? 'border-sun' : active ? 'border-emerald-400' : 'border-white/10';
+
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-3 px-3 py-3 sm:px-4">
-      <header className="flex items-center gap-3">
-        <p className="shrink-0 text-sm font-bold">
-          Câu {index + 1}/{total}
-        </p>
-        <ol className="flex flex-1 gap-1.5" aria-label={`Câu ${index + 1} trên ${total}`}>
-          {Array.from({ length: total }, (_, i) => (
-            <li
-              key={i}
-              className={`h-1.5 flex-1 rounded-full ${i < index ? 'bg-sun' : i === index ? 'bg-white' : 'bg-white/20'}`}
-            />
-          ))}
-        </ol>
-        <Elapsed since={props.startedAt} />
-      </header>
-
-      <h1 className="rounded-2xl bg-white/10 px-4 py-3 text-center font-display text-lg font-extrabold leading-snug text-pretty sm:text-2xl">
-        {question.title}
-      </h1>
-
-      <div
-        className={`relative min-h-80 flex-1 overflow-hidden rounded-3xl border-2 transition ${phase === 'speaking' ? 'border-sun' : 'border-white/10'}`}
-      >
-        <Office />
-        <div className="absolute inset-x-0 bottom-0 flex justify-center">
-          <Mascot key={phase} mood={MOODS[phase]} className="h-60 w-60 sm:h-80 sm:w-80" />
-        </div>
-        <p className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold">
-          Tech Lead
-          <span role="status" className="text-sun">
-            {STATUS[phase]}
-          </span>
-        </p>
-        <div
-          className={`absolute right-3 top-3 h-24 w-28 overflow-hidden rounded-2xl border-2 shadow-xl sm:h-36 sm:w-52 ${active ? 'border-emerald-400' : 'border-white/25'}`}
-        >
-          <SelfView stream={camera.stream} />
-          {active && (
-            <span className="absolute bottom-1 right-2">
-              <LevelBars level={cloudText ? recorder.level : 0.5} />
-            </span>
-          )}
-        </div>
-      </div>
-
-      {line && (
-        <p
-          key={line}
-          aria-live={(cloudVoice || hasVoice) && !muted ? 'off' : 'polite'}
-          className="mx-auto max-w-2xl rounded-2xl bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-900 shadow-lg motion-safe:animate-[pop_.3s_ease-out] sm:text-base"
-        >
-          {line}
-        </p>
-      )}
-
-      {heard && (
-        <p className="line-clamp-2 px-1 text-sm text-white/70">
-          <span className="font-semibold text-white">Bạn vừa trả lời:</span> {heard}
-        </p>
-      )}
-      {!cloudVoice && !hasVoice && (
-        <p className="px-1 text-sm text-white/70">
-          Trình duyệt này không có giọng đọc tiếng Việt. Mở bằng Microsoft Edge để nghe câu hỏi.
-        </p>
-      )}
-
-      {(typing || !cloudText) && (
-        <div>
-          <textarea
-            aria-label="Câu trả lời của bạn"
-            value={answer}
-            onChange={(event) => {
-              // đang sửa bằng tay thì không tự gửi
-              spoken.current = false;
-              write(event.target.value);
-            }}
-            disabled={!listening}
-            maxLength={ANSWER_MAX}
-            placeholder={listening ? 'Nhập câu trả lời của bạn' : 'Chờ nghe xong câu hỏi'}
-            className="max-h-40 min-h-20 w-full resize-none rounded-2xl border border-white/20 bg-black/30 px-4 py-3 leading-relaxed text-white [field-sizing:content] placeholder:text-white/50 disabled:opacity-60"
-          />
-          {dictation.interim && <p className="px-2 italic text-white/60">{dictation.interim}</p>}
-        </div>
-      )}
-      {problem && (
-        <p role="alert" className="px-1 text-sm font-semibold text-sun">
-          {problem}
-        </p>
-      )}
-
-      <footer className="flex flex-wrap items-center justify-center gap-2 rounded-3xl bg-black/40 p-3 sm:gap-3">
-        <RoundButton label={camera.on ? 'Tắt camera' : 'Bật camera'} pressed={camera.on} onClick={camera.toggle}>
-          <Icon name={camera.on ? 'camera' : 'cameraOff'} />
-        </RoundButton>
-        <RoundButton
-          label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-          pressed={muted}
-          onClick={() => {
-            if (!muted) cancel();
-            props.onMute();
-          }}
-        >
-          <Icon name={muted ? 'muted' : 'sound'} />
-        </RoundButton>
-        <RoundButton label="Gõ thay vì nói" pressed={typing} onClick={toggleTyping}>
-          <Icon name="keyboard" />
-        </RoundButton>
-        {!typing && (cloudText || dictation.supported) && (
-          <button
-            type="button"
-            onClick={toggleRecord}
-            disabled={!listening}
-            aria-pressed={active}
-            className={`flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full px-5 font-bold transition disabled:opacity-40 ${active ? 'bg-rose-600 text-white' : 'bg-sun text-onsun'}`}
-          >
-            <Icon name="mic" />
-            {active ? 'Ghi lại từ đầu' : 'Ghi âm'}
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => send()}
-          disabled={!canSend || Boolean(dictation.interim)}
-          className="min-h-12 whitespace-nowrap rounded-full bg-white px-6 font-bold text-slate-900 transition disabled:opacity-40"
-        >
-          {unsent && listening ? 'Gửi lại' : 'Gửi câu trả lời'}
-        </button>
-        {listening && <Countdown key={round} seconds={SECONDS} onExpire={() => sendRef.current(true)} />}
-        <button
-          type="button"
-          onClick={() => finish(latest.current)}
-          className="min-h-11 px-2 text-sm font-semibold text-white/70 hover:text-white"
-        >
-          Bỏ qua câu
-        </button>
+    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 pb-5">
+      <div className="flex items-center gap-3 py-3">
         <ConfirmButton
           label="Rời phòng"
           title="Rời buổi phỏng vấn?"
           question="Buổi này sẽ không có tổng kết."
           confirmLabel="Rời phòng"
           onConfirm={() => router.push('/phong-van')}
-          className="min-h-12 whitespace-nowrap rounded-full bg-rose-600 px-4 text-sm font-bold text-white hover:bg-rose-700"
+          className="min-h-11 shrink-0 text-sm font-semibold text-white/70 hover:text-white"
         />
-      </footer>
+        <ol className="flex flex-1 gap-1.5" aria-label={`Câu ${index + 1} trên ${total}`}>
+          {Array.from({ length: total }, (_, i) => (
+            <li
+              key={i}
+              className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < index ? 'bg-sun' : i === index ? 'bg-white' : 'bg-white/20'}`}
+            />
+          ))}
+        </ol>
+        <button
+          type="button"
+          onClick={() => {
+            if (!muted) cancel();
+            props.onMute();
+          }}
+          aria-pressed={muted}
+          className="min-h-11 shrink-0 text-sm font-semibold text-white/70 hover:text-white"
+        >
+          {muted ? 'Bật tiếng' : 'Tắt tiếng'}
+        </button>
+      </div>
+
+      <div className="flex flex-1 flex-col items-center justify-center text-center">
+        <h1 className="sr-only">Phỏng vấn thử, câu {index + 1}</h1>
+        <div className="relative mt-4">
+          {(phase === 'speaking' || active) && (
+            <>
+              <span className={`absolute -inset-3 rounded-full border-2 motion-safe:animate-pulse ${ring}`} />
+              <span className={`absolute -inset-7 rounded-full border opacity-40 motion-safe:animate-pulse ${ring}`} />
+            </>
+          )}
+          <div
+            className={`relative grid h-52 w-52 place-items-end justify-center overflow-hidden rounded-full border-4 bg-gradient-to-b from-sky-300/30 to-white/5 shadow-2xl transition-colors duration-500 sm:h-72 sm:w-72 ${ring}`}
+          >
+            <Mascot key={phase} mood={MOODS[phase]} className="h-48 w-48 sm:h-[17rem] sm:w-[17rem]" />
+          </div>
+          {CHIPS.map((chip, i) => (
+            <span
+              key={chip.text}
+              aria-hidden="true"
+              className={`chip absolute rounded-xl bg-white/10 px-2.5 py-1 font-mono text-sm font-bold text-sun backdrop-blur ${chip.place}`}
+              style={{ animationDelay: `${i * -1.2}s` }}
+            >
+              {chip.text}
+            </span>
+          ))}
+        </div>
+        <p role="status" className="mt-6 text-sm font-semibold text-sun">
+          {STATUS[phase]}
+        </p>
+        {/* câu hỏi và lời đáp chỉ hiện ra đúng lúc được nói */}
+        {line && (
+          <p
+            key={line}
+            aria-live={(cloudVoice || hasVoice) && !muted ? 'off' : 'polite'}
+            className="mt-2 max-w-xl rounded-2xl bg-white px-5 py-3 text-lg font-bold text-pretty text-slate-900 shadow-xl motion-safe:animate-[pop_.3s_ease-out]"
+          >
+            {line}
+          </p>
+        )}
+        {heard && (
+          <p key={heard} className="mt-3 line-clamp-2 max-w-xl text-sm text-white/60">
+            <span className="font-semibold text-white/90">Bạn:</span> {heard}
+          </p>
+        )}
+        {!cloudVoice && !hasVoice && (
+          <p className="mt-3 text-sm text-white/70">
+            Trình duyệt này không có giọng đọc tiếng Việt. Mở bằng Microsoft Edge để nghe câu hỏi.
+          </p>
+        )}
+      </div>
+
+      <div className="mt-5 rounded-3xl border border-white/15 bg-black/30 p-3 backdrop-blur">
+        <div className="flex items-start gap-3">
+          {recordMode ? (
+            <div className="flex min-h-14 flex-1 items-center gap-3 px-2 text-white/70">
+              {recorder.recording ? (
+                <>
+                  <LevelBars level={recorder.level} />
+                  Đang ghi âm, ngừng vài giây là tự gửi.
+                </>
+              ) : listening ? (
+                'Bấm ghi âm rồi trả lời.'
+              ) : (
+                'Chờ nghe xong câu hỏi'
+              )}
+            </div>
+          ) : (
+            <textarea
+              aria-label="Câu trả lời của bạn"
+              value={answer}
+              onChange={(event) => {
+                // đang sửa bằng tay thì không tự gửi
+                spoken.current = false;
+                write(event.target.value);
+              }}
+              disabled={!listening}
+              maxLength={ANSWER_MAX}
+              placeholder={listening ? 'Cứ nói, chữ sẽ hiện ở đây. Gõ cũng được.' : 'Chờ nghe xong câu hỏi'}
+              className="max-h-40 min-h-14 flex-1 resize-none bg-transparent px-2 py-1 leading-relaxed text-white outline-none [field-sizing:content] placeholder:text-white/50 disabled:opacity-60"
+            />
+          )}
+          {listening && <Countdown key={round} seconds={SECONDS} onExpire={() => sendRef.current(true)} />}
+        </div>
+        {dictation.interim && <p className="px-2 italic text-white/60">{dictation.interim}</p>}
+        {problem && (
+          <p role="alert" className="px-2 py-1 text-sm text-sun">
+            {problem}
+          </p>
+        )}
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          {!typing && (cloudText || dictation.supported) && (
+            <button
+              type="button"
+              onClick={toggleRecord}
+              disabled={!listening}
+              aria-pressed={active}
+              className={`min-h-14 rounded-full px-5 font-bold whitespace-nowrap transition disabled:opacity-40 ${active ? 'bg-rose-600 text-white' : 'bg-sun text-onsun'}`}
+            >
+              {active ? 'Ghi lại từ đầu' : 'Ghi âm'}
+            </button>
+          )}
+          {cloudText && (
+            <button
+              type="button"
+              onClick={toggleTyping}
+              className="min-h-11 text-sm font-semibold whitespace-nowrap text-white/70 underline hover:text-white"
+            >
+              {typing ? 'Trả lời bằng giọng' : 'Gõ thay vì nói'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => finish(latest.current)}
+            className="ml-auto min-h-11 px-2 text-sm font-semibold whitespace-nowrap text-white/70 hover:text-white"
+          >
+            Bỏ qua
+          </button>
+          <button
+            type="button"
+            onClick={() => send()}
+            disabled={!canSend || Boolean(dictation.interim)}
+            className="min-h-14 rounded-full bg-white px-6 font-bold whitespace-nowrap text-slate-900 transition disabled:opacity-40"
+          >
+            {unsent && listening ? 'Gửi lại' : 'Nói xong'}
+          </button>
+        </div>
+      </div>
     </div>
+  );
+}
+
+/** Vạch âm lượng: người dùng thấy micro đang nghe mình. */
+function LevelBars({ level }: { level: number }) {
+  return (
+    <span className="flex h-6 items-center gap-1" aria-hidden="true">
+      {[0.6, 1, 0.8, 1, 0.6].map((weight, i) => (
+        <span
+          key={i}
+          className="w-1.5 rounded-full bg-emerald-400 transition-[height] duration-100"
+          style={{ height: `${Math.max(0.2, Math.min(1, level * weight * 1.5)) * 100}%` }}
+        />
+      ))}
+    </span>
   );
 }
