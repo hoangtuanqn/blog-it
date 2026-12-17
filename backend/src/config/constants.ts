@@ -119,7 +119,6 @@ export const AGENT_CLAIM = {
   intervalSec: 5,
   reclaimWindowMin: 60,
   scope: 'saved:read',
-  collisionRetries: 5,
   rateLimit: {
     identityIp: { max: 5, windowMs: HOUR_MS },
     identityEmail: { max: 5, windowMs: HOUR_MS },

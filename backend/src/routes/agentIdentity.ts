@@ -59,9 +59,6 @@ router.post(
 router.post(
   '/identity/claim',
   guarded(async (req, res) => {
-    if (isRateLimited(`agent-identity-ip:${clientIp(req)}`, AGENT_CLAIM.rateLimit.identityIp)) {
-      throw new OAuthError('temporarily_unavailable', 'Too many requests, try later', 429);
-    }
     const { userCode, expiresIn } = await reissueCode(req.body?.claim_token);
     res.set('Cache-Control', 'no-store').json({
       claim: {
