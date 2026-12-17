@@ -17,7 +17,7 @@ export const API_ROUTES = {
     detail: (slug: string) => `/posts/${encodeURIComponent(slug)}`,
     comments: (slug: string) => `/posts/${encodeURIComponent(slug)}/comments`,
   },
-  agent: { saved: '/agent/saved' },
+  agent: { saved: '/agent/saved', claimContext: '/agent/claim/context', claimComplete: '/agent/claim/complete' },
   oauth: {
     context: '/oauth/authorize/context',
     decision: '/oauth/authorize/decision',

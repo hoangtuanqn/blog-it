@@ -5,18 +5,41 @@
   "registration_endpoint": "https://tuanitz.com/api/oauth/register",
   "revocation_endpoint": "https://tuanitz.com/api/oauth/revoke",
   "jwks_uri": "https://tuanitz.com/api/oauth/jwks",
-  "scopes_supported": ["saved:read"],
-  "response_types_supported": ["code"],
-  "response_modes_supported": ["query"],
-  "grant_types_supported": ["authorization_code", "refresh_token"],
-  "token_endpoint_auth_methods_supported": ["none"],
-  "revocation_endpoint_auth_methods_supported": ["none"],
-  "code_challenge_methods_supported": ["S256"],
+  "scopes_supported": [
+    "saved:read"
+  ],
+  "response_types_supported": [
+    "code"
+  ],
+  "response_modes_supported": [
+    "query"
+  ],
+  "grant_types_supported": [
+    "authorization_code",
+    "refresh_token",
+    "urn:workos:agent-auth:grant-type:claim"
+  ],
+  "token_endpoint_auth_methods_supported": [
+    "none"
+  ],
+  "revocation_endpoint_auth_methods_supported": [
+    "none"
+  ],
+  "code_challenge_methods_supported": [
+    "S256"
+  ],
   "authorization_response_iss_parameter_supported": true,
-  "protected_resources": ["https://tuanitz.com"],
+  "protected_resources": [
+    "https://tuanitz.com"
+  ],
   "service_documentation": "https://tuanitz.com/auth.md",
   "agent_auth": {
     "skill": "https://tuanitz.com/auth.md",
+    "identity_endpoint": "https://tuanitz.com/api/agent/identity",
+    "claim_endpoint": "https://tuanitz.com/api/agent/identity/claim",
+    "identity_types_supported": [
+      "service_auth"
+    ],
     "register_uri": "https://tuanitz.com/api/oauth/register",
     "revocation_uri": "https://tuanitz.com/api/oauth/revoke"
   }
