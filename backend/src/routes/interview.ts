@@ -33,16 +33,78 @@ router.get(
   '/topics',
   handle(async (req, res) => {
     const [rows] = await db.query<RowDataPacket[]>(
-      `SELECT t.slug AS topic, t.name AS topicName, s.slug, s.name, COUNT(*) AS total, SUM(q.is_free) AS free
+      `SELECT t.slug AS topic, t.name AS topicName, s.slug, s.name, q.level, COUNT(*) AS total, SUM(q.is_free) AS free
        FROM ${PUBLISHED} WHERE q.status = 'published'
-       GROUP BY t.id, s.id ORDER BY t.name, s.name`,
+       GROUP BY t.id, s.id, q.level ORDER BY t.name, s.name`,
     );
-    const topics = new Map<string, { slug: string; name: string; sets: object[] }>();
-    for (const { topic, topicName, slug, name, total, free } of rows) {
-      if (!topics.has(topic)) topics.set(topic, { slug: topic, name: topicName, sets: [] });
-      topics.get(topic)!.sets.push({ slug, name, total: Number(total), free: Number(free) });
+    type SetSummary = { slug: string; name: string; total: number; free: number; levels: Record<string, number> };
+    const topics = new Map<string, { slug: string; name: string; sets: SetSummary[] }>();
+    for (const row of rows) {
+      if (!topics.has(row.topic)) topics.set(row.topic, { slug: row.topic, name: row.topicName, sets: [] });
+      const { sets } = topics.get(row.topic)!;
+      let set = sets.find((other) => other.slug === row.slug);
+      if (!set) sets.push((set = { slug: row.slug, name: row.name, total: 0, free: 0, levels: {} }));
+      set.total += Number(row.total);
+      set.free += Number(row.free);
+      set.levels[row.level] = Number(row.total);
     }
     res.json({ items: [...topics.values()] });
+  }),
+);
+
+const CARD = `CONCAT(t.slug, '/', s.slug, '/', q.slug) AS path, q.id, q.title, q.level, q.is_free, s.name AS setName`;
+
+router.get(
+  '/search',
+  handle(async (req, res) => {
+    const { q, text, offset, like, perPage } = listInput({ ...req.query, perPage: INTERVIEW.pageSize });
+    // chưa gõ gì thì không đổ cả ngân hàng câu hỏi ra
+    if (q.length < 2) return res.json({ items: [], total: 0, perPage });
+
+    const filter = sqlFilter();
+    filter.add("q.status = 'published'");
+    filter.add('q.title LIKE ?', like);
+    if (INTERVIEW.levels.includes(text('level'))) filter.add('q.level = ?', text('level'));
+
+    const [[{ total }]] = await db.query<RowDataPacket[]>(
+      `SELECT COUNT(*) AS total FROM ${PUBLISHED} ${filter.where()}`,
+      filter.params,
+    );
+    const [rows] = await db.query<RowDataPacket[]>(
+      `SELECT ${CARD} FROM ${PUBLISHED} ${filter.where()} ORDER BY s.name, q.position LIMIT ? OFFSET ?`,
+      [...filter.params, perPage, offset],
+    );
+    const vip = isVip(req);
+    res.json({ total, perPage, items: rows.map(({ is_free, ...row }) => ({ ...row, locked: !vip && !is_free })) });
+  }),
+);
+
+/** Một câu miễn phí bất kỳ để khách thử ngay ở trang đầu. */
+router.get(
+  '/sample',
+  handle(async (req, res) => {
+    const [[row]] = await db.query<RowDataPacket[]>(
+      `SELECT ${CARD}, q.answer_md FROM ${PUBLISHED}
+       WHERE q.status = 'published' AND q.is_free = 1 ORDER BY RAND() LIMIT 1`,
+    );
+    if (!row) return res.json({ item: null });
+    const { answer_md, is_free, ...card } = row;
+    const excerpt = String(answer_md).split('```')[0].trim().split('\n\n').slice(0, 2).join('\n\n');
+    res.json({ item: { ...card, excerpt } });
+  }),
+);
+
+router.get(
+  '/random',
+  handle(async (req, res) => {
+    const text = (value: unknown) => (typeof value === 'string' ? value : '');
+    const [[row]] = await db.execute<RowDataPacket[]>(
+      `SELECT CONCAT(t.slug, '/', s.slug, '/', q.slug) AS path FROM ${PUBLISHED}
+       WHERE q.status = 'published' AND t.slug = ? AND s.slug = ? ORDER BY RAND() LIMIT 1`,
+      [text(req.query.topic), text(req.query.set)],
+    );
+    if (!row) return res.status(404).json({ error: 'Không tìm thấy đề' });
+    res.json({ path: row.path });
   }),
 );
 
@@ -68,7 +130,7 @@ router.get(
       filter.params,
     );
     const [rows] = await db.query<RowDataPacket[]>(
-      `SELECT slug, title, level, position, is_free FROM interview_questions ${filter.where()}
+      `SELECT id, slug, title, level, position, is_free FROM interview_questions ${filter.where()}
        ORDER BY position LIMIT ? OFFSET ?`,
       [...filter.params, perPage, offset],
     );
@@ -116,6 +178,11 @@ router.get(
       [row.set_id, row.position, row.set_id, row.position],
     );
 
+    const [[{ total }]] = await db.execute<RowDataPacket[]>(
+      "SELECT COUNT(*) AS total FROM interview_questions WHERE set_id = ? AND status = 'published'",
+      [row.set_id],
+    );
+
     // chữ bị khóa không được rời server
     const body = locked
       ? { answer: teaser(row.answer_md) }
@@ -132,6 +199,7 @@ router.get(
       level: row.level,
       kind: row.kind,
       position: row.position,
+      total: Number(total),
       topicName: row.topicName,
       setName: row.setName,
       premium,
