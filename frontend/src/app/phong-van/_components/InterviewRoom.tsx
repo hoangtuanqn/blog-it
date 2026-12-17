@@ -10,11 +10,10 @@ import { useRecorder } from '@/hooks/useRecorder';
 import { useSpeech } from '@/hooks/useSpeech';
 import type { MockQuestion, Turn } from '@/lib/interview';
 import { Countdown } from './Countdown';
+import { Credit } from './Credit';
 import { Mascot, type Mood } from './Mascot';
 
 const SECONDS = 120;
-// nói xong rồi im chừng này thì tự gửi, như nói chuyện thật
-const SILENCE_MS = 6000;
 const ANSWER_MAX = 1200;
 
 const STATUS = {
@@ -63,7 +62,6 @@ export function InterviewRoom(props: Props) {
   // đếm lượt để đồng hồ chạy lại mỗi lần tới lượt nói
   const [round, setRound] = useState(0);
   const latest = useRef('');
-  const spoken = useRef(false);
   const mutedRef = useRef(muted);
   const typingRef = useRef(typing);
   // tăng mỗi khi rời câu, để lời đáp đến muộn không chen vào câu sau
@@ -74,11 +72,10 @@ export function InterviewRoom(props: Props) {
     setAnswer(latest.current);
   };
   const dictation = useDictation((text) => {
-    spoken.current = true;
     write(`${latest.current} ${text}`.trim());
   });
   const sendRef = useRef<(last?: boolean) => unknown>(() => {});
-  const recorder = useRecorder(SILENCE_MS, () => sendRef.current());
+  const recorder = useRecorder();
 
   const say = async (text: string, then: () => void, src?: string, voiced = text) => {
     const current = run.current;
@@ -118,7 +115,11 @@ export function InterviewRoom(props: Props) {
     if (run.current !== current) return;
     turns.current.push({ who: 'sep', text: next.reply });
     const src = next.audio && `data:audio/wav;base64,${next.audio}`;
-    say(next.reply, next.followup ? listen : () => finish(), src);
+    const leave = () => {
+      const stay = run.current;
+      setTimeout(() => run.current === stay && finish(), 1500);
+    };
+    say(next.reply, next.followup ? listen : leave, src);
   };
 
   /** Gửi câu trả lời; last là hết giờ nên không hỏi thêm nữa. */
@@ -152,7 +153,6 @@ export function InterviewRoom(props: Props) {
       return;
     }
     dictation.stop();
-    spoken.current = false;
     setPhase('thinking');
     await reply(text);
   };
@@ -186,13 +186,6 @@ export function InterviewRoom(props: Props) {
     // chỉ đọc câu hỏi một lần khi vào câu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // nhận giọng bằng trình duyệt: im đủ lâu thì tự gửi
-  useEffect(() => {
-    if (phase !== 'listening' || !spoken.current || !answer || dictation.interim) return;
-    const timer = setTimeout(() => sendRef.current(), SILENCE_MS);
-    return () => clearTimeout(timer);
-  }, [answer, dictation.interim, phase]);
 
   const listening = phase === 'listening';
   const recordMode = cloudText && !typing;
@@ -308,7 +301,7 @@ export function InterviewRoom(props: Props) {
               {recorder.recording ? (
                 <>
                   <LevelBars level={recorder.level} />
-                  Đang ghi âm, ngừng vài giây là tự gửi.
+                  Đang ghi âm. Trả lời xong thì bấm “Nói xong”.
                 </>
               ) : listening ? (
                 'Bấm ghi âm rồi trả lời.'
@@ -321,8 +314,6 @@ export function InterviewRoom(props: Props) {
               aria-label="Câu trả lời của bạn"
               value={answer}
               onChange={(event) => {
-                // đang sửa bằng tay thì không tự gửi
-                spoken.current = false;
                 write(event.target.value);
               }}
               disabled={!listening}
@@ -377,6 +368,7 @@ export function InterviewRoom(props: Props) {
           </button>
         </div>
       </div>
+      <Credit />
     </div>
   );
 }
