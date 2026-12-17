@@ -4,6 +4,7 @@ import assert from 'node:assert';
 import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 import { gradeAnswer } from '~/services/grading';
+import { dueQuestions } from '~/services/review';
 import { parseInterviewFile } from '~/services/interviewImport';
 
 const block = (n: number, title: string) => `<a id="q${n}"></a>
@@ -83,4 +84,18 @@ test('grading: score is clamped, a cut-off reply is an error', async () => {
   };
   assert.equal((await gradeAnswer(rubric, 'trả lời', reply('end_turn'))).score, 10);
   await assert.rejects(gradeAnswer(rubric, 'trả lời', reply('max_tokens')), /max_tokens/);
+});
+
+test('review: failed comes back next day, passed waits 3 then 7 days, three passes finish', () => {
+  const day = 86400;
+  const start = 1_700_000_000;
+  const at = (n: number, score: number, questionId = 1) => ({ questionId, score, at: start + n * day });
+  const due = (attempts: ReturnType<typeof at>[], n: number) => dueQuestions(attempts, start + n * day).length;
+  assert.deepEqual([due([at(0, 5)], 0), due([at(0, 5)], 1)], [0, 1]);
+  assert.deepEqual([due([at(0, 9)], 2), due([at(0, 9)], 3)], [0, 1]);
+  assert.deepEqual([due([at(0, 9), at(3, 8)], 9), due([at(0, 9), at(3, 8)], 10)], [0, 1]);
+  assert.equal(due([at(0, 9), at(3, 9), at(10, 9)], 100), 0);
+  // hai lần trong một ngày chỉ tính lần cuối
+  assert.equal(due([at(0, 9), at(0, 9)], 3), 1);
+  assert.deepEqual(dueQuestions([at(5, 2, 1), at(0, 2, 2)], start + 9 * day), [2, 1]);
 });

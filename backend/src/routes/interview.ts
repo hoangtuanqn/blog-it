@@ -9,6 +9,7 @@ import { clientIp, isRateLimited } from '~/services/rateLimit';
 import { hasQuestions } from '~/services/orders';
 import { paymentOpen } from '~/services/sepay';
 import { loadVip } from '~/services/vip';
+import { dueQuestions, type Scored } from '~/services/review';
 import { meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 
 const router = Router();
@@ -301,6 +302,38 @@ router.get(
         ...(typeof result === 'string' ? JSON.parse(result) : result),
       })),
     });
+  }),
+);
+
+router.get(
+  '/review',
+  handle(async (req, res) => {
+    if (!req.user) return res.json({ items: [] });
+    const [attempts] = await db.execute<(RowDataPacket & Scored)[]>(
+      `SELECT question_id AS questionId, ${SCORE} AS score, UNIX_TIMESTAMP(created_at) AS at
+       FROM interview_attempts WHERE user_id = ?`,
+      [req.user.id],
+    );
+    const due = dueQuestions(
+      attempts.map((row) => ({ questionId: row.questionId, score: Number(row.score), at: Number(row.at) })),
+      Date.now() / 1000,
+    ).slice(0, INTERVIEW.pageSize);
+    if (!due.length) return res.json({ items: [] });
+
+    // hết VIP thì câu đang khóa không còn chấm được, nên không nhắc ôn
+    const [rows] = await db.query<RowDataPacket[]>(
+      `SELECT ${CARD} FROM ${PUBLISHED}
+       WHERE q.status = 'published' AND q.id IN (?)${req.vip ? '' : ' AND q.is_free = 1'}`,
+      [due],
+    );
+    const scores = await bestScores(req.user.id);
+    const items = due.flatMap((id) => {
+      const row = rows.find((other) => other.id === id);
+      if (!row) return [];
+      const { is_free: _free, ...card } = row;
+      return [{ ...card, locked: false, best: scores.get(id) ?? null }];
+    });
+    res.json({ items });
   }),
 );
 
