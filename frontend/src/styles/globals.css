@@ -490,63 +490,6 @@ html:has(dialog[open]) {
   outline-color: rgb(var(--sun));
 }
 
-/* phòng gọi video: nền tối trung tính, chuyển động nhẹ như ứng dụng họp thật */
-.call {
-  background: #101113;
-  color: #fff;
-}
-.call :focus-visible {
-  outline-color: #8ab4f8;
-}
-.call-in {
-  animation: call-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-@keyframes call-in {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-  }
-}
-/* ảnh đứng yên trông như hình treo, nên cho khung hình trôi rất chậm */
-.call-photo {
-  animation:
-    call-fade 0.8s ease-out both,
-    call-drift 14s ease-in-out infinite alternate;
-  transform-origin: 50% 35%;
-}
-@keyframes call-fade {
-  from {
-    opacity: 0;
-    filter: blur(12px);
-  }
-}
-@keyframes call-drift {
-  to {
-    scale: 1.035;
-    translate: 0.4% 0.3%;
-  }
-}
-.call-bars > span {
-  animation: call-bar 0.7s ease-in-out infinite alternate;
-}
-@keyframes call-bar {
-  from {
-    scale: 1 0.25;
-  }
-}
-/* phụ đề hiện dần theo nhịp đọc */
-.call-word {
-  animation: call-fade 0.25s ease-out both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .call-in,
-  .call-photo,
-  .call-bars > span,
-  .call-word {
-    animation: none;
-  }
-}
-
 @keyframes confetti {
   to {
     translate: var(--drift) 105vh;
