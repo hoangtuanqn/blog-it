@@ -83,7 +83,7 @@ export default async function InterviewHome() {
         >
           <Mascot mood="sassy" className="h-28 w-28 shrink-0" />
           <span className="min-w-0 flex-1 basis-56">
-            <span className="block font-display text-2xl font-extrabold">Dám phỏng vấn thử với Sếp Mướp không?</span>
+            <span className="block font-display text-2xl font-extrabold">Phỏng vấn thử với Tech Lead</span>
             <span className="mt-1 block text-white/75">8 câu, có đồng hồ, trả lời bằng miệng, chấm thẳng tay.</span>
           </span>
           <span className="flex min-h-12 items-center rounded-full bg-sun px-7 font-bold text-onsun">Vào thử</span>

@@ -421,7 +421,7 @@ router.get(
       return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
     }
     const id = Number(req.params.id) || 0;
-    let text = VOICE.sample;
+    let text = VOICE.intro;
     if (id) {
       const [[question]] = await db.execute<RowDataPacket[]>(
         `SELECT q.title FROM ${PUBLISHED} WHERE q.status = 'published' AND q.id = ?`,

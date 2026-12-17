@@ -23,6 +23,8 @@ export const talk = async (id: number, turns: Turn[]) =>
     .data;
 
 export const voiceUrl = (id: number) => `${API_BASE_PATH}${API_ROUTES.interview.voice(id)}`;
+// trình duyệt giữ file một ngày: đổi lời chào thì tăng số để không phát bản cũ
+export const introUrl = () => `${voiceUrl(0)}?v=3`;
 
 // tạo tiếng mất vài giây, nên gọi trước để tới lượt là phát được ngay
 export const warmVoice = (id: number) =>

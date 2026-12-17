@@ -3,7 +3,8 @@
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { gradeAnswer, startMock, voiceUrl, warmVoice } from '@/api-requests/interview';
+import { gradeAnswer, introUrl, startMock, warmVoice } from '@/api-requests/interview';
+import { INTRO } from '@/config/constants';
 import { useMe } from '@/hooks/useMe';
 import { unlockSpeech, useSpeech } from '@/hooks/useSpeech';
 import { openLogin } from '@/lib/auth';
@@ -191,9 +192,13 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
       >
         Thoát
       </Link>
-      <Interviewer big mood="idle" line="Tối đa tám câu. Sếp hỏi, bạn trả lời. Ấp úng là sếp hỏi xoáy." />
+      <Interviewer
+        big
+        mood="idle"
+        line="Tối đa tám câu. Mình hỏi, bạn trả lời. Chỗ nào chưa rõ mình sẽ hỏi sâu thêm."
+      />
       <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
-        Phỏng vấn thử với <span className="scribble text-sun">Sếp Mướp</span>
+        Phỏng vấn thử với <span className="scribble text-sun">Tech Lead</span>
       </h1>
       <p className="mx-auto mt-4 max-w-md text-white/75">
         Nói chuyện bằng giọng thật, đeo tai nghe thì tốt nhất. Hết buổi mới biết điểm.
@@ -202,11 +207,11 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
         type="button"
         onClick={() => {
           unlockSpeech();
-          speak('Chào bạn, mời ngồi.', false, cloudVoice && allowed ? voiceUrl(0) : undefined);
+          speak(INTRO, false, cloudVoice && allowed ? introUrl() : undefined);
         }}
         className="mt-3 min-h-11 text-sm font-semibold text-sun underline"
       >
-        Nghe thử giọng sếp
+        Nghe thử giọng phỏng vấn
       </button>
       <p className="text-xs text-white/60">Giọng đọc được tạo bằng AI.</p>
       {!cloudVoice && voices.length > 1 && (
@@ -222,7 +227,7 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
       )}
       {!cloudVoice && !hasVoice && (
         <p className="max-w-md text-sm text-white/70">
-          Trình duyệt này không có giọng đọc tiếng Việt, sếp sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
+          Trình duyệt này không có giọng đọc tiếng Việt, lời thoại sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
         </p>
       )}
       <div className="mt-4 grid w-full max-w-md gap-3 text-left sm:grid-cols-2">

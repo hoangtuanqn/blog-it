@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { talk, voiceUrl, warmVoice } from '@/api-requests/interview';
+import { introUrl, talk, voiceUrl, warmVoice } from '@/api-requests/interview';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
+import { INTRO } from '@/config/constants';
 import { useDictation } from '@/hooks/useDictation';
 import { useSpeech } from '@/hooks/useSpeech';
 import type { MockQuestion, Turn } from '@/lib/interview';
@@ -16,9 +17,9 @@ const SILENCE_MS = 6000;
 const ANSWER_MAX = 1200;
 
 const STATUS = {
-  speaking: 'Sếp đang nói',
+  speaking: 'Đang đặt câu hỏi',
   listening: 'Tới lượt bạn',
-  thinking: 'Sếp đang nghĩ',
+  thinking: 'Đang xem câu trả lời',
 };
 const MOODS: Record<keyof typeof STATUS, Mood> = { speaking: 'talking', listening: 'listening', thinking: 'thinking' };
 
@@ -34,7 +35,7 @@ type Props = {
   onDone: (answer: string) => void;
 };
 
-/** Một câu hỏi trong phòng phỏng vấn: sếp đọc câu hỏi, nghe, đáp lại, có thể hỏi xoáy. */
+/** Một câu hỏi trong phòng phỏng vấn: người phỏng vấn đọc câu hỏi, nghe, đáp lại, có thể hỏi xoáy. */
 export function InterviewRoom({ question, index, total, muted, cloudVoice, nextId, onMute, onDone }: Props) {
   const router = useRouter();
   const { hasVoice, speak, cancel } = useSpeech();
@@ -91,7 +92,7 @@ export function InterviewRoom({ question, index, total, muted, cloudVoice, nextI
     setRound((n) => n + 1);
     setPhase('thinking');
     const next = await talk(question.id, turns.current).catch(() => ({
-      reply: 'Sếp ghi lại rồi. Mình qua câu tiếp nhé.',
+      reply: 'Mình ghi lại rồi. Mình sang câu tiếp theo nhé.',
       followup: false,
       audio: undefined,
     }));
@@ -109,8 +110,10 @@ export function InterviewRoom({ question, index, total, muted, cloudVoice, nextI
 
   useEffect(() => {
     // trì hoãn một nhịp để lần gắn thử của React (dev) không đọc hai lần
+    const ask = () => say('', listen, cloudVoice ? voiceUrl(question.id) : undefined);
     const timer = setTimeout(() => {
-      say('', listen, cloudVoice ? voiceUrl(question.id) : undefined);
+      if (index === 0) say(INTRO, ask, cloudVoice ? introUrl() : undefined);
+      else ask();
       if (cloudVoice && nextId) warmVoice(nextId);
     });
     return () => {
@@ -192,7 +195,7 @@ export function InterviewRoom({ question, index, total, muted, cloudVoice, nextI
         )}
         {!cloudVoice && !hasVoice && (
           <p className="mt-3 text-sm text-white/70">
-            Trình duyệt này không có giọng đọc tiếng Việt. Mở bằng Microsoft Edge để nghe sếp nói.
+            Trình duyệt này không có giọng đọc tiếng Việt. Mở bằng Microsoft Edge để nghe câu hỏi.
           </p>
         )}
       </div>
@@ -209,7 +212,7 @@ export function InterviewRoom({ question, index, total, muted, cloudVoice, nextI
             }}
             disabled={!listening}
             maxLength={ANSWER_MAX}
-            placeholder={listening ? 'Cứ nói, chữ sẽ hiện ở đây. Gõ cũng được.' : 'Chờ sếp nói xong đã'}
+            placeholder={listening ? 'Cứ nói, chữ sẽ hiện ở đây. Gõ cũng được.' : 'Chờ nghe xong câu hỏi'}
             className="max-h-40 min-h-14 flex-1 resize-none bg-transparent px-2 py-1 leading-relaxed text-white outline-none [field-sizing:content] placeholder:text-white/50 disabled:opacity-60"
           />
           {listening && <Countdown key={round} seconds={SECONDS} onExpire={() => finish(latest.current)} />}
