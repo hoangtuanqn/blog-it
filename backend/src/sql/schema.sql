@@ -163,3 +163,22 @@ CREATE TABLE IF NOT EXISTS oauth_refresh_tokens (
   FOREIGN KEY (client_id) REFERENCES oauth_clients(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Agent registration by email (auth.md service_auth): the agent polls with claim_token, a signed-in user with the same email approves with user_code.
+CREATE TABLE IF NOT EXISTS agent_claims (
+  id CHAR(22) NOT NULL PRIMARY KEY,
+  claim_hash CHAR(64) NOT NULL UNIQUE,
+  code_hash CHAR(64) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  scope VARCHAR(200) NOT NULL,
+  user_id BIGINT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  last_poll_at DATETIME NULL,
+  approved_at DATETIME NULL,
+  denied_at DATETIME NULL,
+  consumed_at DATETIME NULL,
+  INDEX idx_email (email),
+  INDEX idx_expires (expires_at),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
