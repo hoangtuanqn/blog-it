@@ -236,12 +236,53 @@ button[aria-busy='true'] {
   padding: 0.12rem 0.4rem;
   overflow-wrap: anywhere;
 }
+/* Câu chốt ý: dùng tối đa một lần mỗi bài, thường gần cuối */
 .article blockquote {
-  border-left: 4px solid rgb(var(--accent));
+  border-left: 3px solid rgb(var(--accent));
   background: rgb(var(--card));
-  padding: 1rem 1.25rem;
+  padding: 1.1rem 1.4rem;
   border-radius: 0 0.75rem 0.75rem 0;
-  color: rgb(var(--muted));
+  color: rgb(var(--fg));
+  font-size: 1.08em;
+  font-weight: 600;
+  line-height: 1.7;
+}
+/* Khối nhấn `> [!TIP]`: dùng khi người đọc có thể mất tiền, mất dữ liệu hoặc hiểu sai nếu bỏ qua */
+.article .callout {
+  --c: 37 99 235;
+  border: 1px solid rgb(var(--c) / 0.3);
+  border-left: 3px solid rgb(var(--c));
+  background: rgb(var(--c) / 0.08);
+  border-radius: 0.75rem;
+  padding: 0.9rem 1.15rem 1rem;
+}
+.article .callout[data-variant='tip'] {
+  --c: 22 163 74;
+}
+.article .callout[data-variant='warning'] {
+  --c: 217 119 6;
+}
+.article .callout[data-variant='danger'] {
+  --c: 220 38 38;
+}
+.article .callout::before {
+  content: attr(data-label);
+  display: block;
+  margin-bottom: 0.3rem;
+  font:
+    700 0.72rem var(--font-jetbrains),
+    monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, rgb(var(--c)) 70%, rgb(var(--fg)));
+}
+.article .callout p,
+.article blockquote p {
+  margin: 0;
+}
+.article .callout p + p,
+.article blockquote p + p {
+  margin-top: 0.6rem;
 }
 .article table {
   display: block;
