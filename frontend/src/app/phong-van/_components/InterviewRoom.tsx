@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { LuKeyboard, LuLogOut, LuMic, LuRotateCcw, LuSend, LuSkipForward, LuVolume2, LuVolumeX } from 'react-icons/lu';
+import { LuKeyboard, LuLogOut, LuMic, LuRotateCcw, LuSend, LuVolume2, LuVolumeX } from 'react-icons/lu';
 import { useEffect, useRef, useState } from 'react';
 import { introUrl, talk, transcribe, voiceUrl, warmVoice } from '@/api-requests/interview';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
@@ -14,7 +14,8 @@ import { Countdown } from './Countdown';
 import { Credit } from './Credit';
 import { Mascot, type Mood } from './Mascot';
 
-const SECONDS = 120;
+// shortcut: bản ghi dài quá thì máy chủ từ chối (2 MB), nên quá 3 phút là tự gửi
+const MAX_RECORD_MS = 180_000;
 const ANSWER_MAX = 1200;
 
 const STATUS = {
@@ -34,8 +35,10 @@ type Props = {
   /** Máy chủ chép được lời từ file ghi âm; không thì nhận giọng bằng trình duyệt */
   cloudText: boolean;
   nextId?: number;
+  /** Mốc hết giờ cả buổi, 0 là không giới hạn. */
+  deadline: number;
   onMute: () => void;
-  onDone: (answer: string) => void;
+  onDone: (text: string, timeUp: boolean) => void;
 };
 
 // ký hiệu nghề bay quanh người phỏng vấn
@@ -60,13 +63,13 @@ export function InterviewRoom(props: Props) {
   const turns = useRef<Turn[]>([]);
   // đoạn ghi âm chưa chép được, giữ lại để bấm gửi lại chứ không mất câu trả lời
   const [unsent, setUnsent] = useState<Blob | null>(null);
-  // đếm lượt để đồng hồ chạy lại mỗi lần tới lượt nói
-  const [round, setRound] = useState(0);
   const latest = useRef('');
   const mutedRef = useRef(muted);
   const typingRef = useRef(typing);
   // tăng mỗi khi rời câu, để lời đáp đến muộn không chen vào câu sau
   const run = useRef(0);
+  const over = useRef(false);
+  const [seconds] = useState(() => Math.max(1, Math.round((props.deadline - Date.now()) / 1000)));
 
   const write = (text: string) => {
     latest.current = text.slice(0, ANSWER_MAX);
@@ -99,7 +102,7 @@ export function InterviewRoom(props: Props) {
     cancel();
     dictation.stop();
     void recorder.stop();
-    onDone(said(extra));
+    onDone(said(extra), over.current);
   };
 
   const reply = async (text: string) => {
@@ -107,13 +110,13 @@ export function InterviewRoom(props: Props) {
     turns.current.push({ who: 'ban', text });
     setHeard(text);
     write('');
-    setRound((n) => n + 1);
     const next = await talk(question.id, turns.current).catch(() => ({
       reply: 'Mình ghi lại rồi. Mình sang câu tiếp theo nhé.',
       followup: false,
       audio: undefined,
     }));
     if (run.current !== current) return;
+    if (over.current) return finish();
     turns.current.push({ who: 'sep', text: next.reply });
     const src = next.audio && `data:audio/wav;base64,${next.audio}`;
     const leave = () => {
@@ -139,6 +142,7 @@ export function InterviewRoom(props: Props) {
           text = (await transcribe(audio)).slice(0, ANSWER_MAX);
         } catch (error) {
           if (run.current !== current) return;
+          if (over.current) return finish();
           setFailure((error as Error).message);
           setPhase('listening');
           return;
@@ -147,7 +151,7 @@ export function InterviewRoom(props: Props) {
         setUnsent(null);
       }
     }
-    if (last) return finish(text);
+    if (last || over.current) return finish(text);
     if (!text) {
       setFailure('Mình chưa nghe rõ, bạn ghi âm lại giúp mình nhé.');
       setPhase('listening');
@@ -157,6 +161,19 @@ export function InterviewRoom(props: Props) {
     setPhase('thinking');
     await reply(text);
   };
+
+  // hết giờ: đang nghe thì gửi nốt, đang đọc thì dừng luôn, đang xử lý thì chờ xong rồi dừng
+  const timeUp = () => {
+    over.current = true;
+    if (phase === 'listening') void send(true);
+    else if (phase === 'speaking') finish();
+  };
+
+  useEffect(() => {
+    if (!recorder.recording) return;
+    const timer = setTimeout(() => sendRef.current(), MAX_RECORD_MS);
+    return () => clearTimeout(timer);
+  }, [recorder.recording]);
 
   useEffect(() => {
     sendRef.current = send;
@@ -227,7 +244,7 @@ export function InterviewRoom(props: Props) {
           question="Buổi này sẽ không có tổng kết."
           confirmLabel="Rời phòng"
           onConfirm={() => router.push('/phong-van')}
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20 text-xl text-white/80 transition hover:border-sun hover:text-white"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 text-lg text-white/80 transition hover:border-sun hover:text-white"
         />
         <ol className="flex flex-1 gap-1.5" aria-label={`Câu ${index + 1} trên ${total}`}>
           {Array.from({ length: total }, (_, i) => (
@@ -246,7 +263,7 @@ export function InterviewRoom(props: Props) {
           aria-pressed={muted}
           aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
           title={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20 text-xl text-white/80 transition hover:border-sun hover:text-white"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 text-lg text-white/80 transition hover:border-sun hover:text-white"
         >
           {muted ? <LuVolumeX aria-hidden="true" /> : <LuVolume2 aria-hidden="true" />}
         </button>
@@ -330,7 +347,7 @@ export function InterviewRoom(props: Props) {
               className="max-h-40 min-h-14 flex-1 resize-none bg-transparent px-2 py-1 leading-relaxed text-white outline-none [field-sizing:content] placeholder:text-white/50 disabled:opacity-60"
             />
           )}
-          {listening && <Countdown key={round} seconds={SECONDS} onExpire={() => sendRef.current(true)} />}
+          {props.deadline > 0 && <Countdown seconds={seconds} onExpire={timeUp} />}
         </div>
         {dictation.interim && <p className="px-2 italic text-white/60">{dictation.interim}</p>}
         {problem && (
@@ -347,7 +364,7 @@ export function InterviewRoom(props: Props) {
               aria-pressed={active}
               aria-label={active ? 'Ghi lại từ đầu' : 'Ghi âm'}
               title={active ? 'Ghi lại từ đầu' : 'Ghi âm'}
-              className={`grid h-14 w-14 shrink-0 place-items-center rounded-full text-2xl transition disabled:opacity-40 ${active ? 'bg-rose-600 text-white' : 'bg-sun text-onsun'}`}
+              className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg transition disabled:opacity-40 ${active ? 'bg-rose-600 text-white' : 'bg-sun text-onsun'}`}
             >
               {active ? <LuRotateCcw aria-hidden="true" /> : <LuMic aria-hidden="true" />}
             </button>
@@ -358,7 +375,7 @@ export function InterviewRoom(props: Props) {
               onClick={toggleTyping}
               aria-label={typing ? 'Trả lời bằng giọng' : 'Gõ thay vì nói'}
               title={typing ? 'Trả lời bằng giọng' : 'Gõ thay vì nói'}
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20 text-xl text-white/80 transition hover:border-sun hover:text-white"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 text-lg text-white/80 transition hover:border-sun hover:text-white"
             >
               {typing ? <LuMic aria-hidden="true" /> : <LuKeyboard aria-hidden="true" />}
             </button>
@@ -366,11 +383,9 @@ export function InterviewRoom(props: Props) {
           <button
             type="button"
             onClick={() => finish(latest.current)}
-            aria-label="Bỏ qua câu này"
-            title="Bỏ qua câu này"
-            className="ml-auto grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20 text-xl text-white/80 transition hover:border-sun hover:text-white"
+            className="ml-auto min-h-11 px-2 text-sm font-semibold whitespace-nowrap text-white/70 underline hover:text-white"
           >
-            <LuSkipForward aria-hidden="true" />
+            Bỏ qua
           </button>
           <button
             type="button"
@@ -378,7 +393,7 @@ export function InterviewRoom(props: Props) {
             disabled={!canSend || Boolean(dictation.interim)}
             aria-label={unsent && listening ? 'Gửi lại' : 'Nói xong'}
             title={unsent && listening ? 'Gửi lại' : 'Nói xong, gửi câu trả lời'}
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-2xl text-slate-900 transition disabled:opacity-40"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-lg text-slate-900 transition disabled:opacity-40"
           >
             <LuSend aria-hidden="true" />
           </button>

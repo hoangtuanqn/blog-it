@@ -29,6 +29,10 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
   const me = useMe();
   const [choice, setChoice] = useState(0);
   const [level, setLevel] = useState('');
+  const [count, setCount] = useState(8);
+  // 0 phút là không giới hạn thời gian
+  const [minutes, setMinutes] = useState(0);
+  const [deadline, setDeadline] = useState(0);
   const [questions, setQuestions] = useState<MockQuestion[]>([]);
   const [index, setIndex] = useState(0);
   const [muted, setMuted] = useState(false);
@@ -40,7 +44,9 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
 
   const start = useMutation({
     mutationFn: () => startMock({ topic: sets[choice].topic, set: sets[choice].set, level }),
-    onSuccess: (items) => {
+    onSuccess: (all) => {
+      const items = all.slice(0, count);
+      setDeadline(minutes && Date.now() + minutes * 60_000);
       setQuestions(items);
       if (cloudVoice) warmVoice(items[0].id);
       setIndex(0);
@@ -62,11 +68,16 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
   };
 
   // quá ngắn để chấm thì coi như bỏ qua
-  const next = (text: string) => {
+  const next = (text: string, timeUp: boolean) => {
     texts.current[index] = text;
     if (text.length >= ANSWER_MIN) grade(index, questions[index].id, text);
     else record(index, null);
     setIndex(index + 1);
+    // hết giờ thì các câu chưa hỏi không tính vào điểm
+    if (timeUp) {
+      setQuestions((old) => old.slice(0, index + 1));
+      setOutcomes((old) => old.slice(0, index + 1));
+    }
     // màn tổng kết bắt đầu từ đầu trang, không phải chỗ đang cuộn
     scrollTo({ top: 0 });
   };
@@ -90,6 +101,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
         muted={muted}
         cloudVoice={cloudVoice}
         cloudText={cloudText}
+        deadline={deadline}
         nextId={questions[index + 1]?.id}
         onMute={() => setMuted(!muted)}
         onDone={next}
@@ -140,7 +152,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
             href="/phong-van"
             aria-label="Thoát"
             title="Thoát"
-            className="mx-auto mt-3 grid h-12 w-12 place-items-center rounded-full border border-white/20 text-xl text-white/80 hover:border-sun hover:text-white"
+            className="mx-auto mt-3 grid h-11 w-11 place-items-center rounded-full border border-white/20 text-lg text-white/80 hover:border-sun hover:text-white"
           >
             <LuX aria-hidden="true" />
           </Link>
@@ -197,15 +209,11 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
         href="/phong-van"
         aria-label="Thoát"
         title="Thoát"
-        className="absolute left-4 top-3 grid h-12 w-12 place-items-center rounded-full border border-white/20 text-xl text-white/80 hover:border-sun hover:text-white"
+        className="absolute left-4 top-3 grid h-11 w-11 place-items-center rounded-full border border-white/20 text-lg text-white/80 hover:border-sun hover:text-white"
       >
         <LuX aria-hidden="true" />
       </Link>
-      <Interviewer
-        big
-        mood="idle"
-        line="Tối đa tám câu. Mình hỏi, bạn trả lời. Chỗ nào chưa rõ mình sẽ hỏi sâu thêm."
-      />
+      <Interviewer big mood="idle" line="Mình hỏi, bạn trả lời. Sai hay thiếu mình nói thẳng, như phỏng vấn thật." />
       <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
         Phỏng vấn thử với <span className="scribble text-sun">Tech Lead</span>
       </h1>
@@ -220,7 +228,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
         }}
         aria-label="Nghe thử giọng phỏng vấn"
         title="Nghe thử giọng phỏng vấn"
-        className="mt-3 grid h-12 w-12 place-items-center rounded-full border border-sun/60 text-xl text-sun hover:bg-white/10"
+        className="mt-3 grid h-11 w-11 place-items-center rounded-full border border-sun/60 text-lg text-sun hover:bg-white/10"
       >
         <LuVolume2 aria-hidden="true" />
       </button>
@@ -243,19 +251,24 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
       <div className="mt-4 w-full max-w-md text-left">
         <p className="mb-1 text-sm font-semibold">Đề</p>
         <SetPicker sets={sets} value={choice} onChange={setChoice} />
-        <div role="group" aria-label="Cấp độ" className="mt-3 flex flex-wrap justify-center gap-2">
-          {['', ...levels].map((name) => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => setLevel(name)}
-              aria-pressed={level === name}
-              className="min-h-11 rounded-full border border-white/20 px-4 text-sm font-semibold transition first-letter:uppercase hover:border-sun aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-onsun"
-            >
-              {name || 'Mọi cấp độ'}
-            </button>
-          ))}
-        </div>
+        <Choices
+          label="Cấp độ"
+          value={level}
+          onChange={setLevel}
+          options={[['', 'Mọi cấp độ'], ...levels.map((name): [string, string] => [name, name])]}
+        />
+        <Choices
+          label="Số câu"
+          value={count}
+          onChange={setCount}
+          options={[3, 5, 8].map((n): [number, string] => [n, `${n} câu`])}
+        />
+        <Choices
+          label="Thời gian cả buổi"
+          value={minutes}
+          onChange={setMinutes}
+          options={[0, 10, 20, 30].map((n): [number, string] => [n, n ? `${n} phút` : 'Không giới hạn'])}
+        />
       </div>
       {me && !allowed ? (
         <Link
@@ -286,5 +299,32 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
       )}
       <Credit />
     </section>
+  );
+}
+
+/** Hàng nút chọn một trong vài giá trị. */
+function Choices<T extends string | number>(props: {
+  label: string;
+  value: T;
+  options: [T, string][];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={props.label} className="mt-3">
+      <p className="mb-1 text-sm font-semibold">{props.label}</p>
+      <div className="flex flex-wrap gap-2">
+        {props.options.map(([value, text]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => props.onChange(value)}
+            aria-pressed={props.value === value}
+            className="min-h-11 rounded-full border border-white/20 px-4 text-sm font-semibold transition first-letter:uppercase hover:border-sun aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-onsun"
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
