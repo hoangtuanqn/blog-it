@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:mcp": "node --test scripts/mcp.test.ts"
+    "test:mcp": "node --test scripts/mcp.test.ts",
+    "test:ads": "node --test scripts/adPlacement.test.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

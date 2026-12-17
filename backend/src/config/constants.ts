@@ -24,6 +24,7 @@ export const RATE_LIMIT = {
   forgotIp: { max: 5, windowMs: HOUR_MS },
   forgotMail: { max: 3, windowMs: HOUR_MS },
   reset: { max: 10, windowMs: HOUR_MS },
+  adClick: { max: 3, windowMs: HOUR_MS },
 };
 
 export const PASSWORD_MIN = 8;
@@ -125,3 +126,6 @@ export const AGENT_CLAIM = {
     claimUser: { max: 10, windowMs: 10 * 60e3 },
   },
 };
+
+export const AD_MAX_PER_POST = 2;
+export const AD_SECOND_MIN_WORDS = 1200;

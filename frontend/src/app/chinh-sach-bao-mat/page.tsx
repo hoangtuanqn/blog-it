@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Chính sách bảo mật" updated="16/12/2026">
+    <LegalPage title="Chính sách bảo mật" updated="17/12/2026">
       <p>
         Trang này giải thích blog tuanitz.com (gọi tắt là “Tuấn IT”) xử lý dữ liệu của bạn như thế nào. Mình chỉ thu
         thập những gì thật sự cần để blog chạy và để hiểu bài nào đang được đọc.
@@ -71,7 +71,14 @@ export default function PrivacyPage() {
         .
       </p>
 
-      <h2>4. Biểu mẫu liên hệ và email thông báo bài mới</h2>
+      <h2>4. Quảng cáo và liên kết tiếp thị</h2>
+      <p>
+        Một số bài có banner gắn liên kết tiếp thị (hiện là của AZDIGI), được ghi rõ là “Quảng cáo”. Nếu bạn mua qua
+        liên kết đó, mình nhận hoa hồng. Khi bạn bấm, AZDIGI có thể đặt cookie để ghi nhận người giới thiệu theo chính
+        sách của họ. Phía mình chỉ đếm tổng số lượt bấm, không gắn với danh tính của bạn.
+      </p>
+
+      <h2>5. Biểu mẫu liên hệ và email thông báo bài mới</h2>
       <p>
         Khi bạn điền email hoặc lời nhắn ở trang <Link href="/about#contact">Về mình</Link>, thông tin chỉ dùng để phản
         hồi bạn. Nếu bạn tự tick “Thông báo bài mới” ở trang Tài khoản, mình dùng email tài khoản Google của bạn và các
@@ -82,13 +89,13 @@ export default function PrivacyPage() {
         bên thứ ba khác thông tin này.
       </p>
 
-      <h2>5. Nhật ký máy chủ</h2>
+      <h2>6. Nhật ký máy chủ</h2>
       <p>
         Như hầu hết website, máy chủ ghi lại nhật ký truy cập (địa chỉ IP, thời gian, đường dẫn, trình duyệt) để vận
         hành, phát hiện lỗi và chống lạm dụng. Nhật ký chỉ giữ trong thời gian cần thiết cho mục đích đó.
       </p>
 
-      <h2>6. Dịch vụ bên thứ ba</h2>
+      <h2>7. Dịch vụ bên thứ ba</h2>
       <ul>
         <li>
           <strong>Google</strong>: Tag Manager như mục 3 và đăng nhập bằng Google như mục 2.
@@ -99,16 +106,16 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>7. Trẻ em</h2>
+      <h2>8. Trẻ em</h2>
       <p>Blog hướng tới người làm kỹ thuật và không chủ ý thu thập dữ liệu của trẻ em dưới 13 tuổi.</p>
 
-      <h2>8. Quyền của bạn</h2>
+      <h2>9. Quyền của bạn</h2>
       <p>
         Bạn có quyền hỏi mình đang giữ dữ liệu gì về bạn, yêu cầu chỉnh sửa hoặc xóa. Hãy liên hệ qua{' '}
         <Link href="/about#contact">trang liên hệ</Link>.
       </p>
 
-      <h2>9. Thay đổi chính sách</h2>
+      <h2>10. Thay đổi chính sách</h2>
       <p>
         Khi có thay đổi, mình sẽ cập nhật nội dung và ngày ở đầu trang này. Việc bạn tiếp tục dùng blog sau đó nghĩa là
         bạn đồng ý với bản cập nhật. Xem thêm <Link href="/dieu-khoan">Điều khoản sử dụng</Link>.

@@ -22,6 +22,7 @@ export const API_ROUTES = {
     context: '/oauth/authorize/context',
     decision: '/oauth/authorize/decision',
   },
+  adClick: (id: number) => `/ads/${id}/click`,
   tags: '/tags',
   categories: '/categories',
   comments: {
@@ -94,8 +95,6 @@ export const SWIPE_THRESHOLD_PX = 60;
 export const MOBILE_BAR_REVEAL_SCROLL_PX = 500;
 export const ACTIVE_HEADING_OFFSET_PX = 140;
 export const COMMENT_NEAR_LIMIT_RATIO = 0.9;
-
-export const TOC_SPLIT_AFTER_HEADINGS = 6;
 
 export const MCP = {
   name: 'tuanitz-blog',
