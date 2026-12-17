@@ -169,7 +169,7 @@ export const PAYMENT = {
   // mã đơn nằm trong nội dung chuyển khoản; mẫu trên SePay phải khớp tiền tố và độ dài này
   codePrefix: 'PV',
   codeDigits: 8,
-  // mở lại trang mua trong khoảng này thì dùng lại đơn đang chờ
-  reuseHours: 24,
+  // hạn hiển thị cho người mua, trong hạn thì dùng lại đơn đang chờ; tiền về trễ vẫn được kích hoạt
+  payMinutes: 30,
   qrUrl: 'https://vietqr.app/img',
 };

@@ -1,5 +1,5 @@
 import { env } from '~/config/env';
-import { MAIL } from '~/config/constants';
+import { MAIL, PAYMENT } from '~/config/constants';
 
 interface MailUser {
   email: string;
@@ -132,6 +132,71 @@ export function sendReset(user: MailUser, token: string) {
 
 export function sendDigest(user: MailUser, token: string, posts: DigestPost[]) {
   return send({ to: user.email, ...renderDigest(user, token, posts) });
+}
+
+interface OrderMail {
+  code: string;
+  months: number;
+  amount: number;
+}
+
+export interface VipReceipt extends OrderMail {
+  expiresAt: string | Date;
+}
+
+const money = (value: number) => `${value.toLocaleString('vi-VN')}đ`;
+
+const vnTime = (value: number | string | Date, options: Intl.DateTimeFormatOptions) =>
+  new Date(value).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', ...options });
+
+const table = (rows: [string, string][]) =>
+  `<table style="border-collapse:collapse;margin:16px 0">` +
+  rows
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:6px 20px 6px 0;color:#666">${esc(label)}</td>` +
+        `<td style="padding:6px 0;font-weight:600">${esc(value)}</td></tr>`,
+    )
+    .join('') +
+  `</table>`;
+
+export function sendOrderCreated(user: MailUser, order: OrderMail) {
+  const deadline = vnTime(Date.now() + PAYMENT.payMinutes * 60_000, { timeStyle: 'short', dateStyle: 'short' });
+  const body =
+    `<p>Chào ${esc(user.name)}, đơn VIP ${order.months} tháng của bạn đang chờ chuyển khoản.</p>` +
+    table([
+      ['Ngân hàng', env.sepay.bank],
+      ['Số tài khoản', env.sepay.account],
+      ['Chủ tài khoản', env.sepay.holder],
+      ['Số tiền', money(order.amount)],
+      ['Nội dung', order.code],
+      ['Chuyển trước', deadline],
+    ]) +
+    button(`${site()}/phong-van/thanh-toan/${order.code}`, 'Mở mã QR');
+
+  return send({
+    to: user.email,
+    subject: `Đơn ${order.code}: chờ chuyển ${money(order.amount)}`,
+    html: wrap(body, 'Đã chuyển rồi thì bạn không cần làm gì thêm. Nếu bạn không tạo đơn này, cứ bỏ qua email.'),
+  });
+}
+
+export function sendVipActivated(user: MailUser, receipt: VipReceipt) {
+  const body =
+    `<p>Chào ${esc(user.name)}, gói VIP của bạn đã được bật.</p>` +
+    table([
+      ['Mã đơn', receipt.code],
+      ['Gói', `${receipt.months} tháng`],
+      ['Số tiền', money(receipt.amount)],
+      ['Dùng đến', vnTime(receipt.expiresAt, { dateStyle: 'short' })],
+    ]) +
+    button(`${site()}/phong-van`, 'Vào luyện ngay');
+
+  return send({
+    to: user.email,
+    subject: `VIP đã được bật (đơn ${receipt.code})`,
+    html: wrap(body, 'Chúc bạn phỏng vấn thuận lợi. Cần hỗ trợ thì nhắn mình ở trang Về mình.'),
+  });
 }
 
 export function sendContact(to: string, from: MailUser, message: string) {
