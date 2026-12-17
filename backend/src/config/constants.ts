@@ -139,6 +139,7 @@ export const WORDS_PER_MINUTE = 220;
 export const UPLOAD_LIMIT = '5mb';
 export const POST_BODY_LIMIT = '1mb';
 // trùng tên thư mục route ở frontend/src/app: bài mang slug này sẽ không bao giờ mở được
+export const LEGAL_PAGE_SLUGS = ['chinh-sach-bao-mat', 'dieu-khoan'];
 export const RESERVED_SLUGS =
   'about admin agent api assets category chinh-sach-bao-mat dang-nhap danh-cho-ban dat-lai-mat-khau dieu-khoan md media mcp oauth quen-mat-khau saved series tag tai-khoan thong-bao topics xac-minh'.split(
     ' ',

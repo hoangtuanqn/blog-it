@@ -7,7 +7,7 @@ import db from '~/db';
 import { loadUser, requireAdmin, requireUser } from '~/auth';
 import { withTags } from '~/controllers/posts';
 import { imageExtension, listMedia, mediaPath, safeBaseName } from '~/services/media';
-import { parsePostInput, tagName } from '~/services/postInput';
+import { parsePageInput, parsePostInput, tagName } from '~/services/postInput';
 import { ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
@@ -28,7 +28,8 @@ router.get(
   handle(async (req, res) => {
     const [stats] = await rows(`SELECT
       (SELECT COUNT(*) FROM posts WHERE status = 'published') AS published,
-      (SELECT COUNT(*) FROM posts WHERE status <> 'published') AS drafts,
+      (SELECT COUNT(*) FROM posts WHERE status = 'draft') AS drafts,
+      (SELECT COUNT(*) FROM pages WHERE status <> 'trash') AS pages,
       (SELECT COUNT(*) FROM users) AS users,
       (SELECT COUNT(*) FROM comments) AS comments,
       (SELECT COUNT(DISTINCT comment_id) FROM comment_reports) AS reports,
@@ -45,7 +46,8 @@ router.get(
   '/posts',
   handle(async (req, res) => {
     const items = await rows(
-      `SELECT id, slug, title, category, status, thumbnail, created_at, updated_at
+      `SELECT id, slug, title, category, status, thumbnail, author, created_at, updated_at,
+         (SELECT COUNT(*) FROM comments c WHERE c.post_id = posts.id) AS comments
        FROM posts ORDER BY created_at DESC`,
     );
     res.json({ items: await withTags(items) });
@@ -111,26 +113,70 @@ router.put(
   '/posts/:id',
   handle((req, res) => savePost(req, res, req.params.id as string)),
 );
-router.delete(
-  '/posts/:id',
-  handle(async (req, res) => {
-    await db.query('DELETE FROM posts WHERE id = ?', [req.params.id]);
-    res.json({ ok: true });
-  }),
-);
-
-router.post(
-  '/posts-bulk',
+/** Thao tác trạng thái kiểu WordPress; chỉ xóa vĩnh viễn được thứ đã nằm trong thùng rác. */
+const bulk = (table: 'posts' | 'pages') =>
   handle(async (req, res) => {
     const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String).slice(0, ADMIN_LIST_LIMIT) : [];
     const { action } = req.body ?? {};
-    if (!ids.length || !['draft', 'delete'].includes(action)) {
-      return res.status(400).json({ error: 'Chưa chọn bài hoặc hành động' });
+    if (!ids.length || !['draft', 'trash', 'restore', 'delete'].includes(action)) {
+      return res.status(400).json({ error: 'Chưa chọn mục hoặc hành động' });
     }
-    if (action === 'delete') await db.query('DELETE FROM posts WHERE id IN (?)', [ids]);
-    else await db.query("UPDATE posts SET status = 'draft', updated_at = NOW() WHERE id IN (?)", [ids]);
+    if (action === 'delete') {
+      await db.query(`DELETE FROM ${table} WHERE id IN (?) AND status = 'trash'`, [ids]);
+    } else {
+      // khôi phục luôn về nháp để bài không tự lộ ra ngoài
+      const status = action === 'trash' ? 'trash' : 'draft';
+      await db.query(`UPDATE ${table} SET status = ?, updated_at = NOW() WHERE id IN (?)`, [status, ids]);
+    }
     res.json({ ok: true });
+  });
+
+router.post('/posts-bulk', bulk('posts'));
+router.post('/pages-bulk', bulk('pages'));
+
+router.get(
+  '/pages',
+  handle(async (req, res) => {
+    const items = await rows('SELECT id, slug, title, status, updated_at FROM pages ORDER BY title');
+    res.json({ items });
   }),
+);
+router.get(
+  '/pages/:id',
+  handle(async (req, res) => {
+    const [page] = await rows('SELECT * FROM pages WHERE id = ?', [req.params.id]);
+    if (!page) return res.status(404).json({ error: 'Không tìm thấy trang' });
+    res.json(page);
+  }),
+);
+
+async function savePage(req: Request, res: Response, id: string | null) {
+  const { page, error } = parsePageInput(req.body);
+  if (error) return res.status(400).json({ error });
+  const { slug, ...fields } = page;
+
+  if (id) {
+    const [result] = await db.query<ResultSetHeader>('UPDATE pages SET ?, updated_at = NOW() WHERE id = ?', [
+      fields,
+      id,
+    ]);
+    if (!result.affectedRows) return res.status(404).json({ error: 'Không tìm thấy trang' });
+    return res.json({ id });
+  }
+  const taken = await rows('SELECT 1 FROM pages WHERE slug = ? UNION SELECT 1 FROM posts WHERE slug = ?', [slug, slug]);
+  if (taken.length) return res.status(409).json({ error: 'Slug đã tồn tại' });
+  const pageId = crypto.randomUUID();
+  await db.query('INSERT INTO pages SET ?', [{ id: pageId, slug, ...fields }]);
+  res.status(201).json({ id: pageId });
+}
+
+router.post(
+  '/pages',
+  handle((req, res) => savePage(req, res, null)),
+);
+router.put(
+  '/pages/:id',
+  handle((req, res) => savePage(req, res, req.params.id as string)),
 );
 
 router.get(
