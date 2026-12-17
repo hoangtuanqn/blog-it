@@ -4,6 +4,7 @@ import { Be_Vietnam_Pro, JetBrains_Mono } from 'next/font/google';
 import { Footer } from '@/components/layout/Footer';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { Header } from '@/components/layout/Header';
+import { HideOnAdmin } from '@/components/layout/HideOnAdmin';
 import { ThemeScript } from '@/components/layout/ThemeScript';
 import { Toast } from '@/components/ui/Toast';
 import { WebMcpTools } from '@/components/layout/WebMcpTools';
@@ -59,12 +60,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="vi" suppressHydrationWarning className={`${beVietnam.variable} ${jetbrains.variable}`}>
       <body className="font-sans antialiased">
         <ThemeScript />
-        <Script src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} strategy="afterInteractive" />
-        <Script id="gtm-init" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || [];
+        <HideOnAdmin>
+          <Script src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} strategy="afterInteractive" />
+          <Script id="gtm-init" strategy="afterInteractive">
+            {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`}
-        </Script>
+          </Script>
+        </HideOnAdmin>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-accent focus:text-onacc focus:px-4 focus:py-2 focus:font-semibold"
@@ -72,12 +75,16 @@ gtag('js', new Date());`}
           Bỏ qua tới nội dung
         </a>
         <QueryProvider>
-          <Header />
+          <HideOnAdmin>
+            <Header />
+          </HideOnAdmin>
           {children}
-          <Footer />
-          <BottomNav />
+          <HideOnAdmin>
+            <Footer />
+            <BottomNav />
+            <WebMcpTools />
+          </HideOnAdmin>
           <Toast />
-          <WebMcpTools />
         </QueryProvider>
       </body>
     </html>

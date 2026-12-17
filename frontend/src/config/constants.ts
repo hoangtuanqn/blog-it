@@ -30,9 +30,20 @@ export const API_ROUTES = {
     report: (id: number) => `/comments/${id}/report`,
   },
   admin: {
-    reports: '/admin/reports',
+    stats: '/admin/stats',
+    posts: '/admin/posts',
+    post: (id: string) => `/admin/posts/${encodeURIComponent(id)}`,
+    comments: '/admin/comments',
     commentStatus: (id: number) => `/admin/comments/${id}/status`,
     commentDismiss: (id: number) => `/admin/comments/${id}/dismiss`,
+    users: '/admin/users',
+    messages: '/admin/messages',
+    message: (id: number) => `/admin/messages/${id}`,
+    messageRead: (id: number) => `/admin/messages/${id}/read`,
+    tags: '/admin/tags',
+    tag: (name: string) => `/admin/tags/${encodeURIComponent(name)}`,
+    media: '/admin/media',
+    mediaFile: (folder: string, name: string) => `/admin/media?${new URLSearchParams({ folder, name })}`,
   },
   me: {
     profile: '/me',
@@ -57,7 +68,6 @@ export const QUERY_KEYS = {
   history: ['history'],
   notify: ['notify'],
   tags: ['tags'],
-  adminReports: ['admin-reports'],
 } as const;
 
 export const STORAGE_KEYS = {

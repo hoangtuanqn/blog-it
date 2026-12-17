@@ -4,7 +4,7 @@ import db from '~/db';
 import { loadUser, requireUser, requireAdmin } from '~/auth';
 import { buildCommentTree } from '~/services/commentTree';
 import { env } from '~/config/env';
-import { ADMIN_REPORTS_LIMIT, COMMENTS_PER_MINUTE, REPORT_REASON_MAX } from '~/config/constants';
+import { COMMENTS_PER_MINUTE, REPORT_REASON_MAX } from '~/config/constants';
 
 const router = Router();
 
@@ -144,23 +144,6 @@ router.post('/comments/:id/report', requireUser, async (req: Request, res: Respo
       reason,
     ]);
     res.json({ ok: true });
-  } catch (e) {
-    next(e);
-  }
-});
-
-router.get('/admin/reports', requireUser, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const [rows] = await db.query<RowDataPacket[]>(
-      `SELECT c.id, c.body, c.status, p.slug, u.name, COUNT(r.id) AS reports, MAX(r.created_at) AS lastReportAt
-       FROM comment_reports r
-       JOIN comments c ON c.id = r.comment_id
-       JOIN posts p ON p.id = c.post_id
-       JOIN users u ON u.id = c.user_id
-       GROUP BY c.id ORDER BY lastReportAt DESC LIMIT ?`,
-      [ADMIN_REPORTS_LIMIT],
-    );
-    res.json({ items: rows });
   } catch (e) {
     next(e);
   }
