@@ -5,7 +5,6 @@ import { getSet, getTopics, LEVELS } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
 import { QuestionList } from '../../_components/QuestionList';
 import { RandomButton } from '../../_components/RandomButton';
-import { SearchButton } from '../../_components/SearchButton';
 import { Crumbs, LevelBar, SearchIcon } from '../../_components/ui';
 
 type Props = {
@@ -107,9 +106,9 @@ export default async function SetQuestions({ params, searchParams }: Props) {
               </Link>
             ))}
           </nav>
-          <form action={base} role="search" className="flex w-full items-center gap-2 py-2 sm:w-72">
+          <form action={base} role="search" className="w-full py-2 sm:w-72">
             {level && <input type="hidden" name="level" value={level} />}
-            <label className="flex min-h-11 flex-1 items-center gap-2 rounded-xl border border-line bg-card px-3 text-muted focus-within:border-accent">
+            <label className="flex h-11 items-center gap-2.5 rounded-full border border-line bg-bg px-4 text-sm text-muted transition hover:border-accent/50 focus-within:border-accent focus-within:text-accent">
               <SearchIcon />
               <input
                 type="search"
@@ -117,8 +116,8 @@ export default async function SetQuestions({ params, searchParams }: Props) {
                 defaultValue={q}
                 maxLength={100}
                 aria-label="Lọc trong đề này"
-                placeholder="Lọc trong đề, nhấn Enter"
-                className="min-w-0 flex-1 bg-transparent text-fg outline-none focus-visible:outline-none"
+                placeholder={`Tìm trong đề ${data.name}`}
+                className="min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-muted focus-visible:outline-none"
               />
             </label>
           </form>
@@ -166,7 +165,6 @@ export default async function SetQuestions({ params, searchParams }: Props) {
           )}
         </div>
         <aside className="space-y-4 lg:sticky lg:top-36 lg:self-start">
-          <SearchButton />
           {!data.vip && (
             <Link href="/phong-van/bang-gia" className="stage block rounded-2xl p-6 transition hover:brightness-110">
               <span className="block font-display text-xl font-extrabold">
