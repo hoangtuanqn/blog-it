@@ -197,7 +197,7 @@ export const TALK = {
   userLimit: { max: 80, windowMs: HOUR_MS },
 };
 
-// giọng Sếp Mướp: bản Flash-Lite nhanh, rẻ; bản Flash hay hơn nhưng gói miễn phí chỉ cho 10 lần một ngày
+// giọng người phỏng vấn: bản Flash-Lite nhanh, rẻ; bản Flash hay hơn nhưng gói miễn phí chỉ cho 10 lần một ngày
 export const VOICE = {
   url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
   questionModel: 'gemini-3.8-flash-lite-tts',
@@ -208,7 +208,9 @@ export const VOICE = {
   // giọng khi dùng app VieNeu; 1 là tốc độ gốc
   local: { name: 'Quốc Tuấn', speed: 0.9 },
   style: 'Trưởng nhóm kỹ thuật người Việt đang phỏng vấn: giọng nam trầm, rõ, to, tự tin, nói tự nhiên như trò chuyện',
-  sample: 'Chào bạn, mời ngồi. Mình sẽ hỏi về API, database và cache nhé.',
+  // lời chào đầu buổi (và câu nghe thử); phải khớp INTRO ở frontend
+  intro:
+    'Chào bạn, mời ngồi. Mình là Tech Lead, phụ trách buổi phỏng vấn hôm nay. Mình hỏi, bạn trả lời thành tiếng. Nói xong, bạn dừng vài giây để mình ghi lại. Kết quả sẽ có khi kết thúc buổi. Mình bắt đầu nhé.',
   timeoutMs: 30_000,
   userLimit: { max: 120, windowMs: HOUR_MS },
 };

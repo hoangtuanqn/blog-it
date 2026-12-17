@@ -2,7 +2,7 @@ import { Mascot, type Mood } from './Mascot';
 
 type Props = { mood: Mood; line: string; big?: boolean };
 
-/** Sếp Mướp kèm bong bóng thoại; câu mới thì bong bóng bật ra lại. */
+/** Người phỏng vấn kèm bong bóng thoại; câu mới thì bong bóng bật ra lại. */
 export function Interviewer({ mood, line, big }: Props) {
   return (
     <div className={`flex items-center gap-3 ${big ? 'flex-col text-center' : ''}`}>

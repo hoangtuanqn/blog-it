@@ -497,7 +497,7 @@ html:has(dialog[open]) {
   }
 }
 
-/* Sếp Mướp: thở, chớp mắt, vẫy đuôi; tâm trạng nào động kiểu đó */
+/* người phỏng vấn: thở, chớp mắt; tâm trạng nào động kiểu đó */
 .mascot * {
   transform-box: fill-box;
   transform-origin: center;
@@ -507,10 +507,6 @@ html:has(dialog[open]) {
 }
 .mascot-eyes {
   animation: mascot-blink 4.2s infinite;
-}
-.mascot-tail {
-  transform-origin: left bottom;
-  animation: mascot-wag 2.4s ease-in-out infinite;
 }
 .mascot-listening .mascot-head {
   animation: mascot-nod 1.4s ease-in-out infinite;
@@ -540,11 +536,6 @@ html:has(dialog[open]) {
   }
   95% {
     scale: 1 0.1;
-  }
-}
-@keyframes mascot-wag {
-  50% {
-    rotate: 14deg;
   }
 }
 @keyframes mascot-nod {
