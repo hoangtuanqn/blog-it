@@ -32,7 +32,7 @@ export async function createClaim(email: string): Promise<NewClaim> {
 export async function reissueCode(claimToken: unknown) {
   if (typeof claimToken !== 'string') throw new OAuthError('invalid_request', 'claim_token is required');
   const [rows] = await db.execute<RowDataPacket[]>(
-    `SELECT id, consumed_at, denied_at,
+    `SELECT id, consumed_at, denied_at, approved_at, expires_at < NOW() AS expired,
             created_at < DATE_SUB(NOW(), INTERVAL ? MINUTE) AS stale
      FROM agent_claims WHERE claim_hash = ?`,
     [AGENT_CLAIM.reclaimWindowMin, sha256(claimToken)],
@@ -40,10 +40,11 @@ export async function reissueCode(claimToken: unknown) {
   const row = rows[0];
   if (!row || row.consumed_at || row.denied_at || row.stale)
     throw new OAuthError('claim_expired', 'Start a new registration');
+  if (row.approved_at || !row.expired) throw new OAuthError('invalid_request', 'The current user_code is still valid');
 
   const userCode = newCode();
   await db.execute(
-    `UPDATE agent_claims SET code_hash = ?, expires_at = DATE_ADD(NOW(), INTERVAL ? SECOND), approved_at = NULL WHERE id = ?`,
+    `UPDATE agent_claims SET code_hash = ?, expires_at = DATE_ADD(NOW(), INTERVAL ? SECOND) WHERE id = ?`,
     [codeHash(row.id, userCode), AGENT_CLAIM.ttlSec, row.id],
   );
   return { userCode, expiresIn: AGENT_CLAIM.ttlSec };
@@ -102,11 +103,14 @@ export async function exchangeClaim(claimToken: unknown) {
   );
   if (claimed.affectedRows !== 1) throw new OAuthError('invalid_grant', 'Unknown or already used claim_token');
 
-  await ensureClaimClient();
-  return {
-    ...(await issueTokens(rand(AGENT_OAUTH.idBytes), AGENT_CLAIM.clientId, row.user_id, row.scope)),
-    client_id: AGENT_CLAIM.clientId,
-  };
+  try {
+    await ensureClaimClient();
+    const tokens = await issueTokens(rand(AGENT_OAUTH.idBytes), AGENT_CLAIM.clientId, row.user_id, row.scope);
+    return { ...tokens, client_id: AGENT_CLAIM.clientId };
+  } catch (err) {
+    await db.execute('UPDATE agent_claims SET consumed_at = NULL WHERE id = ?', [row.id]);
+    throw err;
+  }
 }
 
 export async function pruneClaims() {
