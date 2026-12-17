@@ -7,7 +7,7 @@ import { API_ROUTES } from '@/config/constants';
 import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
 import { toast } from '@/lib/toast';
 import type { MediaFile } from '@/lib/types';
-import { card, danger, DataState, ghost, input, link, PageTitle } from '../_components/ui';
+import { card, danger, DataState, FileButton, input, link, PageTitle } from '../_components/ui';
 
 export default function MediaPage() {
   const query = useAdminData<{ items: MediaFile[] }>(API_ROUTES.admin.media);
@@ -42,20 +42,7 @@ export default function MediaPage() {
               <option key={name} value={name} />
             ))}
           </datalist>
-          <label className={`${ghost} cursor-pointer`}>
-            {upload.isPending ? 'Đang tải…' : 'Tải ảnh lên'}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
-              className="sr-only"
-              disabled={upload.isPending}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) upload.mutate(file);
-                e.target.value = '';
-              }}
-            />
-          </label>
+          <FileButton label="Tải ảnh lên" busy={upload.isPending} onFile={(file) => upload.mutate(file)} />
         </div>
       </PageTitle>
       <DataState query={query} empty="Chưa có ảnh nào.">
