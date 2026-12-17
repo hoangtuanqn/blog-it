@@ -32,6 +32,7 @@ export const API_ROUTES = {
   },
   admin: {
     stats: '/admin/stats',
+    postsBulk: '/admin/posts-bulk',
     ads: '/admin/ads',
     ad: (id: number) => `/admin/ads/${id}`,
     posts: '/admin/posts',

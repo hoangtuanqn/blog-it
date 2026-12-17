@@ -81,12 +81,14 @@ export type AdminComment = {
   status: string;
   createdAt: string;
   name: string;
+  picture: string;
   slug: string;
   title: string;
   reports: number;
 };
 export type AdminUser = {
   id: number;
+  picture: string;
   name: string;
   email: string;
   createdAt: string;

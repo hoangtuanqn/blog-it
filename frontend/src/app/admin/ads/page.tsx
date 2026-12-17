@@ -28,7 +28,7 @@ export default function AdsPage() {
   return (
     <>
       <PageTitle title="Quảng cáo">
-        <button type="button" className={button} onClick={() => setForm(EMPTY)}>
+        <button type="button" className={`${ghost} page-title-action`} onClick={() => setForm(EMPTY)}>
           Thêm quảng cáo
         </button>
       </PageTitle>
