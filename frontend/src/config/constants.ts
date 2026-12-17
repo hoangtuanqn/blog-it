@@ -33,6 +33,7 @@ export const API_ROUTES = {
       `/interview/questions/${[topic, set, slug].map(encodeURIComponent).join('/')}`,
     view: (id: number) => `/interview/views/${id}`,
     search: '/interview/search',
+    review: '/interview/review',
     orders: '/interview/orders',
     order: (code: string) => `/interview/orders/${encodeURIComponent(code)}`,
     vip: '/interview/vip',

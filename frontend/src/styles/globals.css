@@ -496,3 +496,83 @@ html:has(dialog[open]) {
     rotate: var(--turn);
   }
 }
+
+/* Sếp Mướp: thở, chớp mắt, vẫy đuôi; tâm trạng nào động kiểu đó */
+.mascot * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot-head {
+  animation: mascot-breathe 3.6s ease-in-out infinite;
+}
+.mascot-eyes {
+  animation: mascot-blink 4.2s infinite;
+}
+.mascot-tail {
+  transform-origin: left bottom;
+  animation: mascot-wag 2.4s ease-in-out infinite;
+}
+.mascot-listening .mascot-head {
+  animation: mascot-nod 1.4s ease-in-out infinite;
+}
+.mascot-thinking .mascot-pupil {
+  animation: mascot-look 1.6s ease-in-out infinite;
+}
+.mascot-happy .mascot-head {
+  animation: mascot-hop 0.6s ease-in-out 4;
+}
+.mascot-sassy .mascot-head {
+  animation: mascot-shake 0.5s ease-in-out 3;
+}
+.mascot-shocked {
+  animation: mascot-shake 0.25s linear 4;
+}
+@keyframes mascot-breathe {
+  50% {
+    translate: 0 3px;
+  }
+}
+@keyframes mascot-blink {
+  0%,
+  92%,
+  100% {
+    scale: 1 1;
+  }
+  95% {
+    scale: 1 0.1;
+  }
+}
+@keyframes mascot-wag {
+  50% {
+    rotate: 14deg;
+  }
+}
+@keyframes mascot-nod {
+  50% {
+    translate: 0 5px;
+    rotate: 4deg;
+  }
+}
+@keyframes mascot-look {
+  25% {
+    translate: -5px -4px;
+  }
+  75% {
+    translate: 5px -4px;
+  }
+}
+@keyframes mascot-hop {
+  50% {
+    translate: 0 -9px;
+  }
+}
+@keyframes mascot-shake {
+  25% {
+    translate: -4px 0;
+    rotate: -3deg;
+  }
+  75% {
+    translate: 4px 0;
+    rotate: 3deg;
+  }
+}
