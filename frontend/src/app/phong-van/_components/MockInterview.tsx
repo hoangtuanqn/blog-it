@@ -27,7 +27,7 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
   const [questions, setQuestions] = useState<MockQuestion[]>([]);
   const [index, setIndex] = useState(0);
   const [muted, setMuted] = useState(false);
-  const { hasVoice, speak } = useSpeech();
+  const { hasVoice, voices, chosen, choose, speak } = useSpeech();
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const texts = useRef<string[]>([]);
   // máy chủ mỗi lúc chỉ chấm một câu cho một người, nên các câu xếp hàng
@@ -195,11 +195,22 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
       </p>
       <button
         type="button"
-        onClick={() => speak('Chào bạn, sếp Mướp đây. Nghe rõ không?', false)}
+        onClick={() => speak('Chào bạn, sếp Mướp đây. Mình sẽ hỏi về API, database và cache nhé.', false)}
         className="mt-3 min-h-11 text-sm font-semibold text-sun underline"
       >
         Nghe thử giọng sếp
       </button>
+      {voices.length > 1 && (
+        <label className="w-full max-w-md text-left text-sm font-semibold">
+          Giọng đọc
+          <select value={chosen} onChange={(event) => choose(event.target.value)} className={field}>
+            <option value="">Tự chọn giọng tốt nhất</option>
+            {voices.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
+      )}
       {!hasVoice && (
         <p className="max-w-md text-sm text-white/70">
           Trình duyệt này không có giọng đọc tiếng Việt, sếp sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
