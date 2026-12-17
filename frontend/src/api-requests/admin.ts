@@ -1,17 +1,29 @@
 import { API_ROUTES } from '@/config/constants';
 import { http } from '@/lib/http';
-import type { AdminAd, AdminPost, PostInput } from '@/lib/types';
+import type { AdminAd, PostInput } from '@/lib/types';
 
 export const adminGet = async <T>(path: string) => (await http.get<T>(path)).data;
 
-export const fetchAdminPost = (id: string) => adminGet<AdminPost>(API_ROUTES.admin.post(id));
+export type ContentKind = 'post' | 'page';
 
-export const savePost = async ({ id, ...input }: PostInput & { id?: string }) =>
+const CONTENT = {
+  post: { list: API_ROUTES.admin.posts, one: API_ROUTES.admin.post, bulk: API_ROUTES.admin.postsBulk },
+  page: { list: API_ROUTES.admin.pages, one: API_ROUTES.admin.page, bulk: API_ROUTES.admin.pagesBulk },
+};
+
+export const contentPaths = (kind: ContentKind) => CONTENT[kind];
+
+export const saveContent = async ({ id, kind, ...input }: PostInput & { id?: string; kind: ContentKind }) =>
   (
     await (id
-      ? http.put<{ id: string }>(API_ROUTES.admin.post(id), input)
-      : http.post<{ id: string }>(API_ROUTES.admin.posts, input))
+      ? http.put<{ id: string }>(CONTENT[kind].one(id), input)
+      : http.post<{ id: string }>(CONTENT[kind].list, input))
   ).data;
+
+export type BulkAction = 'draft' | 'trash' | 'restore' | 'delete';
+
+export const bulkContent = ({ kind, ...input }: { kind: ContentKind; ids: string[]; action: BulkAction }) =>
+  http.post(CONTENT[kind].bulk, input);
 
 export const adminDelete = (path: string) => http.delete(path);
 
@@ -29,8 +41,5 @@ export type AdInput = Omit<AdminAd, 'id' | 'clicks'> & { id?: number };
 
 export const saveAd = ({ id, ...input }: AdInput) =>
   id ? http.put(API_ROUTES.admin.ad(id), input) : http.post(API_ROUTES.admin.ads, input);
-
-export const bulkPosts = (input: { ids: string[]; action: 'draft' | 'delete' }) =>
-  http.post(API_ROUTES.admin.postsBulk, input);
 
 export const addTag = (name: string) => http.post(API_ROUTES.admin.tags, { name });

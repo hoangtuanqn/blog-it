@@ -7,17 +7,21 @@ import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { API_ROUTES } from '@/config/constants';
 import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
 import type { NameCount } from '@/lib/types';
-import { button, danger, DataState, input, link, PageTitle } from '../_components/ui';
+import { button, danger, DataState, input, link, PageTitle, SearchBox } from '../_components/ui';
 
 export default function TagsPage() {
   const query = useAdminData<{ items: NameCount[] }>(API_ROUTES.admin.tags);
   const add = useAdminAction(addTag, 'Đã thêm thẻ');
   const remove = useAdminAction(adminDelete, 'Đã xóa thẻ');
   const [name, setName] = useState('');
+  const [search, setSearch] = useState('');
 
   return (
     <>
       <PageTitle title="Thẻ" />
+      <div className="mb-2 flex">
+        <SearchBox label="Tìm kiếm thẻ" value={search} onChange={setSearch} />
+      </div>
       <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <form
           className="space-y-3"
@@ -47,26 +51,28 @@ export default function TagsPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((tag) => (
-                  <tr key={tag.name}>
-                    <td>
-                      <strong className="row-title">{tag.name}</strong>
-                      <div className="row-actions">
-                        <Link href={`/tag/${tag.name}`} className={link}>
-                          Xem
-                        </Link>
-                        <ConfirmButton
-                          label="Xóa"
-                          title="Xóa thẻ"
-                          question={`Thẻ “${tag.name}” sẽ được gỡ khỏi mọi bài và khỏi đăng ký nhận tin.`}
-                          className={danger}
-                          onConfirm={() => remove.mutate(API_ROUTES.admin.tag(tag.name))}
-                        />
-                      </div>
-                    </td>
-                    <td>{tag.count}</td>
-                  </tr>
-                ))}
+                {items
+                  .filter((tag) => tag.name.includes(search.toLowerCase()))
+                  .map((tag) => (
+                    <tr key={tag.name}>
+                      <td>
+                        <strong className="row-title">{tag.name}</strong>
+                        <div className="row-actions">
+                          <Link href={`/tag/${tag.name}`} className={link}>
+                            Xem
+                          </Link>
+                          <ConfirmButton
+                            label="Xóa"
+                            title="Xóa thẻ"
+                            question={`Thẻ “${tag.name}” sẽ được gỡ khỏi mọi bài và khỏi đăng ký nhận tin.`}
+                            className={danger}
+                            onConfirm={() => remove.mutate(API_ROUTES.admin.tag(tag.name))}
+                          />
+                        </div>
+                      </td>
+                      <td>{tag.count}</td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           )}
