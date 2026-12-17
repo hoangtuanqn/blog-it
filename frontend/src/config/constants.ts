@@ -33,6 +33,7 @@ export const API_ROUTES = {
   },
   admin: {
     stats: '/admin/stats',
+    categories: '/admin/categories',
     postsBulk: '/admin/posts-bulk',
     pagesBulk: '/admin/pages-bulk',
     pages: '/admin/pages',
@@ -135,3 +136,9 @@ export const AGENT_SEARCH = {
   instructions:
     'Search the whole site with this endpoint using keywords or a natural-language query instead of crawling pages. Results are returned in Markdown.',
 } as const;
+
+export const SEARCH_DEBOUNCE_MS = 350;
+export const ADMIN_PAGE_SIZE = 20;
+export const MEDIA_PAGE_SIZE = 60;
+// trùng ADMIN_LIST_LIMIT của backend: danh sách gợi ý trong trình soạn thảo
+export const ADMIN_OPTIONS_SIZE = 200;

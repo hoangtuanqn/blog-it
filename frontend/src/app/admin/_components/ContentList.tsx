@@ -5,17 +5,29 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useState, type ReactNode } from 'react';
 import { bulkContent, contentPaths, saveContent, type BulkAction, type ContentKind } from '@/api-requests/admin';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
-import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
+import { ADMIN_OPTIONS_SIZE, ADMIN_PAGE_SIZE, API_ROUTES } from '@/config/constants';
+import { useAdminAction, useAdminData, useAdminList } from '@/hooks/useAdmin';
 import { categoryLabel, fmtDate } from '@/lib/format';
-import type { AdminPost, PostStatus } from '@/lib/types';
-import { button, danger, DataState, ghost, input, link, Notice, PageTitle, SearchBox, Tabs } from './ui';
+import type { AdminPost, ContentPage, NameCount, Paged, PostStatus } from '@/lib/types';
+import {
+  button,
+  danger,
+  DataState,
+  ghost,
+  input,
+  link,
+  Notice,
+  PageTitle,
+  Pager,
+  ReloadArea,
+  SearchBox,
+  Tabs,
+} from './ui';
 
 type Tab = PostStatus | 'all';
 type Column = 'author' | 'category' | 'tags' | 'comments' | 'date';
 type SortKey = 'title' | 'date';
 type Row = { id: string; slug: string; title: string; status: PostStatus } & Partial<AdminPost>;
-
-const PER_PAGE_DEFAULT = 20;
 
 const FILTERS = ['category', 'tags', 'author'] as const;
 const FILTER_LABEL = { category: 'Chuyên mục', tags: 'Thẻ', author: 'Tác giả' };
@@ -46,7 +58,7 @@ const DONE: Record<BulkAction, string> = {
 const rowDate = (row: Row) => row.created_at ?? row.updated_at ?? '';
 
 function loadPrefs(key: string): { hidden: Column[]; perPage: number } {
-  const fallback = { hidden: [] as Column[], perPage: PER_PAGE_DEFAULT };
+  const fallback = { hidden: [] as Column[], perPage: ADMIN_PAGE_SIZE };
   if (typeof window === 'undefined') return fallback;
   try {
     return { ...fallback, ...JSON.parse(localStorage.getItem(key) ?? '{}') };
@@ -146,10 +158,8 @@ export function ContentList({ kind }: { kind: ContentKind }) {
   const text = TEXT[kind];
   const base = `/admin/${kind}s`;
   const prefsKey = `wp-screen-${kind}`;
-  const query = useAdminData<{ items: Row[] }>(contentPaths(kind).list);
   const bulk = useAdminAction(bulkContent, '');
   const [tab, setTab] = useState<Tab>('all');
-  const [search, setSearch] = useState('');
   const [month, setMonth] = useState('');
   // bộ lọc nằm trên đường dẫn: trang Chuyên mục, Thẻ liên kết thẳng tới được
   const router = useRouter();
@@ -157,43 +167,40 @@ export function ContentList({ kind }: { kind: ContentKind }) {
   const key = FILTERS.find((name) => params.get(name));
   const filter = key ? { key, value: params.get(key)! } : null;
   const setFilter = (next: typeof filter) => {
-    setPage(1);
     router.push(next ? `${base}?${next.key}=${encodeURIComponent(next.value)}` : base, { scroll: false });
   };
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({
     key: kind === 'post' ? 'date' : 'title',
     asc: kind === 'page',
   });
-  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [action, setAction] = useState('');
   const [editing, setEditing] = useState('');
   const [prefs, setPrefs] = useState(() => loadPrefs(prefsKey));
   const [screenOpen, setScreenOpen] = useState(false);
-  // lần mở đầu đã có hiệu ứng của cả trang; bảng chỉ chạy lại sau khi đổi tab, trang hoặc tháng
-  const [reloaded, setReloaded] = useState(false);
   const [notice, setNotice] = useState<{ text: string; undo?: string[] } | null>(null);
 
-  const all = query.data?.items ?? [];
-  const inTab = (row: Row, value: Tab) => (value === 'all' ? row.status !== 'trash' : row.status === value);
-  const months = [...new Set(all.map((row) => rowDate(row).slice(0, 7)))].sort().reverse();
-  const categories = [...new Set(all.map((row) => row.category).filter(Boolean))] as string[];
-  const matches = (row: Row) =>
-    inTab(row, tab) &&
-    row.title.toLowerCase().includes(search.toLowerCase()) &&
-    (!month || rowDate(row).startsWith(month)) &&
-    (!filter || (filter.key === 'tags' ? row.tags?.includes(filter.value) : row[filter.key] === filter.value));
-  const sortValue = (row: Row) => (sort.key === 'title' ? row.title : rowDate(row));
-  const shown = all
-    .filter(matches)
-    .sort((a, b) => sortValue(a).localeCompare(sortValue(b), 'vi') * (sort.asc ? 1 : -1));
-  const pages = Math.max(1, Math.ceil(shown.length / prefs.perPage));
-  const current = Math.min(page, pages);
-  const visible = shown.slice((current - 1) * prefs.perPage, current * prefs.perPage);
+  const list = useAdminList<ContentPage<Row>>(
+    contentPaths(kind).list,
+    {
+      status: tab,
+      month,
+      sort: sort.key,
+      dir: sort.asc ? 'asc' : 'desc',
+      ...(filter && { [filter.key]: filter.value }),
+    },
+    prefs.perPage,
+  );
+  const { query, search, setSearch, page } = list;
+  const counts = query.data?.counts;
+  const months = query.data?.months ?? [];
+  const categoryList = useAdminData<Paged<NameCount>>(API_ROUTES.admin.categories, { perPage: ADMIN_OPTIONS_SIZE });
+  const categories = categoryList.data?.items.map((item) => item.name) ?? [];
+  const visible = query.data?.items ?? [];
   // chỉ thao tác trên mục đang nhìn thấy: mục bị bộ lọc giấu đi không được xóa lây
   const chosen = visible.filter((row) => selected.includes(row.id)).map((row) => row.id);
   const columns = COLUMNS[kind].filter(([key]) => !prefs.hidden.includes(key));
-  const live = (ids: string[]) => all.filter((row) => ids.includes(row.id) && row.status === 'published').length;
+  const live = (ids: string[]) => visible.filter((row) => ids.includes(row.id) && row.status === 'published').length;
 
   function run(next: BulkAction, ids: string[]) {
     bulk.mutate(
@@ -276,34 +283,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
     </>
   );
 
-  const step = (label: string, symbol: string, to: number) => (
-    <button
-      type="button"
-      className={ghost}
-      aria-label={label}
-      disabled={to < 1 || to > pages}
-      onClick={() => {
-        setReloaded(true);
-        setPage(to);
-      }}
-    >
-      {symbol}
-    </button>
-  );
-  const pager = (
-    <div className="tablenav-pages">
-      <span>{shown.length} mục</span>
-      {pages > 1 && (
-        <>
-          {step('Trang trước', '‹', current - 1)}
-          <span>
-            {current} trên {pages}
-          </span>
-          {step('Trang sau', '›', current + 1)}
-        </>
-      )}
-    </div>
-  );
+  const pager = <Pager {...list} />;
 
   const sortHead = (key: SortKey, label: string) => (
     <button type="button" onClick={() => setSort({ key, asc: sort.key === key ? !sort.asc : key === 'title' })}>
@@ -419,7 +399,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
                 className={`${input} !w-20`}
                 value={prefs.perPage}
                 onChange={(e) =>
-                  savePrefs({ ...prefs, perPage: Math.max(1, Number(e.target.value) || PER_PAGE_DEFAULT) })
+                  savePrefs({ ...prefs, perPage: Math.max(1, Number(e.target.value) || ADMIN_PAGE_SIZE) })
                 }
               />
             </label>
@@ -458,12 +438,10 @@ export function ContentList({ kind }: { kind: ContentKind }) {
         <Tabs<Tab>
           value={tab}
           onChange={(next) => {
-            setReloaded(true);
             setTab(next);
             setSelected([]);
             setAction('');
             setEditing('');
-            setPage(1);
           }}
           items={(
             [
@@ -476,7 +454,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
             .map(([value, label]) => ({
               value: value as Tab,
               label,
-              count: all.filter((row) => inTab(row, value)).length,
+              count: counts?.[value] ?? 0,
             }))
             .filter((item) => item.value === 'all' || item.count || item.value === tab)}
         />
@@ -485,15 +463,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
 
       <div className="tablenav">
         {bulkControls}
-        <select
-          aria-label="Lọc theo tháng"
-          className={input}
-          value={month}
-          onChange={(e) => {
-            setReloaded(true);
-            setMonth(e.target.value);
-          }}
-        >
+        <select aria-label="Lọc theo tháng" className={input} value={month} onChange={(e) => setMonth(e.target.value)}>
           <option value="">Tất cả các ngày</option>
           {months.map((m) => (
             <option key={m} value={m}>
@@ -519,9 +489,15 @@ export function ContentList({ kind }: { kind: ContentKind }) {
         {pager}
       </div>
 
-      <div className="relative">
-        {reloaded && <div key={`${tab}-${current}-${month}`} className="wp-loading" aria-hidden="true" />}
-        <DataState query={query} empty={`Chưa có ${text.noun} nào.`}>
+      <ReloadArea at={`${tab}-${page}-${month}`}>
+        <DataState
+          query={query}
+          empty={
+            list.q || filter || month || tab !== 'all'
+              ? `Không tìm thấy ${text.noun} nào.`
+              : `Chưa có ${text.noun} nào.`
+          }
+        >
           {() => (
             <table className="wp-list-table">
               <thead>{header}</thead>
@@ -566,17 +542,12 @@ export function ContentList({ kind }: { kind: ContentKind }) {
                     </tr>
                   ),
                 )}
-                {!visible.length && (
-                  <tr>
-                    <td colSpan={columns.length + 2}>Không tìm thấy {text.noun} nào.</td>
-                  </tr>
-                )}
               </tbody>
               <tfoot>{header}</tfoot>
             </table>
           )}
         </DataState>
-      </div>
+      </ReloadArea>
 
       <div className="tablenav">
         {bulkControls}

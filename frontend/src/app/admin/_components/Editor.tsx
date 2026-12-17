@@ -5,14 +5,14 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { bulkContent, saveContent, type ContentKind } from '@/api-requests/admin';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
-import { API_ROUTES } from '@/config/constants';
+import { ADMIN_OPTIONS_SIZE, API_ROUTES } from '@/config/constants';
 import { AUTHOR } from '@/config/site';
 import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
 import { useTextareaFormatting } from '@/hooks/useTextareaFormatting';
 import { categoryLabel } from '@/lib/format';
 import { renderMarkdown, slugify } from '@/lib/markdown';
 import { toast } from '@/lib/toast';
-import type { AdminPost, NameCount, PostInput, PostStatus } from '@/lib/types';
+import type { AdminPost, NameCount, Paged, PostInput, PostStatus } from '@/lib/types';
 import { MediaPicker } from './MediaLibrary';
 import { Box, button, card, danger, ghost, Icon, input, link, Notice, PageTitle } from './ui';
 
@@ -46,9 +46,11 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 function Categories({ value, onChange }: { value: string; onChange: (category: string) => void }) {
-  const posts = useAdminData<{ items: AdminPost[] }>(API_ROUTES.admin.posts);
+  const categories = useAdminData<Paged<NameCount>>(API_ROUTES.admin.categories, { perPage: ADMIN_OPTIONS_SIZE });
   const [draft, setDraft] = useState('');
-  const names = [...new Set([...(posts.data?.items.map((p) => p.category) ?? []), value])].filter(Boolean).sort();
+  const names = [...new Set([...(categories.data?.items.map((item) => item.name) ?? []), value])]
+    .filter(Boolean)
+    .sort();
   const add = () => {
     if (draft.trim()) onChange(draft.trim().toLowerCase());
     setDraft('');
@@ -83,7 +85,7 @@ function Categories({ value, onChange }: { value: string; onChange: (category: s
 
 function Tags({ value, onChange }: { value: string[]; onChange: (tags: string[]) => void }) {
   const [draft, setDraft] = useState('');
-  const known = useAdminData<{ items: NameCount[] }>(API_ROUTES.admin.tags);
+  const known = useAdminData<Paged<NameCount>>(API_ROUTES.admin.tags, { perPage: ADMIN_OPTIONS_SIZE });
   const add = () => {
     const names = draft.split(',').map((name) => name.trim().toLowerCase().replace(/\s+/g, '-'));
     onChange([...new Set([...value, ...names.filter(Boolean)])]);

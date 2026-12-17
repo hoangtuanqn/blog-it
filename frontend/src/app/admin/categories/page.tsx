@@ -1,16 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { API_ROUTES } from '@/config/constants';
-import { useAdminData } from '@/hooks/useAdmin';
+import { useAdminList } from '@/hooks/useAdmin';
 import { categoryLabel } from '@/lib/format';
-import type { AdminPost } from '@/lib/types';
-import { DataState, link, PageTitle, SearchBox } from '../_components/ui';
+import type { NameCount, Paged } from '@/lib/types';
+import { DataState, link, PageTitle, Pager, ReloadArea, SearchBox } from '../_components/ui';
 
 export default function CategoriesPage() {
-  const query = useAdminData<{ items: AdminPost[] }>(API_ROUTES.admin.posts);
-  const [search, setSearch] = useState('');
+  const list = useAdminList<Paged<NameCount>>(API_ROUTES.admin.categories);
+  const { query, search, setSearch } = list;
 
   return (
     <>
@@ -18,13 +17,9 @@ export default function CategoriesPage() {
       <div className="mb-2 flex">
         <SearchBox label="Tìm chuyên mục" value={search} onChange={setSearch} />
       </div>
-      <DataState query={query} empty="Chưa có chuyên mục nào.">
-        {({ items }) => {
-          const posts = items.filter((post) => post.status !== 'trash' && post.category);
-          const names = [...new Set(posts.map((post) => post.category))]
-            .filter((name) => categoryLabel(name).toLowerCase().includes(search.toLowerCase()))
-            .sort();
-          return (
+      <ReloadArea at={list.page}>
+        <DataState query={query} empty={list.q ? 'Không tìm thấy chuyên mục nào.' : 'Chưa có chuyên mục nào.'}>
+          {({ items }) => (
             <table className="wp-list-table">
               <thead>
                 <tr>
@@ -34,16 +29,16 @@ export default function CategoriesPage() {
                 </tr>
               </thead>
               <tbody>
-                {names.map((name) => {
-                  const list = `/admin/posts?category=${encodeURIComponent(name)}`;
+                {items.map(({ name, count }) => {
+                  const href = `/admin/posts?category=${encodeURIComponent(name)}`;
                   return (
                     <tr key={name}>
                       <td>
-                        <Link href={list} className="row-title">
+                        <Link href={href} className="row-title">
                           {categoryLabel(name)}
                         </Link>
                         <div className="row-actions">
-                          <Link href={list} className={link}>
+                          <Link href={href} className={link}>
                             Xem bài viết
                           </Link>
                           <Link href={`/category/${encodeURIComponent(name)}`} className={link}>
@@ -53,16 +48,19 @@ export default function CategoriesPage() {
                       </td>
                       <td className="hidden sm:table-cell">{name}</td>
                       <td>
-                        <Link href={list}>{posts.filter((post) => post.category === name).length}</Link>
+                        <Link href={href}>{count}</Link>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
-          );
-        }}
-      </DataState>
+          )}
+        </DataState>
+        <div className="tablenav">
+          <Pager {...list} />
+        </div>
+      </ReloadArea>
       <p className="mt-3 text-muted">Chuyên mục được tạo khi bạn chọn hoặc thêm trong lúc soạn bài.</p>
     </>
   );

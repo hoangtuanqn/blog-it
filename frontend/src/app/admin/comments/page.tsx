@@ -6,28 +6,39 @@ import { adminDelete } from '@/api-requests/admin';
 import { createComment, dismissReports, setCommentStatus } from '@/api-requests/comments';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { API_ROUTES } from '@/config/constants';
-import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
+import { useAdminAction, useAdminList } from '@/hooks/useAdmin';
 import { handleCopyClick, renderComment } from '@/lib/commentMarkdown';
 import { fmtDate } from '@/lib/format';
-import type { AdminComment } from '@/lib/types';
-import { Avatar, button, danger, DataState, ghost, input, link, PageTitle, SearchBox, Tabs } from '../_components/ui';
+import type { AdminComment, Paged } from '@/lib/types';
+import {
+  Avatar,
+  button,
+  danger,
+  DataState,
+  ghost,
+  input,
+  link,
+  PageTitle,
+  Pager,
+  ReloadArea,
+  SearchBox,
+  Tabs,
+} from '../_components/ui';
 
 type Tab = 'all' | 'hidden' | 'reported';
 
-const inTab = (comment: AdminComment, tab: Tab) =>
-  tab === 'all' || (tab === 'hidden' ? comment.status === 'hidden' : comment.reports > 0);
+type CommentPage = Paged<AdminComment> & { counts: Record<Tab, number> };
 
 export default function CommentsPage() {
-  const query = useAdminData<{ items: AdminComment[] }>(API_ROUTES.admin.comments);
   const [tab, setTab] = useState<Tab>('all');
+  const list = useAdminList<CommentPage>(API_ROUTES.admin.comments, { tab });
+  const { query, search, setSearch } = list;
   const setStatus = useAdminAction(
     ({ id, status }: { id: number; status: 'visible' | 'hidden' }) => setCommentStatus(id, status),
     'Đã cập nhật bình luận',
   );
   const dismiss = useAdminAction(dismissReports, 'Đã bỏ qua báo cáo');
   const remove = useAdminAction(adminDelete, 'Đã xóa bình luận');
-  const all = query.data?.items ?? [];
-  const [search, setSearch] = useState('');
   const [replying, setReplying] = useState(0);
   const [reply, setReply] = useState('');
   const send = useAdminAction(
@@ -48,15 +59,16 @@ export default function CommentsPage() {
               ['hidden', 'Đang ẩn'],
               ['reported', 'Bị báo cáo'],
             ] as const
-          ).map(([value, label]) => ({ value, label, count: all.filter((c) => inTab(c, value)).length }))}
+          ).map(([value, label]) => ({ value, label, count: query.data?.counts[value] ?? 0 }))}
         />
         <SearchBox label="Tìm bình luận" value={search} onChange={setSearch} />
       </div>
-      <DataState query={query} empty="Chưa có bình luận nào.">
-        {({ items }) => {
-          const needle = search.toLowerCase();
-          const shown = items.filter((c) => inTab(c, tab) && `${c.name} ${c.body}`.toLowerCase().includes(needle));
-          return (
+      <ReloadArea at={`${tab}-${list.page}`}>
+        <DataState
+          query={query}
+          empty={list.q || tab !== 'all' ? 'Không có bình luận nào trong mục này.' : 'Chưa có bình luận nào.'}
+        >
+          {({ items }) => (
             <table className="wp-list-table">
               <thead>
                 <tr>
@@ -67,7 +79,7 @@ export default function CommentsPage() {
                 </tr>
               </thead>
               <tbody>
-                {shown.map((c) => (
+                {items.map((c) => (
                   <tr key={c.id}>
                     <td className="hidden md:table-cell">
                       <Avatar name={c.name} src={c.picture} />
@@ -161,16 +173,14 @@ export default function CommentsPage() {
                     <td>{fmtDate(c.createdAt)}</td>
                   </tr>
                 ))}
-                {!shown.length && (
-                  <tr>
-                    <td colSpan={4}>Không có bình luận nào trong mục này.</td>
-                  </tr>
-                )}
               </tbody>
             </table>
-          );
-        }}
-      </DataState>
+          )}
+        </DataState>
+        <div className="tablenav">
+          <Pager {...list} />
+        </div>
+      </ReloadArea>
     </>
   );
 }
