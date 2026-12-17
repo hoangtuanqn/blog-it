@@ -1,0 +1,8 @@
+{
+  "resource": "https://tuanitz.com",
+  "authorization_servers": ["https://tuanitz.com"],
+  "scopes_supported": ["saved:read"],
+  "bearer_methods_supported": ["header"],
+  "resource_name": "Tuấn IT blog",
+  "resource_documentation": "https://tuanitz.com/auth.md"
+}
