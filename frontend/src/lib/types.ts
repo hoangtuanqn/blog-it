@@ -131,4 +131,6 @@ export type AdminOrder = {
   expiresAt: string | null;
   name: string;
   email: string;
+  ended: number | null;
+  overdue: number;
 };

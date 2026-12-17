@@ -8,9 +8,10 @@ import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { API_ROUTES } from '@/config/constants';
 import { useAdminAction, useAdminList } from '@/hooks/useAdmin';
 import { handleCopyClick, renderComment } from '@/lib/commentMarkdown';
-import { fmtDate } from '@/lib/format';
+import { fmtDateTime } from '@/lib/format';
 import type { AdminComment, Paged } from '@/lib/types';
 import {
+  StatusBadge,
   Avatar,
   button,
   danger,
@@ -87,8 +88,12 @@ export default function CommentsPage() {
                     </td>
                     <td>
                       <strong className="md:hidden">{c.name}</strong>
-                      {c.status === 'hidden' && <strong> — Đang ẩn</strong>}
-                      {c.reports > 0 && <strong className="ml-1 text-[#b32d2e]">{c.reports} báo cáo</strong>}
+                      {c.status === 'hidden' && (
+                        <span className="mr-1">
+                          <StatusBadge tone="off">Đang ẩn</StatusBadge>
+                        </span>
+                      )}
+                      {c.reports > 0 && <StatusBadge tone="bad">{c.reports} báo cáo</StatusBadge>}
                       <div
                         className="cmt"
                         onClick={handleCopyClick}
@@ -170,7 +175,7 @@ export default function CommentsPage() {
                         {c.title}
                       </Link>
                     </td>
-                    <td>{fmtDate(c.createdAt)}</td>
+                    <td>{fmtDateTime(c.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>

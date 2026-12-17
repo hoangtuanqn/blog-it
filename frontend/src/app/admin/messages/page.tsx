@@ -4,9 +4,9 @@ import { adminDelete, markMessageRead } from '@/api-requests/admin';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { API_ROUTES } from '@/config/constants';
 import { useAdminAction, useAdminList } from '@/hooks/useAdmin';
-import { fmtDate } from '@/lib/format';
+import { fmtDateTime } from '@/lib/format';
 import type { ContactMessage, Paged } from '@/lib/types';
-import { danger, DataState, link, PageTitle, Pager, ReloadArea, SearchBox } from '../_components/ui';
+import { StatusBadge, danger, DataState, link, PageTitle, Pager, ReloadArea, SearchBox } from '../_components/ui';
 
 export default function MessagesPage() {
   const list = useAdminList<Paged<ContactMessage>>(API_ROUTES.admin.messages);
@@ -43,7 +43,11 @@ export default function MessagesPage() {
                       <a href={`mailto:${m.email}`}>{m.email}</a>
                     </td>
                     <td>
-                      {!m.readAt && <strong className="text-accent">Mới — </strong>}
+                      {!m.readAt && (
+                        <span className="mr-1">
+                          <StatusBadge tone="info">Mới</StatusBadge>
+                        </span>
+                      )}
                       <span className="whitespace-pre-wrap break-words">{m.message}</span>
                       <div className="row-actions">
                         <a href={`mailto:${m.email}`} className={link}>
@@ -63,7 +67,7 @@ export default function MessagesPage() {
                         />
                       </div>
                     </td>
-                    <td>{fmtDate(m.createdAt)}</td>
+                    <td>{fmtDateTime(m.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>

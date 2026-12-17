@@ -11,7 +11,7 @@ import { imageExtension, listMedia, mediaPath, safeBaseName } from '~/services/m
 import { parsePageInput, parsePostInput, tagName } from '~/services/postInput';
 import { listInput, sqlFilter } from '~/services/listQuery';
 import { activateOrder } from '~/services/orders';
-import { ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
+import { PAYMENT, ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
 
@@ -276,7 +276,8 @@ router.get(
     const list = await paginate(
       {
         select: `o.id, o.code, o.months, o.amount, o.status, o.sepay_id AS sepayId, o.created_at AS createdAt,
-          o.expires_at AS expiresAt, u.name, u.email`,
+          o.expires_at AS expiresAt, u.name, u.email, (o.expires_at <= NOW()) AS ended,
+          (o.status = 'pending' AND o.created_at < DATE_SUB(NOW(), INTERVAL ${PAYMENT.payMinutes} MINUTE)) AS overdue`,
         from: 'orders o JOIN users u ON u.id = o.user_id',
         order: 'o.id DESC',
       },
