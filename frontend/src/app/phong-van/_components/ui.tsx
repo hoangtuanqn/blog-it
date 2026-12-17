@@ -41,7 +41,7 @@ export function Crumbs({ items }: { items: { name: string; href?: string }[] }) 
           <li key={item.name} className="flex items-center gap-2">
             {i > 0 && <span aria-hidden="true">/</span>}
             {item.href ? (
-              <Link href={item.href} className="py-2 hover:text-accent transition">
+              <Link href={item.href} className="py-2.5 hover:text-accent transition">
                 {item.name}
               </Link>
             ) : (

@@ -30,13 +30,13 @@ export default async function InterviewSearch({ searchParams }: Props) {
           maxLength={100}
           aria-label="Từ khóa"
           placeholder="Từ khóa, ví dụ goroutine"
-          className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-card px-4 outline-none focus:border-accent"
+          className="min-h-12 w-full min-w-0 rounded-xl border border-line bg-card px-4 outline-none focus:border-accent sm:w-auto sm:flex-1"
         />
         <select
           name="level"
           defaultValue={level}
           aria-label="Cấp độ"
-          className="min-h-12 rounded-xl border border-line bg-card px-3"
+          className="min-h-12 flex-1 rounded-xl border border-line bg-card px-3 sm:flex-none"
         >
           <option value="">Mọi cấp độ</option>
           {LEVELS.map((name) => (
