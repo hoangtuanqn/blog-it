@@ -32,11 +32,9 @@ import {
 
 const router = Router();
 
+// nginx overwrites X-Real-IP; X-Forwarded-For can be forged by the client
 function ipOf(req: Request) {
-  const forwarded = String(req.headers['x-forwarded-for'] || '')
-    .split(',')[0]
-    .trim();
-  return forwarded || req.ip || '';
+  return String(req.headers['x-real-ip'] || req.ip || '');
 }
 
 function respondTooMany(res: Response) {
