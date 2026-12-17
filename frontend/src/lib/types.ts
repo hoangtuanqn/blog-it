@@ -36,13 +36,13 @@ export type CardPost = {
   thumb: string;
 };
 
-export type Me = { id: number; email: string; name: string; picture: string; isAdmin: boolean };
+export type Me = { id: number; email: string; name: string; picture: string; isAdmin: boolean; vip: boolean };
 
 export type CommentItem = {
   id: number;
   body: string;
   createdAt: string;
-  author: { name: string; picture: string };
+  author: { name: string; picture: string; vip: boolean };
   mine: boolean;
   replies?: CommentItem[];
 };
@@ -92,6 +92,7 @@ export type AdminComment = {
   createdAt: string;
   name: string;
   picture: string;
+  vip: number;
   slug: string;
   title: string;
   reports: number;
@@ -99,6 +100,7 @@ export type AdminComment = {
 export type AdminUser = {
   id: number;
   picture: string;
+  vip: number;
   name: string;
   email: string;
   createdAt: string;

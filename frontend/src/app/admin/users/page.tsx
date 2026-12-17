@@ -33,7 +33,7 @@ export default function UsersPage() {
                   {items.map((u) => (
                     <tr key={u.id}>
                       <td>
-                        <Avatar name={u.name} src={u.picture} />
+                        <Avatar name={u.name} src={u.picture} vip={u.vip} />
                         <strong>{u.name}</strong>
                       </td>
                       <td>
