@@ -24,6 +24,7 @@ export type Grade = {
   better: string;
   remaining: number;
 };
+export type Attempt = Omit<Grade, 'remaining'> & { id: number; answer: string; at: number };
 export type Order = {
   code: string;
   plan: string;
@@ -47,6 +48,7 @@ export type QuestionRow = {
   position: number;
   free: boolean;
   locked: boolean;
+  best: number | null;
 };
 export type SetPage = {
   topicName: string;
@@ -56,6 +58,7 @@ export type SetPage = {
   matched: number;
   perPage: number;
   vip: boolean;
+  signedIn: boolean;
   items: QuestionRow[];
 };
 export type Question = {
@@ -79,7 +82,7 @@ export type Question = {
   keyPoints?: string;
   followups?: string;
   mistakes?: string;
-  nearby: { id: number; slug: string; title: string; position: number; locked: boolean }[];
+  nearby: { id: number; slug: string; title: string; position: number; locked: boolean; best: number | null }[];
   prev: { slug: string; title: string } | null;
   next: { slug: string; title: string } | null;
 };

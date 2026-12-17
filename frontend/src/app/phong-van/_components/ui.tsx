@@ -127,3 +127,33 @@ export function LevelBar({ levels }: { levels: Record<string, number> }) {
     </span>
   );
 }
+
+export const PASS_SCORE = 8;
+
+export const scoreTone = (score: number) =>
+  score >= PASS_SCORE ? 'text-emerald-500' : score >= 5 ? 'text-amber-500' : 'text-rose-500';
+
+/** Vòng điểm nhỏ cạnh câu hỏi đã được chấm. */
+export function ScoreRing({ score, className = 'h-9 w-9 text-xs' }: { score: number; className?: string }) {
+  return (
+    <span className={`relative grid shrink-0 place-items-center font-bold tabular-nums ${className}`}>
+      <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3.5" className="stroke-line" />
+        <circle
+          cx="18"
+          cy="18"
+          r="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          pathLength="10"
+          strokeDasharray={`${score} 10`}
+          className={scoreTone(score)}
+        />
+      </svg>
+      {score}
+      <span className="sr-only"> trên 10 điểm</span>
+    </span>
+  );
+}
