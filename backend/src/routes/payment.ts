@@ -30,12 +30,19 @@ router.post(
 
     const { id, content, code, transferType, transferAmount } = req.body;
     const orderCode = findOrderCode(content) ?? findOrderCode(code);
+    let success = false;
     if (transferType === 'in' && orderCode) {
-      const paid = await activateOrder(orderCode, { amount: Number(transferAmount), sepayId: Number(id) });
+      success = await activateOrder(orderCode, { amount: Number(transferAmount), sepayId: Number(id) });
+      // SePay gửi lại giao dịch đã kích hoạt đơn thì phải trả đúng kết quả lần đầu
+      if (!success) {
+        const [[seen]] = await db.execute<RowDataPacket[]>('SELECT 1 FROM orders WHERE sepay_id = ?', [Number(id)]);
+        success = Boolean(seen);
+      }
       // tiền đã vào mà không kích hoạt được (sai số tiền, đơn đã trả) thì cần người đối soát ở trang quản trị
-      if (!paid) console.warn(`SePay ${id}: không kích hoạt đơn ${orderCode} (${transferAmount}đ)`);
+      if (!success) console.warn(`SePay ${id}: không kích hoạt đơn ${orderCode} (${transferAmount}đ)`);
     }
-    res.json({ success: true });
+    // SePay dùng success làm nhãn "đã xác thực thanh toán"; trả 200 nên giao dịch không khớp không bị gửi lại
+    res.json({ success });
   }),
 );
 
