@@ -128,7 +128,7 @@ function Success({ order }: { order: Order }) {
   const expires = order.expiresAt ? formatDate(order.expiresAt) : '';
   return (
     <>
-      <header className="stage relative overflow-hidden pt-8 pb-20 text-center text-white" role="status">
+      <header className="stage relative overflow-hidden pt-8 pb-16 text-white" role="status">
         {CONFETTI.map(([left, top, color, turn]) => (
           <span
             key={left}
@@ -137,25 +137,17 @@ function Success({ order }: { order: Order }) {
             aria-hidden="true"
           />
         ))}
-        <div className={shell}>
-          <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-500 ring-8 ring-emerald-400/25 motion-safe:animate-[pop_.5s_ease-out] [&>svg]:h-10 [&>svg]:w-10">
-            <CheckIcon />
-          </span>
-          <h1 className="mt-6 font-display text-3xl font-extrabold">Thanh toán thành công</h1>
-          <p className="mt-2 text-white/80">
-            VIP đã được bật
-            {expires && (
-              <>
-                , dùng đến <strong className="text-sun">{expires}</strong>
-              </>
-            )}
-          </p>
+        <div className={`${shell} relative text-center`}>
+          <h1 className="font-display text-2xl font-extrabold">Thanh toán thành công</h1>
           <Stepper current={3} />
         </div>
       </header>
 
-      <div className="relative mx-auto -mt-10 max-w-md px-4">
+      <div className="relative mx-auto -mt-8 max-w-md px-4">
         <div className="rounded-2xl border border-line bg-bg px-5 py-4">
+          <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-emerald-500 text-white ring-8 ring-emerald-500/20 motion-safe:animate-[pop_.5s_ease-out] [&>svg]:h-7 [&>svg]:w-7">
+            <CheckIcon />
+          </span>
           <h2 className="text-center font-display font-bold">Biên nhận</h2>
           <p className="text-center font-display text-3xl font-extrabold text-accent">
             {order.amount.toLocaleString('vi-VN')}đ
