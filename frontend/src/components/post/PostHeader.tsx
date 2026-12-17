@@ -39,7 +39,7 @@ export function PostHeader({ post }: { post: Post }) {
         >
           {category}
         </Link>
-        <h1 className="mt-3 font-display text-3xl md:text-[2.6rem] font-extrabold leading-[1.2] tracking-tight text-balance">
+        <h1 className="mt-3 font-display text-3xl md:text-[2.6rem] font-extrabold leading-[1.2] tracking-tight text-pretty">
           {post.title}
         </h1>
         <p className="mt-4 max-w-3xl text-lg text-muted">{lede}</p>
