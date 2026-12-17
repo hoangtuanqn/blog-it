@@ -94,6 +94,7 @@ Nội dung được cung cấp “nguyên trạng”, không bảo đảm nào v
 ## 4. Luyện phỏng vấn và gói VIP
 
 - Gói VIP trả một lần cho số tháng bạn chọn, không tự động gia hạn hay trừ tiền.
+- **Không hoàn tiền**: phí đã thanh toán không được hoàn lại, kể cả khi bạn chưa dùng hết thời hạn. Hãy đọc thử các câu miễn phí trước khi mua.
 - Giọng nói, AI chấm câu trả lời và phỏng vấn thử chỉ dành cho VIP. AI chấm có hạn mức tính theo 30 ngày, ghi ở [bảng giá](/phong-van/bang-gia).
 - Điểm, nhận xét và lời phản biện do AI tạo ra, **có thể sai**. Chúng chỉ để luyện tập, không phải đánh giá năng lực và không bảo đảm kết quả phỏng vấn thật.
 - Đáp án mẫu dành cho việc học của riêng bạn: không chia sẻ tài khoản VIP, không sao chép hàng loạt hay đăng lại đáp án.
