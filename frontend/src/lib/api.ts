@@ -36,3 +36,14 @@ export const getTags = async () => (await list<{ items: Tag[] }>(API_ROUTES.tags
 
 export const getCategories = async (revalidate?: number) =>
   (await list<{ items: Category[] }>(API_ROUTES.categories, { items: [] }, revalidate)).items;
+
+export type AgentSaved = { status: number; posts: Post[] };
+
+export async function getAgentSaved(token: string): Promise<AgentSaved> {
+  const res = await serverHttp.get<{ items: Post[] }>(API_ROUTES.agent.saved, {
+    headers: { Authorization: `Bearer ${token}` },
+    validateStatus: () => true,
+    fetchOptions: { cache: 'no-store' },
+  });
+  return { status: res.status, posts: res.status === 200 ? res.data.items : [] };
+}
