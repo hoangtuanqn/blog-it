@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { fetchOrder } from '@/api-requests/interview';
 import { useMe } from '@/hooks/useMe';
 import { openLogin } from '@/lib/auth';
+import type { Order } from '@/lib/interview';
 import { BuyButton, formatDate } from './Buy';
 import { CheckIcon, CopyIcon } from './ui';
 
@@ -97,6 +98,95 @@ const corner = 'absolute h-7 w-7 border-accent';
 
 const shell = 'mx-auto max-w-4xl px-4';
 
+/** Một dòng trên biên nhận. */
+function Line({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 py-2.5">
+      <dt className="text-sm whitespace-nowrap text-muted">{label}</dt>
+      <dd className="text-right font-semibold break-words">{value}</dd>
+    </div>
+  );
+}
+
+const UNLOCKED = [
+  'Đáp án mẫu của mọi câu hỏi',
+  'Ý chính, câu hỏi nối tiếp và lỗi thường gặp',
+  'Xem không giới hạn mỗi ngày',
+];
+
+// vị trí và màu cố định để máy chủ và trình duyệt vẽ giống nhau
+const CONFETTI = [
+  ['8%', '18%', 'bg-sun', '-18deg'],
+  ['4%', '46%', 'bg-emerald-400', '32deg'],
+  ['27%', '12%', 'bg-white/70', '12deg'],
+  ['72%', '14%', 'bg-emerald-400', '-35deg'],
+  ['94%', '44%', 'bg-sun', '24deg'],
+  ['91%', '22%', 'bg-white/70', '-8deg'],
+];
+
+function Success({ order }: { order: Order }) {
+  const expires = order.expiresAt ? formatDate(order.expiresAt) : '';
+  return (
+    <>
+      <header className="stage relative overflow-hidden pt-8 pb-20 text-center text-white" role="status">
+        {CONFETTI.map(([left, top, color, turn]) => (
+          <span
+            key={left}
+            className={`absolute h-3 w-1.5 rounded-sm ${color}`}
+            style={{ left, top, rotate: turn }}
+            aria-hidden="true"
+          />
+        ))}
+        <div className={shell}>
+          <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-500 ring-8 ring-emerald-400/25 motion-safe:animate-[pop_.5s_ease-out] [&>svg]:h-10 [&>svg]:w-10">
+            <CheckIcon />
+          </span>
+          <h1 className="mt-6 font-display text-3xl font-extrabold">Thanh toán thành công</h1>
+          <p className="mt-2 text-white/80">
+            VIP đã được bật
+            {expires && (
+              <>
+                , dùng đến <strong className="text-sun">{expires}</strong>
+              </>
+            )}
+          </p>
+          <Stepper current={3} />
+        </div>
+      </header>
+
+      <div className="relative mx-auto -mt-10 max-w-md px-4">
+        <div className="rounded-2xl border border-line bg-bg px-5 py-4">
+          <h2 className="text-center font-display font-bold">Biên nhận</h2>
+          <p className="text-center font-display text-3xl font-extrabold text-accent">
+            {order.amount.toLocaleString('vi-VN')}đ
+          </p>
+          <dl className="mt-3 border-t border-dashed border-line pt-2">
+            <Line label="Mã đơn" value={order.code} />
+            <Line label="Gói" value={`VIP ${order.months} tháng`} />
+            {order.paidAt && <Line label="Thời gian" value={new Date(order.paidAt).toLocaleString('vi-VN')} />}
+            {expires && <Line label="Dùng đến" value={expires} />}
+          </dl>
+          <div className="mt-2 border-t border-dashed border-line pt-3">
+            <h3 className="text-sm font-bold">Bạn vừa mở khóa</h3>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              {UNLOCKED.map((item) => (
+                <li key={item} className="flex gap-2 [&>svg]:mt-0.5 [&>svg]:shrink-0 [&>svg]:text-emerald-600">
+                  <CheckIcon />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <Link href="/phong-van" className={`mt-5 w-full ${button}`}>
+          Vào luyện ngay
+        </Link>
+        <p className="mt-3 text-center text-sm text-muted">Mình cũng gửi biên nhận vào email của bạn.</p>
+      </div>
+    </>
+  );
+}
+
 export function Checkout({ code }: { code: string }) {
   const me = useMe();
   const {
@@ -137,21 +227,7 @@ export function Checkout({ code }: { code: string }) {
       </div>
     );
   }
-  if (order.status === 'paid') {
-    return (
-      <div className={`${shell} py-16 text-center`} role="status">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-500 text-white">
-          <CheckIcon />
-        </span>
-        <h1 className="mt-5 font-display text-2xl font-extrabold">VIP đã được bật</h1>
-        {order.expiresAt && <p className="mt-2 text-muted">Dùng đến {formatDate(order.expiresAt)}.</p>}
-        <p className="mt-1 text-sm text-muted">Mình cũng gửi xác nhận vào email của bạn.</p>
-        <Link href="/phong-van" className={`mt-6 ${button}`}>
-          Vào luyện ngay
-        </Link>
-      </div>
-    );
-  }
+  if (order.status === 'paid') return <Success order={order} />;
   const amount = `${order.amount.toLocaleString('vi-VN')}đ`;
   const expired = left === 0;
   return (
