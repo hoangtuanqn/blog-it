@@ -1,55 +1,77 @@
 'use client';
 
 import Link from 'next/link';
-import { adminDelete } from '@/api-requests/admin';
+import { useState } from 'react';
+import { addTag, adminDelete } from '@/api-requests/admin';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { API_ROUTES } from '@/config/constants';
 import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
 import type { NameCount } from '@/lib/types';
-import { danger, DataState, link, PageTitle, rowActions, table, td, th, tr } from '../_components/ui';
+import { button, danger, DataState, input, link, PageTitle } from '../_components/ui';
 
 export default function TagsPage() {
   const query = useAdminData<{ items: NameCount[] }>(API_ROUTES.admin.tags);
+  const add = useAdminAction(addTag, 'Đã thêm thẻ');
   const remove = useAdminAction(adminDelete, 'Đã xóa thẻ');
+  const [name, setName] = useState('');
 
   return (
     <>
       <PageTitle title="Thẻ" />
-      <p className="mb-4 text-sm text-muted">Thêm thẻ mới bằng cách gõ vào ô “Thẻ” khi sửa bài.</p>
-      <DataState query={query} empty="Chưa có thẻ nào.">
-        {({ items }) => (
-          <table className={table}>
-            <thead>
-              <tr>
-                <th className={th}>Tên</th>
-                <th className={`${th} w-28`}>Số bài</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((tag) => (
-                <tr key={tag.name} className={tr}>
-                  <td className={td}>
-                    <strong>{tag.name}</strong>
-                    <div className={rowActions}>
-                      <Link href={`/tag/${tag.name}`} className={link}>
-                        Xem
-                      </Link>
-                      <ConfirmButton
-                        label="Xóa"
-                        title="Xóa thẻ"
-                        question={`Thẻ “${tag.name}” sẽ được gỡ khỏi mọi bài và khỏi đăng ký nhận tin.`}
-                        className={danger}
-                        onConfirm={() => remove.mutate(API_ROUTES.admin.tag(tag.name))}
-                      />
-                    </div>
-                  </td>
-                  <td className={td}>{tag.count}</td>
+      <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            add.mutate(name, { onSuccess: () => setName('') });
+          }}
+        >
+          <h2 className="text-sm font-semibold">Thêm thẻ mới</h2>
+          <label className="block">
+            Tên
+            <input className={`${input} mt-1`} required value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <p className="text-muted">Khoảng trắng được đổi thành dấu gạch nối.</p>
+          <button className={button} disabled={add.isPending}>
+            Thêm thẻ mới
+          </button>
+        </form>
+
+        <DataState query={query} empty="Chưa có thẻ nào.">
+          {({ items }) => (
+            <table className="wp-list-table">
+              <thead>
+                <tr>
+                  <th>Tên</th>
+                  <th className="w-24">Số bài</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </DataState>
+              </thead>
+              <tbody>
+                {items.map((tag) => (
+                  <tr key={tag.name}>
+                    <td>
+                      <strong className="row-title">{tag.name}</strong>
+                      <div className="row-actions">
+                        <Link href={`/tag/${tag.name}`} className={link}>
+                          Xem
+                        </Link>
+                        <ConfirmButton
+                          label="Xóa"
+                          title="Xóa thẻ"
+                          question={`Thẻ “${tag.name}” sẽ được gỡ khỏi mọi bài và khỏi đăng ký nhận tin.`}
+                          className={danger}
+                          onConfirm={() => remove.mutate(API_ROUTES.admin.tag(tag.name))}
+                        />
+                      </div>
+                    </td>
+                    <td>{tag.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </DataState>
+      </div>
     </>
   );
 }

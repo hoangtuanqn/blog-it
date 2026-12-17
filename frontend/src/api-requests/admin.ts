@@ -29,3 +29,8 @@ export type AdInput = Omit<AdminAd, 'id' | 'clicks'> & { id?: number };
 
 export const saveAd = ({ id, ...input }: AdInput) =>
   id ? http.put(API_ROUTES.admin.ad(id), input) : http.post(API_ROUTES.admin.ads, input);
+
+export const bulkPosts = (input: { ids: string[]; action: 'draft' | 'delete' }) =>
+  http.post(API_ROUTES.admin.postsBulk, input);
+
+export const addTag = (name: string) => http.post(API_ROUTES.admin.tags, { name });

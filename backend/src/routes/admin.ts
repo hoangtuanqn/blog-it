@@ -7,7 +7,7 @@ import db from '~/db';
 import { loadUser, requireAdmin, requireUser } from '~/auth';
 import { withTags } from '~/controllers/posts';
 import { imageExtension, listMedia, mediaPath, safeBaseName } from '~/services/media';
-import { parsePostInput } from '~/services/postInput';
+import { parsePostInput, tagName } from '~/services/postInput';
 import { ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
@@ -118,11 +118,25 @@ router.delete(
   }),
 );
 
+router.post(
+  '/posts-bulk',
+  handle(async (req, res) => {
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String).slice(0, ADMIN_LIST_LIMIT) : [];
+    const { action } = req.body ?? {};
+    if (!ids.length || !['draft', 'delete'].includes(action)) {
+      return res.status(400).json({ error: 'Chưa chọn bài hoặc hành động' });
+    }
+    if (action === 'delete') await db.query('DELETE FROM posts WHERE id IN (?)', [ids]);
+    else await db.query("UPDATE posts SET status = 'draft', updated_at = NOW() WHERE id IN (?)", [ids]);
+    res.json({ ok: true });
+  }),
+);
+
 router.get(
   '/comments',
   handle(async (req, res) => {
     const items = await rows(
-      `SELECT c.id, c.body, c.status, c.created_at AS createdAt, u.name, p.slug, p.title,
+      `SELECT c.id, c.body, c.status, c.created_at AS createdAt, u.name, u.picture, p.slug, p.title,
          (SELECT COUNT(*) FROM comment_reports r WHERE r.comment_id = c.id) AS reports
        FROM comments c JOIN users u ON u.id = c.user_id JOIN posts p ON p.id = c.post_id
        ORDER BY reports DESC, c.created_at DESC LIMIT ?`,
@@ -136,7 +150,7 @@ router.get(
   '/users',
   handle(async (req, res) => {
     const items = await rows(
-      `SELECT u.id, u.name, u.email, u.created_at AS createdAt, u.last_login_at AS lastLoginAt,
+      `SELECT u.id, u.name, u.email, u.picture, u.created_at AS createdAt, u.last_login_at AS lastLoginAt,
          (SELECT COUNT(*) FROM comments c WHERE c.user_id = u.id) AS comments
        FROM users u ORDER BY u.created_at DESC LIMIT ?`,
       [ADMIN_LIST_LIMIT],
@@ -179,6 +193,15 @@ router.get(
        GROUP BY t.name ORDER BY count DESC, t.name`,
     );
     res.json({ items });
+  }),
+);
+router.post(
+  '/tags',
+  handle(async (req, res) => {
+    const name = tagName(String(req.body?.name ?? ''));
+    if (!name) return res.status(400).json({ error: 'Thiếu tên thẻ' });
+    await db.query('INSERT IGNORE INTO tags (name) VALUES (?)', [name]);
+    res.status(201).json({ ok: true });
   }),
 );
 router.delete(

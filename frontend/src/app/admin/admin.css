@@ -1,0 +1,663 @@
+/*
+ * Giao diện quản trị theo bảng màu và kích thước mặc định của WordPress (wp-admin, scheme "Fresh").
+ * Icon: Dashicons của WordPress (GPLv2+ with font exception), public/fonts/dashicons.woff2.
+ * WordPress chỉ có nền sáng nên khu quản trị cũng vậy, không theo chế độ tối của blog.
+ */
+@font-face {
+  font-family: dashicons;
+  src: url('/fonts/dashicons.woff2') format('woff2');
+  font-display: block;
+}
+.dashicons {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  font: normal 20px/1 dashicons;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wp-admin {
+  --bg: 255 255 255;
+  --card: 240 240 241;
+  --line: 195 196 199;
+  --fg: 60 67 74;
+  --muted: 100 105 112;
+  --accent: 34 113 177;
+  --onacc: 255 255 255;
+  color-scheme: light;
+  min-height: 100dvh;
+  background: #f0f0f1;
+  color: #3c434a;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+  font-size: 13px;
+  line-height: 1.4em;
+}
+.wp-admin a:not([class]) {
+  color: #2271b1;
+}
+.wp-admin :focus-visible {
+  outline: 2px solid #2271b1;
+  outline-offset: 0;
+  border-radius: 2px;
+}
+
+/* ---------- thanh quản trị trên cùng ---------- */
+#wpadminbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: flex;
+  height: 32px;
+  background: #1d2327;
+  color: #f0f0f1;
+}
+#wpadminbar .ab-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+#wpadminbar .ab-item .dashicons {
+  color: #a7aaad;
+}
+#wpadminbar .ab-item:hover,
+#wpadminbar .ab-item:focus-visible,
+#wpadminbar .ab-item:hover .dashicons {
+  background: #2c3338;
+  color: #72aee6;
+}
+#wpadminbar .ab-avatar {
+  width: 16px;
+  height: 16px;
+  object-fit: cover;
+  border: 1px solid #8c8f94;
+  background: #f0f0f1;
+}
+
+#wpadminbar .ab-avatar .avatar {
+  float: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+/* ---------- menu trái ---------- */
+#adminmenuwrap {
+  position: fixed;
+  top: 32px;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  width: 160px;
+  background: #1d2327;
+  color: #f0f0f1;
+  font-size: 14px;
+}
+#adminmenu {
+  margin: 12px 0;
+}
+#adminmenu > li {
+  position: relative;
+}
+#adminmenu > li.separator {
+  height: 11px;
+}
+#adminmenu a.menu-top,
+#collapse-button {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+#adminmenu a.menu-top .dashicons {
+  color: #a7aaad;
+}
+#adminmenu a.menu-top:hover,
+#adminmenu a.menu-top:focus-visible,
+#adminmenu li:hover > a.menu-top,
+#adminmenu li:hover > a.menu-top .dashicons {
+  background: #2c3338;
+  color: #72aee6;
+}
+#adminmenu li.current > a.menu-top,
+#adminmenu li.current > a.menu-top .dashicons {
+  background: #2271b1;
+  color: #fff;
+  font-weight: 600;
+}
+#adminmenu li.current > a.menu-top::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 9px;
+  border: 8px solid transparent;
+  border-right-color: #f0f0f1;
+  border-left: 0;
+}
+#adminmenu .awaiting-mod {
+  margin-left: auto;
+  min-width: 18px;
+  border-radius: 9px;
+  background: #d63638;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+#adminmenu .wp-submenu {
+  display: none;
+  padding: 7px 0;
+  background: #2c3338;
+  font-size: 13px;
+}
+#adminmenu li.current > .wp-submenu {
+  display: block;
+}
+#adminmenu li:not(.current):hover > .wp-submenu,
+#adminmenu li:not(.current):focus-within > .wp-submenu {
+  display: block;
+  position: absolute;
+  left: 100%;
+  top: 0;
+  min-width: 160px;
+  box-shadow: 0 3px 5px rgb(0 0 0 / 0.2);
+}
+#adminmenu .wp-submenu a {
+  display: block;
+  padding: 5px 12px;
+  color: #c3c4c7;
+}
+#adminmenu .wp-submenu a:hover,
+#adminmenu .wp-submenu a:focus-visible {
+  color: #72aee6;
+}
+#adminmenu .wp-submenu a[aria-current='page'] {
+  color: #fff;
+  font-weight: 600;
+}
+#collapse-button {
+  color: #a7aaad;
+}
+#collapse-button:hover {
+  color: #72aee6;
+}
+
+#wpcontent {
+  padding: 32px 0 0 160px;
+}
+#wpbody {
+  padding: 10px 20px 65px;
+}
+.wp-admin.folded #adminmenuwrap {
+  width: 36px;
+}
+.wp-admin.folded #wpcontent {
+  padding-left: 36px;
+}
+.wp-admin.folded #adminmenu .menu-label,
+.wp-admin.folded #adminmenu .awaiting-mod,
+.wp-admin.folded #adminmenu li.current > .wp-submenu {
+  display: none;
+}
+
+@media (max-width: 782px) {
+  #wpadminbar,
+  #wpadminbar .ab-item {
+    height: 46px;
+  }
+  #adminmenuwrap {
+    top: 46px;
+    width: 190px;
+    overflow-y: auto;
+  }
+  #adminmenuwrap:not(.open) {
+    display: none;
+  }
+  #adminmenu a.menu-top {
+    min-height: 44px;
+  }
+  #adminmenu li > .wp-submenu {
+    position: static !important;
+  }
+  #adminmenu .wp-submenu a {
+    padding: 11px 12px;
+  }
+  #collapse-button {
+    display: none;
+  }
+  #wpcontent,
+  .wp-admin.folded #wpcontent {
+    padding: 46px 0 0;
+  }
+  #wpbody {
+    padding: 10px 10px 65px;
+  }
+}
+
+/* ---------- tiêu đề trang, nút, ô nhập ---------- */
+.wp-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0 12px;
+}
+.wp-heading h1 {
+  margin-right: 4px;
+  color: #1d2327;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.wp-admin .button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 12px;
+  border: 1px solid #2271b1;
+  border-radius: 3px;
+  background: #f6f7f7;
+  color: #2271b1;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.wp-admin .button:hover {
+  border-color: #0a4b78;
+  background: #f0f0f1;
+  color: #0a4b78;
+}
+.wp-admin .button-primary {
+  background: #2271b1;
+  color: #fff;
+}
+.wp-admin .button-primary:hover {
+  background: #135e96;
+  color: #fff;
+}
+.wp-admin .button:disabled {
+  opacity: 0.55;
+}
+.wp-admin .page-title-action {
+  min-height: 30px;
+}
+.wp-admin .button-link {
+  display: inline-flex;
+  align-items: center;
+  color: #2271b1;
+  font-size: 13px;
+}
+.wp-admin .button-link:hover {
+  color: #135e96;
+}
+.wp-admin .button-link.delete,
+.wp-admin .button-link.delete:hover {
+  color: #b32d2e;
+}
+.wp-input {
+  width: 100%;
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  background: #fff;
+  color: #2c3338;
+  font-size: 13px;
+}
+.wp-input:focus {
+  border-color: #2271b1;
+  box-shadow: 0 0 0 1px #2271b1;
+  outline: none;
+}
+.wp-input:disabled {
+  background: #f6f7f7;
+  color: #8c8f94;
+}
+.wp-admin input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #2271b1;
+}
+
+/* ---------- hộp, thông báo, bộ lọc ---------- */
+.postbox {
+  border: 1px solid #c3c4c7;
+  background: #fff;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.04);
+}
+.postbox-header {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 37px;
+  padding: 0 12px;
+  border-bottom: 1px solid #c3c4c7;
+  color: #1d2327;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.postbox-header .dashicons {
+  color: #787c82;
+}
+.notice {
+  margin: 0 0 15px;
+  padding: 9px 12px;
+  border: 1px solid #c3c4c7;
+  border-left: 4px solid #00a32a;
+  background: #fff;
+}
+.notice-error {
+  border-left-color: #d63638;
+}
+.welcome-panel {
+  margin-bottom: 20px;
+  padding: 24px;
+  background: #1d2327;
+  color: #f0f0f1;
+}
+.welcome-panel h2 {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.subsubsub {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+}
+.subsubsub li + li::before {
+  content: '|';
+  margin: 0 8px;
+  color: #c3c4c7;
+}
+.subsubsub button {
+  color: #2271b1;
+}
+.subsubsub button[aria-pressed='true'] {
+  color: #000;
+  font-weight: 600;
+}
+.subsubsub .count {
+  margin-left: 3px;
+  color: #646970;
+  font-weight: 400;
+}
+.tablenav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.tablenav .wp-input {
+  width: auto;
+}
+.tablenav .displaying-num {
+  margin-left: auto;
+  color: #646970;
+}
+
+/* ---------- bảng ---------- */
+.wp-list-table {
+  width: 100%;
+  border: 1px solid #c3c4c7;
+  border-collapse: collapse;
+  background: #fff;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.04);
+  text-align: left;
+}
+.wp-list-table th,
+.wp-list-table td {
+  padding: 8px 10px;
+  vertical-align: top;
+}
+.wp-list-table thead th,
+.wp-list-table tfoot th {
+  border-bottom: 1px solid #c3c4c7;
+  color: #2c3338;
+  font-size: 14px;
+  font-weight: 400;
+}
+.wp-list-table tfoot th {
+  border-top: 1px solid #c3c4c7;
+  border-bottom: 0;
+}
+.wp-list-table tbody tr:nth-child(odd) {
+  background: #f6f7f7;
+}
+.wp-list-table .check-column {
+  width: 36px;
+}
+.wp-list-table .row-title {
+  color: #2271b1;
+  font-size: 14px;
+  font-weight: 600;
+}
+.wp-list-table th button {
+  display: inline-flex;
+  align-items: center;
+  color: #2271b1;
+}
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-top: 2px;
+}
+.row-actions > * + *::before {
+  content: '|';
+  margin: 0 6px;
+  color: #c3c4c7;
+}
+@media (min-width: 783px) {
+  .row-actions {
+    visibility: hidden;
+  }
+  tr:hover .row-actions,
+  tr:focus-within .row-actions {
+    visibility: visible;
+  }
+}
+@media (max-width: 782px) {
+  .row-actions > * {
+    min-height: 40px;
+  }
+  .wp-admin .button,
+  .wp-input {
+    min-height: 40px;
+  }
+}
+.wp-admin .avatar {
+  float: left;
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
+  background: #dcdcde;
+  object-fit: cover;
+}
+
+/* ---------- soạn bài ---------- */
+.editor-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+.editor-tabs button {
+  margin-left: 5px;
+  padding: 6px 10px 5px;
+  border: 1px solid #c3c4c7;
+  border-bottom: 0;
+  background: #e9e9ea;
+  color: #646970;
+}
+.editor-tabs button[aria-pressed='true'] {
+  background: #f6f7f7;
+  color: #50575e;
+  font-weight: 600;
+}
+.quicktags-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border-bottom: 1px solid #c3c4c7;
+  background: #f6f7f7;
+}
+.quicktags-toolbar button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: #50575e;
+}
+.quicktags-toolbar button:hover {
+  border-color: #8c8f94;
+  background: #fff;
+}
+.misc-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.misc-row .dashicons {
+  color: #8c8f94;
+}
+.major-publishing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px -12px -12px;
+  padding: 10px 12px;
+  border-top: 1px solid #dcdcde;
+  background: #f6f7f7;
+}
+
+/* ---------- thư viện ảnh ---------- */
+.attachments {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.attachment {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f0f0f1;
+  box-shadow: inset 0 0 15px rgb(0 0 0 / 0.1);
+}
+.attachment img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.attachment:hover,
+.attachment:focus-visible {
+  box-shadow:
+    0 0 0 1px #fff,
+    0 0 0 4px #2271b1;
+}
+
+/* ---------- hộp thoại dùng chung ---------- */
+.wp-admin dialog {
+  border-radius: 4px;
+  background: #fff;
+}
+.wp-admin dialog[aria-labelledby='cfm-title'] button {
+  min-height: 32px;
+  border-radius: 3px;
+}
+
+/* ---------- icon đang dùng ---------- */
+.dashicons-dashboard::before {
+  content: '\f226';
+}
+.dashicons-admin-post::before {
+  content: '\f109';
+}
+.dashicons-admin-media::before {
+  content: '\f104';
+}
+.dashicons-admin-comments::before {
+  content: '\f101';
+}
+.dashicons-admin-users::before {
+  content: '\f110';
+}
+.dashicons-megaphone::before {
+  content: '\f488';
+}
+.dashicons-email::before {
+  content: '\f465';
+}
+.dashicons-admin-home::before {
+  content: '\f102';
+}
+.dashicons-plus::before {
+  content: '\f132';
+}
+.dashicons-admin-collapse::before {
+  content: '\f148';
+}
+.dashicons-tag::before {
+  content: '\f323';
+}
+.dashicons-format-image::before {
+  content: '\f128';
+}
+.dashicons-editor-bold::before {
+  content: '\f200';
+}
+.dashicons-editor-italic::before {
+  content: '\f201';
+}
+.dashicons-heading::before {
+  content: '\f10e';
+}
+.dashicons-admin-links::before {
+  content: '\f103';
+}
+.dashicons-editor-quote::before {
+  content: '\f205';
+}
+.dashicons-editor-code::before {
+  content: '\f475';
+}
+.dashicons-editor-ul::before {
+  content: '\f203';
+}
+.dashicons-arrow-up::before {
+  content: '\f142';
+}
+.dashicons-arrow-down::before {
+  content: '\f140';
+}
+.dashicons-menu::before {
+  content: '\f333';
+}
+.dashicons-calendar-alt::before {
+  content: '\f508';
+}
+.dashicons-post-status::before {
+  content: '\f173';
+}
+.dashicons-visibility::before {
+  content: '\f177';
+}
+.dashicons-admin-page::before {
+  content: '\f105';
+}
