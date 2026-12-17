@@ -40,6 +40,7 @@ export const env = {
   },
   anthropicApiKey: process.env.ANTHROPIC_API_KEY,
   geminiApiKey: process.env.GEMINI_API_KEY,
+  vieneuUrl: process.env.VIENEU_URL,
   voiceDir: process.env.VOICE_DIR || path.resolve(process.cwd(), '../voice-cache'),
   adminEmails: (process.env.ADMIN_EMAILS || '')
     .toLowerCase()

@@ -203,6 +203,8 @@ export const VOICE = {
   questionModel: 'gemini-3.8-flash-lite-tts',
   replyModel: 'gemini-3.8-flash-lite-tts',
   name: 'Charon',
+  // giọng khi dùng app VieNeu; 1 là tốc độ gốc
+  local: { name: 'Quốc Tuấn', speed: 0.9 },
   style: 'Trưởng nhóm kỹ thuật người Việt đang phỏng vấn: giọng nam trầm, rõ, to, tự tin, nói tự nhiên như trò chuyện',
   sample: 'Chào bạn, mời ngồi. Mình sẽ hỏi về API, database và cache nhé.',
   timeoutMs: 30_000,
