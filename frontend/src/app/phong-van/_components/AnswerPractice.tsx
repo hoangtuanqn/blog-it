@@ -34,8 +34,8 @@ export function AnswerPractice({ id, best }: { id: number; best: number | null }
   };
 
   return (
-    <section className="mt-6 rounded-2xl border border-line p-4 md:p-5">
-      <div className="flex items-baseline justify-between gap-3">
+    <section className="mt-6">
+      <div className="flex items-baseline justify-between gap-3 px-1">
         <h2 className="font-display text-lg font-bold">
           <label htmlFor="practice-answer">Trả lời thử</label>
         </h2>
@@ -45,49 +45,71 @@ export function AnswerPractice({ id, best }: { id: number; best: number | null }
           </p>
         )}
       </div>
-      <textarea
-        id="practice-answer"
-        value={answer}
-        onChange={(event) => setAnswer(event.target.value)}
-        maxLength={ANSWER_MAX}
-        rows={4}
-        placeholder={dictation.supported ? 'Bấm micro để nói, hoặc gõ vào đây' : 'Gõ câu trả lời của bạn'}
-        className="mt-3 block w-full resize-y rounded-xl bg-card px-4 py-3 text-base leading-relaxed outline-none ring-accent placeholder:text-muted focus:ring-2"
-      />
-      {dictation.interim && <p className="mt-2 text-sm italic text-muted">{dictation.interim}</p>}
-      <div className="mt-3 flex items-center gap-3">
-        {dictation.supported && (
+      <div
+        className={`mt-3 rounded-[1.75rem] border bg-bg shadow-lg transition ${dictation.listening ? 'border-rose-500 shadow-rose-500/15' : 'border-line shadow-black/5 focus-within:border-accent focus-within:shadow-xl focus-within:shadow-accent/15'}`}
+      >
+        <textarea
+          id="practice-answer"
+          value={answer}
+          onChange={(event) => setAnswer(event.target.value)}
+          maxLength={ANSWER_MAX}
+          placeholder={
+            dictation.supported ? 'Nói như đang ngồi trước người phỏng vấn, hoặc gõ vào đây' : 'Gõ câu trả lời của bạn'
+          }
+          // ô tự cao theo chữ; trình duyệt chưa hỗ trợ field-sizing thì giữ min-h
+          className="block max-h-80 min-h-28 w-full resize-none bg-transparent px-5 pt-5 text-[1.05rem] leading-relaxed outline-none [field-sizing:content] placeholder:text-muted"
+        />
+        {dictation.interim && <p className="px-5 italic text-muted">{dictation.interim}</p>}
+        <div className="flex items-center gap-3 p-3">
+          {dictation.supported && (
+            <button
+              type="button"
+              aria-pressed={dictation.listening}
+              aria-label={dictation.listening ? 'Dừng nghe' : 'Nói câu trả lời'}
+              onClick={dictation.toggle}
+              className={`grid h-12 w-12 shrink-0 place-items-center rounded-full transition hover:scale-105 active:scale-95 ${dictation.listening ? 'bg-rose-600 text-white' : 'bg-sun text-onsun'}`}
+            >
+              {dictation.listening ? <span className="h-4 w-4 rounded-[4px] bg-current" /> : <MicIcon />}
+            </button>
+          )}
+          {dictation.listening ? (
+            <span className="flex items-center gap-1 text-rose-500">
+              {WAVE.map((height, i) => (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className={`w-1 rounded-full bg-current motion-safe:animate-pulse ${height}`}
+                  style={{ animationDelay: `${i * 150}ms` }}
+                />
+              ))}
+              <span className="sr-only">Đang nghe</span>
+            </span>
+          ) : (
+            <span className="text-sm text-muted">{count > 0 && tooShort && `Thêm ${ANSWER_MIN - count} ký tự`}</span>
+          )}
           <button
             type="button"
-            aria-pressed={dictation.listening}
-            aria-label={dictation.listening ? 'Dừng nghe' : 'Nói câu trả lời'}
-            onClick={dictation.toggle}
-            className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition hover:opacity-90 ${dictation.listening ? 'bg-rose-600 text-white motion-safe:animate-pulse' : 'bg-sun text-onsun'}`}
+            onClick={submit}
+            disabled={me === undefined || tooShort || grading.isPending}
+            className="ml-auto min-h-12 rounded-full bg-accent px-7 font-semibold text-onacc transition hover:opacity-90 disabled:bg-card disabled:text-muted"
           >
-            <MicIcon />
+            {grading.isPending ? 'Đang chấm...' : 'Chấm điểm'}
           </button>
-        )}
-        <span className="text-sm text-muted">
-          {dictation.listening ? 'Đang nghe...' : count > 0 && tooShort && `Thêm ${ANSWER_MIN - count} ký tự`}
-        </span>
-        <button
-          type="button"
-          onClick={submit}
-          disabled={me === undefined || tooShort || grading.isPending}
-          className="ml-auto min-h-11 rounded-full bg-accent px-6 font-semibold text-onacc transition hover:opacity-90 disabled:opacity-40"
-        >
-          {grading.isPending ? 'Đang chấm...' : 'Chấm điểm'}
-        </button>
+        </div>
       </div>
       {(dictation.error || grading.isError) && (
-        <p role="alert" className="mt-3 text-sm text-rose-600">
+        <p role="alert" className="mt-3 px-1 text-sm text-rose-600">
           {dictation.error || grading.error?.message}
         </p>
       )}
-      <div aria-live="polite">{grade && <Result grade={grade} />}</div>
+      <div aria-live="polite" className="px-1">
+        {grade && <Result grade={grade} />}
+      </div>
     </section>
   );
 }
+
+const WAVE = ['h-3', 'h-6', 'h-4', 'h-7', 'h-3', 'h-5'];
 
 function Result({ grade }: { grade: Grade }) {
   const { score, covered, missing, wrong, better, remaining } = grade;
@@ -98,7 +120,7 @@ function Result({ grade }: { grade: Grade }) {
     ...missing.map((text) => ({ text, label: 'Còn thiếu', mark: '+', color: 'text-muted' })),
   ];
   return (
-    <div className="mt-4 border-t border-line pt-4">
+    <div className="mt-5">
       <p className="leading-relaxed">
         <span className={`mr-2 font-display text-2xl font-extrabold ${tone}`}>{score}/10</span>
         {better}
