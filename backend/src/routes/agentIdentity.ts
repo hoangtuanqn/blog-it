@@ -1,13 +1,12 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { loadUser } from '~/auth';
 import { AGENT_CLAIM, AGENT_OAUTH, EMAIL_MAX, EMAIL_PATTERN } from '~/config/constants';
-import { isRateLimited } from '~/services/rateLimit';
+import { clientIp, isRateLimited } from '~/services/rateLimit';
 import { OAuthError, issuer } from '~/services/agentOauth';
 import { createClaim, findClaimForUser, reissueCode, resolveClaim } from '~/services/agentClaim';
 
 const router = Router();
 
-const clientIp = (req: Request) => String(req.headers['x-real-ip'] || req.ip || '');
 const verificationUri = () => `${issuer()}/agent/claim`;
 
 const guarded =
