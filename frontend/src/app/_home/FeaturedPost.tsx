@@ -8,7 +8,7 @@ import { SECTION_LABEL_CLASS } from './styles';
 export function FeaturedPost({ post: main, hasSidePosts }: { post: CardPost; hasSidePosts: boolean }) {
   return (
     <article
-      className={`group relative flex flex-col max-sm:rounded-3xl max-sm:border max-sm:border-line max-sm:p-3 col-span-full min-[480px]:col-span-2 ${hasSidePosts ? 'lg:row-span-2' : 'lg:col-span-4 lg:flex-row lg:gap-8'}`}
+      className={`group relative flex flex-col max-sm:rounded-3xl max-sm:border max-sm:border-line max-sm:p-3 col-span-full sm:col-span-2 ${hasSidePosts ? 'lg:row-span-2' : 'lg:col-span-4 lg:flex-row lg:gap-8'}`}
     >
       <div
         className={`relative aspect-video overflow-hidden rounded-3xl bg-line ring-1 ring-line transition group-hover:ring-accent ${hasSidePosts ? '' : 'lg:w-3/5 lg:shrink-0'}`}
