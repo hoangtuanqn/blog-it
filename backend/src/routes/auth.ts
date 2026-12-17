@@ -1,10 +1,21 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
-import crypto from 'crypto';
 import db from '~/db';
 import { cookies, setCookie, createSession, loadUser, sha256, rand } from '~/auth';
 import * as mail from '~/mail';
 import { env } from '~/config/env';
+import { isRateLimited } from '~/services/rateLimit';
+import { checkPassword, hashPassword, isValidPassword } from '~/services/password';
+import { consumeToken, issueToken } from '~/services/authToken';
+import {
+  decodeJwtPayload,
+  fetchGithubProfile,
+  safeNext,
+  upsertOAuthUser,
+  type GoogleClaims,
+  type OAuthColumn,
+  type OAuthProfile,
+} from '~/services/oauth';
 import {
   COOKIE,
   EMAIL_MAX,
@@ -13,36 +24,13 @@ import {
   OAUTH,
   OAUTH_COOKIE_TTL_SEC,
   OAUTH_STATE_BYTES,
-  PASSWORD_MAX,
   PASSWORD_MIN,
   RATE_LIMIT,
-  RATE_LIMIT_MAX_KEYS,
   RESET_TOKEN_HOURS,
-  SCRYPT_KEY_LEN,
-  SCRYPT_SALT_BYTES,
-  TOKEN_PATTERN,
   VERIFY_TOKEN_HOURS,
 } from '~/config/constants';
 
 const router = Router();
-
-type Limit = { max: number; windowMs: number };
-
-const hits = new Map<string, number[]>();
-
-function tooMany(key: string, { max, windowMs }: Limit) {
-  const now = Date.now();
-  const recent = (hits.get(key) || []).filter((time) => now - time < windowMs);
-  recent.push(now);
-  hits.set(key, recent);
-
-  if (hits.size > RATE_LIMIT_MAX_KEYS) {
-    for (const [otherKey, times] of hits) {
-      if (!times.some((time) => now - time < windowMs)) hits.delete(otherKey);
-    }
-  }
-  return recent.length > max;
-}
 
 function ipOf(req: Request) {
   const forwarded = String(req.headers['x-forwarded-for'] || '')
@@ -51,7 +39,7 @@ function ipOf(req: Request) {
   return forwarded || req.ip || '';
 }
 
-function sendTooMany(res: Response) {
+function respondTooMany(res: Response) {
   return res.status(429).json({ error: 'Thử quá nhiều lần, vui lòng đợi vài phút rồi thử lại' });
 }
 
@@ -61,89 +49,6 @@ function bodyText(req: Request, field: string) {
 
 function bodyEmail(req: Request) {
   return bodyText(req, 'email').trim().toLowerCase();
-}
-
-function validPassword(password: string) {
-  return password.length >= PASSWORD_MIN && password.length <= PASSWORD_MAX;
-}
-
-async function newToken(userId: number, kind: string, hours: number) {
-  const token = rand();
-  await db.execute('DELETE FROM auth_tokens WHERE user_id = ? AND kind = ?', [userId, kind]);
-  await db.execute(
-    'INSERT INTO auth_tokens (user_id, kind, token_hash, expires_at) VALUES (?,?,?,DATE_ADD(NOW(), INTERVAL ? HOUR))',
-    [userId, kind, sha256(token), hours],
-  );
-  return token;
-}
-
-async function takeToken(token: unknown, kind: string) {
-  const value = String(token || '');
-  if (!TOKEN_PATTERN.test(value)) return null;
-
-  const [[row]] = await db.query<RowDataPacket[]>(
-    'SELECT id, user_id FROM auth_tokens WHERE token_hash = ? AND kind = ? AND expires_at > NOW()',
-    [sha256(value), kind],
-  );
-  if (!row) return null;
-
-  await db.execute('DELETE FROM auth_tokens WHERE id = ?', [row.id]);
-  return row.user_id;
-}
-
-type OAuthColumn = 'google_sub' | 'github_id';
-
-interface OAuthProfile {
-  id: string;
-  email: string;
-  name: string;
-  picture: string;
-}
-
-// A password set before its email was ever verified may belong to someone who only typed this address,
-// so linking a provider to such an account drops that password and its sessions.
-async function upsertOAuthUser(column: OAuthColumn, profile: OAuthProfile) {
-  const { id, email, name, picture } = profile;
-
-  const [[byProviderId]] = await db.query<RowDataPacket[]>(`SELECT id FROM users WHERE ${column} = ?`, [id]);
-  if (byProviderId) {
-    await db.execute(
-      `UPDATE users SET email=?, picture=?, email_verified_at=COALESCE(email_verified_at,NOW()), last_login_at=NOW()
-       WHERE id=?`,
-      [email, picture, byProviderId.id],
-    );
-    return byProviderId.id;
-  }
-
-  const [[byEmail]] = await db.query<RowDataPacket[]>(
-    'SELECT id, password_hash, email_verified_at, google_sub, github_id FROM users WHERE email = ? LIMIT 1',
-    [email],
-  );
-  if (byEmail) {
-    const unverifiedPassword =
-      byEmail.password_hash && !byEmail.email_verified_at && !byEmail.google_sub && !byEmail.github_id;
-    if (unverifiedPassword) {
-      await db.execute('DELETE FROM sessions WHERE user_id = ?', [byEmail.id]);
-    }
-    await db.execute(
-      `UPDATE users SET ${column}=?, picture=IF(picture='',?,picture), password_hash=IF(?,NULL,password_hash),
-         email_verified_at=COALESCE(email_verified_at,NOW()), last_login_at=NOW()
-       WHERE id=?`,
-      [id, picture, unverifiedPassword ? 1 : 0, byEmail.id],
-    );
-    return byEmail.id;
-  }
-
-  const [result] = await db.execute<ResultSetHeader>(
-    `INSERT INTO users (${column}, email, name, picture, email_verified_at) VALUES (?,?,?,?,NOW())`,
-    [id, email, name, picture],
-  );
-  return result.insertId;
-}
-
-function safeNext(next: unknown) {
-  const isLocalPath = typeof next === 'string' && /^\/(?!\/|\\)/.test(next);
-  return isLocalPath ? next : '/';
 }
 
 function failLogin(res: Response, reason: string, detail?: unknown) {
@@ -170,8 +75,13 @@ async function finishLogin(res: Response, column: OAuthColumn, profile: OAuthPro
   res.redirect(`${env.siteUrlOrDefault}${back}`);
 }
 
-function decodeJwtPayload(jwt: string) {
-  return JSON.parse(Buffer.from(String(jwt).split('.')[1], 'base64url').toString());
+function googleClaimsRejection(claims: GoogleClaims, clientId: string | undefined, nonce: string) {
+  const issuerOk = OAUTH.googleIssuers.includes(claims.iss);
+  const audienceOk = claims.aud === clientId;
+  const nonceOk = claims.nonce === nonce;
+  const expired = claims.exp * 1000 < Date.now();
+  if (issuerOk && audienceOk && nonceOk && !expired && claims.email_verified) return null;
+  return { issuerOk, aud: audienceOk, nonce: nonceOk, verified: claims.email_verified };
 }
 
 router.get('/google', (req: Request, res: Response) => {
@@ -232,14 +142,8 @@ router.get('/google/callback', async (req: Request, res: Response) => {
     const { id_token } = await tokenResponse.json();
     const claims = decodeJwtPayload(id_token);
 
-    const issuerOk = OAUTH.googleIssuers.includes(claims.iss);
-    const audienceOk = claims.aud === clientId;
-    const nonceOk = claims.nonce === nonce;
-    const expired = claims.exp * 1000 < Date.now();
-    if (!issuerOk || !audienceOk || expired || !nonceOk || !claims.email_verified) {
-      const detail = { issuerOk, aud: audienceOk, nonce: nonceOk, verified: claims.email_verified };
-      return failLogin(res, 'claims', JSON.stringify(detail));
-    }
+    const rejection = googleClaimsRejection(claims, clientId, nonce);
+    if (rejection) return failLogin(res, 'claims', JSON.stringify(rejection));
 
     const profile = {
       id: claims.sub,
@@ -265,26 +169,6 @@ router.get('/github', (req: Request, res: Response) => {
   const query = new URLSearchParams({ client_id: clientId, scope: OAUTH.githubScope, state });
   res.redirect(`${OAUTH.githubAuthUrl}?${query}`);
 });
-
-async function fetchGithubProfile(accessToken: string): Promise<OAuthProfile | null> {
-  const headers = {
-    Authorization: `Bearer ${accessToken}`,
-    Accept: 'application/vnd.github+json',
-    'User-Agent': OAUTH.githubUserAgent,
-  };
-  const user = await (await fetch(OAUTH.githubUserUrl, { headers })).json();
-  const emails = await (await fetch(OAUTH.githubEmailsUrl, { headers })).json();
-
-  const primary = Array.isArray(emails) && emails.find((item) => item.primary && item.verified);
-  if (!user.id || !primary?.email) return null;
-
-  return {
-    id: String(user.id),
-    email: primary.email,
-    name: user.name || user.login || '',
-    picture: user.avatar_url || '',
-  };
-}
 
 router.get('/github/callback', async (req: Request, res: Response) => {
   const { clientId, clientSecret } = env.github;
@@ -315,36 +199,17 @@ router.get('/github/callback', async (req: Request, res: Response) => {
   }
 });
 
-function scrypt(password: string, salt: Buffer) {
-  return new Promise<Buffer>((resolve, reject) => {
-    crypto.scrypt(password, salt, SCRYPT_KEY_LEN, (error, key) => (error ? reject(error) : resolve(key)));
-  });
-}
-
-async function hashPassword(password: string) {
-  const salt = crypto.randomBytes(SCRYPT_SALT_BYTES);
-  const key = await scrypt(password, salt);
-  return `${salt.toString('hex')}:${key.toString('hex')}`;
-}
-
-async function checkPassword(password: string, stored: unknown) {
-  const [salt, key] = String(stored).split(':');
-  if (!key) return false;
-  const derived = await scrypt(password, Buffer.from(salt, 'hex'));
-  return crypto.timingSafeEqual(derived, Buffer.from(key, 'hex'));
-}
-
 router.post('/register', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const email = bodyEmail(req);
     const password = bodyText(req, 'password');
     const name = bodyText(req, 'name').trim().slice(0, NAME_MAX);
 
-    if (tooMany(`reg:${ipOf(req)}`, RATE_LIMIT.register)) return sendTooMany(res);
+    if (isRateLimited(`reg:${ipOf(req)}`, RATE_LIMIT.register)) return respondTooMany(res);
     if (!name || !EMAIL_PATTERN.test(email) || email.length > EMAIL_MAX) {
       return res.status(400).json({ error: 'Nhập tên và email hợp lệ' });
     }
-    if (!validPassword(password)) {
+    if (!isValidPassword(password)) {
       return res.status(400).json({ error: `Mật khẩu cần từ ${PASSWORD_MIN} ký tự` });
     }
 
@@ -359,7 +224,7 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
     );
     await createSession(res, result.insertId);
 
-    newToken(result.insertId, 'verify', VERIFY_TOKEN_HOURS)
+    issueToken(result.insertId, 'verify', VERIFY_TOKEN_HOURS)
       .then((token) => mail.sendVerify({ email, name }, token))
       .catch((e) => console.error('[auth] verify mail failed:', e.message));
 
@@ -375,8 +240,9 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
     const password = bodyText(req, 'password');
 
     const limited =
-      tooMany(`login-ip:${ipOf(req)}`, RATE_LIMIT.loginIp) || tooMany(`login-mail:${email}`, RATE_LIMIT.loginMail);
-    if (limited) return sendTooMany(res);
+      isRateLimited(`login-ip:${ipOf(req)}`, RATE_LIMIT.loginIp) ||
+      isRateLimited(`login-mail:${email}`, RATE_LIMIT.loginMail);
+    if (limited) return respondTooMany(res);
 
     const [[user]] = await db.query<RowDataPacket[]>(
       'SELECT id, password_hash FROM users WHERE email = ? AND password_hash IS NOT NULL LIMIT 1',
@@ -396,7 +262,7 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
 
 router.post('/verify', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const userId = await takeToken(req.body?.token, 'verify');
+    const userId = await consumeToken(req.body?.token, 'verify');
     if (!userId) {
       return res.status(400).json({ error: 'Liên kết đã hết hạn hoặc đã dùng rồi' });
     }
@@ -412,15 +278,16 @@ router.post('/forgot', async (req: Request, res: Response, next: NextFunction) =
     const email = bodyEmail(req);
 
     const limited =
-      tooMany(`forgot-ip:${ipOf(req)}`, RATE_LIMIT.forgotIp) || tooMany(`forgot-mail:${email}`, RATE_LIMIT.forgotMail);
-    if (limited) return sendTooMany(res);
+      isRateLimited(`forgot-ip:${ipOf(req)}`, RATE_LIMIT.forgotIp) ||
+      isRateLimited(`forgot-mail:${email}`, RATE_LIMIT.forgotMail);
+    if (limited) return respondTooMany(res);
 
     const [[user]] = await db.query<RowDataPacket[]>(
       'SELECT id, name FROM users WHERE email = ? AND password_hash IS NOT NULL LIMIT 1',
       [email],
     );
     if (user) {
-      const token = await newToken(user.id, 'reset', RESET_TOKEN_HOURS);
+      const token = await issueToken(user.id, 'reset', RESET_TOKEN_HOURS);
       mail
         .sendReset({ email, name: user.name }, token)
         .catch((e) => console.error('[auth] reset mail failed:', e.message));
@@ -433,14 +300,14 @@ router.post('/forgot', async (req: Request, res: Response, next: NextFunction) =
 
 router.post('/reset', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    if (tooMany(`reset-ip:${ipOf(req)}`, RATE_LIMIT.reset)) return sendTooMany(res);
+    if (isRateLimited(`reset-ip:${ipOf(req)}`, RATE_LIMIT.reset)) return respondTooMany(res);
 
     const password = bodyText(req, 'password');
-    if (!validPassword(password)) {
+    if (!isValidPassword(password)) {
       return res.status(400).json({ error: `Mật khẩu cần từ ${PASSWORD_MIN} ký tự` });
     }
 
-    const userId = await takeToken(req.body?.token, 'reset');
+    const userId = await consumeToken(req.body?.token, 'reset');
     if (!userId) {
       return res.status(400).json({ error: 'Liên kết đã hết hạn hoặc đã dùng rồi' });
     }
