@@ -169,15 +169,17 @@ router.get(
       metered = true;
     }
 
+    // cửa sổ câu lân cận cho thanh điều hướng bên trái
     const [around] = await db.execute<RowDataPacket[]>(
-      `(SELECT slug, title, position FROM interview_questions
-         WHERE set_id = ? AND status = 'published' AND position < ? ORDER BY position DESC LIMIT 1)
+      `(SELECT slug, title, position, is_free FROM interview_questions
+         WHERE set_id = ? AND status = 'published' AND position < ? ORDER BY position DESC LIMIT ${INTERVIEW.nearby})
        UNION ALL
-       (SELECT slug, title, position FROM interview_questions
-         WHERE set_id = ? AND status = 'published' AND position > ? ORDER BY position LIMIT 1)`,
+       (SELECT slug, title, position, is_free FROM interview_questions
+         WHERE set_id = ? AND status = 'published' AND position >= ? ORDER BY position LIMIT ${INTERVIEW.nearby + 1})
+       ORDER BY position`,
       [row.set_id, row.position, row.set_id, row.position],
     );
-
+    const here = around.findIndex((other) => other.position === row.position);
     const [[{ total }]] = await db.execute<RowDataPacket[]>(
       "SELECT COUNT(*) AS total FROM interview_questions WHERE set_id = ? AND status = 'published'",
       [row.set_id],
@@ -206,8 +208,9 @@ router.get(
       locked,
       metered,
       remaining: metered ? INTERVIEW.meterPerDay - new Set([...seen, row.id]).size : 0,
-      prev: around.find((other) => other.position < row.position) ?? null,
-      next: around.find((other) => other.position > row.position) ?? null,
+      prev: around[here - 1] ?? null,
+      next: around[here + 1] ?? null,
+      nearby: around.map(({ is_free, ...other }) => ({ ...other, locked: !vip && !is_free })),
       ...body,
     });
   }),
