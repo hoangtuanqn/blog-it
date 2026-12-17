@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { SearchBox, type SearchData } from './SearchBox';
+import { SearchBox } from './SearchBox';
+import type { SearchData } from './searchIndex';
 
 export function MobileNav({ part, search }: { part: 'button' | 'panel'; search?: SearchData }) {
   return part === 'button' ? <BurgerButton /> : <Panel search={search!} />;

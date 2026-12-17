@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import db from '~/db';
 import { loadUser, requireUser } from '~/auth';
 import { BRIEF, clampLimit, withTags } from '~/controllers/posts';
+import { rankByTagWeight } from '~/services/recommendations';
 import { ME, NAME_MAX, PAGINATION } from '~/config/constants';
 
 const router = Router();
@@ -192,7 +193,6 @@ router.get('/for-you', async (req: Request, res: Response, next: NextFunction) =
        GROUP BY t.tag`,
       [userId, userId],
     );
-    const tagWeight = Object.fromEntries(weightRows.map((row) => [row.tag, Number(row.weight)]));
 
     const [rows] = await db.execute<RowDataPacket[]>(
       `SELECT ${BRIEF} FROM posts p WHERE p.status = 'published'
@@ -200,17 +200,8 @@ router.get('/for-you', async (req: Request, res: Response, next: NextFunction) =
        ORDER BY p.created_at DESC LIMIT ${ME.forYouCandidates}`,
       [userId],
     );
-    const posts = await withTags(rows);
 
-    // Rows arrive newest first, so the recency bonus (below 1) only breaks ties in favour of newer posts.
-    const scored = posts.map((post, index) => {
-      const tagScore = post.tags.reduce((sum: number, tag: string) => sum + (tagWeight[tag] || 0), 0);
-      const recencyBonus = (posts.length - index) / posts.length;
-      return { ...post, score: tagScore + recencyBonus };
-    });
-    scored.sort((a, b) => b.score - a.score);
-
-    const items = scored.slice(0, limit).map(({ score, ...post }) => post);
+    const items = rankByTagWeight(await withTags(rows), weightRows, limit);
     res.json({ items, personalized: weightRows.length > 0 });
   } catch (e) {
     next(e);

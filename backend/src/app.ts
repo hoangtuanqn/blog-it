@@ -1,14 +1,14 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
-import authRoutes from './routes/auth';
-import meRoutes from './routes/me';
-import notifyRoutes from './routes/notify';
-import commentRoutes from './routes/comments';
-import postRoutes from './routes/posts';
-import tagRoutes from './routes/tags';
-import categoryRoutes from './routes/categories';
-import { env } from './config/env';
-import { DEFAULT_SERVER_ERROR, MEDIA_MAX_AGE } from './config/constants';
+import authRoutes from '~/routes/auth';
+import meRoutes from '~/routes/me';
+import notifyRoutes from '~/routes/notify';
+import commentRoutes from '~/routes/comments';
+import postRoutes from '~/routes/posts';
+import tagRoutes from '~/routes/tags';
+import categoryRoutes from '~/routes/categories';
+import { env } from '~/config/env';
+import { DEFAULT_SERVER_ERROR, MEDIA_MAX_AGE } from '~/config/constants';
 
 const app = express();
 
