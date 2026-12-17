@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-// đủ to thì coi là đang nói
-const LOUD = 0.04;
-
 type Session = {
   recorder: MediaRecorder;
   context: AudioContext;
@@ -16,18 +13,14 @@ const release = ({ recorder, context, timer }: Session) => {
   void context.close();
 };
 
-/** Ghi âm câu trả lời. Đã nghe tiếng nói rồi im quá silenceMs thì gọi onSilence một lần. */
-export function useRecorder(silenceMs: number, onSilence: () => void) {
+/** Ghi âm câu trả lời. Người dùng tự bấm gửi: tự ngắt khi im lặng sẽ cắt ngang người đang nghĩ. */
+export function useRecorder() {
   const [recording, setRecording] = useState(false);
   const [level, setLevel] = useState(0);
   const [error, setError] = useState('');
   const session = useRef<Session | null>(null);
   // tăng khi dừng hoặc rời trang, để micro được cấp muộn không tự bật lại
   const wanted = useRef(0);
-  const silent = useRef(onSilence);
-  useEffect(() => {
-    silent.current = onSilence;
-  });
 
   const start = async () => {
     if (session.current) return;
@@ -53,16 +46,10 @@ export function useRecorder(silenceMs: number, onSilence: () => void) {
     const chunks: Blob[] = [];
     recorder.ondataavailable = (event) => chunks.push(event.data);
     recorder.start();
-    let lastLoud = 0;
     const timer = setInterval(() => {
       analyser.getFloatTimeDomainData(samples);
       const rms = Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length);
       setLevel(Math.min(1, rms * 8));
-      if (rms > LOUD) lastLoud = Date.now();
-      else if (lastLoud && Date.now() - lastLoud > silenceMs) {
-        lastLoud = 0;
-        silent.current();
-      }
     }, 100);
     session.current = { recorder, context, timer, chunks };
     setRecording(true);
