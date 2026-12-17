@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { formatPrice, getPricing, getReview, getSet, getTopics } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
+import { DeleteData } from './_components/DeleteData';
 import { HowToPractice } from './_components/HowToPractice';
 import { Mascot } from './_components/Mascot';
 import { QuestionList } from './_components/QuestionList';
@@ -136,6 +137,7 @@ export default async function InterviewHome() {
             </Link>
           </section>
         )}
+        <DeleteData />
       </div>
     </main>
   );
