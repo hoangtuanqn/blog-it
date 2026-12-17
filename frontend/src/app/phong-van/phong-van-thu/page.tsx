@@ -9,21 +9,22 @@ export const metadata = pageMetadata({
 });
 
 export default async function MockPage() {
-  const [topics, { voice }] = await Promise.all([getTopics(), getPricing()]);
+  const [topics, { voice, transcribing }] = await Promise.all([getTopics(), getPricing()]);
   // đề nhiều câu đứng đầu để mặc định có đủ 8 câu
   const sets = topics
     .flatMap((topic) =>
       topic.sets.map((set) => ({
         topic: topic.slug,
         set: set.slug,
-        name: `${set.name} (${set.total} câu)`,
+        name: set.name,
+        group: topic.name,
         total: set.total,
       })),
     )
     .sort((a, b) => b.total - a.total);
   return (
     <main id="main" className="stage min-h-dvh max-lg:-mb-[calc(3.5rem+env(safe-area-inset-bottom))]">
-      <MockInterview sets={sets} levels={LEVELS} cloudVoice={voice} />
+      <MockInterview sets={sets} levels={LEVELS} cloudVoice={voice} cloudText={transcribing} />
     </main>
   );
 }

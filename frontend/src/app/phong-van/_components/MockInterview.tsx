@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
+import { LuLogIn, LuRotateCcw, LuVolume2, LuX } from 'react-icons/lu';
 import { useEffect, useRef, useState } from 'react';
 import { gradeAnswer, introUrl, startMock, warmVoice } from '@/api-requests/interview';
 import { INTRO } from '@/config/constants';
@@ -12,21 +13,26 @@ import type { Grade, MockQuestion } from '@/lib/interview';
 import { reaction, say } from '@/lib/mascot';
 import { ANSWER_MIN } from './AnswerBox';
 import { Confetti } from './Confetti';
+import { Credit } from './Credit';
 import { GradeResult } from './GradeResult';
 import { InterviewRoom } from './InterviewRoom';
 import { Interviewer } from './Interviewer';
+import { SetPicker, type SetOption } from './SetPicker';
 import { LevelBadge, PASS_SCORE, ScoreRing } from './ui';
 
-type SetOption = { topic: string; set: string; name: string };
 /** Undefined là đang chấm, null là bỏ qua, chuỗi là lỗi. */
 type Outcome = Omit<Grade, 'remaining'> | string | null | undefined;
 
-type Props = { sets: SetOption[]; levels: string[]; cloudVoice: boolean };
+type Props = { sets: SetOption[]; levels: string[]; cloudVoice: boolean; cloudText: boolean };
 
-export function MockInterview({ sets, levels, cloudVoice }: Props) {
+export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
   const me = useMe();
   const [choice, setChoice] = useState(0);
   const [level, setLevel] = useState('');
+  const [count, setCount] = useState(8);
+  // 0 phút là không giới hạn thời gian
+  const [minutes, setMinutes] = useState(0);
+  const [deadline, setDeadline] = useState(0);
   const [questions, setQuestions] = useState<MockQuestion[]>([]);
   const [index, setIndex] = useState(0);
   const [muted, setMuted] = useState(false);
@@ -38,7 +44,9 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
 
   const start = useMutation({
     mutationFn: () => startMock({ topic: sets[choice].topic, set: sets[choice].set, level }),
-    onSuccess: (items) => {
+    onSuccess: (all) => {
+      const items = all.slice(0, count);
+      setDeadline(minutes && Date.now() + minutes * 60_000);
       setQuestions(items);
       if (cloudVoice) warmVoice(items[0].id);
       setIndex(0);
@@ -60,11 +68,16 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
   };
 
   // quá ngắn để chấm thì coi như bỏ qua
-  const next = (text: string) => {
+  const next = (text: string, timeUp: boolean) => {
     texts.current[index] = text;
     if (text.length >= ANSWER_MIN) grade(index, questions[index].id, text);
     else record(index, null);
     setIndex(index + 1);
+    // hết giờ thì các câu chưa hỏi không tính vào điểm
+    if (timeUp) {
+      setQuestions((old) => old.slice(0, index + 1));
+      setOutcomes((old) => old.slice(0, index + 1));
+    }
     // màn tổng kết bắt đầu từ đầu trang, không phải chỗ đang cuộn
     scrollTo({ top: 0 });
   };
@@ -87,6 +100,8 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
         total={questions.length}
         muted={muted}
         cloudVoice={cloudVoice}
+        cloudText={cloudText}
+        deadline={deadline}
         nextId={questions[index + 1]?.id}
         onMute={() => setMuted(!muted)}
         onDone={next}
@@ -128,16 +143,20 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
               setQuestions([]);
               setIndex(0);
             }}
-            className="mt-6 min-h-12 rounded-full bg-sun px-8 font-bold text-onsun hover:opacity-90"
+            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-sun px-8 font-bold text-onsun hover:opacity-90"
           >
+            <LuRotateCcw aria-hidden="true" />
             Phỏng vấn lại
           </button>
           <Link
             href="/phong-van"
-            className="mx-auto mt-3 block w-fit py-2 text-sm font-semibold text-white/70 underline"
+            aria-label="Thoát"
+            title="Thoát"
+            className="mx-auto mt-3 grid h-11 w-11 place-items-center rounded-full border border-white/20 text-lg text-white/80 hover:border-sun hover:text-white"
           >
-            Thoát
+            <LuX aria-hidden="true" />
           </Link>
+          <Credit />
         </section>
         <ul className="space-y-3 rounded-3xl bg-bg p-3 text-fg">
           {questions.map((question, i) => {
@@ -188,20 +207,18 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
     <section className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center justify-center px-4 py-8 text-center">
       <Link
         href="/phong-van"
-        className="absolute left-4 top-3 py-3 text-sm font-semibold text-white/70 hover:text-white"
+        aria-label="Thoát"
+        title="Thoát"
+        className="absolute left-4 top-3 grid h-11 w-11 place-items-center rounded-full border border-white/20 text-lg text-white/80 hover:border-sun hover:text-white"
       >
-        Thoát
+        <LuX aria-hidden="true" />
       </Link>
-      <Interviewer
-        big
-        mood="idle"
-        line="Tối đa tám câu. Mình hỏi, bạn trả lời. Chỗ nào chưa rõ mình sẽ hỏi sâu thêm."
-      />
+      <Interviewer big mood="idle" line="Mình hỏi, bạn trả lời. Sai hay thiếu mình nói thẳng, như phỏng vấn thật." />
       <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
         Phỏng vấn thử với <span className="scribble text-sun">Tech Lead</span>
       </h1>
       <p className="mx-auto mt-4 max-w-md text-white/75">
-        Nói chuyện bằng giọng thật, đeo tai nghe thì tốt nhất. Hết buổi mới biết điểm.
+        Nói chuyện bằng giọng thật, không xem trước đề, đeo tai nghe thì tốt nhất. Hết buổi mới biết điểm.
       </p>
       <button
         type="button"
@@ -209,11 +226,12 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
           unlockSpeech();
           speak(INTRO, false, cloudVoice && allowed ? introUrl() : undefined);
         }}
-        className="mt-3 min-h-11 text-sm font-semibold text-sun underline"
+        aria-label="Nghe thử giọng phỏng vấn"
+        title="Nghe thử giọng phỏng vấn"
+        className="mt-3 grid h-11 w-11 place-items-center rounded-full border border-sun/60 text-lg text-sun hover:bg-white/10"
       >
-        Nghe thử giọng phỏng vấn
+        <LuVolume2 aria-hidden="true" />
       </button>
-      <p className="text-xs text-white/60">Giọng đọc được tạo bằng AI.</p>
       {!cloudVoice && voices.length > 1 && (
         <label className="w-full max-w-md text-left text-sm font-semibold">
           Giọng đọc
@@ -230,26 +248,27 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
           Trình duyệt này không có giọng đọc tiếng Việt, lời thoại sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
         </p>
       )}
-      <div className="mt-4 grid w-full max-w-md gap-3 text-left sm:grid-cols-2">
-        <label className="text-sm font-semibold">
-          Đề
-          <select value={choice} onChange={(event) => setChoice(Number(event.target.value))} className={field}>
-            {sets.map((set, i) => (
-              <option key={`${set.topic}/${set.set}`} value={i}>
-                {set.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm font-semibold">
-          Cấp độ
-          <select value={level} onChange={(event) => setLevel(event.target.value)} className={field}>
-            <option value="">Trộn mọi cấp độ</option>
-            {levels.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
+      <div className="mt-4 w-full max-w-md text-left">
+        <p className="mb-1 text-sm font-semibold">Đề</p>
+        <SetPicker sets={sets} value={choice} onChange={setChoice} />
+        <Choices
+          label="Cấp độ"
+          value={level}
+          onChange={setLevel}
+          options={[['', 'Mọi cấp độ'], ...levels.map((name): [string, string] => [name, name])]}
+        />
+        <Choices
+          label="Số câu"
+          value={count}
+          onChange={setCount}
+          options={[3, 5, 8].map((n): [number, string] => [n, `${n} câu`])}
+        />
+        <Choices
+          label="Thời gian cả buổi"
+          value={minutes}
+          onChange={setMinutes}
+          options={[0, 10, 20, 30].map((n): [number, string] => [n, n ? `${n} phút` : 'Không giới hạn'])}
+        />
       </div>
       {me && !allowed ? (
         <Link
@@ -269,6 +288,7 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
           disabled={me === undefined || start.isPending || !sets.length}
           className="mt-6 min-h-14 rounded-full bg-sun px-10 text-lg font-extrabold text-onsun shadow-lg shadow-sun/30 transition hover:scale-105 disabled:opacity-50"
         >
+          <LuLogIn className="mr-2 inline align-[-3px]" aria-hidden="true" />
           {start.isPending ? 'Đang chọn câu...' : me ? 'Vào phòng phỏng vấn' : 'Đăng nhập để bắt đầu'}
         </button>
       )}
@@ -277,6 +297,34 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
           {start.error.message}
         </p>
       )}
+      <Credit />
     </section>
+  );
+}
+
+/** Hàng nút chọn một trong vài giá trị. */
+function Choices<T extends string | number>(props: {
+  label: string;
+  value: T;
+  options: [T, string][];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={props.label} className="mt-3">
+      <p className="mb-1 text-sm font-semibold">{props.label}</p>
+      <div className="flex flex-wrap gap-2">
+        {props.options.map(([value, text]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => props.onChange(value)}
+            aria-pressed={props.value === value}
+            className="min-h-11 rounded-full border border-white/20 px-4 text-sm font-semibold transition first-letter:uppercase hover:border-sun aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-onsun"
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

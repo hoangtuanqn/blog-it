@@ -37,6 +37,7 @@ export const API_ROUTES = {
     allAttempts: '/interview/attempts',
     mock: '/interview/mock',
     talk: (id: number) => `/interview/talk/${id}`,
+    transcribe: '/interview/transcribe',
     // 0 là câu nghe thử
     voice: (id: number) => `/interview/voice/${id}`,
     orders: '/interview/orders',
@@ -175,4 +176,4 @@ export const SPEECH_RATE = 1.1;
 
 /** Lời chào đầu buổi phỏng vấn; phải khớp VOICE.intro ở backend. */
 export const INTRO =
-  'Chào bạn, mời ngồi. Mình là Tech Lead, phụ trách buổi phỏng vấn hôm nay. Mình hỏi, bạn trả lời thành tiếng. Nói xong, bạn dừng vài giây để mình ghi lại. Kết quả sẽ có khi kết thúc buổi. Mình bắt đầu nhé.';
+  'Chào bạn, mời ngồi. Mình là Tech Lead, phụ trách buổi phỏng vấn hôm nay. Mình hỏi, bạn trả lời thành tiếng. Nói xong, bạn bấm nút gửi để mình ghi lại. Kết quả sẽ có khi kết thúc buổi. Mình bắt đầu nhé.';

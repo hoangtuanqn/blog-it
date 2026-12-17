@@ -7,6 +7,27 @@ import { env } from '~/config/env';
 const useEleven = () => Boolean(env.elevenApiKey && env.elevenVoiceId);
 export const voiceEnabled = () => useEleven() || Boolean(env.vieneuUrl || env.geminiApiKey);
 
+export const transcribeEnabled = () => Boolean(env.elevenApiKey);
+
+/** Chép lời một đoạn ghi âm tiếng Việt, có xen thuật ngữ tiếng Anh. */
+export async function transcribe(audio: Buffer, type: string, request = fetch) {
+  const { url, model } = VOICE.transcribe;
+  const form = new FormData();
+  form.append('model_id', model);
+  form.append('language_code', 'vi');
+  form.append('tag_audio_events', 'false');
+  form.append('file', new Blob([new Uint8Array(audio)], { type }), 'answer');
+  const response = await request(url, {
+    method: 'POST',
+    headers: { 'xi-api-key': env.elevenApiKey ?? '' },
+    body: form,
+    signal: AbortSignal.timeout(VOICE.timeoutMs),
+  });
+  if (!response.ok) throw new Error(`Transcribe failed: ${response.status}`);
+  const { text } = (await response.json()) as { text?: string };
+  return text?.trim() ?? '';
+}
+
 interface Step {
   type: string;
   content?: { type: string; data?: string }[];

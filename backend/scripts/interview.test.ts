@@ -5,7 +5,7 @@ import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 import { gradeAnswer } from '~/services/grading';
 import { reply, type Turn } from '~/services/interviewer';
-import { fromElevenLabs, fromGemini } from '~/services/voice';
+import { fromElevenLabs, fromGemini, transcribe } from '~/services/voice';
 import { dueQuestions } from '~/services/review';
 import { parseInterviewFile } from '~/services/interviewImport';
 
@@ -116,6 +116,21 @@ test('talk: stops asking follow-ups once the turn limit is reached', async () =>
   const ask = (turns: Turn[]) => reply(rubric, turns, fake as never);
   assert.equal((await ask([said])).followup, true);
   assert.equal((await ask([said, said, said])).followup, false);
+  // lượt cuối không được đọc câu hỏi rồi nhảy câu
+  assert.doesNotMatch((await ask([said, said, said])).reply, /\?/);
+});
+
+test('đã hỏi thì phải chờ trả lời', async () => {
+  const fake = {
+    messages: {
+      create: async () => ({
+        stop_reason: 'end_turn',
+        content: [{ type: 'text', text: '{"reply":"Bạn nói thêm được không?","followup":false}' }],
+      }),
+    },
+  };
+  const rubric = { title: 't', answer_md: '', key_points_md: '', mistakes_md: '' };
+  assert.equal((await reply(rubric, [{ who: 'ban', text: 'x' }], fake as never)).followup, true);
 });
 
 test('voice: reads the last audio block and fails loudly without one', async () => {
@@ -139,4 +154,16 @@ test('elevenlabs trả nguyên file wav và báo lỗi khi bị từ chối', as
   assert.match(asked, /output_format=wav_24000$/);
   const refused = (async () => new Response('', { status: 402 })) as typeof fetch;
   await assert.rejects(fromElevenLabs('a', refused), /402/);
+});
+
+test('chép lời gửi file kèm ngôn ngữ và trả chữ đã cắt khoảng trắng', async () => {
+  let sent: FormData | undefined;
+  const ok = (async (_url: string, init: RequestInit) => {
+    sent = init.body as FormData;
+    return Response.json({ text: ' cache response ' });
+  }) as unknown as typeof fetch;
+  assert.equal(await transcribe(Buffer.from('a'), 'audio/webm', ok), 'cache response');
+  assert.equal(sent!.get('language_code'), 'vi');
+  const refused = (async () => new Response('', { status: 401 })) as typeof fetch;
+  await assert.rejects(transcribe(Buffer.from('a'), 'audio/webm', refused), /401/);
 });
