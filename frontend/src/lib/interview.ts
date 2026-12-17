@@ -18,9 +18,12 @@ export type InterviewTopic = { slug: string; name: string; sets: InterviewSet[] 
 export type Plan = { id: string; months: number; price: number };
 export type Order = {
   code: string;
+  plan: string;
   months: number;
   amount: number;
   status: 'pending' | 'paid';
+  secondsLeft: number;
+  payMinutes: number;
   expiresAt: string | null;
   account: string;
   bank: string;
