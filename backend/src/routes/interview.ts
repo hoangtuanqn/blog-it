@@ -5,6 +5,7 @@ import { cookies, loadUser, rand, setCookie } from '~/auth';
 import { INTERVIEW, SECONDS_PER_DAY } from '~/config/constants';
 import { listInput, sqlFilter } from '~/services/listQuery';
 import { clientIp, isRateLimited } from '~/services/rateLimit';
+import { hasQuestions } from '~/services/orders';
 import { paymentOpen } from '~/services/sepay';
 import { loadVip } from '~/services/vip';
 import { meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
@@ -24,9 +25,13 @@ const handle =
   (work: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
     work(req, res).catch(next);
 
-router.get('/plans', (req, res) => {
-  res.json({ items: INTERVIEW.plans, open: paymentOpen(), trial: INTERVIEW.meterPerDay });
-});
+router.get(
+  '/plans',
+  handle(async (req, res) => {
+    const open = paymentOpen() && (await hasQuestions());
+    res.json({ items: INTERVIEW.plans, open, trial: INTERVIEW.meterPerDay });
+  }),
+);
 
 router.get(
   '/topics',
