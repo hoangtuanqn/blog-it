@@ -209,9 +209,20 @@ export function PostEditor({ post }: { post?: AdminPost }) {
         <div className="space-y-4">
           <Box title="Xuất bản">
             <div className="flex justify-between gap-2">
-              <button type="button" className={ghost} disabled={save.isPending} onClick={() => submit('draft')}>
-                {published ? 'Gỡ về nháp' : 'Lưu nháp'}
-              </button>
+              {published ? (
+                <ConfirmButton
+                  label="Gỡ về nháp"
+                  title="Gỡ bài về nháp"
+                  question="Người đọc sẽ không mở được bài này nữa cho tới khi bạn xuất bản lại."
+                  confirmLabel="Gỡ về nháp"
+                  className={ghost}
+                  onConfirm={() => submit('draft')}
+                />
+              ) : (
+                <button type="button" className={ghost} disabled={save.isPending} onClick={() => submit('draft')}>
+                  Lưu nháp
+                </button>
+              )}
               {published && (
                 <Link href={`/${form.slug}`} className={ghost}>
                   Xem bài viết

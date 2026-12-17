@@ -96,7 +96,7 @@ router.get('/history', async (req: Request, res: Response, next: NextFunction) =
     const [rows] = await db.execute<RowDataPacket[]>(
       `SELECT p.slug, p.title, h.read_count AS readCount, h.last_read_at AS lastReadAt
        FROM reading_history h JOIN posts p ON p.id = h.post_id
-       WHERE h.user_id = ? ORDER BY h.last_read_at DESC LIMIT ${ME.historyLimit}`,
+       WHERE h.user_id = ? AND p.status = 'published' ORDER BY h.last_read_at DESC LIMIT ${ME.historyLimit}`,
       [req.user!.id],
     );
     res.json({ items: rows });

@@ -35,6 +35,7 @@ router.get(
       (SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL) AS unread`);
     const top = await rows(`SELECT p.slug, p.title, CAST(SUM(h.read_count) AS UNSIGNED) AS reads_count
       FROM reading_history h JOIN posts p ON p.id = h.post_id
+      WHERE p.status = 'published'
       GROUP BY p.id ORDER BY reads_count DESC LIMIT 5`);
     res.json({ ...stats, top });
   }),
