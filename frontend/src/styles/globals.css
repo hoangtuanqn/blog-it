@@ -444,6 +444,15 @@ html:has(dialog[open]) {
 }
 
 /* ---- Luyện phỏng vấn ---- */
+@keyframes pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+  60% {
+    scale: 1.12;
+  }
+}
 .stage {
   background-color: rgb(var(--stage));
   /* hai quầng sáng cho nền có chiều sâu, lưới chấm nằm trên */

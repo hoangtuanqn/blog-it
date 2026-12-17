@@ -25,6 +25,7 @@ export type Order = {
   secondsLeft: number;
   payMinutes: number;
   expiresAt: string | null;
+  paidAt: string | null;
   account: string;
   bank: string;
   holder: string;
