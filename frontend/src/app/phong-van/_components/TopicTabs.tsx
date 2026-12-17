@@ -24,7 +24,7 @@ export function TopicTabs({ tabs }: { tabs: Tab[] }) {
 
   return (
     <>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex gap-x-6 overflow-x-auto border-b border-line lg:flex-wrap">
         {tabs.map((tab) => (
           <button
             key={tab.slug}
@@ -32,9 +32,9 @@ export function TopicTabs({ tabs }: { tabs: Tab[] }) {
             type="button"
             aria-pressed={tab === active}
             onClick={() => pick(tab.slug)}
-            className={`min-h-11 scroll-mt-24 rounded-full border px-4 text-sm font-semibold transition ${tab === active ? 'border-accent bg-accent text-onacc' : 'border-line bg-card hover:border-accent'}`}
+            className={`min-h-11 shrink-0 scroll-mt-40 border-b-2 text-sm transition ${tab === active ? 'border-accent font-bold text-fg' : 'border-transparent text-muted hover:text-fg'}`}
           >
-            {tab.name} <span className="font-normal opacity-70">{tab.count}</span>
+            {tab.name} <sup className="tabular-nums">{tab.count}</sup>
           </button>
         ))}
       </div>
