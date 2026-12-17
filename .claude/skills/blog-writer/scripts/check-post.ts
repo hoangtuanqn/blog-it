@@ -45,9 +45,9 @@ export function check(raw: string, { keyword = '', slug = '' }: { keyword?: stri
   if (h1) {
     const n = [...h1].length;
     add(
-      n <= 55 ? 'PASS' : n <= 60 ? 'WARN' : 'FAIL',
+      n <= 75 ? 'PASS' : n <= 80 ? 'WARN' : 'FAIL',
       'title-length',
-      `title ${n} chars (target <= 55 so the suffix stays under ~65)`,
+      `title ${n} chars (target <= 75, max 80; keyword and main idea within the first 60)`,
     );
   }
   if (meta) {
