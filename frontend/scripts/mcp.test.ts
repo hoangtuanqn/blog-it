@@ -76,10 +76,11 @@ test('agent search rejects an empty query', async () => {
   assert.equal((await fetch(`${BASE}/.well-known/search`)).status, 400);
 });
 
-test('poppy manifest is served and oauth-protected-resource is 404', async () => {
+test('poppy manifest is served and names the same domain as the oauth issuer', async () => {
   const poppy = await (await fetch(`${BASE}/.well-known/poppy.json`)).json();
   assert.equal(poppy.organization.domain, 'tuanitz.com');
-  assert.equal((await fetch(`${BASE}/.well-known/oauth-protected-resource`)).status, 404);
+  const resource = await (await fetch(`${BASE}/.well-known/oauth-protected-resource`)).json();
+  assert.equal(resource.resource, `https://${poppy.organization.domain}`);
 });
 
 test('personal tool without a token is 401 with a resource_metadata challenge', async () => {
