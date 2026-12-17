@@ -2,50 +2,122 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fetchOrder } from '@/api-requests/interview';
 import { useMe } from '@/hooks/useMe';
 import { openLogin } from '@/lib/auth';
-import { formatDate } from './Buy';
-import { CheckIcon } from './ui';
+import { BuyButton, formatDate } from './Buy';
+import { CheckIcon, CopyIcon } from './ui';
 
 const POLL_MS = 3000;
+// hết hạn vẫn hỏi lại thưa hơn, phòng tiền về trễ
+const LATE_POLL_MS = 15_000;
 const button = 'inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-6 font-bold text-onacc';
 
-function Row({ label, value, copy }: { label: string; value: string; copy?: string }) {
+function Row({ label, value, copy, mark }: { label: string; value: string; copy?: string; mark?: boolean }) {
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
   return (
-    <div className="flex min-h-14 items-center justify-between gap-3 border-b border-line last:border-0">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="flex items-center gap-2 text-right font-semibold">
-        {value}
-        {copy && (
-          <button
-            type="button"
-            onClick={() => navigator.clipboard.writeText(copy).then(() => setCopied(true))}
-            aria-label={`Sao chép ${label.toLowerCase()}`}
-            className="min-h-11 rounded-lg px-2 text-sm font-semibold text-accent"
-          >
-            {copied ? 'Đã chép' : 'Sao chép'}
-          </button>
-        )}
-      </dd>
+    <div
+      className={`flex min-h-16 items-center justify-between gap-3 border-b border-line last:border-0 ${mark ? '-mx-3 rounded-xl bg-sun/15 px-3' : ''}`}
+    >
+      <div className="min-w-0 py-2">
+        <dt className="text-xs text-muted">{label}</dt>
+        <dd className={`font-bold break-words ${mark ? 'font-mono text-lg' : ''}`}>{value}</dd>
+      </div>
+      {copy && (
+        <button
+          type="button"
+          onClick={() => navigator.clipboard.writeText(copy).then(() => setCopied(true))}
+          aria-label={copied ? `Đã chép ${label.toLowerCase()}` : `Sao chép ${label.toLowerCase()}`}
+          title="Sao chép"
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition hover:border-accent ${copied ? 'border-emerald-500 text-emerald-600' : 'border-line text-accent'}`}
+        >
+          {copied ? <CheckIcon /> : <CopyIcon />}
+        </button>
+      )}
     </div>
   );
 }
 
+/** Số giây còn lại, đếm theo mốc máy chủ trả về nên không phụ thuộc đồng hồ của người dùng. */
+function useCountdown(secondsLeft: number | undefined, fetchedAt: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const passed = Math.max(Math.floor((now - fetchedAt) / 1000), 0);
+  return Math.max((secondsLeft ?? 0) - passed, 0);
+}
+
+const two = (value: number) => String(value).padStart(2, '0');
+
+const STEPS = ['Chọn gói', 'Chuyển khoản', 'Kích hoạt VIP'];
+
+function Stepper({ current }: { current: number }) {
+  return (
+    <ol className="mx-auto mt-5 flex max-w-md items-start" aria-label="Tiến trình thanh toán">
+      {STEPS.map((step, i) => (
+        <li key={step} aria-current={i === current ? 'step' : undefined} className="relative flex-1 text-center">
+          {i > 0 && (
+            <span
+              className={`absolute top-4 right-1/2 h-0.5 w-full ${i <= current ? 'bg-sun' : 'bg-white/20'}`}
+              aria-hidden="true"
+            />
+          )}
+          <span
+            className={`relative mx-auto grid h-8 w-8 place-items-center rounded-full text-sm font-bold ${i <= current ? 'bg-sun text-onsun' : 'border-2 border-white/30 bg-[rgb(var(--stage))] text-white/70'}`}
+          >
+            {i < current ? <CheckIcon /> : i + 1}
+          </span>
+          <span className={`mt-1.5 block text-xs ${i === current ? 'font-bold' : 'text-white/70'}`}>{step}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Countdown({ seconds }: { seconds: number }) {
+  const box = 'rounded-md bg-fg px-2 py-1 font-mono text-lg font-bold text-bg tabular-nums';
+  return (
+    <span role="timer" className="inline-flex items-center gap-1">
+      <span className={box}>{two(Math.floor(seconds / 60))}</span>
+      <span className="font-bold">:</span>
+      <span className={box}>{two(seconds % 60)}</span>
+    </span>
+  );
+}
+
+const corner = 'absolute h-7 w-7 border-accent';
+
+const shell = 'mx-auto max-w-4xl px-4';
+
 export function Checkout({ code }: { code: string }) {
   const me = useMe();
-  const { data: order, error } = useQuery({
+  const {
+    data: order,
+    error,
+    dataUpdatedAt,
+  } = useQuery({
     queryKey: ['interview-order', code],
     queryFn: () => fetchOrder(code),
     enabled: Boolean(me),
-    refetchInterval: (query) => (query.state.data?.status === 'paid' ? false : POLL_MS),
+    refetchInterval: ({ state }) => {
+      if (state.data?.status === 'paid') return false;
+      return state.data?.secondsLeft === 0 ? LATE_POLL_MS : POLL_MS;
+    },
   });
+
+  const left = useCountdown(order?.secondsLeft, dataUpdatedAt);
 
   if (me === null) {
     return (
-      <div className="py-16 text-center">
+      <div className={`${shell} py-16 text-center`}>
         <p className="mb-5 text-muted">Đăng nhập bằng tài khoản đã tạo đơn để xem mã thanh toán.</p>
         <button type="button" onClick={openLogin} className={button}>
           Đăng nhập
@@ -55,7 +127,7 @@ export function Checkout({ code }: { code: string }) {
   }
   if (!order) {
     return (
-      <div className="py-16 text-center text-muted" role="status">
+      <div className={`${shell} py-16 text-center text-muted`} role="status">
         <p>{error ? error.message : 'Đang tải đơn hàng...'}</p>
         {error && (
           <Link href="/phong-van/bang-gia" className="mt-5 inline-block text-accent underline">
@@ -67,51 +139,139 @@ export function Checkout({ code }: { code: string }) {
   }
   if (order.status === 'paid') {
     return (
-      <div className="py-16 text-center" role="status">
+      <div className={`${shell} py-16 text-center`} role="status">
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-500 text-white">
           <CheckIcon />
         </span>
         <h1 className="mt-5 font-display text-2xl font-extrabold">VIP đã được bật</h1>
         {order.expiresAt && <p className="mt-2 text-muted">Dùng đến {formatDate(order.expiresAt)}.</p>}
+        <p className="mt-1 text-sm text-muted">Mình cũng gửi xác nhận vào email của bạn.</p>
         <Link href="/phong-van" className={`mt-6 ${button}`}>
           Vào luyện ngay
         </Link>
       </div>
     );
   }
+  const amount = `${order.amount.toLocaleString('vi-VN')}đ`;
+  const expired = left === 0;
   return (
     <>
-      <h1 className="font-display text-2xl font-extrabold">Thanh toán VIP {order.months} tháng</h1>
-      <p className="mt-2 text-muted">Quét mã bằng app ngân hàng. Trang này tự cập nhật khi tiền vào.</p>
-      <div className="mt-6 grid items-start gap-6 md:grid-cols-[16rem_1fr]">
-        {/* ảnh do SePay dựng theo từng đơn, next/image không tối ưu thêm được gì */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={order.qr}
-          alt={`Mã VietQR chuyển ${order.amount.toLocaleString('vi-VN')}đ, nội dung ${order.code}`}
-          width={256}
-          height={256}
-          className="mx-auto w-64 rounded-2xl border border-line bg-white p-2"
-        />
-        <dl className="rounded-2xl border border-line px-4">
-          <Row label="Ngân hàng" value={order.bank} />
-          <Row label="Chủ tài khoản" value={order.holder} />
-          <Row label="Số tài khoản" value={order.account} copy={order.account} />
-          <Row label="Số tiền" value={`${order.amount.toLocaleString('vi-VN')}đ`} copy={String(order.amount)} />
-          <Row label="Nội dung" value={order.code} copy={order.code} />
-        </dl>
+      <header className="stage pt-8 pb-16 text-white">
+        <div className={`${shell} text-center`}>
+          <h1 className="font-display text-2xl font-extrabold">Thanh toán đơn hàng</h1>
+          <Stepper current={1} />
+        </div>
+      </header>
+
+      <div className={`${shell} relative -mt-8`}>
+        <div className="overflow-hidden rounded-2xl border border-line bg-bg">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-b border-line bg-card px-4 py-4 sm:grid-cols-3 sm:px-6">
+            <div>
+              <dt className="text-xs text-muted">Mã đơn</dt>
+              <dd className="font-mono font-bold">{order.code}</dd>
+              <dd className="text-xs text-muted">VIP {order.months} tháng</dd>
+            </div>
+            <div className="text-right sm:text-center">
+              <dt className="text-xs text-muted">Số tiền cần chuyển</dt>
+              <dd className="font-display text-2xl font-extrabold text-accent">{amount}</dd>
+            </div>
+            <div className="col-span-2 flex items-center justify-between sm:col-span-1 sm:block sm:text-right">
+              <dt className="text-xs text-muted sm:mb-1">{expired ? 'Trạng thái' : 'Đơn hết hạn sau'}</dt>
+              <dd>
+                {expired ? <span className="font-bold text-rose-600">Đã quá hạn</span> : <Countdown seconds={left} />}
+              </dd>
+            </div>
+          </dl>
+          {!expired && (
+            <div className="h-1 bg-line" aria-hidden="true">
+              <div
+                className="h-full bg-accent transition-[width] duration-1000 ease-linear"
+                style={{ width: `${(left / (order.payMinutes * 60)) * 100}%` }}
+              />
+            </div>
+          )}
+
+          {expired ? (
+            <div className="px-4 py-12 text-center sm:px-6">
+              <p className="mx-auto max-w-md text-muted">
+                Bạn đã chuyển rồi thì đừng chuyển lại: tiền về trễ vẫn được bật VIP và trang này sẽ tự cập nhật.
+              </p>
+              <div className="mx-auto mt-6 max-w-xs">
+                <BuyButton plan={order.plan} open best={false} />
+              </div>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-[21rem_1fr]">
+              <section className="border-b border-line px-4 py-6 text-center sm:px-6 md:border-r md:border-b-0">
+                <h2 className="font-display font-bold">Quét mã bằng app ngân hàng</h2>
+                <div className="relative mx-auto mt-4 w-fit p-3">
+                  <span className={`${corner} top-0 left-0 rounded-tl-xl border-t-4 border-l-4`} />
+                  <span className={`${corner} top-0 right-0 rounded-tr-xl border-t-4 border-r-4`} />
+                  <span className={`${corner} bottom-0 left-0 rounded-bl-xl border-b-4 border-l-4`} />
+                  <span className={`${corner} right-0 bottom-0 rounded-br-xl border-r-4 border-b-4`} />
+                  {/* ảnh do SePay dựng theo từng đơn, next/image không tối ưu thêm được gì */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={order.qr}
+                    alt={`Mã VietQR chuyển ${amount}, nội dung ${order.code}`}
+                    width={256}
+                    height={256}
+                    className="h-auto w-64 max-w-full rounded-lg bg-white p-2"
+                  />
+                </div>
+                <p className="mt-3 text-sm text-muted">Số tiền và nội dung được điền sẵn.</p>
+                <a
+                  href={order.qr}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block py-2.5 text-sm font-semibold text-accent hover:underline"
+                >
+                  Đang dùng điện thoại? Mở ảnh QR để lưu
+                </a>
+              </section>
+              <section className="px-4 py-6 sm:px-6">
+                <h2 className="font-display font-bold">Hoặc chuyển khoản thủ công</h2>
+                <dl className="mt-2">
+                  <Row label="Ngân hàng" value={order.bank} />
+                  <Row label="Chủ tài khoản" value={order.holder} />
+                  <Row label="Số tài khoản" value={order.account} copy={order.account} />
+                  <Row label="Số tiền" value={amount} copy={String(order.amount)} />
+                  <Row label="Nội dung chuyển khoản" value={order.code} copy={order.code} mark />
+                </dl>
+              </section>
+            </div>
+          )}
+
+          {!expired && (
+            <p
+              className="flex items-center justify-center gap-2 border-t border-line bg-card px-4 py-3 text-sm font-semibold"
+              role="status"
+            >
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+              Quá trình thanh toán diễn ra tự động sau khi bạn chuyển tiền
+            </p>
+          )}
+        </div>
+
+        <aside className="mt-5 rounded-2xl border border-sun/60 bg-sun/10 px-5 py-4 text-sm">
+          <h2 className="font-bold">Lưu ý khi chuyển khoản</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>
+              Ghi đúng nội dung <strong className="font-mono">{order.code}</strong>, không thêm bớt ký tự.
+            </li>
+            <li>
+              Chuyển đúng <strong>{amount}</strong>. Chuyển thiếu thì VIP không tự bật.
+            </li>
+            <li>
+              Quá vài phút chưa thấy bật VIP, hãy{' '}
+              <Link href="/about" className="font-semibold text-accent underline">
+                liên hệ mình
+              </Link>{' '}
+              kèm mã đơn.
+            </li>
+          </ul>
+        </aside>
       </div>
-      <p className="mt-5 flex items-center gap-2 text-sm font-semibold" role="status">
-        <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-sun" />
-        Đang chờ chuyển khoản
-      </p>
-      <p className="mt-2 text-sm text-muted">
-        Giữ nguyên số tiền và nội dung. Nếu chuyển xong vài phút mà chưa thấy bật, hãy{' '}
-        <Link href="/about" className="text-accent underline">
-          liên hệ mình
-        </Link>{' '}
-        kèm mã đơn.
-      </p>
     </>
   );
 }

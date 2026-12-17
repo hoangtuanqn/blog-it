@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Thanh toán gói VIP', robots: { ind
 export default async function CheckoutPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   return (
-    <main id="main" className="mx-auto max-w-3xl px-4 pt-8 pb-24">
+    <main id="main" className="pb-24">
       <Checkout code={code} />
     </main>
   );
