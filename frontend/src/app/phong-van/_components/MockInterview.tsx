@@ -5,26 +5,36 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { gradeAnswer, introUrl, startMock, warmVoice } from '@/api-requests/interview';
 import { INTRO } from '@/config/constants';
+import { useCamera } from '@/hooks/useCamera';
 import { useMe } from '@/hooks/useMe';
+import { useRecorder } from '@/hooks/useRecorder';
 import { unlockSpeech, useSpeech } from '@/hooks/useSpeech';
 import { openLogin } from '@/lib/auth';
 import type { Grade, MockQuestion } from '@/lib/interview';
 import { reaction, say } from '@/lib/mascot';
 import { ANSWER_MIN } from './AnswerBox';
+import { Icon, LevelBars, Office, RoundButton, SelfView } from './CallParts';
 import { Confetti } from './Confetti';
 import { GradeResult } from './GradeResult';
 import { InterviewRoom } from './InterviewRoom';
 import { Interviewer } from './Interviewer';
+import { Mascot } from './Mascot';
 import { LevelBadge, PASS_SCORE, ScoreRing } from './ui';
+
+// phòng chờ chỉ đo âm lượng, không tự dừng
+const SILENCE_TEST_MS = 60_000;
 
 type SetOption = { topic: string; set: string; name: string };
 /** Undefined là đang chấm, null là bỏ qua, chuỗi là lỗi. */
 type Outcome = Omit<Grade, 'remaining'> | string | null | undefined;
 
-type Props = { sets: SetOption[]; levels: string[]; cloudVoice: boolean };
+type Props = { sets: SetOption[]; levels: string[]; cloudVoice: boolean; cloudText: boolean };
 
-export function MockInterview({ sets, levels, cloudVoice }: Props) {
+export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
   const me = useMe();
+  const camera = useCamera();
+  const mic = useRecorder(SILENCE_TEST_MS, () => {});
+  const [startedAt, setStartedAt] = useState(0);
   const [choice, setChoice] = useState(0);
   const [level, setLevel] = useState('');
   const [questions, setQuestions] = useState<MockQuestion[]>([]);
@@ -40,6 +50,8 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
     mutationFn: () => startMock({ topic: sets[choice].topic, set: sets[choice].set, level }),
     onSuccess: (items) => {
       setQuestions(items);
+      setStartedAt(Date.now());
+      void mic.stop();
       if (cloudVoice) warmVoice(items[0].id);
       setIndex(0);
       setOutcomes(Array(items.length).fill(undefined));
@@ -87,6 +99,9 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
         total={questions.length}
         muted={muted}
         cloudVoice={cloudVoice}
+        cloudText={cloudText}
+        camera={camera}
+        startedAt={startedAt}
         nextId={questions[index + 1]?.id}
         onMute={() => setMuted(!muted)}
         onDone={next}
@@ -185,98 +200,138 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
   const field =
     'mt-1 min-h-12 w-full rounded-xl border border-white/20 bg-white/10 px-4 text-white [&_option]:text-black';
   return (
-    <section className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center justify-center px-4 py-8 text-center">
-      <Link
-        href="/phong-van"
-        className="absolute left-4 top-3 py-3 text-sm font-semibold text-white/70 hover:text-white"
-      >
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 pb-8">
+      <Link href="/phong-van" className="w-fit py-3 text-sm font-semibold text-white/70 hover:text-white">
         Thoát
       </Link>
-      <Interviewer
-        big
-        mood="idle"
-        line="Tối đa tám câu. Mình hỏi, bạn trả lời. Chỗ nào chưa rõ mình sẽ hỏi sâu thêm."
-      />
-      <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
+      <h1 className="font-display text-3xl font-extrabold tracking-tight text-pretty md:text-4xl">
         Phỏng vấn thử với <span className="scribble text-sun">Tech Lead</span>
       </h1>
-      <p className="mx-auto mt-4 max-w-md text-white/75">
-        Nói chuyện bằng giọng thật, đeo tai nghe thì tốt nhất. Hết buổi mới biết điểm.
+      <p className="mt-3 max-w-xl text-white/75">
+        Tối đa tám câu, như một buổi gọi video. Bạn trả lời bằng miệng, chỗ nào chưa rõ sẽ được hỏi sâu thêm. Hết buổi
+        mới biết điểm.
       </p>
-      <button
-        type="button"
-        onClick={() => {
-          unlockSpeech();
-          speak(INTRO, false, cloudVoice && allowed ? introUrl() : undefined);
-        }}
-        className="mt-3 min-h-11 text-sm font-semibold text-sun underline"
-      >
-        Nghe thử giọng phỏng vấn
-      </button>
-      <p className="text-xs text-white/60">Giọng đọc được tạo bằng AI.</p>
-      {!cloudVoice && voices.length > 1 && (
-        <label className="w-full max-w-md text-left text-sm font-semibold">
-          Giọng đọc
-          <select value={chosen} onChange={(event) => choose(event.target.value)} className={field}>
-            <option value="">Tự chọn giọng tốt nhất</option>
-            {voices.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      {!cloudVoice && !hasVoice && (
-        <p className="max-w-md text-sm text-white/70">
-          Trình duyệt này không có giọng đọc tiếng Việt, lời thoại sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
-        </p>
-      )}
-      <div className="mt-4 grid w-full max-w-md gap-3 text-left sm:grid-cols-2">
-        <label className="text-sm font-semibold">
-          Đề
-          <select value={choice} onChange={(event) => setChoice(Number(event.target.value))} className={field}>
-            {sets.map((set, i) => (
-              <option key={`${set.topic}/${set.set}`} value={i}>
-                {set.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm font-semibold">
-          Cấp độ
-          <select value={level} onChange={(event) => setLevel(event.target.value)} className={field}>
-            <option value="">Trộn mọi cấp độ</option>
-            {levels.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
+      <div className="mt-6 grid flex-1 content-start gap-5 md:grid-cols-[3fr_2fr]">
+        <section aria-label="Thử thiết bị">
+          <div className="relative aspect-video overflow-hidden rounded-3xl border border-white/15">
+            <SelfView stream={camera.stream} />
+            <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 p-3">
+              <RoundButton
+                label={mic.recording ? 'Dừng thử micro' : 'Thử micro'}
+                pressed={mic.recording}
+                onClick={() => void (mic.recording ? mic.stop() : mic.start())}
+              >
+                <Icon name="mic" />
+              </RoundButton>
+              <RoundButton label={camera.on ? 'Tắt camera' : 'Bật camera'} pressed={camera.on} onClick={camera.toggle}>
+                <Icon name={camera.on ? 'camera' : 'cameraOff'} />
+              </RoundButton>
+              {mic.recording && <LevelBars level={mic.level} />}
+            </div>
+          </div>
+          <p role="status" className="mt-2 text-sm text-white/70">
+            {mic.recording
+              ? 'Nói thử một câu: vạch xanh nhảy là micro nghe được bạn.'
+              : 'Bấm micro để thử. Nên đeo tai nghe để tiếng loa không lọt vào micro.'}
+          </p>
+          {(mic.error || camera.error) && (
+            <p role="alert" className="mt-1 text-sm font-semibold text-sun">
+              {mic.error || camera.error}
+            </p>
+          )}
+          <p className="mt-2 text-xs text-white/60">
+            Hình camera chỉ hiện trên máy bạn.{' '}
+            {cloudText
+              ? 'Đoạn ghi âm câu trả lời được gửi tới ElevenLabs để chép thành chữ.'
+              : 'Giọng nói được trình duyệt chuyển thành chữ.'}
+          </p>
+        </section>
+        <section className="rounded-3xl border border-white/15 bg-black/25 p-4">
+          <div className="flex items-center gap-3">
+            <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-2xl">
+              <Office />
+              <Mascot mood="idle" className="absolute inset-x-0 bottom-0 mx-auto h-20 w-20" />
+            </div>
+            <div>
+              <p className="font-bold">Tech Lead đang đợi bạn</p>
+              <button
+                type="button"
+                onClick={() => {
+                  unlockSpeech();
+                  speak(INTRO, false, cloudVoice && allowed ? introUrl() : undefined);
+                }}
+                className="min-h-11 text-sm font-semibold text-sun underline"
+              >
+                Nghe lời chào
+              </button>
+              <p className="text-xs text-white/60">Giọng đọc được tạo bằng AI.</p>
+            </div>
+          </div>
+          {!cloudVoice && voices.length > 1 && (
+            <label className="w-full text-left text-sm font-semibold">
+              Giọng đọc
+              <select value={chosen} onChange={(event) => choose(event.target.value)} className={field}>
+                <option value="">Tự chọn giọng tốt nhất</option>
+                {voices.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {!cloudVoice && !hasVoice && (
+            <p className="text-sm text-white/70">
+              Trình duyệt này không có giọng đọc tiếng Việt, lời thoại sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
+            </p>
+          )}
+          <div className="mt-4 grid gap-3">
+            <label className="text-sm font-semibold">
+              Đề
+              <select value={choice} onChange={(event) => setChoice(Number(event.target.value))} className={field}>
+                {sets.map((set, i) => (
+                  <option key={`${set.topic}/${set.set}`} value={i}>
+                    {set.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm font-semibold">
+              Cấp độ
+              <select value={level} onChange={(event) => setLevel(event.target.value)} className={field}>
+                <option value="">Trộn mọi cấp độ</option>
+                {levels.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {me && !allowed ? (
+            <Link
+              href="/phong-van/bang-gia"
+              className="mt-5 inline-flex w-full justify-center min-h-14 items-center rounded-full bg-sun px-10 text-lg font-extrabold text-onsun hover:opacity-90"
+            >
+              Mở khóa với VIP
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                if (!me) return openLogin();
+                unlockSpeech();
+                start.mutate();
+              }}
+              disabled={me === undefined || start.isPending || !sets.length}
+              className="mt-5 min-h-14 w-full rounded-full bg-sun px-10 text-lg font-extrabold text-onsun shadow-lg shadow-sun/30 transition hover:scale-105 disabled:opacity-50"
+            >
+              {start.isPending ? 'Đang chọn câu...' : me ? 'Vào phòng phỏng vấn' : 'Đăng nhập để bắt đầu'}
+            </button>
+          )}
+          {start.isError && (
+            <p role="alert" className="mt-4 text-sm font-semibold text-sun">
+              {start.error.message}
+            </p>
+          )}
+        </section>
       </div>
-      {me && !allowed ? (
-        <Link
-          href="/phong-van/bang-gia"
-          className="mt-6 inline-flex min-h-14 items-center rounded-full bg-sun px-10 text-lg font-extrabold text-onsun hover:opacity-90"
-        >
-          Mở khóa với VIP
-        </Link>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            if (!me) return openLogin();
-            unlockSpeech();
-            start.mutate();
-          }}
-          disabled={me === undefined || start.isPending || !sets.length}
-          className="mt-6 min-h-14 rounded-full bg-sun px-10 text-lg font-extrabold text-onsun shadow-lg shadow-sun/30 transition hover:scale-105 disabled:opacity-50"
-        >
-          {start.isPending ? 'Đang chọn câu...' : me ? 'Vào phòng phỏng vấn' : 'Đăng nhập để bắt đầu'}
-        </button>
-      )}
-      {start.isError && (
-        <p role="alert" className="mt-4 text-sm font-semibold text-sun">
-          {start.error.message}
-        </p>
-      )}
-    </section>
+    </div>
   );
 }
