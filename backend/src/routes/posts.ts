@@ -1,7 +1,9 @@
-const router = require('express').Router();
-const c = require('../controllers/posts');
+import { Router } from 'express';
+import * as c from '../controllers/posts';
+
+const router = Router();
 
 router.get('/', c.list);
 router.get('/:slug', c.get);
 
-module.exports = router;
+export default router;
