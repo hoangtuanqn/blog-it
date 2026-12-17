@@ -7,6 +7,7 @@ import { SavedCount } from './SavedCount';
 const TABS = [
   { href: '/', label: 'Bài viết', d: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V11z' },
   { href: '/topics', label: 'Chủ đề', d: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+  { href: '/phong-van', label: 'Phỏng vấn', d: 'M4 4h16v12H9l-5 4V4zM9 9h6M9 12h4' },
   { href: '/series', label: 'Series', d: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5' },
   { href: '/saved', label: 'Đã lưu', d: 'M6 3h12v18l-6-4-6 4V3z', badge: true },
   { href: '/about', label: 'Về mình', d: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' },

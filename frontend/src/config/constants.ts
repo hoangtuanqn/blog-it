@@ -24,6 +24,15 @@ export const API_ROUTES = {
     decision: '/oauth/authorize/decision',
   },
   contact: '/contact',
+  interview: {
+    topics: '/interview/topics',
+    plans: '/interview/plans',
+    sitemap: '/interview/sitemap',
+    set: (topic: string, set: string) => `/interview/sets/${encodeURIComponent(topic)}/${encodeURIComponent(set)}`,
+    question: (topic: string, set: string, slug: string) =>
+      `/interview/questions/${[topic, set, slug].map(encodeURIComponent).join('/')}`,
+    view: (id: number) => `/interview/views/${id}`,
+  },
   adClick: (id: number) => `/ads/${id}/click`,
   tags: '/tags',
   categories: '/categories',

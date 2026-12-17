@@ -80,7 +80,7 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         { source: '/', has: markdown, destination: '/md' },
-        { source: '/:slug((?!api|md|assets|media|_next)[^/.]+)', has: markdown, destination: '/md/:slug' },
+        { source: '/:slug((?!api|md|assets|media|phong-van|_next)[^/.]+)', has: markdown, destination: '/md/:slug' },
       ],
       afterFiles: [
         { source: '/media/:path*', destination: `${API_PROXY_URL}/media/:path*` },
