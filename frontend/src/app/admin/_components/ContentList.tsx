@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useState, type ReactNode } from 'react';
 import { bulkContent, contentPaths, saveContent, type BulkAction, type ContentKind } from '@/api-requests/admin';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
@@ -15,6 +16,9 @@ type SortKey = 'title' | 'date';
 type Row = { id: string; slug: string; title: string; status: PostStatus } & Partial<AdminPost>;
 
 const PER_PAGE_DEFAULT = 20;
+
+const FILTERS = ['category', 'tags', 'author'] as const;
+const FILTER_LABEL = { category: 'Chuyên mục', tags: 'Thẻ', author: 'Tác giả' };
 
 const TEXT = {
   post: { title: 'Bài viết', add: 'Viết bài mới', search: 'Tìm các bài viết', noun: 'bài viết' },
@@ -147,7 +151,15 @@ export function ContentList({ kind }: { kind: ContentKind }) {
   const [tab, setTab] = useState<Tab>('all');
   const [search, setSearch] = useState('');
   const [month, setMonth] = useState('');
-  const [filter, setFilter] = useState<{ key: 'category' | 'author' | 'tags'; value: string } | null>(null);
+  // bộ lọc nằm trên đường dẫn: trang Chuyên mục, Thẻ liên kết thẳng tới được
+  const router = useRouter();
+  const params = useSearchParams();
+  const key = FILTERS.find((name) => params.get(name));
+  const filter = key ? { key, value: params.get(key)! } : null;
+  const setFilter = (next: typeof filter) => {
+    setPage(1);
+    router.push(next ? `${base}?${next.key}=${encodeURIComponent(next.value)}` : base, { scroll: false });
+  };
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({
     key: kind === 'post' ? 'date' : 'title',
     asc: kind === 'page',
@@ -158,6 +170,8 @@ export function ContentList({ kind }: { kind: ContentKind }) {
   const [editing, setEditing] = useState('');
   const [prefs, setPrefs] = useState(() => loadPrefs(prefsKey));
   const [screenOpen, setScreenOpen] = useState(false);
+  // lần mở đầu đã có hiệu ứng của cả trang; bảng chỉ chạy lại sau khi đổi tab, trang hoặc tháng
+  const [reloaded, setReloaded] = useState(false);
   const [notice, setNotice] = useState<{ text: string; undo?: string[] } | null>(null);
 
   const all = query.data?.items ?? [];
@@ -268,7 +282,10 @@ export function ContentList({ kind }: { kind: ContentKind }) {
       className={ghost}
       aria-label={label}
       disabled={to < 1 || to > pages}
-      onClick={() => setPage(to)}
+      onClick={() => {
+        setReloaded(true);
+        setPage(to);
+      }}
     >
       {symbol}
     </button>
@@ -416,6 +433,16 @@ export function ContentList({ kind }: { kind: ContentKind }) {
         </Link>
       </PageTitle>
 
+      {filter && (
+        <p className="filter-heading">
+          {FILTER_LABEL[filter.key]}:{' '}
+          <strong>{filter.key === 'category' ? categoryLabel(filter.value) : filter.value}</strong>
+          <button type="button" className={link} onClick={() => setFilter(null)}>
+            Bỏ lọc ×
+          </button>
+        </p>
+      )}
+
       {notice && (
         <Notice onClose={() => setNotice(null)}>
           {notice.text}
@@ -431,6 +458,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
         <Tabs<Tab>
           value={tab}
           onChange={(next) => {
+            setReloaded(true);
             setTab(next);
             setSelected([]);
             setAction('');
@@ -457,7 +485,15 @@ export function ContentList({ kind }: { kind: ContentKind }) {
 
       <div className="tablenav">
         {bulkControls}
-        <select aria-label="Lọc theo tháng" className={input} value={month} onChange={(e) => setMonth(e.target.value)}>
+        <select
+          aria-label="Lọc theo tháng"
+          className={input}
+          value={month}
+          onChange={(e) => {
+            setReloaded(true);
+            setMonth(e.target.value);
+          }}
+        >
           <option value="">Tất cả các ngày</option>
           {months.map((m) => (
             <option key={m} value={m}>
@@ -480,67 +516,67 @@ export function ContentList({ kind }: { kind: ContentKind }) {
             ))}
           </select>
         )}
-        {filter && filter.key !== 'category' && (
-          <button type="button" className={link} onClick={() => setFilter(null)}>
-            Bỏ lọc “{filter.value}” ×
-          </button>
-        )}
         {pager}
       </div>
 
-      <DataState query={query} empty={`Chưa có ${text.noun} nào.`}>
-        {() => (
-          <table className="wp-list-table">
-            <thead>{header}</thead>
-            <tbody>
-              {visible.map((row) =>
-                editing === row.id ? (
-                  <tr key={row.id}>
-                    <td colSpan={columns.length + 2}>
-                      <QuickEdit kind={kind} id={row.id} onClose={() => setEditing('')} />
-                    </td>
-                  </tr>
-                ) : (
-                  <tr key={row.id}>
-                    <td className="check-column">
-                      <input
-                        type="checkbox"
-                        aria-label={`Chọn ${row.title}`}
-                        checked={selected.includes(row.id)}
-                        onChange={(e) =>
-                          setSelected(e.target.checked ? [...selected, row.id] : selected.filter((id) => id !== row.id))
-                        }
-                      />
-                    </td>
-                    <td>
-                      {row.status === 'trash' ? (
-                        <strong>{row.title}</strong>
-                      ) : (
-                        <Link href={`${base}/${row.id}`} className="row-title">
-                          {row.title}
-                        </Link>
-                      )}
-                      {row.status === 'draft' && tab !== 'draft' && <strong> — Bản nháp</strong>}
-                      <div className="row-actions">{rowLinks(row)}</div>
-                    </td>
-                    {columns.map(([key]) => (
-                      <td key={key} className={key === 'date' ? undefined : 'hidden lg:table-cell'}>
-                        {cell[key](row)}
+      <div className="relative">
+        {reloaded && <div key={`${tab}-${current}-${month}`} className="wp-loading" aria-hidden="true" />}
+        <DataState query={query} empty={`Chưa có ${text.noun} nào.`}>
+          {() => (
+            <table className="wp-list-table">
+              <thead>{header}</thead>
+              <tbody>
+                {visible.map((row) =>
+                  editing === row.id ? (
+                    <tr key={row.id}>
+                      <td colSpan={columns.length + 2}>
+                        <QuickEdit kind={kind} id={row.id} onClose={() => setEditing('')} />
                       </td>
-                    ))}
+                    </tr>
+                  ) : (
+                    <tr key={row.id}>
+                      <td className="check-column">
+                        <input
+                          type="checkbox"
+                          aria-label={`Chọn ${row.title}`}
+                          checked={selected.includes(row.id)}
+                          onChange={(e) =>
+                            setSelected(
+                              e.target.checked ? [...selected, row.id] : selected.filter((id) => id !== row.id),
+                            )
+                          }
+                        />
+                      </td>
+                      <td>
+                        {row.status === 'trash' ? (
+                          <strong>{row.title}</strong>
+                        ) : (
+                          <Link href={`${base}/${row.id}`} className="row-title">
+                            {row.title}
+                          </Link>
+                        )}
+                        {row.status === 'draft' && tab !== 'draft' && <strong> — Bản nháp</strong>}
+                        <div className="row-actions">{rowLinks(row)}</div>
+                      </td>
+                      {columns.map(([key]) => (
+                        <td key={key} className={key === 'date' ? undefined : 'hidden lg:table-cell'}>
+                          {cell[key](row)}
+                        </td>
+                      ))}
+                    </tr>
+                  ),
+                )}
+                {!visible.length && (
+                  <tr>
+                    <td colSpan={columns.length + 2}>Không tìm thấy {text.noun} nào.</td>
                   </tr>
-                ),
-              )}
-              {!visible.length && (
-                <tr>
-                  <td colSpan={columns.length + 2}>Không tìm thấy {text.noun} nào.</td>
-                </tr>
-              )}
-            </tbody>
-            <tfoot>{header}</tfoot>
-          </table>
-        )}
-      </DataState>
+                )}
+              </tbody>
+              <tfoot>{header}</tfoot>
+            </table>
+          )}
+        </DataState>
+      </div>
 
       <div className="tablenav">
         {bulkControls}
