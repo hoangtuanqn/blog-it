@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { PracticedMark } from './Practiced';
-import { LevelBadge, LockIcon } from './ui';
+import { LevelBadge, LockIcon, ScoreRing } from './ui';
 
 type Row = {
   id: number;
@@ -10,6 +10,7 @@ type Row = {
   position: number;
   locked: boolean;
   note?: string;
+  best?: number | null;
 };
 
 export function QuestionList({ rows }: { rows: Row[] }) {
@@ -30,6 +31,7 @@ export function QuestionList({ rows }: { rows: Row[] }) {
                 {row.note}
               </span>
             </span>
+            {row.best != null && <ScoreRing score={row.best} />}
             {row.locked ? (
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sun/20 text-amber-700 dark:text-sun">
                 <LockIcon />

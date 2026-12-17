@@ -10,7 +10,7 @@ import { AnswerCover } from '../../../_components/AnswerCover';
 import { PracticedMark, PracticedToggle } from '../../../_components/Practiced';
 import { QuestionEffects } from '../../../_components/QuestionEffects';
 import { SearchButton } from '../../../_components/SearchButton';
-import { Crumbs, LevelBadge, LockIcon } from '../../../_components/ui';
+import { Crumbs, LevelBadge, LockIcon, ScoreRing } from '../../../_components/ui';
 
 type Props = { params: Promise<{ topic: string; set: string; slug: string }> };
 
@@ -117,6 +117,7 @@ export default async function QuestionPage({ params }: Props) {
                     >
                       <PracticedMark id={item.id} position={item.position} small />
                       <span className="line-clamp-2 flex-1">{item.title}</span>
+                      {item.best !== null && <ScoreRing score={item.best} className="h-7 w-7 text-[0.65rem]" />}
                       {item.locked && (
                         <span className="pt-0.5 opacity-60">
                           <LockIcon className="h-3.5 w-3.5" />

@@ -37,6 +37,7 @@ export const API_ROUTES = {
     order: (code: string) => `/interview/orders/${encodeURIComponent(code)}`,
     vip: '/interview/vip',
     grade: (id: number) => `/interview/grade/${id}`,
+    attempts: (id: number) => `/interview/attempts/${id}`,
   },
   adClick: (id: number) => `/ads/${id}/click`,
   tags: '/tags',

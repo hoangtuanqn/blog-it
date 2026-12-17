@@ -1,6 +1,7 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useState } from 'react';
 import { gradeAnswer } from '@/api-requests/interview';
@@ -9,6 +10,7 @@ import { useDictation } from '@/hooks/useDictation';
 import { useMe } from '@/hooks/useMe';
 import { useStorage } from '@/hooks/useStorage';
 import { openLogin } from '@/lib/auth';
+import { AttemptHistory } from './AttemptHistory';
 import { Confetti } from './Confetti';
 import type { Grade } from '@/lib/interview';
 
@@ -22,6 +24,8 @@ type Props = { id: number; best: number | null; gradesLeft: number | null };
 
 export function AnswerPractice({ id, best, gradesLeft }: Props) {
   const me = useMe();
+  const router = useRouter();
+  const queries = useQueryClient();
   const draftKey = STORAGE_KEYS.draft(id);
   const [answer, setAnswer] = useStorage(draftKey, '');
   const [left, setLeft] = useState(gradesLeft);
@@ -34,6 +38,9 @@ export function AnswerPractice({ id, best, gradesLeft }: Props) {
     onSuccess: ({ score, remaining }) => {
       setTop((old) => Math.max(old ?? 0, score));
       setLeft(remaining);
+      queries.invalidateQueries({ queryKey: ['attempts', id] });
+      // vòng điểm ở danh sách bên trái do máy chủ dựng
+      router.refresh();
     },
   });
   const grade = grading.data;
@@ -127,6 +134,7 @@ export function AnswerPractice({ id, best, gradesLeft }: Props) {
       <div aria-live="polite" className="px-1">
         {grade && !grading.isPending && <Result key={grading.submittedAt} grade={grade} />}
       </div>
+      {me && <AttemptHistory id={id} />}
     </section>
   );
 }

@@ -183,5 +183,6 @@ export const GRADING = {
   answerMax: 4000,
   freeTrial: 3,
   vipMonthly: 150,
+  passScore: 8,
   ipLimit: { max: 40, windowMs: HOUR_MS },
 };
