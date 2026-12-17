@@ -116,6 +116,21 @@ test('talk: stops asking follow-ups once the turn limit is reached', async () =>
   const ask = (turns: Turn[]) => reply(rubric, turns, fake as never);
   assert.equal((await ask([said])).followup, true);
   assert.equal((await ask([said, said, said])).followup, false);
+  // lượt cuối không được đọc câu hỏi rồi nhảy câu
+  assert.doesNotMatch((await ask([said, said, said])).reply, /\?/);
+});
+
+test('đã hỏi thì phải chờ trả lời', async () => {
+  const fake = {
+    messages: {
+      create: async () => ({
+        stop_reason: 'end_turn',
+        content: [{ type: 'text', text: '{"reply":"Bạn nói thêm được không?","followup":false}' }],
+      }),
+    },
+  };
+  const rubric = { title: 't', answer_md: '', key_points_md: '', mistakes_md: '' };
+  assert.equal((await reply(rubric, [{ who: 'ban', text: 'x' }], fake as never)).followup, true);
 });
 
 test('voice: reads the last audio block and fails loudly without one', async () => {
