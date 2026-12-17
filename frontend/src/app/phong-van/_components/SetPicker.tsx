@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { TechLogo } from './TechLogo';
 
-export type SetOption = { topic: string; set: string; name: string; total: number };
+export type SetOption = { topic: string; set: string; name: string; group: string; total: number };
 
 // gõ không dấu, không phân biệt hoa thường vẫn tìm ra
 const plain = (text: string) =>
@@ -20,7 +20,10 @@ export function SetPicker({ sets, value, onChange }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const current = sets[value];
-  const found = sets.map((set, index) => ({ set, index })).filter(({ set }) => plain(set.name).includes(plain(query)));
+  const found = sets
+    .map((set, index) => ({ set, index }))
+    .filter(({ set }) => plain(`${set.name} ${set.group}`).includes(plain(query)));
+  const groups = [...new Set(found.map(({ set }) => set.group))];
 
   const close = () => dialog.current?.close();
   const pick = (index: number) => {
@@ -40,7 +43,11 @@ export function SetPicker({ sets, value, onChange }: Props) {
         {current && <TechLogo slug={current.set} name={current.name} small />}
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold">{current?.name ?? 'Chưa có đề'}</span>
-          {current && <span className="block text-xs text-white/60">{current.total} câu hỏi</span>}
+          {current && (
+            <span className="block text-xs text-white/60">
+              {current.group} · {current.total} câu hỏi
+            </span>
+          )}
         </span>
         <span className="text-white/60" aria-hidden="true">
           ▾
@@ -70,21 +77,27 @@ export function SetPicker({ sets, value, onChange }: Props) {
             className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-900 outline-none focus:border-slate-400"
           />
           <ul className="mt-2 h-[min(24rem,55dvh)] overflow-y-auto overscroll-contain">
-            {found.map(({ set, index }) => (
-              <li key={`${set.topic}/${set.set}`}>
-                <button
-                  type="button"
-                  onClick={() => pick(index)}
-                  aria-current={index === value}
-                  className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-left hover:bg-slate-100 focus-visible:bg-slate-100 aria-[current=true]:bg-amber-100"
-                >
-                  <TechLogo slug={set.set} name={set.name} small />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{set.name}</span>
-                  <span className="shrink-0 text-right text-xs text-slate-500">
-                    <span className="block capitalize">{set.topic}</span>
-                    {set.total} câu
-                  </span>
-                </button>
+            {groups.map((group) => (
+              <li key={group}>
+                <p className="sticky top-0 bg-white px-2 py-2 text-xs font-bold text-slate-500">{group}</p>
+                <ul>
+                  {found
+                    .filter(({ set }) => set.group === group)
+                    .map(({ set, index }) => (
+                      <li key={`${set.topic}/${set.set}`}>
+                        <button
+                          type="button"
+                          onClick={() => pick(index)}
+                          aria-current={index === value}
+                          className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-left hover:bg-slate-100 focus-visible:bg-slate-100 aria-[current=true]:bg-amber-100"
+                        >
+                          <TechLogo slug={set.set} name={set.name} small />
+                          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{set.name}</span>
+                          <span className="shrink-0 text-xs text-slate-500">{set.total} câu</span>
+                        </button>
+                      </li>
+                    ))}
+                </ul>
               </li>
             ))}
             {!found.length && <li className="px-2 py-3 text-sm text-slate-500">Không có đề nào khớp “{query}”.</li>}

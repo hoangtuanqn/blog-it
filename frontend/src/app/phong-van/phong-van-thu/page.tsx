@@ -17,6 +17,7 @@ export default async function MockPage() {
         topic: topic.slug,
         set: set.slug,
         name: set.name,
+        group: topic.name,
         total: set.total,
       })),
     )
