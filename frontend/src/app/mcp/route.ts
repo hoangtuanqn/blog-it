@@ -1,5 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { getAgentSaved } from '@/lib/api';
 import { createMcpServer } from '@/lib/mcpServer';
+import { absUrl } from '@/lib/seo';
 import { isRateLimited } from '@/lib/rateLimit';
 import { MCP } from '@/config/constants';
 
@@ -47,7 +49,15 @@ export async function POST(req: Request) {
     );
   }
 
-  const server = createMcpServer();
+  const token = bearerOf(req);
+  if (callsPersonalTool(parsedBody)) {
+    if (!token) return challenge(401);
+    const { status } = await getAgentSaved(token);
+    if (status === 401) return challenge(401, 'invalid_token');
+    if (status === 403) return challenge(403, 'insufficient_scope');
+  }
+
+  const server = createMcpServer(token);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
@@ -55,6 +65,25 @@ export async function POST(req: Request) {
   await server.connect(transport);
   return transport.handleRequest(req, { parsedBody });
 }
+
+const bearerOf = (req: Request) => /^Bearer (.+)$/.exec(req.headers.get('authorization') ?? '')?.[1];
+
+const callsPersonalTool = (body: unknown) =>
+  [body].flat().some((message) => {
+    const call = message as { method?: string; params?: { name?: string } } | null;
+    return call?.method === 'tools/call' && (MCP.personalTools as readonly string[]).includes(call.params?.name ?? '');
+  });
+
+const challenge = (status: number, error?: string) =>
+  new Response(JSON.stringify({ error: error ?? 'invalid_request' }), {
+    status,
+    headers: {
+      'Content-Type': 'application/json',
+      'WWW-Authenticate': `Bearer resource_metadata="${absUrl('/.well-known/oauth-protected-resource')}", scope="${MCP.scope}"${
+        error ? `, error="${error}"` : ''
+      }`,
+    },
+  });
 
 export const GET = methodNotAllowed;
 export const DELETE = methodNotAllowed;

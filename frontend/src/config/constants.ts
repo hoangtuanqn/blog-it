@@ -17,6 +17,11 @@ export const API_ROUTES = {
     detail: (slug: string) => `/posts/${encodeURIComponent(slug)}`,
     comments: (slug: string) => `/posts/${encodeURIComponent(slug)}/comments`,
   },
+  agent: { saved: '/agent/saved' },
+  oauth: {
+    context: '/oauth/authorize/context',
+    decision: '/oauth/authorize/decision',
+  },
   tags: '/tags',
   categories: '/categories',
   comments: {
@@ -98,6 +103,8 @@ export const MCP = {
   maxLimit: 50,
   defaultLimit: 10,
   maxBodyBytes: 16_384,
+  personalTools: ['my_saved_posts'],
+  scope: 'saved:read',
   rateLimit: { max: 60, windowMs: 60_000 },
   rateLimitMaxKeys: 5000,
 } as const;
