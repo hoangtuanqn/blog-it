@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatPrice, getPricing, getSet, getTopics } from '@/lib/interview';
+import { formatPrice, getPricing, getReview, getSet, getTopics } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
 import { HowToPractice } from './_components/HowToPractice';
+import { Mascot } from './_components/Mascot';
 import { QuestionList } from './_components/QuestionList';
 import { SearchButton } from './_components/SearchButton';
 import { TechIcon } from './_components/TechIcon';
@@ -15,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function InterviewHome() {
-  const [topics, { items: plans }] = await Promise.all([getTopics(), getPricing()]);
+  const [topics, { items: plans }, due] = await Promise.all([getTopics(), getPricing(), getReview()]);
   const sets = topics.flatMap((topic) => topic.sets.map((set) => ({ ...set, topic })));
   const featured = [...sets].sort((a, b) => b.total - a.total)[0];
   const preview = featured ? await getSet(featured.topic.slug, featured.slug, '') : null;
@@ -41,6 +42,18 @@ export default async function InterviewHome() {
       </section>
 
       <div className="mx-auto max-w-6xl px-4">
+        {due.length > 0 && (
+          <Link
+            href="/phong-van/on-tap"
+            className="mt-8 flex items-center gap-4 rounded-2xl border border-sun bg-sun/10 p-4 transition hover:bg-sun/20"
+          >
+            <Mascot mood="idle" className="h-16 w-16 shrink-0" />
+            <span className="min-w-0">
+              <span className="block font-display text-lg font-bold">Hôm nay cần ôn {due.length} câu</span>
+              <span className="block text-sm text-muted">Ôn đúng lúc thì nhớ lâu, bấm để bắt đầu.</span>
+            </span>
+          </Link>
+        )}
         {!featured && (
           <p className="mt-12 rounded-xl border border-line bg-card p-6 text-muted">
             Đề đang được chuẩn bị. Trong lúc chờ, bạn có thể{' '}

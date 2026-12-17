@@ -13,6 +13,7 @@ export type InterviewSet = {
   levels: Record<string, number>;
 };
 export type Card = { id: number; path: string; title: string; level: string; setName: string; locked: boolean };
+export type ReviewCard = Card & { best: number | null };
 export type SearchResult = { items: Card[]; total: number; perPage: number };
 export type InterviewTopic = { slug: string; name: string; sets: InterviewSet[] };
 export type Plan = { id: string; months: number; price: number };
@@ -119,3 +120,5 @@ export const formatPrice = (price: number) => `${price.toLocaleString('vi-VN')}Ä
 
 export const searchQuestionsOnServer = async (query: string) =>
   (await getAsVisitor<SearchResult>(`${API_ROUTES.interview.search}?${query}`))!;
+
+export const getReview = async () => (await getAsVisitor<{ items: ReviewCard[] }>(API_ROUTES.interview.review))!.items;
