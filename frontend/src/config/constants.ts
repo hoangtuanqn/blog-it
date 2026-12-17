@@ -59,6 +59,8 @@ export const API_ROUTES = {
     commentStatus: (id: number) => `/admin/comments/${id}/status`,
     commentDismiss: (id: number) => `/admin/comments/${id}/dismiss`,
     users: '/admin/users',
+    orders: '/admin/orders',
+    activateOrder: (code: string) => `/admin/orders/${encodeURIComponent(code)}/activate`,
     messages: '/admin/messages',
     message: (id: number) => `/admin/messages/${id}`,
     messageRead: (id: number) => `/admin/messages/${id}/read`,

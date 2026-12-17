@@ -4,6 +4,7 @@ import db from '~/db';
 import { loadUser, requireUser } from '~/auth';
 import { INTERVIEW, PAYMENT } from '~/config/constants';
 import { env } from '~/config/env';
+import { activateOrder } from '~/services/orders';
 import { findOrderCode, newOrderCode, paymentOpen, qrUrl, validSignature } from '~/services/sepay';
 import { vipUntil } from '~/services/vip';
 
@@ -12,39 +13,6 @@ const router = Router();
 const handle =
   (work: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
     work(req, res).catch(next);
-
-/** Đánh dấu đã trả và cộng hạn. Gọi lặp hay gửi thiếu tiền đều không đổi gì. */
-async function activate(code: string, amount: number, sepayId: number) {
-  const conn = await db.getConnection();
-  try {
-    await conn.beginTransaction();
-    const [[order]] = await conn.execute<RowDataPacket[]>(
-      'SELECT id, user_id, months, amount, status FROM orders WHERE code = ? FOR UPDATE',
-      [code],
-    );
-    if (order?.status === 'pending' && amount >= order.amount) {
-      // khóa người mua để hai đơn trả cùng lúc vẫn cộng dồn đủ số tháng
-      await conn.execute('SELECT id FROM users WHERE id = ? FOR UPDATE', [order.user_id]);
-      await conn.execute(
-        `UPDATE orders SET status = 'paid', paid_at = NOW(), sepay_id = ?, expires_at = DATE_ADD(
-           COALESCE((SELECT until FROM (SELECT MAX(expires_at) AS until FROM orders
-             WHERE user_id = ? AND expires_at > NOW()) AS current), NOW()),
-           INTERVAL ? MONTH)
-         WHERE id = ?`,
-        [sepayId, order.user_id, order.months, order.id],
-      );
-    } else {
-      // tiền đã vào mà không kích hoạt được thì cần người đối soát
-      console.warn(`SePay ${sepayId}: không kích hoạt đơn ${code} (${order?.status ?? 'không có'}, ${amount}đ)`);
-    }
-    await conn.commit();
-  } catch (err) {
-    await conn.rollback();
-    throw err;
-  } finally {
-    conn.release();
-  }
-}
 
 router.post(
   '/sepay/webhook',
@@ -62,7 +30,11 @@ router.post(
 
     const { id, content, code, transferType, transferAmount } = req.body;
     const orderCode = findOrderCode(content) ?? findOrderCode(code);
-    if (transferType === 'in' && orderCode) await activate(orderCode, Number(transferAmount), Number(id));
+    if (transferType === 'in' && orderCode) {
+      const paid = await activateOrder(orderCode, { amount: Number(transferAmount), sepayId: Number(id) });
+      // tiền đã vào mà không kích hoạt được (sai số tiền, đơn đã trả) thì cần người đối soát ở trang quản trị
+      if (!paid) console.warn(`SePay ${id}: không kích hoạt đơn ${orderCode} (${transferAmount}đ)`);
+    }
     res.json({ success: true });
   }),
 );
