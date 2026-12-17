@@ -7,9 +7,10 @@ import { bulkContent, contentPaths, saveContent, type BulkAction, type ContentKi
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { ADMIN_OPTIONS_SIZE, ADMIN_PAGE_SIZE, API_ROUTES } from '@/config/constants';
 import { useAdminAction, useAdminData, useAdminList } from '@/hooks/useAdmin';
-import { categoryLabel, fmtDate } from '@/lib/format';
+import { categoryLabel, fmtDateTime } from '@/lib/format';
 import type { AdminPost, ContentPage, NameCount, Paged, PostStatus } from '@/lib/types';
 import {
+  StatusBadge,
   button,
   danger,
   DataState,
@@ -331,9 +332,11 @@ export function ContentList({ kind }: { kind: ContentKind }) {
     comments: (row) => (row.comments ? <Link href="/admin/comments">{row.comments}</Link> : '—'),
     date: (row) => (
       <>
-        {row.status === 'published' ? 'Đã xuất bản' : 'Sửa lần cuối'}
+        {row.status === 'published' && <StatusBadge tone="ok">Đã xuất bản</StatusBadge>}
+        {row.status === 'draft' && <StatusBadge tone="wait">Bản nháp</StatusBadge>}
+        {row.status === 'trash' && <StatusBadge tone="bad">Trong thùng rác</StatusBadge>}
         <br />
-        {fmtDate(row.status === 'published' ? rowDate(row) : (row.updated_at ?? rowDate(row)))}
+        {fmtDateTime(row.status === 'published' ? rowDate(row) : (row.updated_at ?? rowDate(row)))}
       </>
     ),
   };
@@ -531,7 +534,6 @@ export function ContentList({ kind }: { kind: ContentKind }) {
                             {row.title}
                           </Link>
                         )}
-                        {row.status === 'draft' && tab !== 'draft' && <strong> — Bản nháp</strong>}
                         <div className="row-actions">{rowLinks(row)}</div>
                       </td>
                       {columns.map(([key]) => (

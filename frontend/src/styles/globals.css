@@ -444,6 +444,9 @@ html:has(dialog[open]) {
 }
 
 /* ---- Luyện phỏng vấn ---- */
+.vip-ring {
+  background: conic-gradient(#fde68a, #f59e0b, #fffbeb, #d97706, #fde68a);
+}
 @keyframes pop {
   from {
     scale: 0.4;

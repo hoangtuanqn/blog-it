@@ -1,3 +1,4 @@
+import { vipColumn } from '~/services/vip';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -10,7 +11,7 @@ import { imageExtension, listMedia, mediaPath, safeBaseName } from '~/services/m
 import { parsePageInput, parsePostInput, tagName } from '~/services/postInput';
 import { listInput, sqlFilter } from '~/services/listQuery';
 import { activateOrder } from '~/services/orders';
-import { ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
+import { PAYMENT, ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
 
@@ -248,7 +249,7 @@ router.get(
     if (input.q) filter.add('(u.name LIKE ? OR c.body LIKE ?)', input.like, input.like);
     const list = await paginate(
       {
-        select: `c.id, c.body, c.status, c.created_at AS createdAt, u.name, u.picture, p.slug, p.title,
+        select: `c.id, c.body, c.status, c.created_at AS createdAt, u.name, u.picture, ${vipColumn('u.id')}, p.slug, p.title,
           (SELECT COUNT(*) FROM comment_reports r WHERE r.comment_id = c.id) AS reports`,
         from: 'comments c JOIN users u ON u.id = c.user_id JOIN posts p ON p.id = c.post_id',
         order: 'reports DESC, c.created_at DESC, c.id DESC',
@@ -275,7 +276,8 @@ router.get(
     const list = await paginate(
       {
         select: `o.id, o.code, o.months, o.amount, o.status, o.sepay_id AS sepayId, o.created_at AS createdAt,
-          o.expires_at AS expiresAt, u.name, u.email`,
+          o.expires_at AS expiresAt, u.name, u.email, (o.expires_at <= NOW()) AS ended,
+          (o.status = 'pending' AND o.created_at < DATE_SUB(NOW(), INTERVAL ${PAYMENT.payMinutes} MINUTE)) AS overdue`,
         from: 'orders o JOIN users u ON u.id = o.user_id',
         order: 'o.id DESC',
       },
@@ -309,7 +311,7 @@ router.get(
     res.json(
       await paginate(
         {
-          select: `u.id, u.name, u.email, u.picture, u.created_at AS createdAt, u.last_login_at AS lastLoginAt,
+          select: `u.id, u.name, u.email, u.picture, ${vipColumn('u.id')}, u.created_at AS createdAt, u.last_login_at AS lastLoginAt,
             (SELECT COUNT(*) FROM comments c WHERE c.user_id = u.id) AS comments`,
           from: 'users u',
           order: 'u.created_at DESC, u.id DESC',

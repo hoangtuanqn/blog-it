@@ -1,5 +1,6 @@
 'use client';
 
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useState } from 'react';
 import { CommentForm } from '@/components/post/CommentForm';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
@@ -31,16 +32,12 @@ export function CommentRow({ comment, slug, isSignedIn, canReply, max }: Props) 
   return (
     <li className="py-4">
       <div className="flex gap-3">
-        {comment.author.picture ? (
-          <img
-            src={comment.author.picture}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="w-8 h-8 rounded-full shrink-0"
-          />
-        ) : (
-          <span className="w-8 h-8 rounded-full bg-card shrink-0" />
-        )}
+        <UserAvatar
+          name={comment.author.name}
+          src={comment.author.picture}
+          vip={comment.author.vip}
+          className="h-8 w-8"
+        />
         <div className="min-w-0 flex-1">
           <p className="text-sm">
             <strong>{comment.author.name}</strong>{' '}

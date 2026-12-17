@@ -6,7 +6,7 @@ import { saveContent } from '@/api-requests/admin';
 import { API_ROUTES } from '@/config/constants';
 import { AUTHOR, SITE_NAME } from '@/config/site';
 import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
-import { fmtDate } from '@/lib/format';
+import { fmtDateTime } from '@/lib/format';
 import { slugify } from '@/lib/markdown';
 import type { AdminPost, AdminStats, Paged } from '@/lib/types';
 import { Box, button, DataState, input, PageTitle, Icon } from './_components/ui';
@@ -136,7 +136,7 @@ export default function DashboardPage() {
                 <ul className="space-y-1">
                   {items.map((post) => (
                     <li key={post.id} className="flex gap-3">
-                      <span className="w-20 shrink-0 text-muted">{fmtDate(post.created_at)}</span>
+                      <span className="w-32 shrink-0 text-muted">{fmtDateTime(post.created_at)}</span>
                       <Link href={`/admin/posts/${post.id}`} className="button-link">
                         {post.title}
                       </Link>
