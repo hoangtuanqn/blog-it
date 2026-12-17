@@ -12,7 +12,7 @@ export function useAdminAction<V, R = unknown>(action: (input: V) => Promise<R>,
   return useMutation({
     mutationFn: action,
     onSuccess: async () => {
-      toast(done);
+      if (done) toast(done);
       await queryClient.invalidateQueries({ queryKey: ['admin'] });
       await revalidateSite();
     },

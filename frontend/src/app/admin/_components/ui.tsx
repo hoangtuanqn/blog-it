@@ -35,10 +35,21 @@ export function Box({ title, children }: { title: string; children: ReactNode })
         </button>
       </h2>
       {/* ẩn chứ không tháo ra: ô đang nhập dở trong hộp không bị mất */}
-      <div hidden={!open} className="space-y-3 p-3">
+      <div hidden={!open} className="space-y-3 p-4">
         {children}
       </div>
     </section>
+  );
+}
+
+export function Notice({ children, error, onClose }: { children: ReactNode; error?: boolean; onClose: () => void }) {
+  return (
+    <div className={`notice ${error ? 'notice-error' : ''}`} role="status">
+      {children}
+      <button type="button" className="dismiss" aria-label="Đóng thông báo" onClick={onClose}>
+        ×
+      </button>
+    </div>
   );
 }
 
@@ -62,6 +73,24 @@ export function Tabs<T extends string>({
         </li>
       ))}
     </ul>
+  );
+}
+
+export function SearchBox({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="search-box" role="search">
+      <input
+        type="search"
+        className={input}
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {/* lọc ngay khi gõ; nút giữ lại cho quen tay */}
+      <button type="button" className={ghost}>
+        {label}
+      </button>
+    </div>
   );
 }
 

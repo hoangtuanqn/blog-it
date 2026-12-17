@@ -54,13 +54,14 @@ export type ReadEntry = { slug: string; title: string; readCount: number; lastRe
 export type AdminStats = {
   published: number;
   drafts: number;
+  pages: number;
   users: number;
   comments: number;
   reports: number;
   unread: number;
   top: { slug: string; title: string; reads_count: number }[];
 };
-export type PostStatus = 'draft' | 'published';
+export type PostStatus = 'draft' | 'published' | 'trash';
 export type PostInput = {
   slug: string;
   title: string;
@@ -74,7 +75,14 @@ export type PostInput = {
   created_at: string;
   tags: string[];
 };
-export type AdminPost = PostInput & { id: string; updated_at: string };
+export type AdminPost = PostInput & { id: string; updated_at: string; comments?: number };
+export type StaticPageData = {
+  slug: string;
+  title: string;
+  meta_description: string;
+  content_md: string;
+  updated_at: string;
+};
 export type AdminComment = {
   id: number;
   body: string;

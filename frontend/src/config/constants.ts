@@ -12,6 +12,7 @@ export const API_ROUTES = {
     google: '/auth/google',
     github: '/auth/github',
   },
+  page: (slug: string) => `/pages/${encodeURIComponent(slug)}`,
   posts: {
     list: '/posts',
     detail: (slug: string) => `/posts/${encodeURIComponent(slug)}`,
@@ -33,6 +34,9 @@ export const API_ROUTES = {
   admin: {
     stats: '/admin/stats',
     postsBulk: '/admin/posts-bulk',
+    pagesBulk: '/admin/pages-bulk',
+    pages: '/admin/pages',
+    page: (id: string) => `/admin/pages/${encodeURIComponent(id)}`,
     ads: '/admin/ads',
     ad: (id: number) => `/admin/ads/${id}`,
     posts: '/admin/posts',

@@ -15,25 +15,33 @@ import { RelatedPosts } from '@/components/post/RelatedPosts';
 import { ShareCallout } from '@/components/post/ShareCallout';
 import { ShareLinks } from '@/components/post/ShareLinks';
 import { TocMobile, TocSidebar } from '@/components/post/Toc';
-import { getPost } from '@/lib/api';
+import { StaticPage } from '@/components/layout/StaticPage';
+import { getPage, getPost } from '@/lib/api';
 import { postToCard, publicPath } from '@/lib/format';
 import { placeAds } from '@/lib/adPlacement';
 import { renderMarkdown } from '@/lib/markdown';
-import { absUrl, jsonLdString, postJsonLd, postMetadata } from '@/lib/seo';
+import { absUrl, jsonLdString, pageMetadata, postJsonLd, postMetadata } from '@/lib/seo';
 
 type Props = { params: Promise<{ slug: string }> };
 
 const load = cache(getPost);
+const loadPage = cache(getPage);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await load(slug);
-  return post ? postMetadata(post) : {};
+  if (post) return postMetadata(post);
+  const page = await loadPage(slug);
+  return page ? pageMetadata({ title: page.title, description: page.meta_description, path: `/${slug}` }) : {};
 }
 
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
   const post = await load(slug);
+  if (!post) {
+    const page = await loadPage(slug);
+    if (page) return <StaticPage page={page} />;
+  }
   if (!post || !post.content_md) notFound();
 
   const { sections, toc } = renderMarkdown(post.content_md);

@@ -2,28 +2,50 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { savePost } from '@/api-requests/admin';
+import { saveContent } from '@/api-requests/admin';
 import { API_ROUTES } from '@/config/constants';
 import { AUTHOR, SITE_NAME } from '@/config/site';
 import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
 import { fmtDate } from '@/lib/format';
 import { slugify } from '@/lib/markdown';
 import type { AdminPost, AdminStats } from '@/lib/types';
-import { Box, button, DataState, ghost, Icon, input, PageTitle } from './_components/ui';
+import { Box, button, DataState, input, PageTitle, Icon } from './_components/ui';
+
+const WELCOME = [
+  {
+    title: 'Viết bài mới',
+    text: 'Soạn bằng Markdown, xem trước đúng như người đọc thấy.',
+    href: '/admin/posts/new',
+    action: 'Viết bài mới',
+  },
+  {
+    title: 'Quản lý trang',
+    text: 'Chính sách bảo mật, điều khoản và các trang bạn tự thêm.',
+    href: '/admin/pages',
+    action: 'Mở danh sách trang',
+  },
+  {
+    title: 'Kiếm doanh thu',
+    text: 'Bật tắt banner và xem lượt bấm của từng sản phẩm.',
+    href: '/admin/ads',
+    action: 'Quản lý quảng cáo',
+  },
+];
 
 const GLANCE = [
+  { key: 'pages', label: 'trang', icon: 'admin-page', href: '/admin/pages' },
   { key: 'published', label: 'bài viết', icon: 'admin-post', href: '/admin/posts' },
-  { key: 'drafts', label: 'bản nháp', icon: 'admin-page', href: '/admin/posts' },
+  { key: 'drafts', label: 'bản nháp', icon: 'admin-post', href: '/admin/posts' },
   { key: 'comments', label: 'bình luận', icon: 'admin-comments', href: '/admin/comments' },
   { key: 'reports', label: 'bị báo cáo', icon: 'visibility', href: '/admin/comments' },
-  { key: 'unread', label: 'lời nhắn mới', icon: 'email', href: '/admin/messages' },
+  { key: 'unread', label: 'lời nhắn mới', icon: 'visibility', href: '/admin/messages' },
   { key: 'users', label: 'người dùng', icon: 'admin-users', href: '/admin/users' },
 ] as const;
 
 function QuickDraft() {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const save = useAdminAction(savePost, 'Đã lưu nháp');
+  const save = useAdminAction(saveContent, 'Đã lưu nháp');
 
   return (
     <form
@@ -33,7 +55,7 @@ function QuickDraft() {
         const empty = { meta_description: '', lede: '', category: '', thumbnail: '', created_at: '', tags: [] };
         const draft = { ...empty, title, content_md: content, slug: slugify(title), author: AUTHOR.name };
         save.mutate(
-          { ...draft, status: 'draft' },
+          { ...draft, status: 'draft', kind: 'post' },
           {
             onSuccess: () => {
               setTitle('');
@@ -75,20 +97,22 @@ export default function DashboardPage() {
       <PageTitle title="Bảng tin" />
       <div className="welcome-panel">
         <h2>Chào mừng đến với {SITE_NAME}!</h2>
-        <p className="mt-2 text-[#c3c4c7]">Viết bài, quản lý quảng cáo và trả lời người đọc ở cùng một chỗ.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/admin/posts/new" className={button}>
-            Viết bài mới
-          </Link>
-          <Link href="/" className={ghost}>
-            Xem blog
-          </Link>
+        <div className="welcome-panel-columns">
+          {WELCOME.map(({ title, text, href, action }) => (
+            <div key={href}>
+              <h3>{title}</h3>
+              <p className="mb-3">{text}</p>
+              <Link href={href} className="button-link">
+                {action}
+              </Link>
+            </div>
+          ))}
         </div>
       </div>
 
       <div className="grid items-start gap-5 md:grid-cols-2">
         <div className="space-y-5">
-          <Box title="Thoạt nhìn">
+          <Box title="Tin nhanh">
             <DataState query={stats} empty="">
               {(data) => (
                 <ul className="grid grid-cols-2 gap-2">

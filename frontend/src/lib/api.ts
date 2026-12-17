@@ -1,6 +1,6 @@
 import { API_ROUTES } from '@/config/constants';
 import { serverHttp } from './http';
-import type { Category, Post, PostList, Tag } from './types';
+import type { Category, Post, PostList, StaticPageData, Tag } from './types';
 
 type NextFetchOptions = RequestInit & { next?: { revalidate: number } };
 
@@ -29,6 +29,9 @@ export function getPosts(query: PostQuery = {}, revalidate?: number): Promise<Po
   const qs = params.toString();
   return list<PostList>(`${API_ROUTES.posts.list}${qs ? `?${qs}` : ''}`, { items: [], total: 0 }, revalidate);
 }
+
+/** Ném lỗi khi backend hỏng, để ISR giữ bản cũ thay vì cache một trang 404. */
+export const getPage = (slug: string, revalidate?: number) => get<StaticPageData>(API_ROUTES.page(slug), revalidate);
 
 export const getPost = (slug: string, revalidate?: number) => get<Post>(API_ROUTES.posts.detail(slug), revalidate);
 
