@@ -3,7 +3,7 @@
   "host": { "displayName": "Tuấn IT", "url": "https://tuanitz.com" },
   "entries": [
     {
-      "id": "urn:air:tuanitz.com:api:blog",
+      "identifier": "urn:air:tuanitz.com:api:blog",
       "displayName": "Tuấn IT public blog API",
       "type": "application/vnd.oai.openapi+json",
       "url": "https://tuanitz.com/openapi.json",
