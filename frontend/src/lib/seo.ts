@@ -39,9 +39,12 @@ export function pageMetadata(o: { title: string; description: string; path: stri
   };
 }
 
+// Many social crawlers handle AVIF poorly or not at all, so every cover keeps a PNG twin for og:image.
+const shareImage = (thumbnail: string) => absUrl(thumbnail.replace(/\.avif$/i, '.png'));
+
 export function postMetadata(p: Post): Metadata {
   const url = absUrl(`/${p.slug}`);
-  const image = absUrl(p.thumbnail);
+  const image = shareImage(p.thumbnail);
   return {
     title: p.title,
     description: p.meta_description,
@@ -98,7 +101,7 @@ export function postJsonLd(p: Post) {
       '@type': 'BlogPosting',
       headline: p.title,
       description: p.meta_description,
-      image: absUrl(p.thumbnail),
+      image: shareImage(p.thumbnail),
       datePublished: new Date(p.created_at).toISOString(),
       dateModified: new Date(p.updated_at).toISOString(),
       author: { ...authorSchema(), name: p.author || AUTHOR.name },
