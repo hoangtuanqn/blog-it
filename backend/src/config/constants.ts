@@ -184,5 +184,6 @@ export const GRADING = {
   freeTrial: 3,
   vipMonthly: 150,
   passScore: 8,
+  mockSize: 8,
   ipLimit: { max: 40, windowMs: HOUR_MS },
 };

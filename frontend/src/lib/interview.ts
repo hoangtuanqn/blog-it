@@ -26,6 +26,7 @@ export type Grade = {
   remaining: number;
 };
 export type Attempt = Omit<Grade, 'remaining'> & { id: number; answer: string; at: number };
+export type MockQuestion = { id: number; title: string; level: string; path: string };
 export type Order = {
   code: string;
   plan: string;
