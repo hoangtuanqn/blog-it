@@ -14,7 +14,10 @@ export type Post = {
   /** Chỉ có ở GET /api/posts/:slug */
   content_md?: string;
   related?: Post[];
+  ads?: Ad[];
 };
+
+export type Ad = { id: number; title: string; link: string; image: string; image_wide: string };
 
 export type PostList = { items: Post[]; total: number };
 export type NameCount = { name: string; count: number };
