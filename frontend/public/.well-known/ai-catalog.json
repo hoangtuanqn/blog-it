@@ -1,0 +1,17 @@
+{
+  "specVersion": "1.0",
+  "host": { "displayName": "Tuấn IT", "url": "https://tuanitz.com" },
+  "entries": [
+    {
+      "id": "urn:air:tuanitz.com:api:blog",
+      "displayName": "Tuấn IT public blog API",
+      "type": "application/vnd.oai.openapi+json",
+      "url": "https://tuanitz.com/openapi.json",
+      "representativeQueries": [
+        "List the latest blog posts about backend",
+        "Get the markdown of a blog post by slug",
+        "List blog tags and categories"
+      ]
+    }
+  ]
+}
