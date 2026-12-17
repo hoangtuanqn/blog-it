@@ -1,33 +1,21 @@
 import type { Mood } from '@/app/phong-van/_components/Mascot';
 
-// cà khịa câu trả lời, không cà khịa con người
+// nghiêm túc như một Tech Lead: nhận xét câu trả lời, không nhận xét con người
 const LINES = {
-  idle: [
-    'Mời bạn. Sếp đang nghe.',
-    'Cứ bình tĩnh. Sếp chỉ soi từng chữ thôi.',
-    'Trả lời đi, cà phê của sếp đang nguội.',
-  ],
-  listening: ['Ừm... nói tiếp đi.', 'Sếp đang ghi lại đấy.', 'Nghe có vẻ tự tin ha.'],
-  thinking: ['Để sếp xem nào...', 'Khoan, để sếp đeo kính lại đã.', 'Đang lục lại xem bạn vừa nói gì.'],
-  great: [
-    'Ơ, giỏi thật. Sếp hết cớ bắt bẻ.',
-    'Được đấy! Mai đi làm luôn cũng được.',
-    'Sếp định chê mà không tìm ra chỗ.',
-  ],
+  idle: ['Mời bạn trả lời.', 'Bạn cứ bình tĩnh trình bày.', 'Bạn bắt đầu khi đã sẵn sàng.'],
+  listening: ['Mình đang nghe.', 'Bạn nói tiếp nhé.', 'Mình đang ghi lại.'],
+  thinking: ['Mình xem lại câu trả lời.', 'Bạn chờ mình một chút.', 'Mình đang đối chiếu các ý.'],
+  great: ['Câu trả lời đầy đủ và chính xác.', 'Rất tốt, bạn nắm chắc phần này.', 'Lập luận rõ ràng, đúng trọng tâm.'],
   good: [
-    'Ổn. Sếp gật một cái, đừng đòi hai.',
-    'Đúng rồi, nhưng chưa làm sếp đổ.',
-    'Khá. Thêm một ý nữa là sếp mời cà phê.',
+    'Đạt yêu cầu. Bạn có thể bổ sung thêm chi tiết.',
+    'Ý chính đúng, còn thiếu một vài điểm.',
+    'Khá tốt. Thử nêu thêm ví dụ thực tế.',
   ],
-  meh: [
-    'Sắp đúng rồi. "Sắp" thôi đó.',
-    'Sếp nghe một hồi vẫn đang chờ ý chính.',
-    'Nói vòng hay đấy, tiếc là chưa tới đích.',
-  ],
+  meh: ['Bạn đã chạm tới vấn đề nhưng chưa đủ ý.', 'Câu trả lời còn chung chung.', 'Bạn nên đi thẳng vào ý chính hơn.'],
   bad: [
-    'Câu trả lời hay lắm, tiếc là cho câu hỏi khác.',
-    'CV ghi "thành thạo" đúng không? Sếp hỏi lại cho chắc.',
-    'Sếp suýt đánh rơi kính. Đọc lại đáp án đi nhé.',
+    'Câu trả lời chưa đúng trọng tâm.',
+    'Phần này bạn cần ôn lại.',
+    'Bạn đọc lại đáp án rồi thử trả lời lần nữa nhé.',
   ],
 };
 

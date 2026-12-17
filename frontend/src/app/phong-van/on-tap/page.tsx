@@ -19,7 +19,7 @@ export default async function ReviewPage() {
           <h1 className="font-display text-3xl font-extrabold tracking-tight">Ôn hôm nay</h1>
           <p className="mt-1 text-muted">
             {rows.length
-              ? `${rows.length} câu đến hạn. Sếp Mướp nhớ hết, đừng hòng trốn.`
+              ? `${rows.length} câu đến hạn. Ôn đúng hạn để nhớ lâu.`
               : 'Hôm nay không có câu nào đến hạn. Luyện câu mới đi.'}
           </p>
         </div>

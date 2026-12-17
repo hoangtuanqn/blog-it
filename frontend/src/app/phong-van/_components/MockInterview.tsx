@@ -3,32 +3,34 @@
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { gradeAnswer, startMock } from '@/api-requests/interview';
+import { gradeAnswer, introUrl, startMock, warmVoice } from '@/api-requests/interview';
+import { INTRO } from '@/config/constants';
 import { useMe } from '@/hooks/useMe';
+import { unlockSpeech, useSpeech } from '@/hooks/useSpeech';
 import { openLogin } from '@/lib/auth';
 import type { Grade, MockQuestion } from '@/lib/interview';
 import { reaction, say } from '@/lib/mascot';
-import { ANSWER_MIN, AnswerBox } from './AnswerBox';
+import { ANSWER_MIN } from './AnswerBox';
 import { Confetti } from './Confetti';
-import { Countdown } from './Countdown';
 import { GradeResult } from './GradeResult';
+import { InterviewRoom } from './InterviewRoom';
 import { Interviewer } from './Interviewer';
 import { LevelBadge, PASS_SCORE, ScoreRing } from './ui';
-
-const SECONDS = 120;
 
 type SetOption = { topic: string; set: string; name: string };
 /** Undefined là đang chấm, null là bỏ qua, chuỗi là lỗi. */
 type Outcome = Omit<Grade, 'remaining'> | string | null | undefined;
 
-export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: string[] }) {
+type Props = { sets: SetOption[]; levels: string[]; cloudVoice: boolean };
+
+export function MockInterview({ sets, levels, cloudVoice }: Props) {
   const me = useMe();
   const [choice, setChoice] = useState(0);
   const [level, setLevel] = useState('');
   const [questions, setQuestions] = useState<MockQuestion[]>([]);
   const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState('');
-  const [listening, setListening] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const { hasVoice, voices, chosen, choose, speak } = useSpeech();
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const texts = useRef<string[]>([]);
   // máy chủ mỗi lúc chỉ chấm một câu cho một người, nên các câu xếp hàng
@@ -38,8 +40,8 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
     mutationFn: () => startMock({ topic: sets[choice].topic, set: sets[choice].set, level }),
     onSuccess: (items) => {
       setQuestions(items);
+      if (cloudVoice) warmVoice(items[0].id);
       setIndex(0);
-      setAnswer('');
       setOutcomes(Array(items.length).fill(undefined));
     },
   });
@@ -62,8 +64,6 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
     texts.current[index] = text;
     if (text.length >= ANSWER_MIN) grade(index, questions[index].id, text);
     else record(index, null);
-    setAnswer('');
-    setListening(false);
     setIndex(index + 1);
     // màn tổng kết bắt đầu từ đầu trang, không phải chỗ đang cuộn
     scrollTo({ top: 0 });
@@ -79,48 +79,18 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
 
   if (asking) {
     const question = questions[index];
-    const state = listening ? 'listening' : 'idle';
     return (
-      <section className="stage rounded-[2rem] px-4 py-6 md:px-8 md:py-8">
-        <div className="flex items-center gap-4">
-          <ol className="flex flex-1 gap-1.5" aria-label={`Câu ${index + 1} trên ${questions.length}`}>
-            {questions.map((item, i) => (
-              <li
-                key={item.id}
-                className={`h-2 flex-1 rounded-full ${i < index ? 'bg-sun' : i === index ? 'bg-white' : 'bg-white/20'}`}
-              />
-            ))}
-          </ol>
-          <Countdown key={question.id} seconds={SECONDS} onExpire={() => next(answer.trim())} />
-        </div>
-        <div className="mt-4">
-          <Interviewer big mood={state} line={say(state, index)} />
-        </div>
-        <h1
-          key={question.id}
-          className="mx-auto mt-6 max-w-2xl text-center font-display text-2xl font-extrabold leading-snug text-pretty motion-safe:animate-[reveal_.4s_ease-out] md:text-3xl"
-        >
-          {question.title}
-        </h1>
-        <div className="mx-auto mt-4 max-w-2xl">
-          <AnswerBox
-            key={question.id}
-            value={answer}
-            onChange={setAnswer}
-            onListening={setListening}
-            onSubmit={() => next(answer.trim())}
-            submitLabel={index === questions.length - 1 ? 'Nộp bài' : 'Câu tiếp'}
-            disabled={answer.trim().length < ANSWER_MIN}
-          />
-          <button
-            type="button"
-            onClick={() => next('')}
-            className="mx-auto mt-3 block min-h-11 px-4 text-sm font-semibold text-white/70 hover:text-white"
-          >
-            Bỏ qua câu này
-          </button>
-        </div>
-      </section>
+      <InterviewRoom
+        key={question.id}
+        question={question}
+        index={index}
+        total={questions.length}
+        muted={muted}
+        cloudVoice={cloudVoice}
+        nextId={questions[index + 1]?.id}
+        onMute={() => setMuted(!muted)}
+        onDone={next}
+      />
     );
   }
 
@@ -128,7 +98,7 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
     const pending = outcomes.filter((outcome) => outcome === undefined).length;
     if (pending) {
       return (
-        <section className="stage rounded-[2rem] px-4 py-14">
+        <section className="grid min-h-dvh place-content-center px-4">
           <Interviewer big mood="thinking" line={`Còn ${pending} câu nữa. ${say('thinking', pending)}`} />
         </section>
       );
@@ -141,9 +111,9 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
     const average = scored.length ? Math.round((total / scored.length) * 10) / 10 : 0;
     const { mood, kind } = reaction(average);
     return (
-      <div>
+      <div className="mx-auto max-w-3xl px-4 pb-10">
         {average >= PASS_SCORE && <Confetti />}
-        <section className="stage rounded-[2rem] px-4 py-8 text-center">
+        <section className="py-8 text-center">
           <Interviewer big mood={mood} line={say(kind, questions[0].id)} />
           <p className="mt-6 font-display text-7xl font-extrabold text-sun motion-safe:animate-[pop_.6s_ease-out]">
             {average.toLocaleString('vi-VN')}
@@ -162,8 +132,14 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
           >
             Phỏng vấn lại
           </button>
+          <Link
+            href="/phong-van"
+            className="mx-auto mt-3 block w-fit py-2 text-sm font-semibold text-white/70 underline"
+          >
+            Thoát
+          </Link>
         </section>
-        <ul className="mt-6 space-y-3">
+        <ul className="space-y-3 rounded-3xl bg-bg p-3 text-fg">
           {questions.map((question, i) => {
             const outcome = outcomes[i];
             return (
@@ -209,13 +185,52 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
   const field =
     'mt-1 min-h-12 w-full rounded-xl border border-white/20 bg-white/10 px-4 text-white [&_option]:text-black';
   return (
-    <section className="stage rounded-[2rem] px-4 py-8 text-center md:px-8">
-      <Interviewer big mood="idle" line="Tám câu, mỗi câu hai phút. Sếp không nhắc bài đâu." />
+    <section className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center justify-center px-4 py-8 text-center">
+      <Link
+        href="/phong-van"
+        className="absolute left-4 top-3 py-3 text-sm font-semibold text-white/70 hover:text-white"
+      >
+        Thoát
+      </Link>
+      <Interviewer
+        big
+        mood="idle"
+        line="Tối đa tám câu. Mình hỏi, bạn trả lời. Chỗ nào chưa rõ mình sẽ hỏi sâu thêm."
+      />
       <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
-        Phỏng vấn thử với <span className="scribble text-sun">Sếp Mướp</span>
+        Phỏng vấn thử với <span className="scribble text-sun">Tech Lead</span>
       </h1>
-      <p className="mx-auto mt-4 max-w-md text-white/75">Trả lời bằng miệng như thật. Hết buổi mới biết điểm.</p>
-      <div className="mx-auto mt-6 grid max-w-md gap-3 text-left sm:grid-cols-2">
+      <p className="mx-auto mt-4 max-w-md text-white/75">
+        Nói chuyện bằng giọng thật, đeo tai nghe thì tốt nhất. Hết buổi mới biết điểm.
+      </p>
+      <button
+        type="button"
+        onClick={() => {
+          unlockSpeech();
+          speak(INTRO, false, cloudVoice && allowed ? introUrl() : undefined);
+        }}
+        className="mt-3 min-h-11 text-sm font-semibold text-sun underline"
+      >
+        Nghe thử giọng phỏng vấn
+      </button>
+      <p className="text-xs text-white/60">Giọng đọc được tạo bằng AI.</p>
+      {!cloudVoice && voices.length > 1 && (
+        <label className="w-full max-w-md text-left text-sm font-semibold">
+          Giọng đọc
+          <select value={chosen} onChange={(event) => choose(event.target.value)} className={field}>
+            <option value="">Tự chọn giọng tốt nhất</option>
+            {voices.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {!cloudVoice && !hasVoice && (
+        <p className="max-w-md text-sm text-white/70">
+          Trình duyệt này không có giọng đọc tiếng Việt, lời thoại sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
+        </p>
+      )}
+      <div className="mt-4 grid w-full max-w-md gap-3 text-left sm:grid-cols-2">
         <label className="text-sm font-semibold">
           Đề
           <select value={choice} onChange={(event) => setChoice(Number(event.target.value))} className={field}>
@@ -246,7 +261,11 @@ export function MockInterview({ sets, levels }: { sets: SetOption[]; levels: str
       ) : (
         <button
           type="button"
-          onClick={() => (me ? start.mutate() : openLogin())}
+          onClick={() => {
+            if (!me) return openLogin();
+            unlockSpeech();
+            start.mutate();
+          }}
           disabled={me === undefined || start.isPending || !sets.length}
           className="mt-6 min-h-14 rounded-full bg-sun px-10 text-lg font-extrabold text-onsun shadow-lg shadow-sun/30 transition hover:scale-105 disabled:opacity-50"
         >

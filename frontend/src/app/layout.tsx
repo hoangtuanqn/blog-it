@@ -75,11 +75,11 @@ gtag('js', new Date());`}
           Bỏ qua tới nội dung
         </a>
         <QueryProvider>
-          <HideOnAdmin>
+          <HideOnAdmin andFocus>
             <Header />
           </HideOnAdmin>
           {children}
-          <HideOnAdmin>
+          <HideOnAdmin andFocus>
             <Footer />
             <BottomNav />
             <WebMcpTools />

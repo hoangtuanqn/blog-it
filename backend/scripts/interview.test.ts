@@ -4,6 +4,8 @@ import assert from 'node:assert';
 import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 import { gradeAnswer } from '~/services/grading';
+import { reply, type Turn } from '~/services/interviewer';
+import { fromElevenLabs, fromGemini } from '~/services/voice';
 import { dueQuestions } from '~/services/review';
 import { parseInterviewFile } from '~/services/interviewImport';
 
@@ -98,4 +100,43 @@ test('review: failed comes back next day, passed waits 3 then 7 days, three pass
   // hai lần trong một ngày chỉ tính lần cuối
   assert.equal(due([at(0, 9), at(0, 9)], 3), 1);
   assert.deepEqual(dueQuestions([at(5, 2, 1), at(0, 2, 2)], start + 9 * day), [2, 1]);
+});
+
+test('talk: stops asking follow-ups once the turn limit is reached', async () => {
+  const fake = {
+    messages: {
+      create: async () => ({
+        stop_reason: 'end_turn',
+        content: [{ type: 'text', text: '{"reply":"Gì nữa?","followup":true}' }],
+      }),
+    },
+  };
+  const rubric = { title: 't', answer_md: '', key_points_md: '', mistakes_md: '' };
+  const said: Turn = { who: 'ban', text: 'x' };
+  const ask = (turns: Turn[]) => reply(rubric, turns, fake as never);
+  assert.equal((await ask([said])).followup, true);
+  assert.equal((await ask([said, said, said])).followup, false);
+});
+
+test('voice: reads the last audio block and fails loudly without one', async () => {
+  const respond = (body: unknown, ok = true) =>
+    (async () => ({ ok, status: ok ? 200 : 429, json: async () => body })) as never;
+  const audio = {
+    steps: [{ type: 'model_output', content: [{ type: 'audio', data: Buffer.from('RIFF').toString('base64') }] }],
+  };
+  assert.equal((await fromGemini('a', 'm', respond(audio))).toString(), 'RIFF');
+  await assert.rejects(fromGemini('a', 'm', respond({ steps: [] })));
+  await assert.rejects(fromGemini('a', 'm', respond({}, false)));
+});
+
+test('elevenlabs trả nguyên file wav và báo lỗi khi bị từ chối', async () => {
+  let asked = '';
+  const ok = (async (url: string) => {
+    asked = url;
+    return new Response('RIFF');
+  }) as unknown as typeof fetch;
+  assert.equal((await fromElevenLabs('a', ok)).toString(), 'RIFF');
+  assert.match(asked, /output_format=wav_24000$/);
+  const refused = (async () => new Response('', { status: 402 })) as typeof fetch;
+  await assert.rejects(fromElevenLabs('a', refused), /402/);
 });
