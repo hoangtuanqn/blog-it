@@ -1,11 +1,14 @@
 import { API_ROUTES } from '@/config/constants';
-import type { Order, SearchResult } from '@/lib/interview';
+import type { Grade, Order, SearchResult } from '@/lib/interview';
 import { http } from '@/lib/http';
 
 export const recordQuestionView = (id: number) => http.post(API_ROUTES.interview.view(id));
 
 export const searchQuestions = async (q: string) =>
   (await http.get<SearchResult>(API_ROUTES.interview.search, { params: { q } })).data;
+
+export const gradeAnswer = async (id: number, answer: string) =>
+  (await http.post<Grade>(API_ROUTES.interview.grade(id), { answer })).data;
 
 export const createOrder = async (plan: string) =>
   (await http.post<{ code: string }>(API_ROUTES.interview.orders, { plan })).data.code;
