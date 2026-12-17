@@ -101,3 +101,13 @@ export const MCP = {
   rateLimit: { max: 60, windowMs: 60_000 },
   rateLimitMaxKeys: 5000,
 } as const;
+
+export const AGENT_SEARCH = {
+  path: '/.well-known/search',
+  maxQueryLength: 200,
+  maxResults: 10,
+  rateLimit: { max: 30, windowMs: 60_000 },
+  documentation: 'https://developers.cloudflare.com/ai-search/how-to/search-for-agents/',
+  instructions:
+    'Search the whole site with this endpoint using keywords or a natural-language query instead of crawling pages. Results are returned in Markdown.',
+} as const;
