@@ -261,9 +261,9 @@ export function InterviewRoom(props: Props) {
             </>
           )}
           <div
-            className={`relative grid h-52 w-52 place-items-end justify-center overflow-hidden rounded-full border-4 bg-gradient-to-b from-sky-300/30 to-white/5 shadow-2xl transition-colors duration-500 sm:h-72 sm:w-72 ${ring}`}
+            className={`relative grid h-44 w-44 place-items-end justify-center overflow-hidden rounded-full border-4 bg-gradient-to-b from-sky-300/30 to-white/5 shadow-2xl transition-colors duration-500 sm:h-72 sm:w-72 ${ring}`}
           >
-            <Mascot key={phase} mood={MOODS[phase]} className="h-48 w-48 sm:h-[17rem] sm:w-[17rem]" />
+            <Mascot key={phase} mood={MOODS[phase]} className="h-40 w-40 sm:h-[17rem] sm:w-[17rem]" />
           </div>
           {CHIPS.map((chip, i) => (
             <span
@@ -355,7 +355,7 @@ export function InterviewRoom(props: Props) {
             <button
               type="button"
               onClick={toggleTyping}
-              className="min-h-11 text-sm font-semibold whitespace-nowrap text-white/70 underline hover:text-white"
+              className="order-last min-h-11 basis-full text-sm font-semibold whitespace-nowrap text-white/70 underline hover:text-white sm:order-none sm:basis-auto"
             >
               {typing ? 'Trả lời bằng giọng' : 'Gõ thay vì nói'}
             </button>
