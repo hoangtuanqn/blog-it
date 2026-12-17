@@ -2,13 +2,15 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import type { RowDataPacket } from 'mysql2';
 import db from '~/db';
 import { cookies, loadUser, rand, requireUser, setCookie } from '~/auth';
-import { GRADING, INTERVIEW, SECONDS_PER_DAY } from '~/config/constants';
+import { GRADING, INTERVIEW, SECONDS_PER_DAY, TALK, VOICE } from '~/config/constants';
 import { gradeAnswer, gradingEnabled, type Rubric } from '~/services/grading';
 import { listInput, sqlFilter } from '~/services/listQuery';
 import { clientIp, isRateLimited } from '~/services/rateLimit';
 import { hasQuestions } from '~/services/orders';
 import { paymentOpen } from '~/services/sepay';
 import { loadVip } from '~/services/vip';
+import { cachedVoice, synthesize, voiceEnabled } from '~/services/voice';
+import { reply, type Turn } from '~/services/interviewer';
 import { dueQuestions, type Scored } from '~/services/review';
 import { meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 
@@ -59,8 +61,9 @@ router.get(
   '/plans',
   handle(async (req, res) => {
     const open = paymentOpen() && (await hasQuestions());
+    const voice = voiceEnabled();
     const grading = gradingEnabled() ? { free: GRADING.freeTrial, vip: GRADING.vipMonthly } : null;
-    res.json({ items: INTERVIEW.plans, open, trial: INTERVIEW.meterPerDay, grading });
+    res.json({ items: INTERVIEW.plans, open, trial: INTERVIEW.meterPerDay, voice, grading });
   }),
 );
 
@@ -373,6 +376,64 @@ router.delete(
   handle(async (req, res) => {
     await db.execute("UPDATE interview_attempts SET answer = '', result = '{}' WHERE user_id = ?", [req.user!.id]);
     res.status(204).end();
+  }),
+);
+
+router.post(
+  '/talk/:id',
+  requireUser,
+  handle(async (req, res) => {
+    if (!gradingEnabled()) return res.status(503).json({ error: 'Chấm bằng AI chưa mở' });
+    if (!req.vip) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
+    const turns: Turn[] = Array.isArray(req.body?.turns) ? req.body.turns : [];
+    const valid =
+      turns.length > 0 &&
+      turns.length < TALK.maxTurns * 2 &&
+      turns.every((turn) => (turn?.who === 'sep' || turn?.who === 'ban') && typeof turn.text === 'string') &&
+      turns.reduce((sum, turn) => sum + turn.text.length, 0) <= TALK.maxChars;
+    if (!valid) return res.status(400).json({ error: 'Hội thoại không hợp lệ' });
+    if (isRateLimited(`talk:${req.user!.id}`, TALK.userLimit)) {
+      return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
+    }
+    const [[question]] = await db.execute<(RowDataPacket & Rubric)[]>(
+      `SELECT q.title, q.answer_md, q.key_points_md, q.mistakes_md FROM ${PUBLISHED}
+       WHERE q.status = 'published' AND q.id = ?`,
+      [Number(req.params.id) || 0],
+    );
+    if (!question) return res.status(404).json({ error: 'Không tìm thấy câu hỏi' });
+    const answer = await reply(question, turns);
+    // không tạo được tiếng thì vẫn trả chữ, trình duyệt tự đọc
+    const audio = voiceEnabled()
+      ? await synthesize(answer.reply, VOICE.replyModel).catch((err: Error) => void console.error(err.message))
+      : undefined;
+    res.json({ ...answer, audio: audio?.toString('base64') });
+  }),
+);
+
+// chỉ đọc câu hỏi có sẵn (0 là câu nghe thử): nhận chữ tùy ý thì ai cũng xài ké được tiền tạo tiếng
+router.get(
+  '/voice/:id',
+  requireUser,
+  handle(async (req, res) => {
+    if (!voiceEnabled()) return res.status(503).json({ error: 'Chưa bật giọng đọc' });
+    if (!req.vip) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
+    if (isRateLimited(`voice:${req.user!.id}`, VOICE.userLimit)) {
+      return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
+    }
+    const id = Number(req.params.id) || 0;
+    let text = VOICE.intro;
+    if (id) {
+      const [[question]] = await db.execute<RowDataPacket[]>(
+        `SELECT q.title FROM ${PUBLISHED} WHERE q.status = 'published' AND q.id = ?`,
+        [id],
+      );
+      if (!question) return res.status(404).json({ error: 'Không tìm thấy câu hỏi' });
+      text = question.title;
+    }
+    res
+      .set('Cache-Control', 'private, max-age=86400')
+      .type('audio/wav')
+      .send(await cachedVoice(text));
   }),
 );
 
