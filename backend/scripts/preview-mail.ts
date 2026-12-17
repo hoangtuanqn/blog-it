@@ -1,18 +1,27 @@
-// Writes the email templates to HTML files so you can open them in a browser before anything is sent.
-//   npx tsx scripts/preview-mail.ts [outDir]
-import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
 import type { RowDataPacket } from 'mysql2';
-import db from '../src/db';
-import { renderDigest } from '../src/mail';
+import db from '~/db';
+import { renderDigest } from '~/mail';
 
-(async () => {
-  const out = process.argv[2] || '.';
-  const user = { name: 'Tuấn', email: 'you@example.com' };
-  const [posts] = await db.query<RowDataPacket[]>("SELECT slug, title, lede, meta_description, category, read_minutes, thumbnail FROM posts WHERE status = 'published' ORDER BY created_at DESC LIMIT 3");
-  const tok = 'a'.repeat(32);
-  fs.writeFileSync(path.join(out, 'mail-digest.html'), renderDigest(user, tok, posts as Parameters<typeof renderDigest>[2]).html);
-  console.log('wrote mail-digest.html in', path.resolve(out));
+const SAMPLE_USER = { name: 'Tuấn', email: 'you@example.com' };
+const SAMPLE_TOKEN = 'a'.repeat(32);
+const OUTPUT_FILE = 'mail-digest.html';
+const SAMPLE_POSTS = 3;
+
+async function main() {
+  const outDir = process.argv[2] || '.';
+
+  const [posts] = await db.query<RowDataPacket[]>(
+    `SELECT slug, title, lede, meta_description, category, read_minutes, thumbnail
+     FROM posts WHERE status = 'published' ORDER BY created_at DESC LIMIT ?`,
+    [SAMPLE_POSTS],
+  );
+
+  const { html } = renderDigest(SAMPLE_USER, SAMPLE_TOKEN, posts as Parameters<typeof renderDigest>[2]);
+  fs.writeFileSync(path.join(outDir, OUTPUT_FILE), html);
+  console.log(`wrote ${OUTPUT_FILE} in`, path.resolve(outDir));
   await db.end();
-})();
+}
+
+main();
