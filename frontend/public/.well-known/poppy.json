@@ -1,0 +1,16 @@
+{
+  "protocol_version": "1.0",
+  "organization": { "name": "Tuấn IT", "domain": "tuanitz.com" },
+  "apis": [
+    {
+      "type": "mcp",
+      "url": "https://tuanitz.com/mcp",
+      "description": "Read-only search and reading of published blog posts about backend, authentication and system design"
+    },
+    {
+      "type": "openapi",
+      "url": "https://tuanitz.com/openapi.json",
+      "description": "Public read API for blog posts, tags and categories"
+    }
+  ]
+}
