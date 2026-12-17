@@ -183,6 +183,16 @@ CREATE TABLE IF NOT EXISTS agent_claims (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL,
+  read_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_created (created_at)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- affiliate banner shown in the middle of an article; keywords are matched against the post tags and category
 CREATE TABLE IF NOT EXISTS ads (
   id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -193,4 +203,15 @@ CREATE TABLE IF NOT EXISTS ads (
   keywords VARCHAR(500) NOT NULL DEFAULT '',
   active TINYINT(1) NOT NULL DEFAULT 1,
   clicks INT NOT NULL DEFAULT 0
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pages (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  slug VARCHAR(191) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  meta_description VARCHAR(500) NOT NULL DEFAULT '',
+  content_md MEDIUMTEXT,
+  status VARCHAR(20) NOT NULL DEFAULT 'draft',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
+import adminRoutes from '~/routes/admin';
 import adRoutes from '~/routes/ads';
 import agentIdentityRoutes from '~/routes/agentIdentity';
 import agentRoutes from '~/routes/agent';
@@ -7,16 +8,20 @@ import agentOauthRoutes from '~/routes/agentOauth';
 import authRoutes from '~/routes/auth';
 import meRoutes from '~/routes/me';
 import notifyRoutes from '~/routes/notify';
+import contactRoutes from '~/routes/contact';
 import commentRoutes from '~/routes/comments';
+import pageRoutes from '~/routes/pages';
 import postRoutes from '~/routes/posts';
 import tagRoutes from '~/routes/tags';
 import categoryRoutes from '~/routes/categories';
 import { env } from '~/config/env';
-import { DEFAULT_SERVER_ERROR, MEDIA_MAX_AGE } from '~/config/constants';
+import { DEFAULT_SERVER_ERROR, MEDIA_MAX_AGE, POST_BODY_LIMIT } from '~/config/constants';
 
 const app = express();
 
 app.use(cors({ origin: env.corsOrigin }));
+// bài viết dài hơn giới hạn 100kb mặc định
+app.use(['/api/admin/posts', '/api/admin/pages'], express.json({ limit: POST_BODY_LIMIT }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use('/media', express.static(env.mediaDir, { maxAge: MEDIA_MAX_AGE }));
@@ -29,10 +34,13 @@ app.use('/api/oauth', agentOauthRoutes);
 app.use('/api/agent', agentIdentityRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/api/me', meRoutes);
+app.use('/api/contact', contactRoutes);
 app.use('/api/ads', adRoutes);
 app.use('/api/notify', notifyRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api', commentRoutes);
 app.use('/api/posts', postRoutes);
+app.use('/api/pages', pageRoutes);
 app.use('/api/tags', tagRoutes);
 app.use('/api/categories', categoryRoutes);
 

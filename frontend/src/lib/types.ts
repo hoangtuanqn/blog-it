@@ -18,6 +18,7 @@ export type Post = {
 };
 
 export type Ad = { id: number; title: string; link: string; image: string; image_wide: string };
+export type AdminAd = Ad & { keywords: string; active: number; clicks: number };
 
 export type PostList = { items: Post[]; total: number };
 export type NameCount = { name: string; count: number };
@@ -50,15 +51,67 @@ export type CommentList = { items: CommentItem[]; total: number; max?: number };
 
 export type MyComment = { id: number; body: string; status: string; createdAt: string; slug: string; title: string };
 export type ReadEntry = { slug: string; title: string; readCount: number; lastReadAt: string };
-export type ReportedComment = {
+export type AdminStats = {
+  published: number;
+  drafts: number;
+  pages: number;
+  users: number;
+  comments: number;
+  reports: number;
+  unread: number;
+  top: { slug: string; title: string; reads_count: number }[];
+};
+export type PostStatus = 'draft' | 'published' | 'trash';
+export type PostInput = {
+  slug: string;
+  title: string;
+  meta_description: string;
+  lede: string;
+  category: string;
+  thumbnail: string;
+  author: string;
+  status: PostStatus;
+  content_md: string;
+  created_at: string;
+  tags: string[];
+};
+export type AdminPost = PostInput & { id: string; updated_at: string; comments?: number };
+export type StaticPageData = {
+  slug: string;
+  title: string;
+  meta_description: string;
+  content_md: string;
+  updated_at: string;
+};
+export type AdminComment = {
   id: number;
   body: string;
   status: string;
-  slug: string;
+  createdAt: string;
   name: string;
+  picture: string;
+  slug: string;
+  title: string;
   reports: number;
-  lastReportAt: string;
 };
+export type AdminUser = {
+  id: number;
+  picture: string;
+  name: string;
+  email: string;
+  createdAt: string;
+  lastLoginAt: string;
+  comments: number;
+};
+export type ContactMessage = {
+  id: number;
+  name: string;
+  email: string;
+  message: string;
+  readAt: string | null;
+  createdAt: string;
+};
+export type MediaFile = { folder: string; name: string; url: string };
 export type ForYouResult = { items: Post[]; personalized: boolean };
 export type NotifyState = { status: 'off' | 'active'; topics: string[]; email: string };
 export type Credentials = Record<string, string>;
