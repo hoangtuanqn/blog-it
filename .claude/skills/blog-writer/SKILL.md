@@ -27,7 +27,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 4. **Dựng khung H2** theo mẫu loại bài, mỗi H2 là một câu hỏi con có thể đứng độc lập.
 5. **Viết** theo "Giọng văn" và "Cấu trúc đoạn" bên dưới.
 6. **Đối chiếu nguồn:** mở lại từng nguồn đã dẫn (WebFetch hoặc agent `web-fetch`, model `haiku`) và xác nhận mỗi con số, ngày, tên version có trong trang đó; không tìm lại được thì sửa theo nguồn hoặc bỏ. Số từ demo thì chạy lại khối code trích trong bài.
-7. **Chạy script kiểm:** `node .claude/skills/blog-writer/scripts/check-post.js <bản-nháp.md> --keyword "<từ khóa chính>" --slug <slug>` (xem mục "Script kiểm bài"). Sửa mọi FAIL, xem từng WARN, chạy lại đến khi 0 FAIL.
+7. **Chạy script kiểm:** `node .claude/skills/blog-writer/scripts/check-post.ts <bản-nháp.md> --keyword "<từ khóa chính>" --slug <slug>` (xem mục "Script kiểm bài"). Sửa mọi FAIL, xem từng WARN, chạy lại đến khi 0 FAIL.
 8. **Tự kiểm** bằng checklist cuối file. Với bài mới (không phải sửa nhỏ), nhờ một subagent đọc riêng (model `sonnet`, chỉ đưa bản nháp và checklist, không đưa kết luận của mình) tìm: nội dung lệch câu hỏi chính, khẳng định thiếu nguồn, câu nghe như văn mẫu. Sửa rồi mới báo xong.
 
 ## Loại bài và khung H2
@@ -224,7 +224,7 @@ Nguồn: bảng câu hỏi đánh giá nội dung hữu ích mà chủ blog dán
 | Nguyên bản, chiều sâu | 1-4, 9 | Có ít nhất một thứ trang khác không có (demo chạy, số đo, sự cố có ngày, phân tích riêng); phủ đủ chủ đề; không chỉ viết lại nguồn; hơn các bài đang đứng đầu ở đúng điểm người đọc cần |
 | Tiêu đề | 5-6 | Title mô tả rõ chủ đề, dạng "X là gì? ...", không giật, không phóng đại |
 | Đáng lưu, đáng giới thiệu | 7-8 | Có bảng tóm tắt, câu định nghĩa, Kết luận để người đọc lưu lại hoặc dẫn lại |
-| Chỉn chu | 10-12 | Đọc lại soát chính tả và văn phong; chạy `check-post.js`; không đăng bài mỏng, không viết hàng loạt theo khuôn |
+| Chỉn chu | 10-12 | Đọc lại soát chính tả và văn phong; chạy `check-post.ts`; không đăng bài mỏng, không viết hàng loạt theo khuôn |
 | Tin cậy | 13, 15, 16 | Nguồn gốc dẫn hyperlink, số liệu có ngày và điều kiện đo, đã đối chiếu lại nguồn, không còn lỗi sự thật kiểm chứng được |
 | Kinh nghiệm trực tiếp | 18 | Xem quy tắc "Dấu vết trải nghiệm" bên dưới |
 | Uy tín site | 14 | Xem quy tắc "Uy tín" bên dưới |
@@ -252,11 +252,11 @@ Không bịa trải nghiệm: bài nào chưa có thứ gì thật để kể th
 
 ## Áp dụng quy tắc mới cho bài cũ
 
-Mỗi lần quy tắc trong file này đổi, rà lại các bài đã đăng: lấy `content_md` từng bài ghi ra file nháp (thêm dòng `# title` và `**Meta description:**` ở đầu), chạy `check-post.js` với từ khóa chính của bài, sửa mọi FAIL và các WARN mang tính hình thức (Kết luận, câu quá dài, URL trần, link nội bộ, ảnh còn dòng "minh họa"). Chỉ sửa cách trình bày và nguồn đã kiểm chứng; không bịa demo, số đo hay trải nghiệm cho bài chưa có (ghi riêng danh sách bài còn hụt câu 18 để báo chủ blog). Sửa xong ghi vào DB local, kiểm tra trên trình duyệt, chờ chủ blog OK rồi mới deploy theo `publish-flow`. Link ngược từ bài cũ sang bài mới chỉ thêm khi hai bài thật sự liên quan.
+Mỗi lần quy tắc trong file này đổi, rà lại các bài đã đăng: lấy `content_md` từng bài ghi ra file nháp (thêm dòng `# title` và `**Meta description:**` ở đầu), chạy `check-post.ts` với từ khóa chính của bài, sửa mọi FAIL và các WARN mang tính hình thức (Kết luận, câu quá dài, URL trần, link nội bộ, ảnh còn dòng "minh họa"). Chỉ sửa cách trình bày và nguồn đã kiểm chứng; không bịa demo, số đo hay trải nghiệm cho bài chưa có (ghi riêng danh sách bài còn hụt câu 18 để báo chủ blog). Sửa xong ghi vào DB local, kiểm tra trên trình duyệt, chờ chủ blog OK rồi mới deploy theo `publish-flow`. Link ngược từ bài cũ sang bài mới chỉ thêm khi hai bài thật sự liên quan.
 
-## Script kiểm bài (`scripts/check-post.js`)
+## Script kiểm bài (`scripts/check-post.ts`)
 
-Kiểm tự động theo quy tắc của blog này (không phải luật của Google): độ dài title và meta; từ khóa ở title, 100 từ đầu, H2, meta, slug; mở bài không phải câu báo trước và có định nghĩa "**X là** ..."; có Kết luận (120-200 từ, có "Cần nhớ") và Nguồn tham khảo; số hình liên tục và khớp câu dẫn, alt, dấu `"` lạc trong chú thích; H2 nhiều chữ không có hình; có ảnh giấy phép; câu quá 30 từ; cụm cấm và emoji; URL trần; link nội bộ; khối code quá 25 dòng. Test: `node --test .claude/skills/blog-writer/scripts/check-post.test.js`. Script chỉ bắt lỗi hình thức; đúng sai kỹ thuật và hay dở vẫn do bước 6 và 8 đảm nhiệm.
+Kiểm tự động theo quy tắc của blog này (không phải luật của Google): độ dài title và meta; từ khóa ở title, 100 từ đầu, H2, meta, slug; mở bài không phải câu báo trước và có định nghĩa "**X là** ..."; có Kết luận (120-200 từ, có "Cần nhớ") và Nguồn tham khảo; số hình liên tục và khớp câu dẫn, alt, dấu `"` lạc trong chú thích; H2 nhiều chữ không có hình; có ảnh giấy phép; câu quá 30 từ; cụm cấm và emoji; URL trần; link nội bộ; khối code quá 25 dòng. Test: `node --test .claude/skills/blog-writer/scripts/check-post.test.ts`. Script chỉ bắt lỗi hình thức; đúng sai kỹ thuật và hay dở vẫn do bước 6 và 8 đảm nhiệm.
 
 ## Khi review/sửa bài của người khác
 
@@ -278,7 +278,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Demo (nếu có) ghi môi trường, chạy được, có kết quả thật.
 - [ ] Khái niệm không gắn ngôn ngữ có bộ ví dụ đa ngôn ngữ: cùng logic, thứ tự cố định, khối chưa chạy ghi "chưa chạy thử", có dòng nêu khác biệt giữa các ngôn ngữ.
 - [ ] Có `## Kết luận` (H2) gồm tóm gọn + 3-5 bullet Cần nhớ + lựa chọn/điều kiện, 120-200 từ, không ý mới; sau đó có Đọc thêm + Nguồn tham khảo.
-- [ ] Đã đối chiếu nguồn, chạy `check-post.js` (0 FAIL, đã xem từng WARN), và bài mới đã qua một lượt đọc riêng của subagent.
+- [ ] Đã đối chiếu nguồn, chạy `check-post.ts` (0 FAIL, đã xem từng WARN), và bài mới đã qua một lượt đọc riêng của subagent.
 - [ ] Bài thuộc một cụm chủ đề, có từ khóa chính riêng không trùng bài đã đăng, và có ít nhất một thứ riêng (demo, số đo, sự cố có ngày hoặc trải nghiệm thật).
 - [ ] Đã tự chấm bảng 21 câu: không còn câu hụt, riêng #18 bài có ít nhất một dấu vết trải nghiệm thật (lệnh đã chạy, lỗi đã gặp, ảnh chụp từ lần chạy của mình).
 - [ ] Bài có 3-6 tag đúng chủ đề (nguồn của thẻ `keywords`); sau deploy `curl` trang bài thấy đủ `robots`, `googlebot`, `publisher`, `author`, `keywords`, và `curl -I` thấy header `X-Robots-Tag`.
