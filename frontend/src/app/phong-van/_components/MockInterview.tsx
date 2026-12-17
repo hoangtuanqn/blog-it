@@ -208,6 +208,7 @@ export function MockInterview({ sets, levels, cloudVoice }: Props) {
       >
         Nghe thử giọng sếp
       </button>
+      <p className="text-xs text-white/60">Giọng đọc được tạo bằng AI.</p>
       {!cloudVoice && voices.length > 1 && (
         <label className="w-full max-w-md text-left text-sm font-semibold">
           Giọng đọc

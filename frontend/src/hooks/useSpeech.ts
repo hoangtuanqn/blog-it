@@ -48,8 +48,6 @@ function play(src: string) {
       resolve(played);
     };
     stopAudio?.();
-    // phải đặt trước src: nạp file mới thì tốc độ quay về mặc định; cao độ giọng được giữ nguyên
-    audio.defaultPlaybackRate = SPEECH_RATE;
     audio.src = src;
     audio.onended = () => done(true);
     audio.onerror = () => done(false);
