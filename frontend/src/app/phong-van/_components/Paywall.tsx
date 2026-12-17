@@ -8,12 +8,15 @@ const FAKE_LINES = [96, 88, 92, 64, 94, 82, 90, 58, 87, 95, 72, 91, 84, 46];
 export function Paywall() {
   return (
     <div className="paywall relative mt-3">
-      <div className="space-y-3.5 blur-[5px] select-none" aria-hidden="true">
+      <div
+        className="space-y-3.5 py-1 blur-[5px] select-none [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.75),rgb(0_0_0/0.3)_45%,transparent_92%)]"
+        aria-hidden="true"
+      >
         {FAKE_LINES.map((width, i) => (
           <div key={i} className="h-3 rounded bg-fg/20" style={{ width: `${width}%` }} />
         ))}
       </div>
-      <div className="absolute inset-0 flex flex-col items-center bg-gradient-to-b from-bg/20 via-bg/80 to-bg pt-4 text-center">
+      <div className="absolute inset-0 flex flex-col items-center pt-4 text-center">
         <span className="grid h-12 w-12 place-items-center rounded-full bg-sun text-onsun">
           <LockIcon className="h-6 w-6" />
         </span>
