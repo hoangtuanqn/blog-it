@@ -39,7 +39,7 @@ export function PracticeCard({
           <p className="text-right text-xs font-semibold text-muted">{shown ? 'Đáp án mẫu' : 'Đến lượt bạn'}</p>
           {shown ? (
             <div
-              className="article mt-1.5 max-h-52 overflow-y-auto rounded-2xl rounded-tr-sm border border-accent/40 bg-accent/10 px-4 py-3"
+              className="reveal article mt-1.5 max-h-52 overflow-y-auto rounded-2xl rounded-tr-sm border border-accent/40 bg-accent/10 px-4 py-3"
               dangerouslySetInnerHTML={{ __html: answerHtml }}
             />
           ) : (

@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/seo';
 import { PracticeCard } from './_components/PracticeCard';
 import { QuestionList } from './_components/QuestionList';
 import { SearchButton } from './_components/SearchButton';
-import { LevelBar } from './_components/ui';
+import { ChevronIcon, LEVEL_BARS, LevelBar } from './_components/ui';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Luyện phỏng vấn IT: câu hỏi kèm đáp án mẫu',
@@ -37,7 +37,7 @@ export default async function InterviewHome() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1fr_28rem] lg:py-20">
           <div className="min-w-0">
             <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.15] tracking-tight text-balance md:text-6xl">
-              Vào phỏng vấn với <span className="text-sun">câu trả lời</span> đã tập trước
+              Vào phỏng vấn với <span className="scribble text-sun">câu trả lời</span> đã tập trước
             </h1>
             <p className="mt-6 max-w-lg text-lg text-white/75">
               Được hỏi, tự trả lời, rồi đối chiếu với đáp án mẫu. Không cần đăng nhập để bắt đầu.
@@ -45,13 +45,13 @@ export default async function InterviewHome() {
             <div className="mt-8 max-w-lg text-fg">
               <SearchButton big />
             </div>
-            <dl className="mt-10 flex gap-10">
+            <dl className="mt-10 flex divide-x divide-white/15">
               {[
                 [total, 'câu hỏi'],
                 [free, 'câu miễn phí'],
                 [LEVELS.length, 'cấp độ'],
               ].map(([value, label]) => (
-                <div key={label} className="flex flex-col-reverse">
+                <div key={label} className="flex flex-col-reverse px-6 first:pl-0 md:px-8">
                   <dt className="text-sm text-white/60">{label}</dt>
                   <dd className="font-display text-3xl font-extrabold">{value}</dd>
                 </div>
@@ -59,13 +59,20 @@ export default async function InterviewHome() {
             </dl>
           </div>
           {sample && (
-            <PracticeCard
-              title={sample.title}
-              level={sample.level}
-              setName={sample.setName}
-              path={sample.path}
-              answerHtml={renderMarkdown(sample.excerpt).sections.join('\n')}
-            />
+            // hai lớp thẻ phía sau gợi một xấp câu hỏi còn đang chờ
+            <div className="relative min-w-0">
+              <div className="absolute inset-x-6 -bottom-4 h-10 rounded-2xl bg-white/15" aria-hidden="true" />
+              <div className="absolute inset-x-3 -bottom-2 h-10 rounded-2xl bg-white/30" aria-hidden="true" />
+              <div className="relative">
+                <PracticeCard
+                  title={sample.title}
+                  level={sample.level}
+                  setName={sample.setName}
+                  path={sample.path}
+                  answerHtml={renderMarkdown(sample.excerpt).sections.join('\n')}
+                />
+              </div>
+            </div>
           )}
         </div>
       </section>
@@ -86,15 +93,27 @@ export default async function InterviewHome() {
             <h2 className="font-display text-3xl font-extrabold tracking-tight">Bạn đang ứng tuyển cấp nào?</h2>
             <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
               {LEVELS.map((level) => (
-                <li key={level} className="bg-bg">
+                <li key={level} className="relative bg-bg">
+                  <span className={`absolute inset-x-0 top-0 h-1 ${LEVEL_BARS[level]}`} aria-hidden="true" />
                   <Link
                     href={`${featuredHref}?level=${level}`}
                     className="group flex h-full flex-col p-6 transition hover:bg-accent/5"
                   >
                     <span className="font-display text-xl font-bold group-hover:text-accent">{level}</span>
                     <span className="mt-2 flex-1 text-sm text-muted">{LEVEL_HINTS[level]}</span>
-                    <span className="mt-6 text-sm font-semibold text-accent">
-                      {featured.levels[level] ?? 0} câu {featured.name}
+                    <span className="mt-6 flex items-end justify-between">
+                      <span className="text-sm text-muted">
+                        <span className="mr-1.5 font-display text-3xl font-extrabold text-fg">
+                          {featured.levels[level] ?? 0}
+                        </span>
+                        câu {featured.name}
+                      </span>
+                      <span
+                        className="grid h-9 w-9 place-items-center rounded-full border border-line transition group-hover:border-accent group-hover:bg-accent group-hover:text-onacc"
+                        aria-hidden="true"
+                      >
+                        <ChevronIcon />
+                      </span>
                     </span>
                   </Link>
                 </li>

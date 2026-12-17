@@ -124,15 +124,21 @@ export default async function QuestionPage({ params }: Props) {
         </aside>
 
         <article className="min-w-0 max-w-3xl">
-          <header className="stage rounded-3xl p-6 md:p-9">
-            <div className="flex flex-wrap items-center gap-3 text-sm text-white/70">
+          <header className="stage relative overflow-hidden rounded-3xl p-6 shadow-xl shadow-black/15 md:p-9">
+            <span
+              className="pointer-events-none absolute -bottom-8 right-4 font-display text-[9rem] font-extrabold leading-none text-white/[0.06] select-none"
+              aria-hidden="true"
+            >
+              {question.position}
+            </span>
+            <div className="relative flex flex-wrap items-center gap-3 text-sm text-white/70">
               <span className="rounded-full bg-bg">
                 <LevelBadge level={question.level} />
               </span>
               <span>{question.kind}</span>
               {!question.premium && <span className="font-semibold text-sun">Miễn phí</span>}
             </div>
-            <h1 className="mt-4 font-display text-2xl font-extrabold leading-snug tracking-tight text-pretty md:text-4xl md:leading-tight">
+            <h1 className="relative mt-4 font-display text-2xl font-extrabold leading-snug tracking-tight text-pretty md:text-4xl md:leading-tight">
               {question.title}
             </h1>
           </header>
@@ -171,7 +177,7 @@ export default async function QuestionPage({ params }: Props) {
                     <span className="group-open:hidden">Xem đáp án</span>
                   </span>
                 </summary>
-                <div className="article mt-4" dangerouslySetInnerHTML={html(question.answer)} />
+                <div className="reveal article mt-4" dangerouslySetInnerHTML={html(question.answer)} />
                 {extras.map((extra) => (
                   <section key={extra.heading} className={`mt-6 rounded-r-2xl border-l-4 p-5 md:p-6 ${extra.tone}`}>
                     <h2 className="font-display text-lg font-bold">{extra.heading}</h2>

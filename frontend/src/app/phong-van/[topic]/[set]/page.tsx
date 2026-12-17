@@ -55,8 +55,15 @@ export default async function SetQuestions({ params, searchParams }: Props) {
 
   return (
     <main id="main" className="pb-24">
-      <header className="stage">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 lg:grid-cols-[1fr_22rem] lg:items-end">
+      <header className="stage relative overflow-hidden">
+        {/* tên đề phóng to làm hình nền, chỉ để trang trí */}
+        <span
+          className="pointer-events-none absolute -bottom-16 right-0 font-display text-[16rem] font-extrabold leading-none text-white/5 select-none"
+          aria-hidden="true"
+        >
+          {data.name}
+        </span>
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 pb-12 lg:grid-cols-[1fr_22rem] lg:items-end">
           <div className="min-w-0">
             <div className="text-white/70 [&_a:hover]:text-sun [&_nav]:text-white/70">
               <Crumbs
@@ -64,7 +71,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
               />
             </div>
             <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
-              Câu hỏi phỏng vấn <span className="text-sun">{data.name}</span>
+              Câu hỏi phỏng vấn <span className="scribble text-sun">{data.name}</span>
             </h1>
             <p className="mt-4 text-lg text-white/75">
               {data.total} câu hỏi, {data.vip ? 'bạn đang mở toàn bộ' : `${data.free} câu đọc trọn miễn phí`}
@@ -75,7 +82,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
               className="mt-7 min-h-12 rounded-xl bg-sun px-6 font-bold text-onsun transition hover:brightness-105"
             />
           </div>
-          <div className="rounded-2xl bg-bg p-5 text-fg">
+          <div className="rounded-2xl bg-bg p-5 text-fg shadow-2xl shadow-black/30">
             <p className="mb-3 text-sm font-semibold">Phân bố cấp độ</p>
             <LevelBar levels={levels} />
           </div>

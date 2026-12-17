@@ -41,7 +41,7 @@ export default async function PricingPage() {
             <Crumbs items={[{ name: 'Luyện phỏng vấn', href: '/phong-van' }, { name: 'Bảng giá' }]} />
           </div>
           <h1 className="mt-8 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
-            Rẻ hơn <span className="text-sun">một lần trượt phỏng vấn</span>
+            Rẻ hơn <span className="scribble text-sun">một lần trượt phỏng vấn</span>
           </h1>
           <p className="mt-4 text-lg text-white/75">Trả một lần, không tự động trừ tiền.</p>
         </div>
@@ -52,7 +52,7 @@ export default async function PricingPage() {
           {cards.map((card) => (
             <li
               key={card.id}
-              className={`flex flex-col rounded-3xl bg-bg p-7 shadow-xl shadow-black/10 ${card.best ? 'border-[3px] border-sun' : 'border border-line'}`}
+              className={`flex flex-col rounded-3xl bg-bg p-7 shadow-xl shadow-black/10 transition hover:-translate-y-1 ${card.best ? 'border-[3px] border-sun' : 'border border-line'}`}
             >
               <div className="flex min-h-8 items-center justify-between gap-2">
                 <h2 className="font-display text-lg font-bold">{card.name}</h2>

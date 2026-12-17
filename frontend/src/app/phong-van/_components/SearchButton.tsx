@@ -23,7 +23,9 @@ export function SearchButton({ big = false }: { big?: boolean }) {
         }
       >
         <SearchIcon />
-        <span className="flex-1">{big ? 'Tìm câu hỏi: goroutine, channel, context...' : 'Tìm câu hỏi'}</span>
+        <span className="min-w-0 flex-1 truncate">
+          {big ? 'Tìm câu hỏi: goroutine, channel, context...' : 'Tìm câu hỏi'}
+        </span>
       </button>
       {open && <SearchDialog onClose={() => setOpen(false)} />}
     </>
