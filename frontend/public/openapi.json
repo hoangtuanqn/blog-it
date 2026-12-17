@@ -1,0 +1,30 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Tuấn IT public read API", "version": "1.0.0" },
+  "servers": [{ "url": "https://tuanitz.com/api" }],
+  "paths": {
+    "/health": { "get": { "summary": "Health check", "responses": { "200": { "description": "OK" } } } },
+    "/posts": {
+      "get": {
+        "summary": "List published posts",
+        "parameters": [
+          { "name": "category", "in": "query", "schema": { "type": "string" } },
+          { "name": "tag", "in": "query", "schema": { "type": "string" } },
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "{ items, total }" } }
+      }
+    },
+    "/posts/{slug}": {
+      "get": {
+        "summary": "Get a post with markdown content",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Post" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/tags": { "get": { "summary": "List tags", "responses": { "200": { "description": "{ items }" } } } },
+    "/categories": { "get": { "summary": "List categories", "responses": { "200": { "description": "Categories" } } } }
+  }
+}

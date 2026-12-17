@@ -1,0 +1,10 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://tuanitz.com/api",
+      "service-desc": [{ "href": "https://tuanitz.com/openapi.json", "type": "application/vnd.oai.openapi+json" }],
+      "service-doc": [{ "href": "https://tuanitz.com/llms.txt", "type": "text/plain" }],
+      "status": [{ "href": "https://tuanitz.com/api/health", "type": "application/json" }]
+    }
+  ]
+}
