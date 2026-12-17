@@ -5,16 +5,16 @@ import { useState } from 'react';
 import { addTag, adminDelete } from '@/api-requests/admin';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { API_ROUTES } from '@/config/constants';
-import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
-import type { NameCount } from '@/lib/types';
-import { button, danger, DataState, input, link, PageTitle, SearchBox } from '../_components/ui';
+import { useAdminAction, useAdminList } from '@/hooks/useAdmin';
+import type { NameCount, Paged } from '@/lib/types';
+import { button, danger, DataState, input, link, PageTitle, Pager, ReloadArea, SearchBox } from '../_components/ui';
 
 export default function TagsPage() {
-  const query = useAdminData<{ items: NameCount[] }>(API_ROUTES.admin.tags);
+  const list = useAdminList<Paged<NameCount>>(API_ROUTES.admin.tags);
+  const { query, search, setSearch } = list;
   const add = useAdminAction(addTag, 'Đã thêm thẻ');
   const remove = useAdminAction(adminDelete, 'Đã xóa thẻ');
   const [name, setName] = useState('');
-  const [search, setSearch] = useState('');
 
   return (
     <>
@@ -41,19 +41,18 @@ export default function TagsPage() {
           </button>
         </form>
 
-        <DataState query={query} empty="Chưa có thẻ nào.">
-          {({ items }) => (
-            <table className="wp-list-table">
-              <thead>
-                <tr>
-                  <th>Tên</th>
-                  <th className="w-24">Số bài</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items
-                  .filter((tag) => tag.name.includes(search.toLowerCase()))
-                  .map((tag) => (
+        <ReloadArea at={list.page}>
+          <DataState query={query} empty={list.q ? 'Không tìm thấy thẻ nào.' : 'Chưa có thẻ nào.'}>
+            {({ items }) => (
+              <table className="wp-list-table">
+                <thead>
+                  <tr>
+                    <th>Tên</th>
+                    <th className="w-24">Số bài</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((tag) => (
                     <tr key={tag.name}>
                       <td>
                         <Link href={`/admin/posts?tags=${encodeURIComponent(tag.name)}`} className="row-title">
@@ -80,10 +79,14 @@ export default function TagsPage() {
                       </td>
                     </tr>
                   ))}
-              </tbody>
-            </table>
-          )}
-        </DataState>
+                </tbody>
+              </table>
+            )}
+          </DataState>
+          <div className="tablenav">
+            <Pager {...list} />
+          </div>
+        </ReloadArea>
       </div>
     </>
   );

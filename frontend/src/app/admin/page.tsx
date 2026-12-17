@@ -8,7 +8,7 @@ import { AUTHOR, SITE_NAME } from '@/config/site';
 import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
 import { fmtDate } from '@/lib/format';
 import { slugify } from '@/lib/markdown';
-import type { AdminPost, AdminStats } from '@/lib/types';
+import type { AdminPost, AdminStats, Paged } from '@/lib/types';
 import { Box, button, DataState, input, PageTitle, Icon } from './_components/ui';
 
 const WELCOME = [
@@ -90,7 +90,7 @@ function QuickDraft() {
 
 export default function DashboardPage() {
   const stats = useAdminData<AdminStats>(API_ROUTES.admin.stats);
-  const posts = useAdminData<{ items: AdminPost[] }>(API_ROUTES.admin.posts);
+  const posts = useAdminData<Paged<AdminPost>>(API_ROUTES.admin.posts, { status: 'published', perPage: 5 });
 
   return (
     <>
@@ -134,17 +134,14 @@ export default function DashboardPage() {
             <DataState query={posts} empty="Chưa có bài nào.">
               {({ items }) => (
                 <ul className="space-y-1">
-                  {items
-                    .filter((post) => post.status === 'published')
-                    .slice(0, 5)
-                    .map((post) => (
-                      <li key={post.id} className="flex gap-3">
-                        <span className="w-20 shrink-0 text-muted">{fmtDate(post.created_at)}</span>
-                        <Link href={`/admin/posts/${post.id}`} className="button-link">
-                          {post.title}
-                        </Link>
-                      </li>
-                    ))}
+                  {items.map((post) => (
+                    <li key={post.id} className="flex gap-3">
+                      <span className="w-20 shrink-0 text-muted">{fmtDate(post.created_at)}</span>
+                      <Link href={`/admin/posts/${post.id}`} className="button-link">
+                        {post.title}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               )}
             </DataState>

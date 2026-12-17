@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { adminDelete, uploadMedia } from '@/api-requests/admin';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
-import { API_ROUTES } from '@/config/constants';
-import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
+import { API_ROUTES, MEDIA_PAGE_SIZE } from '@/config/constants';
+import { useAdminAction, useAdminList } from '@/hooks/useAdmin';
 import { toast } from '@/lib/toast';
-import type { MediaFile } from '@/lib/types';
-import { button, danger, DataState, ghost, input, link } from './ui';
+import type { MediaFile, Paged } from '@/lib/types';
+import { button, danger, DataState, ghost, input, link, Pager, ReloadArea } from './ui';
 
 async function copy(url: string) {
   try {
@@ -22,9 +22,13 @@ type LibraryProps = { folder: string; onPick?: (url: string) => void; pickLabel?
 
 /** Lưới ảnh dùng chung cho trang Thư viện và hộp chọn ảnh trong trình soạn thảo. */
 function Library({ folder, onPick, pickLabel }: LibraryProps) {
-  const query = useAdminData<{ items: MediaFile[] }>(API_ROUTES.admin.media);
   const [filter, setFilter] = useState('');
-  const [search, setSearch] = useState('');
+  const list = useAdminList<Paged<MediaFile> & { folders: string[] }>(
+    API_ROUTES.admin.media,
+    { folder: filter },
+    MEDIA_PAGE_SIZE,
+  );
+  const { query, search, setSearch } = list;
   const [uploading, setUploading] = useState(false);
   const [over, setOver] = useState(false);
   const [multi, setMulti] = useState(false);
@@ -33,17 +37,15 @@ function Library({ folder, onPick, pickLabel }: LibraryProps) {
   const remove = useAdminAction(async (files: MediaFile[]) => {
     for (const file of files) await adminDelete(API_ROUTES.admin.mediaFile(file.folder, file.name));
   }, 'Đã xóa ảnh');
-  const folders = [...new Set(query.data?.items.map((file) => file.folder))];
-  const shown =
-    query.data?.items.filter(
-      (file) => (!filter || file.folder === filter) && file.name.toLowerCase().includes(search.toLowerCase()),
-    ) ?? [];
+  const folders = query.data?.folders ?? [];
+  const shown = query.data?.items ?? [];
   const chosen = shown.filter((file) => selected.includes(file.url));
   const active = !multi && chosen.length === 1 ? chosen[0] : null;
 
   async function addFiles(files: FileList | null) {
     if (!files?.length) return;
     setUploading(true);
+    list.setPage(1);
     for (const file of Array.from(files)) {
       try {
         const url = await upload.mutateAsync(file);
@@ -123,7 +125,7 @@ function Library({ folder, onPick, pickLabel }: LibraryProps) {
             onConfirm={() => remove.mutate(chosen, { onSuccess: () => setSelected([]) })}
           />
         )}
-        <span className="ml-auto text-muted">{shown.length} mục</span>
+        <span className="ml-auto text-muted">{list.total} mục</span>
         <input
           type="search"
           className={input}
@@ -135,26 +137,37 @@ function Library({ folder, onPick, pickLabel }: LibraryProps) {
       </div>
 
       <div className={`grid items-start gap-4 ${active ? 'md:grid-cols-[minmax(0,1fr)_16rem]' : ''}`}>
-        <DataState query={query} empty="Chưa có ảnh nào.">
-          {() => (
-            <ul className="attachments">
-              {shown.map((file) => (
-                <li key={file.url}>
-                  <button
-                    type="button"
-                    className="attachment"
-                    title={file.name}
-                    aria-pressed={selected.includes(file.url)}
-                    onClick={() => toggle(file.url)}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={file.url} alt={file.name} loading="lazy" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </DataState>
+        <ReloadArea at={list.page}>
+          <DataState query={query} empty={list.q || filter ? 'Không tìm thấy ảnh nào.' : 'Chưa có ảnh nào.'}>
+            {() => (
+              <ul className="attachments">
+                {shown.map((file) => (
+                  <li key={file.url}>
+                    <button
+                      type="button"
+                      className="attachment"
+                      title={file.name}
+                      aria-pressed={selected.includes(file.url)}
+                      onClick={() => toggle(file.url)}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={file.url} alt={file.name} loading="lazy" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </DataState>
+          <div className="tablenav">
+            <Pager
+              {...list}
+              setPage={(page) => {
+                setSelected([]);
+                list.setPage(page);
+              }}
+            />
+          </div>
+        </ReloadArea>
         {active && (
           <aside className="postbox sticky top-20 space-y-2 break-all p-3">
             <p className="font-semibold">Chi tiết tệp đính kèm</p>

@@ -8,6 +8,7 @@ import { loadUser, requireAdmin, requireUser } from '~/auth';
 import { withTags } from '~/controllers/posts';
 import { imageExtension, listMedia, mediaPath, safeBaseName } from '~/services/media';
 import { parsePageInput, parsePostInput, tagName } from '~/services/postInput';
+import { listInput, sqlFilter } from '~/services/listQuery';
 import { ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
@@ -21,6 +22,60 @@ const handle = (handler: Handler) => (req: Request, res: Response, next: NextFun
 async function rows(sql: string, params: unknown[] = []) {
   const [result] = await db.query<RowDataPacket[]>(sql, params);
   return result;
+}
+
+type Filter = ReturnType<typeof sqlFilter>;
+
+/** Đếm và cắt trang ngay trong SQL; `select`, `from`, `order` chỉ nhận chuỗi viết sẵn trong file này. */
+async function paginate(
+  { select, from, order }: { select: string; from: string; order: string },
+  filter: Filter,
+  { perPage, offset }: { perPage: number; offset: number },
+) {
+  const [{ total }] = await rows(`SELECT COUNT(*) AS total FROM ${from} ${filter.where()}`, filter.params);
+  const items = await rows(`SELECT ${select} FROM ${from} ${filter.where()} ORDER BY ${order} LIMIT ? OFFSET ?`, [
+    ...filter.params,
+    perPage,
+    offset,
+  ]);
+  return { items, total: Number(total) };
+}
+
+/** Danh sách bài và trang: tab trạng thái, tháng, tìm theo tiêu đề, sắp xếp. */
+async function contentList(
+  table: 'posts' | 'pages',
+  select: string,
+  dateColumn: 'created_at' | 'updated_at',
+  query: Request['query'],
+) {
+  const input = listInput(query);
+  const filter = sqlFilter();
+  const status = input.text('status');
+  if (['published', 'draft', 'trash'].includes(status)) filter.add('status = ?', status);
+  else filter.add("status <> 'trash'");
+  if (input.q) filter.add('title LIKE ?', input.like);
+  if (input.text('month')) filter.add(`DATE_FORMAT(${dateColumn}, '%Y-%m') = ?`, input.text('month'));
+  if (table === 'posts') {
+    if (input.text('category')) filter.add('category = ?', input.text('category'));
+    if (input.text('author')) filter.add('author = ?', input.text('author'));
+    if (input.text('tags')) {
+      filter.add('EXISTS (SELECT 1 FROM post_tags pt WHERE pt.post_id = posts.id AND pt.tag = ?)', input.text('tags'));
+    }
+  }
+  const direction = input.text('dir') === 'asc' ? 'ASC' : 'DESC';
+  const column = input.text('sort') === 'title' ? 'title' : dateColumn;
+  const result = await paginate({ select, from: table, order: `${column} ${direction}, id` }, filter, input);
+
+  const byStatus = await rows(`SELECT status, COUNT(*) AS count FROM ${table} GROUP BY status`);
+  const counts = { all: 0, published: 0, draft: 0, trash: 0 };
+  for (const row of byStatus) {
+    counts[row.status as keyof typeof counts] = Number(row.count);
+    if (row.status !== 'trash') counts.all += Number(row.count);
+  }
+  const months = await rows(
+    `SELECT DISTINCT DATE_FORMAT(${dateColumn}, '%Y-%m') AS month FROM ${table} ORDER BY month DESC`,
+  );
+  return { ...result, counts, months: months.map((row) => row.month) };
 }
 
 router.get(
@@ -45,12 +100,14 @@ router.get(
 router.get(
   '/posts',
   handle(async (req, res) => {
-    const items = await rows(
-      `SELECT id, slug, title, category, status, thumbnail, author, created_at, updated_at,
-         (SELECT COUNT(*) FROM comments c WHERE c.post_id = posts.id) AS comments
-       FROM posts ORDER BY created_at DESC`,
+    const list = await contentList(
+      'posts',
+      `id, slug, title, category, status, thumbnail, author, created_at, updated_at,
+         (SELECT COUNT(*) FROM comments c WHERE c.post_id = posts.id) AS comments`,
+      'created_at',
+      req.query,
     );
-    res.json({ items: await withTags(items) });
+    res.json({ ...list, items: await withTags(list.items) });
   }),
 );
 
@@ -137,8 +194,7 @@ router.post('/pages-bulk', bulk('pages'));
 router.get(
   '/pages',
   handle(async (req, res) => {
-    const items = await rows('SELECT id, slug, title, status, updated_at FROM pages ORDER BY title');
-    res.json({ items });
+    res.json(await contentList('pages', 'id, slug, title, status, updated_at', 'updated_at', req.query));
   }),
 );
 router.get(
@@ -179,42 +235,74 @@ router.put(
   handle((req, res) => savePage(req, res, req.params.id as string)),
 );
 
+const REPORTED = 'EXISTS (SELECT 1 FROM comment_reports r WHERE r.comment_id = c.id)';
+
 router.get(
   '/comments',
   handle(async (req, res) => {
-    const items = await rows(
-      `SELECT c.id, c.body, c.status, c.created_at AS createdAt, u.name, u.picture, p.slug, p.title,
-         (SELECT COUNT(*) FROM comment_reports r WHERE r.comment_id = c.id) AS reports
-       FROM comments c JOIN users u ON u.id = c.user_id JOIN posts p ON p.id = c.post_id
-       ORDER BY reports DESC, c.created_at DESC LIMIT ?`,
-      [ADMIN_LIST_LIMIT],
+    const input = listInput(req.query);
+    const filter = sqlFilter();
+    if (input.text('tab') === 'hidden') filter.add("c.status = 'hidden'");
+    if (input.text('tab') === 'reported') filter.add(REPORTED);
+    if (input.q) filter.add('(u.name LIKE ? OR c.body LIKE ?)', input.like, input.like);
+    const list = await paginate(
+      {
+        select: `c.id, c.body, c.status, c.created_at AS createdAt, u.name, u.picture, p.slug, p.title,
+          (SELECT COUNT(*) FROM comment_reports r WHERE r.comment_id = c.id) AS reports`,
+        from: 'comments c JOIN users u ON u.id = c.user_id JOIN posts p ON p.id = c.post_id',
+        order: 'reports DESC, c.created_at DESC, c.id DESC',
+      },
+      filter,
+      input,
     );
-    res.json({ items });
+    const [counts] = await rows(`SELECT COUNT(*) AS \`all\`,
+      CAST(COALESCE(SUM(c.status = 'hidden'), 0) AS UNSIGNED) AS hidden,
+      CAST(COALESCE(SUM(${REPORTED}), 0) AS UNSIGNED) AS reported
+      FROM comments c`);
+    res.json({ ...list, counts });
   }),
 );
 
 router.get(
   '/users',
   handle(async (req, res) => {
-    const items = await rows(
-      `SELECT u.id, u.name, u.email, u.picture, u.created_at AS createdAt, u.last_login_at AS lastLoginAt,
-         (SELECT COUNT(*) FROM comments c WHERE c.user_id = u.id) AS comments
-       FROM users u ORDER BY u.created_at DESC LIMIT ?`,
-      [ADMIN_LIST_LIMIT],
+    const input = listInput(req.query);
+    const filter = sqlFilter();
+    if (input.q) filter.add('(u.name LIKE ? OR u.email LIKE ?)', input.like, input.like);
+    res.json(
+      await paginate(
+        {
+          select: `u.id, u.name, u.email, u.picture, u.created_at AS createdAt, u.last_login_at AS lastLoginAt,
+            (SELECT COUNT(*) FROM comments c WHERE c.user_id = u.id) AS comments`,
+          from: 'users u',
+          order: 'u.created_at DESC, u.id DESC',
+        },
+        filter,
+        input,
+      ),
     );
-    res.json({ items });
   }),
 );
 
 router.get(
   '/messages',
   handle(async (req, res) => {
-    const items = await rows(
-      `SELECT id, name, email, message, read_at AS readAt, created_at AS createdAt
-       FROM contact_messages ORDER BY created_at DESC LIMIT ?`,
-      [ADMIN_LIST_LIMIT],
+    const input = listInput(req.query);
+    const filter = sqlFilter();
+    if (input.q) {
+      filter.add('(name LIKE ? OR email LIKE ? OR message LIKE ?)', input.like, input.like, input.like);
+    }
+    res.json(
+      await paginate(
+        {
+          select: 'id, name, email, message, read_at AS readAt, created_at AS createdAt',
+          from: 'contact_messages',
+          order: 'created_at DESC, id DESC',
+        },
+        filter,
+        input,
+      ),
     );
-    res.json({ items });
   }),
 );
 router.post(
@@ -235,11 +323,41 @@ router.delete(
 router.get(
   '/tags',
   handle(async (req, res) => {
-    const items = await rows(
-      `SELECT t.name, COUNT(pt.post_id) AS count FROM tags t LEFT JOIN post_tags pt ON pt.tag = t.name
-       GROUP BY t.name ORDER BY count DESC, t.name`,
+    const input = listInput(req.query);
+    const filter = sqlFilter();
+    if (input.q) filter.add('t.name LIKE ?', input.like);
+    res.json(
+      await paginate(
+        {
+          select: 't.name, (SELECT COUNT(*) FROM post_tags pt WHERE pt.tag = t.name) AS count',
+          from: 'tags t',
+          order: 'count DESC, t.name',
+        },
+        filter,
+        input,
+      ),
     );
-    res.json({ items });
+  }),
+);
+
+router.get(
+  '/categories',
+  handle(async (req, res) => {
+    const input = listInput(req.query);
+    const filter = sqlFilter();
+    filter.add("status <> 'trash' AND category <> ''");
+    if (input.q) filter.add('category LIKE ?', input.like);
+    res.json(
+      await paginate(
+        {
+          select: 'name, count',
+          from: `(SELECT category AS name, COUNT(*) AS count FROM posts ${filter.where()} GROUP BY category) grouped`,
+          order: 'name',
+        },
+        { ...sqlFilter(), params: filter.params },
+        input,
+      ),
+    );
   }),
 );
 router.post(
@@ -313,7 +431,18 @@ router.delete(
 
 router.get(
   '/media',
-  handle(async (req, res) => res.json({ items: await listMedia() })),
+  handle(async (req, res) => {
+    const input = listInput(req.query);
+    const all = await listMedia();
+    const folder = input.text('folder');
+    const needle = input.q.toLowerCase();
+    const found = all.filter((file) => (!folder || file.folder === folder) && file.name.toLowerCase().includes(needle));
+    res.json({
+      items: found.slice(input.offset, input.offset + input.perPage),
+      total: found.length,
+      folders: [...new Set(all.map((file) => file.folder))].sort(),
+    });
+  }),
 );
 router.post(
   '/media',
