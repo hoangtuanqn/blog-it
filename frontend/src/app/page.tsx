@@ -30,7 +30,7 @@ export const metadata = {
 };
 
 const SIDE_POSTS_MIN_REST = 3;
-const MAX_SIDE_POSTS = 8;
+const MAX_SIDE_POSTS = 4;
 const RECENT_POSTS_COUNT = 3;
 const MOBILE_SIDE_POSTS = 3;
 
