@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:mcp": "node --test scripts/mcp.test.ts",
+    "test:talk": "node --test scripts/turnTaking.test.ts",
     "test:ads": "node --test scripts/adPlacement.test.ts"
   },
   "dependencies": {

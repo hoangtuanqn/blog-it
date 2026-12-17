@@ -2,7 +2,8 @@
 
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
-import { LuLogIn, LuRotateCcw, LuVolume2, LuX } from 'react-icons/lu';
+import { AuthButton } from '@/components/layout/AuthButton';
+import { LuArrowLeft, LuLogIn, LuRotateCcw, LuVolume2, LuX } from 'react-icons/lu';
 import { useEffect, useRef, useState } from 'react';
 import { gradeAnswer, introUrl, startMock, warmVoice } from '@/api-requests/interview';
 import { INTRO } from '@/config/constants';
@@ -19,6 +20,7 @@ import { InterviewRoom } from './InterviewRoom';
 import { Interviewer } from './Interviewer';
 import { SetPicker, type SetOption } from './SetPicker';
 import { VipNote } from './VipNote';
+import { VoiceOrb } from './VoiceOrb';
 import { LevelBadge, PASS_SCORE, ScoreRing } from './ui';
 
 /** Undefined là đang chấm, null là bỏ qua, chuỗi là lỗi. */
@@ -202,63 +204,45 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
   }
 
   const allowed = Boolean(me?.vip || me?.isAdmin);
-  const field =
-    'mt-1 min-h-12 w-full rounded-xl border border-white/20 bg-white/10 px-4 text-white [&_option]:text-black';
   return (
-    <section className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center justify-center px-4 py-8 text-center">
+    <section className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-5 py-14 text-center sm:py-6">
+      {me === null && <AuthButton headless />}
       <Link
         href="/phong-van"
-        aria-label="Thoát"
-        title="Thoát"
-        className="absolute left-4 top-3 grid h-11 w-11 place-items-center rounded-full border border-white/20 text-lg text-white/80 hover:border-sun hover:text-white"
+        className="fixed left-4 top-3 z-10 flex min-h-11 items-center gap-2 text-sm font-semibold text-white/70 hover:text-white"
       >
-        <LuX aria-hidden="true" />
+        <LuArrowLeft aria-hidden="true" />
+        Quay lại
       </Link>
-      <Interviewer big mood="idle" line="Mình hỏi, bạn trả lời. Sai hay thiếu mình nói thẳng, như phỏng vấn thật." />
-      <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
-        Phỏng vấn thử với <span className="scribble text-sun">Tech Lead</span>
-      </h1>
-      <p className="mx-auto mt-4 max-w-md text-white/75">
-        Nói chuyện bằng giọng thật, không xem trước đề, đeo tai nghe thì tốt nhất. Hết buổi mới biết điểm.
-      </p>
-      {allowed && (
-        <button
-          type="button"
-          onClick={() => {
-            unlockSpeech();
-            speak(INTRO, false, cloudVoice && allowed ? introUrl() : undefined);
-          }}
-          aria-label="Nghe thử giọng phỏng vấn"
-          title="Nghe thử giọng phỏng vấn"
-          className="mt-3 grid h-11 w-11 place-items-center rounded-full border border-sun/60 text-lg text-sun hover:bg-white/10"
-        >
-          <LuVolume2 aria-hidden="true" />
-        </button>
-      )}
-      {!cloudVoice && voices.length > 1 && (
-        <label className="w-full max-w-md text-left text-sm font-semibold">
-          Giọng đọc
-          <select value={chosen} onChange={(event) => choose(event.target.value)} className={field}>
-            <option value="">Tự chọn giọng tốt nhất</option>
-            {voices.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      {!cloudVoice && !hasVoice && (
-        <p className="max-w-md text-sm text-white/70">
-          Trình duyệt này không có giọng đọc tiếng Việt, lời thoại sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
+
+        <VoiceOrb mode="listening" level={0} className="h-28 w-28 sm:h-20 sm:w-20" />
+        <h1 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-balance sm:whitespace-nowrap lg:text-5xl">
+          Phỏng vấn thử với <span className="scribble text-sun">Tech Lead</span>
+        </h1>
+        <p className="mt-3 max-w-md text-white/75 sm:max-w-none sm:text-sm">
+          Nói chuyện bằng giọng thật, trả lời bí là bị cà khịa. Đeo tai nghe thì tốt nhất, hết buổi mới biết điểm.
         </p>
-      )}
-      <div className="mt-4 w-full max-w-md text-left">
-        <p className="mb-1 text-sm font-semibold">Đề</p>
+        {allowed && (
+          <button
+            type="button"
+            onClick={() => {
+              unlockSpeech();
+              speak(INTRO, false, cloudVoice ? introUrl() : undefined);
+            }}
+            className="mt-1 flex min-h-11 items-center gap-2 text-sm font-semibold text-sun hover:underline"
+          >
+            <LuVolume2 aria-hidden="true" />
+            Nghe Tech Lead dằn mặt trước
+          </button>
+        )}
+
+      <div className="mt-3 w-full text-left">
         <SetPicker sets={sets} value={choice} onChange={setChoice} />
         <Choices
           label="Cấp độ"
           value={level}
           onChange={setLevel}
-          options={[['', 'Mọi cấp độ'], ...levels.map((name): [string, string] => [name, name])]}
+          options={[['', 'Tất cả'], ...levels.map((name): [string, string] => [name, name])]}
         />
         <Choices
           label="Số câu"
@@ -267,40 +251,60 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
           options={[3, 5, 8].map((n): [number, string] => [n, `${n} câu`])}
         />
         <Choices
-          label="Thời gian cả buổi"
+          label="Thời gian"
           value={minutes}
           onChange={setMinutes}
-          options={[0, 10, 20, 30].map((n): [number, string] => [n, n ? `${n} phút` : 'Không giới hạn'])}
+          options={[0, 10, 20, 30].map((n): [number, string] => [n, n ? `${n} phút` : 'Thoải mái'])}
         />
+        {!cloudVoice && voices.length > 1 && (
+          <label className="mt-5 block text-sm text-white/60">
+            Giọng đọc
+            <select
+              value={chosen}
+              onChange={(event) => choose(event.target.value)}
+              className="mt-2 min-h-12 w-full border-b border-white/15 bg-transparent text-white [&_option]:text-black"
+            >
+              <option value="">Tự chọn giọng tốt nhất</option>
+              {voices.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!cloudVoice && !hasVoice && (
+          <p className="mt-4 text-sm text-white/70">
+            Trình duyệt này không có giọng đọc tiếng Việt, lời thoại sẽ chỉ hiện chữ. Mở bằng Microsoft Edge để nghe.
+          </p>
+        )}
+        {me && !allowed && <VipNote className="mt-5" to="phỏng vấn thử" />}
+        {me && !allowed ? (
+          <Link
+            href="/phong-van/bang-gia"
+            className="mx-auto mt-8 flex min-h-14 w-fit items-center rounded-full bg-sun px-10 text-lg font-extrabold text-onsun hover:opacity-90"
+          >
+            Mở khóa với VIP
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              if (!me) return openLogin();
+              unlockSpeech();
+              start.mutate();
+            }}
+            disabled={me === undefined || start.isPending || !sets.length}
+            className="mx-auto mt-5 flex min-h-14 items-center gap-2 rounded-full bg-sun px-10 text-lg font-extrabold text-onsun transition hover:opacity-90 disabled:opacity-50"
+          >
+            <LuLogIn aria-hidden="true" />
+            {start.isPending ? 'Đang chọn câu...' : me ? 'Vào phòng phỏng vấn' : 'Đăng nhập để bắt đầu'}
+          </button>
+        )}
+        {start.isError && (
+          <p role="alert" className="mt-3 text-center text-sm font-semibold text-sun">
+            {start.error.message}
+          </p>
+        )}
       </div>
-      {me && !allowed && <VipNote className="mt-5" to="phỏng vấn thử" />}
-      {me && !allowed ? (
-        <Link
-          href="/phong-van/bang-gia"
-          className="mt-6 inline-flex min-h-14 items-center rounded-full bg-sun px-10 text-lg font-extrabold text-onsun hover:opacity-90"
-        >
-          Mở khóa với VIP
-        </Link>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            if (!me) return openLogin();
-            unlockSpeech();
-            start.mutate();
-          }}
-          disabled={me === undefined || start.isPending || !sets.length}
-          className="mt-6 min-h-14 rounded-full bg-sun px-10 text-lg font-extrabold text-onsun shadow-lg shadow-sun/30 transition hover:scale-105 disabled:opacity-50"
-        >
-          <LuLogIn className="mr-2 inline align-[-3px]" aria-hidden="true" />
-          {start.isPending ? 'Đang chọn câu...' : me ? 'Vào phòng phỏng vấn' : 'Đăng nhập để bắt đầu'}
-        </button>
-      )}
-      {start.isError && (
-        <p role="alert" className="mt-4 text-sm font-semibold text-sun">
-          {start.error.message}
-        </p>
-      )}
       <Credit />
     </section>
   );
@@ -314,16 +318,16 @@ function Choices<T extends string | number>(props: {
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="group" aria-label={props.label} className="mt-3">
-      <p className="mb-1 text-sm font-semibold">{props.label}</p>
-      <div className="flex flex-wrap gap-2">
+    <div role="group" aria-label={props.label} className="border-b border-white/15 py-2 text-left sm:flex sm:items-center">
+      <p className="mb-2 text-sm text-white/60 sm:mb-0 sm:w-24 sm:shrink-0">{props.label}</p>
+      <div className="flex flex-1 flex-wrap gap-1.5 sm:gap-2">
         {props.options.map(([value, text]) => (
           <button
             key={value}
             type="button"
             onClick={() => props.onChange(value)}
             aria-pressed={props.value === value}
-            className="min-h-11 rounded-full border border-white/20 px-4 text-sm font-semibold transition first-letter:uppercase hover:border-sun aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-onsun"
+            className="min-h-11 flex-1 rounded-full border border-white/20 px-2 text-[13px] sm:px-3 sm:text-sm whitespace-nowrap text-white/80 transition hover:border-sun hover:text-white aria-pressed:border-sun aria-pressed:font-bold aria-pressed:text-sun"
           >
             {text}
           </button>
