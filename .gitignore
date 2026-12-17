@@ -10,3 +10,4 @@ backend/setup.sql
 
 # personal important files, never commit
 _workspace/
+dist
