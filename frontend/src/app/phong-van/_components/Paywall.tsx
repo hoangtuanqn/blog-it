@@ -1,44 +1,29 @@
 import Link from 'next/link';
-import { formatPrice, type Plan } from '@/lib/interview';
 import { LockIcon } from './ui';
 
 // độ dài dòng giả, chỉ để tạo hình khối chữ phía sau lớp mờ
-const FAKE_LINES = [96, 88, 92, 60, 94, 82, 90, 45];
+const FAKE_LINES = [96, 88, 92, 64, 94, 82, 90, 58, 87, 95, 72, 91, 84, 46];
 
-export function Paywall({ plans }: { plans: Plan[] }) {
+/** Ổ khóa đặt gần mép trên của khối mờ để khách thấy ngay ở màn hình đầu, không cần cuộn. */
+export function Paywall() {
   return (
-    <div className="paywall relative mt-4">
-      <div className="space-y-3.5 blur-[6px] select-none" aria-hidden="true">
+    <div className="paywall relative mt-3">
+      <div className="space-y-3.5 blur-[5px] select-none" aria-hidden="true">
         {FAKE_LINES.map((width, i) => (
-          <div key={i} className="h-3.5 rounded bg-fg/20" style={{ width: `${width}%` }} />
+          <div key={i} className="h-3 rounded bg-fg/20" style={{ width: `${width}%` }} />
         ))}
-        <div className="h-40 rounded-xl bg-fg/10" />
       </div>
-      <div className="stage relative -mt-52 rounded-2xl p-6 shadow-2xl shadow-black/30 md:p-8">
-        <span className="grid h-11 w-11 place-items-center rounded-xl bg-sun text-onsun">
+      <div className="absolute inset-0 flex flex-col items-center bg-gradient-to-b from-bg/20 via-bg/80 to-bg pt-4 text-center">
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-sun text-onsun">
           <LockIcon className="h-6 w-6" />
         </span>
-        <h2 className="mt-4 font-display text-2xl font-extrabold">Còn lại của đáp án dành cho VIP</h2>
-        <p className="mt-2 text-white/75">
-          Đáp án đầy đủ, ý chính, câu hỏi nối tiếp và lỗi thường gặp, cho mọi câu của mọi đề.
-        </p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          {plans.map((plan, i) => {
-            const best = i === plans.length - 1;
-            return (
-              <Link
-                key={plan.id}
-                href="/phong-van/bang-gia"
-                className={`rounded-xl p-4 transition hover:-translate-y-0.5 ${best ? 'bg-sun text-onsun' : 'border border-white/25 hover:border-white/60'}`}
-              >
-                <span className="block text-sm font-semibold">
-                  {plan.months} tháng{best && ', tiết kiệm nhất'}
-                </span>
-                <span className="mt-1 block font-display text-2xl font-extrabold">{formatPrice(plan.price)}</span>
-              </Link>
-            );
-          })}
-        </div>
+        <p className="mt-3 font-display text-lg font-bold">Phần còn lại dành cho VIP</p>
+        <Link
+          href="/phong-van/bang-gia"
+          className="mt-3 flex min-h-11 items-center rounded-full bg-accent px-8 font-semibold text-onacc transition hover:opacity-90"
+        >
+          Nâng cấp VIP
+        </Link>
       </div>
     </div>
   );
