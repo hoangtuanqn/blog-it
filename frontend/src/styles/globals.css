@@ -12,6 +12,10 @@
   --onacc: 255 255 255;
   --code: 244 246 244;
   --codefg: 30 41 36;
+  /* khu luyện phỏng vấn: cùng xanh đậm và vàng của ảnh bìa blog */
+  --stage: 6 58 73;
+  --sun: 248 193 45;
+  --onsun: 38 27 0;
 }
 .dark {
   --bg: 11 15 13;
@@ -23,6 +27,7 @@
   --onacc: 4 38 46;
   --code: 14 20 17;
   --codefg: 214 228 219;
+  --stage: 8 40 50;
 }
 
 @theme inline {
@@ -33,6 +38,9 @@
   --color-muted: rgb(var(--muted));
   --color-accent: rgb(var(--accent));
   --color-onacc: rgb(var(--onacc));
+  --color-stage: rgb(var(--stage));
+  --color-sun: rgb(var(--sun));
+  --color-onsun: rgb(var(--onsun));
   --font-sans: var(--font-be-vietnam), 'Inter', system-ui, sans-serif;
   --font-display: var(--font-be-vietnam), 'Inter', system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -430,4 +438,15 @@ html:has(dialog[open]) {
   body {
     padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
   }
+}
+
+/* ---- Luyện phỏng vấn ---- */
+.stage {
+  background-color: rgb(var(--stage));
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  color: #fff;
+}
+.stage :focus-visible {
+  outline-color: rgb(var(--sun));
 }

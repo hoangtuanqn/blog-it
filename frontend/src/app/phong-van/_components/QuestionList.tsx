@@ -14,26 +14,35 @@ type Row = {
 
 export function QuestionList({ rows }: { rows: Row[] }) {
   return (
-    <ol className="space-y-2">
+    <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-bg empty:hidden">
       {rows.map((row) => (
         <li key={row.id}>
           <Link
             href={row.href}
             prefetch={false}
-            className="flex items-center gap-4 rounded-2xl border border-line px-4 py-3.5 transition hover:border-accent hover:bg-card"
+            className="group flex items-center gap-4 px-4 py-4 transition hover:bg-accent/5 md:px-5"
           >
             <PracticedMark id={row.id} position={row.position} />
             <span className="min-w-0 flex-1">
-              <span className="block font-medium text-pretty">{row.title}</span>
-              <span className="mt-1.5 flex items-center gap-2 text-xs text-muted">
+              <span className="block font-medium leading-snug text-pretty group-hover:text-accent">{row.title}</span>
+              <span className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
                 <LevelBadge level={row.level} />
                 {row.note}
               </span>
             </span>
-            {row.locked && (
-              <span className="flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
-                <LockIcon className="h-3.5 w-3.5" />
-                VIP
+            {row.locked ? (
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sun/20 text-amber-700 dark:text-sun">
+                <LockIcon />
+                <span className="sr-only">Đáp án dành cho VIP</span>
+              </span>
+            ) : (
+              <span
+                className="shrink-0 text-muted transition group-hover:translate-x-1 group-hover:text-accent"
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
               </span>
             )}
           </Link>

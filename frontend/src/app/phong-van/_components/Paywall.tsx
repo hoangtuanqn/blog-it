@@ -3,44 +3,41 @@ import { formatPrice, type Plan } from '@/lib/interview';
 import { LockIcon } from './ui';
 
 // độ dài dòng giả, chỉ để tạo hình khối chữ phía sau lớp mờ
-const FAKE_LINES = [96, 88, 92, 60, 0, 94, 82, 90, 45, 0, 87, 95, 70];
+const FAKE_LINES = [96, 88, 92, 60, 94, 82, 90, 45];
 
 export function Paywall({ plans }: { plans: Plan[] }) {
   return (
     <div className="paywall relative mt-4">
-      <div className="space-y-3 blur-sm select-none" aria-hidden="true">
+      <div className="space-y-3.5 blur-[6px] select-none" aria-hidden="true">
         {FAKE_LINES.map((width, i) => (
-          <div key={i} className="h-3.5 rounded bg-muted/30" style={{ width: `${width}%` }} />
+          <div key={i} className="h-3.5 rounded bg-fg/20" style={{ width: `${width}%` }} />
         ))}
-        <div className="h-28 rounded-xl bg-muted/20" />
+        <div className="h-40 rounded-xl bg-fg/10" />
       </div>
-      <div className="absolute inset-0 flex items-start justify-center bg-gradient-to-b from-bg/10 via-bg/70 to-bg px-2 pt-6">
-        <div className="w-full max-w-md rounded-2xl border border-line bg-bg p-6 text-center shadow-xl shadow-black/10">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-accent/10 text-accent">
-            <LockIcon className="h-6 w-6" />
-          </span>
-          <h2 className="mt-3 font-display text-xl font-bold">Đáp án đầy đủ dành cho VIP</h2>
-          <p className="mt-2 text-sm text-muted">
-            Mở toàn bộ đáp án, ý chính, câu hỏi nối tiếp và lỗi thường gặp của mọi đề.
-          </p>
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            {plans.map((plan, i) => (
+      <div className="stage relative -mt-52 rounded-2xl p-6 shadow-2xl shadow-black/30 md:p-8">
+        <span className="grid h-11 w-11 place-items-center rounded-xl bg-sun text-onsun">
+          <LockIcon className="h-6 w-6" />
+        </span>
+        <h2 className="mt-4 font-display text-2xl font-extrabold">Còn lại của đáp án dành cho VIP</h2>
+        <p className="mt-2 text-white/75">
+          Đáp án đầy đủ, ý chính, câu hỏi nối tiếp và lỗi thường gặp, cho mọi câu của mọi đề.
+        </p>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          {plans.map((plan, i) => {
+            const best = i === plans.length - 1;
+            return (
               <Link
                 key={plan.id}
                 href="/phong-van/bang-gia"
-                className={`rounded-xl border px-3 py-3 transition hover:border-accent ${i === plans.length - 1 ? 'border-accent bg-accent/10' : 'border-line'}`}
+                className={`rounded-xl p-4 transition hover:-translate-y-0.5 ${best ? 'bg-sun text-onsun' : 'border border-white/25 hover:border-white/60'}`}
               >
-                <span className="block text-sm font-semibold">{plan.months} tháng</span>
-                <span className="block font-display text-lg font-extrabold text-accent">{formatPrice(plan.price)}</span>
+                <span className="block text-sm font-semibold">
+                  {plan.months} tháng{best && ', tiết kiệm nhất'}
+                </span>
+                <span className="mt-1 block font-display text-2xl font-extrabold">{formatPrice(plan.price)}</span>
               </Link>
-            ))}
-          </div>
-          <Link
-            href="/phong-van/bang-gia"
-            className="mt-3 flex min-h-11 items-center justify-center rounded-full bg-accent font-semibold text-onacc hover:opacity-90 transition"
-          >
-            Mở khóa VIP
-          </Link>
+            );
+          })}
         </div>
       </div>
     </div>
