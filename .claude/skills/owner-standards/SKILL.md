@@ -91,6 +91,8 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 
 - 17/12/2026 (vòng 10, sau PR TypeScript): code còn nhiều comment thừa, giá trị hardcode, dòng dồn nhiều lệnh (`routes/auth.ts`), gọi API bằng fetch; yêu cầu axios + TanStack Query, file config, Prettier/EditorConfig; đã thành mục “Code”.
 
+- 17/12/2026 (vòng 11, bài TLS/SSL): giọng văn phải là chia sẻ kiến thức và kinh nghiệm từ phía người viết, không giảng dạy, không ra lệnh; học cách 200lab làm khối nổi bật (callout nền màu, câu chốt) nhưng dùng tiết chế, không bài nào cũng có; đã thành mục “Khối nhấn” trong `blog-writer`, hỗ trợ cú pháp `> [!TIP]` trong `frontend/src/lib/markdown.ts`.
+
 ## Checklist trước khi báo "xong"
 
 1. Đã mở trang thật bằng trình duyệt (playwright-cli), chụp và xem ảnh, ở sáng và tối, desktop và mobile khi liên quan.
