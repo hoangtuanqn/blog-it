@@ -39,7 +39,6 @@ export const SCRYPT_SALT_BYTES = 16;
 
 export const COMMENTS_PER_MINUTE = 5;
 export const REPORT_REASON_MAX = 255;
-export const ADMIN_REPORTS_LIMIT = 100;
 
 export const PAGINATION = {
   postsDefault: 20,
@@ -128,3 +127,15 @@ export const AGENT_CLAIM = {
     claimUser: { max: 10, windowMs: 10 * 60e3 },
   },
 };
+
+export const ADMIN_LIST_LIMIT = 200;
+export const TITLE_MAX = 255;
+export const CATEGORY_MAX = 100;
+export const WORDS_PER_MINUTE = 220;
+export const UPLOAD_LIMIT = '5mb';
+export const POST_BODY_LIMIT = '1mb';
+// trùng tên thư mục route ở frontend/src/app: bài mang slug này sẽ không bao giờ mở được
+export const RESERVED_SLUGS =
+  'about admin agent api assets category chinh-sach-bao-mat dang-nhap danh-cho-ban dat-lai-mat-khau dieu-khoan md media mcp oauth quen-mat-khau saved series tag tai-khoan thong-bao topics xac-minh'.split(
+    ' ',
+  );

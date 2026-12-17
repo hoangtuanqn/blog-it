@@ -1,0 +1,228 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import express, { Router, type NextFunction, type Request, type Response } from 'express';
+import type { ResultSetHeader, RowDataPacket } from 'mysql2';
+import db from '~/db';
+import { loadUser, requireAdmin, requireUser } from '~/auth';
+import { withTags } from '~/controllers/posts';
+import { imageExtension, listMedia, mediaPath, safeBaseName } from '~/services/media';
+import { parsePostInput } from '~/services/postInput';
+import { ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
+
+const router = Router();
+
+router.use(loadUser, requireUser, requireAdmin);
+
+type Handler = (req: Request, res: Response) => Promise<unknown>;
+
+const handle = (handler: Handler) => (req: Request, res: Response, next: NextFunction) => handler(req, res).catch(next);
+
+async function rows(sql: string, params: unknown[] = []) {
+  const [result] = await db.query<RowDataPacket[]>(sql, params);
+  return result;
+}
+
+router.get(
+  '/stats',
+  handle(async (req, res) => {
+    const [stats] = await rows(`SELECT
+      (SELECT COUNT(*) FROM posts WHERE status = 'published') AS published,
+      (SELECT COUNT(*) FROM posts WHERE status <> 'published') AS drafts,
+      (SELECT COUNT(*) FROM users) AS users,
+      (SELECT COUNT(*) FROM comments) AS comments,
+      (SELECT COUNT(DISTINCT comment_id) FROM comment_reports) AS reports,
+      (SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL) AS unread`);
+    const top = await rows(`SELECT p.slug, p.title, CAST(SUM(h.read_count) AS UNSIGNED) AS reads_count
+      FROM reading_history h JOIN posts p ON p.id = h.post_id
+      GROUP BY p.id ORDER BY reads_count DESC LIMIT 5`);
+    res.json({ ...stats, top });
+  }),
+);
+
+router.get(
+  '/posts',
+  handle(async (req, res) => {
+    const items = await rows(
+      `SELECT id, slug, title, category, status, thumbnail, created_at, updated_at
+       FROM posts ORDER BY created_at DESC`,
+    );
+    res.json({ items: await withTags(items) });
+  }),
+);
+
+router.get(
+  '/posts/:id',
+  handle(async (req, res) => {
+    const found = await rows('SELECT * FROM posts WHERE id = ?', [req.params.id]);
+    if (!found.length) return res.status(404).json({ error: 'Không tìm thấy bài' });
+    const [post] = await withTags(found);
+    res.json(post);
+  }),
+);
+
+async function savePost(req: Request, res: Response, id: string | null) {
+  const { post, error } = parsePostInput(req.body);
+  if (error) return res.status(400).json({ error });
+
+  const connection = await db.getConnection();
+  const postId = id ?? crypto.randomUUID();
+  const { tags, created_at, slug, ...fields } = post;
+  try {
+    await connection.beginTransaction();
+    if (id) {
+      // slug không đổi sau khi tạo: đổi là gãy link đã chia sẻ và link đã index
+      const [result] = await connection.query<ResultSetHeader>(
+        'UPDATE posts SET ?, created_at = COALESCE(?, created_at), updated_at = NOW() WHERE id = ?',
+        [fields, created_at, id],
+      );
+      if (!result.affectedRows) {
+        await connection.rollback();
+        return res.status(404).json({ error: 'Không tìm thấy bài' });
+      }
+    } else {
+      await connection.query('INSERT INTO posts SET ?, created_at = COALESCE(?, NOW())', [
+        { id: postId, slug, ...fields },
+        created_at,
+      ]);
+    }
+    await connection.query('DELETE FROM post_tags WHERE post_id = ?', [postId]);
+    for (const tag of tags) {
+      await connection.query('INSERT IGNORE INTO tags (name) VALUES (?)', [tag]);
+      await connection.query('INSERT IGNORE INTO post_tags (post_id, tag) VALUES (?, ?)', [postId, tag]);
+    }
+    await connection.commit();
+    res.status(id ? 200 : 201).json({ id: postId });
+  } catch (e) {
+    await connection.rollback();
+    if ((e as { code?: string }).code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Slug đã tồn tại' });
+    throw e;
+  } finally {
+    connection.release();
+  }
+}
+
+router.post(
+  '/posts',
+  handle((req, res) => savePost(req, res, null)),
+);
+router.put(
+  '/posts/:id',
+  handle((req, res) => savePost(req, res, req.params.id as string)),
+);
+router.delete(
+  '/posts/:id',
+  handle(async (req, res) => {
+    await db.query('DELETE FROM posts WHERE id = ?', [req.params.id]);
+    res.json({ ok: true });
+  }),
+);
+
+router.get(
+  '/comments',
+  handle(async (req, res) => {
+    const items = await rows(
+      `SELECT c.id, c.body, c.status, c.created_at AS createdAt, u.name, p.slug, p.title,
+         (SELECT COUNT(*) FROM comment_reports r WHERE r.comment_id = c.id) AS reports
+       FROM comments c JOIN users u ON u.id = c.user_id JOIN posts p ON p.id = c.post_id
+       ORDER BY reports DESC, c.created_at DESC LIMIT ?`,
+      [ADMIN_LIST_LIMIT],
+    );
+    res.json({ items });
+  }),
+);
+
+router.get(
+  '/users',
+  handle(async (req, res) => {
+    const items = await rows(
+      `SELECT u.id, u.name, u.email, u.created_at AS createdAt, u.last_login_at AS lastLoginAt,
+         (SELECT COUNT(*) FROM comments c WHERE c.user_id = u.id) AS comments
+       FROM users u ORDER BY u.created_at DESC LIMIT ?`,
+      [ADMIN_LIST_LIMIT],
+    );
+    res.json({ items });
+  }),
+);
+
+router.get(
+  '/messages',
+  handle(async (req, res) => {
+    const items = await rows(
+      `SELECT id, name, email, message, read_at AS readAt, created_at AS createdAt
+       FROM contact_messages ORDER BY created_at DESC LIMIT ?`,
+      [ADMIN_LIST_LIMIT],
+    );
+    res.json({ items });
+  }),
+);
+router.post(
+  '/messages/:id/read',
+  handle(async (req, res) => {
+    await db.query('UPDATE contact_messages SET read_at = NOW() WHERE id = ?', [Number(req.params.id)]);
+    res.json({ ok: true });
+  }),
+);
+router.delete(
+  '/messages/:id',
+  handle(async (req, res) => {
+    await db.query('DELETE FROM contact_messages WHERE id = ?', [Number(req.params.id)]);
+    res.json({ ok: true });
+  }),
+);
+
+router.get(
+  '/tags',
+  handle(async (req, res) => {
+    const items = await rows(
+      `SELECT t.name, COUNT(pt.post_id) AS count FROM tags t LEFT JOIN post_tags pt ON pt.tag = t.name
+       GROUP BY t.name ORDER BY count DESC, t.name`,
+    );
+    res.json({ items });
+  }),
+);
+router.delete(
+  '/tags/:name',
+  handle(async (req, res) => {
+    await db.query('DELETE FROM tags WHERE name = ?', [req.params.name]);
+    res.json({ ok: true });
+  }),
+);
+
+router.get(
+  '/media',
+  handle(async (req, res) => res.json({ items: await listMedia() })),
+);
+router.post(
+  '/media',
+  express.raw({ type: 'image/*', limit: UPLOAD_LIMIT }),
+  handle(async (req, res) => {
+    const data = Buffer.isBuffer(req.body) ? req.body : null;
+    const extension = data && imageExtension(data);
+    if (!data || !extension) return res.status(400).json({ error: 'Chỉ nhận ảnh PNG, JPG, GIF hoặc WebP' });
+
+    const folder = String(req.query.folder || '');
+    let name = `${safeBaseName(String(req.query.name || ''))}.${extension}`;
+    let file = mediaPath(folder, name);
+    if (!file) return res.status(400).json({ error: 'Tên thư mục không hợp lệ' });
+
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    if (await fs.stat(file).catch(() => null)) {
+      name = name.replace(`.${extension}`, `-${Date.now()}.${extension}`);
+      file = mediaPath(folder, name)!;
+    }
+    await fs.writeFile(file, data, { flag: 'wx' });
+    res.status(201).json({ url: `/media/${folder}/${name}` });
+  }),
+);
+router.delete(
+  '/media',
+  handle(async (req, res) => {
+    const file = mediaPath(String(req.query.folder || ''), String(req.query.name || ''));
+    if (!file) return res.status(400).json({ error: 'Đường dẫn không hợp lệ' });
+    await fs.rm(file, { force: true });
+    res.json({ ok: true });
+  }),
+);
+
+export default router;
