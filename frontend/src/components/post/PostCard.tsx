@@ -2,10 +2,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { CardPost } from '@/lib/types';
 
-const titleLink =
+const TITLE_LINK_CLASS =
   'after:absolute after:inset-0 bg-gradient-to-r from-accent to-accent bg-[length:0%_2px] bg-left-bottom bg-no-repeat transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]';
 
-function Thumb({ post, priority, badge = true }: { post: CardPost; priority?: boolean; badge?: boolean }) {
+type ThumbProps = { post: CardPost; priority?: boolean; hasBadge?: boolean };
+
+function Thumb({ post, priority, hasBadge = true }: ThumbProps) {
   return (
     <div className="relative aspect-video overflow-hidden rounded-2xl bg-line ring-1 ring-line transition group-hover:ring-accent">
       <Image
@@ -16,7 +18,7 @@ function Thumb({ post, priority, badge = true }: { post: CardPost; priority?: bo
         priority={priority}
         className="object-cover"
       />
-      {badge && (
+      {hasBadge && (
         <span className="absolute left-3 top-3 rounded-md bg-bg/85 backdrop-blur px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-accent">
           {post.category}
         </span>
@@ -35,43 +37,37 @@ function Meta({ post }: { post: CardPost }) {
   );
 }
 
-export function PostCard({
-  post,
-  variant = 'default',
-  priority,
-  showDesc,
-}: {
-  post: CardPost;
-  variant?: 'default' | 'wide';
-  priority?: boolean;
-  showDesc?: boolean;
-}) {
-  if (variant === 'wide')
-    return (
-      <article className="group relative sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-        <div className="sm:w-1/2 shrink-0">
-          <Thumb post={post} priority={priority} />
+type CardProps = { post: CardPost; priority?: boolean };
+
+function WideCard({ post, priority }: CardProps) {
+  return (
+    <article className="group relative sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+      <div className="sm:w-1/2 shrink-0">
+        <Thumb post={post} priority={priority} />
+      </div>
+      <div>
+        <h3 className="text-xl md:text-2xl font-bold leading-snug">
+          <Link href={post.href} className={TITLE_LINK_CLASS}>
+            {post.title}
+          </Link>
+        </h3>
+        {post.desc && <p className="mt-2 text-muted leading-relaxed line-clamp-3 hidden sm:block">{post.desc}</p>}
+        <div className="mt-3">
+          <Meta post={post} />
         </div>
-        <div>
-          <h3 className="text-xl md:text-2xl font-bold leading-snug">
-            <Link href={post.href} className={titleLink}>
-              {post.title}
-            </Link>
-          </h3>
-          {post.desc && <p className="mt-2 text-muted leading-relaxed line-clamp-3 hidden sm:block">{post.desc}</p>}
-          <div className="mt-3">
-            <Meta post={post} />
-          </div>
-        </div>
-      </article>
-    );
-  const row = showDesc
+      </div>
+    </article>
+  );
+}
+
+function DefaultCard({ post, priority, showDesc }: CardProps & { showDesc?: boolean }) {
+  const rowLayoutClass = showDesc
     ? 'max-sm:flex-row max-sm:gap-2.5 max-sm:rounded-2xl max-sm:border max-sm:border-line max-sm:p-2.5'
     : '';
   return (
-    <article className={`group relative flex flex-col ${row}`}>
+    <article className={`group relative flex flex-col ${rowLayoutClass}`}>
       <div className={showDesc ? 'max-sm:w-[130px] min-[480px]:max-sm:w-[45%] max-sm:shrink-0 max-sm:self-start' : ''}>
-        <Thumb post={post} priority={priority} badge={!showDesc} />
+        <Thumb post={post} priority={priority} hasBadge={!showDesc} />
       </div>
       <div className="min-w-0">
         {showDesc && (
@@ -82,7 +78,7 @@ export function PostCard({
         <h3
           className={`${showDesc ? 'mt-1 max-sm:mt-0' : 'mt-4'} text-lg max-sm:text-sm max-sm:line-clamp-3 font-bold leading-snug`}
         >
-          <Link href={post.href} className={titleLink}>
+          <Link href={post.href} className={TITLE_LINK_CLASS}>
             {post.title}
           </Link>
         </h3>
@@ -95,4 +91,11 @@ export function PostCard({
       </div>
     </article>
   );
+}
+
+type PostCardProps = CardProps & { variant?: 'default' | 'wide'; showDesc?: boolean };
+
+export function PostCard({ post, variant = 'default', priority, showDesc }: PostCardProps) {
+  if (variant === 'wide') return <WideCard post={post} priority={priority} />;
+  return <DefaultCard post={post} priority={priority} showDesc={showDesc} />;
 }
