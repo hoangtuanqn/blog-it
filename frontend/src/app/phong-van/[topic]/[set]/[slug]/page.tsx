@@ -69,7 +69,12 @@ export default async function QuestionPage({ params }: Props) {
       {jsonLd.map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(data) }} />
       ))}
-      <QuestionEffects key={question.id} meteredId={question.metered ? question.id : null} />
+      <QuestionEffects
+        key={question.id}
+        meteredId={question.metered ? question.id : null}
+        prevHref={question.prev && `${base}/${question.prev.slug}`}
+        nextHref={question.next && `${base}/${question.next.slug}`}
+      />
       <div className="flex items-end justify-between gap-3">
         <Crumbs
           items={[
@@ -78,12 +83,14 @@ export default async function QuestionPage({ params }: Props) {
             { name: `Câu ${question.position}` },
           ]}
         />
-        <SearchButton />
       </div>
 
       <div className="mt-3 grid gap-10 md:mt-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className="order-last lg:order-none">
           <div className="lg:sticky lg:top-24">
+            <div className="mb-5">
+              <SearchButton />
+            </div>
             <p className="flex justify-between text-sm font-semibold">
               <span>Đề {question.setName}</span>
               <span className="text-muted">
@@ -95,7 +102,7 @@ export default async function QuestionPage({ params }: Props) {
             </div>
             <ol
               data-outline
-              className="relative mt-4 max-h-96 space-y-0.5 overflow-y-auto overscroll-contain pr-1.5 [scrollbar-color:rgb(var(--line))_transparent] [scrollbar-width:thin] lg:max-h-[calc(100vh-15rem)]"
+              className="relative mt-4 max-h-96 space-y-0.5 overflow-y-auto lg:overscroll-contain pr-1.5 [scrollbar-color:rgb(var(--line))_transparent] [scrollbar-width:thin] lg:max-h-[calc(100vh-19rem)]"
             >
               {question.nearby.map((item) => {
                 const here = item.position === question.position;

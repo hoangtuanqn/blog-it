@@ -75,7 +75,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
               {data.total} câu hỏi, {data.vip ? 'bạn đang mở toàn bộ' : `${data.free} câu đọc trọn miễn phí`}
             </p>
           </div>
-          <div className="rounded-2xl bg-bg p-5 text-fg shadow-2xl shadow-black/30">
+          <div className="hidden rounded-2xl bg-bg p-5 text-fg shadow-2xl shadow-black/30 lg:block">
             <p className="mb-3 text-sm font-semibold">Phân bố cấp độ</p>
             <LevelBar levels={levels} />
           </div>
