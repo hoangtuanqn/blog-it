@@ -1,4 +1,4 @@
-import { CATEGORY_MAX, RESERVED_SLUGS, TITLE_MAX, WORDS_PER_MINUTE } from '~/config/constants';
+import { CATEGORY_MAX, LEGAL_PAGE_SLUGS, RESERVED_SLUGS, TITLE_MAX, WORDS_PER_MINUTE } from '~/config/constants';
 import { FOLDER_PATTERN } from '~/services/media';
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
@@ -32,4 +32,22 @@ export function parsePostInput(body: Record<string, unknown> = {}) {
     error = 'Muốn đăng thì cần đủ nội dung, chuyên mục và ảnh bìa';
   }
   return { post, error };
+}
+
+export function parsePageInput(body: Record<string, unknown> = {}) {
+  const page = {
+    slug: text(body.slug, 191),
+    title: text(body.title, TITLE_MAX),
+    meta_description: text(body.meta_description, 500),
+    content_md: text(body.content_md, Infinity).replace(/\r\n/g, '\n'),
+    status: body.status === 'published' ? 'published' : 'draft',
+  };
+
+  let error = '';
+  if (!page.title) error = 'Thiếu tiêu đề';
+  else if (!FOLDER_PATTERN.test(page.slug)) error = 'Slug chỉ gồm chữ thường không dấu, số và dấu gạch nối';
+  else if (RESERVED_SLUGS.includes(page.slug) && !LEGAL_PAGE_SLUGS.includes(page.slug)) {
+    error = 'Slug này trùng với một trang của blog';
+  } else if (page.status === 'published' && !page.content_md) error = 'Muốn đăng thì cần có nội dung';
+  return { page, error };
 }

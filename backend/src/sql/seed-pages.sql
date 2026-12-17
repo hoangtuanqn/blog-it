@@ -1,0 +1,101 @@
+-- Nội dung ban đầu của hai trang pháp lý; sau đó sửa trong /admin/pages
+SET NAMES utf8mb4;
+
+INSERT IGNORE INTO pages (id, slug, title, meta_description, content_md, status, created_at, updated_at)
+VALUES (UUID(), 'chinh-sach-bao-mat', 'Chính sách bảo mật', 'Tuấn IT thu thập dữ liệu nào, dùng để làm gì, lưu ở đâu và bạn kiểm soát nó ra sao khi đọc blog tuanitz.com.',
+'Trang này giải thích blog tuanitz.com (gọi tắt là “Tuấn IT”) xử lý dữ liệu của bạn như thế nào. Mình chỉ thu thập những gì thật sự cần để blog chạy và để hiểu bài nào đang được đọc.
+
+## 1. Dữ liệu lưu trên trình duyệt của bạn
+
+- **Giao diện sáng/tối**: lưu lựa chọn của bạn trong bộ nhớ trình duyệt (localStorage) để lần sau mở lại đúng giao diện.
+- **Bài đã lưu**: danh sách bài bạn bấm “lưu để đọc sau” nằm trên thiết bị của bạn. Nếu bạn đăng nhập (mục 2), danh sách này được gửi lên tài khoản của bạn.
+
+Bạn xóa dữ liệu trang web trong cài đặt trình duyệt là các thông tin trên mất đi.
+
+## 2. Đăng nhập bằng Google, bình luận và gợi ý bài
+
+Bạn có thể đăng nhập bằng tài khoản Google để bình luận và nhận gợi ý bài. Khi đăng nhập, mình nhận từ Google mã định danh tài khoản, tên, ảnh đại diện và địa chỉ email. Mình dùng email để nhận diện tài khoản và liên hệ khi cần, không hiển thị công khai và không dùng để gửi quảng cáo. Mình không nhận mật khẩu Google của bạn.
+
+- **Phiên đăng nhập**: lưu bằng một cookie bảo mật (HttpOnly) trong 30 ngày hoặc đến khi bạn đăng xuất.
+- **Bình luận**: nội dung, thời gian, tên và ảnh đại diện của bạn hiển thị công khai dưới bài. Bạn xóa được bình luận của mình bất cứ lúc nào.
+- **Gợi ý bài**: mình ghi lại bài bạn đã đọc và đã lưu để xếp mục “Dành cho bạn”. Việc này chạy trên máy chủ của mình, không dùng AI bên ngoài và không chia sẻ cho bên thứ ba.
+
+Muốn xóa tài khoản và toàn bộ dữ liệu liên quan, hãy liên hệ qua [trang liên hệ](/about#contact).
+
+## 3. Công cụ phân tích (Google Tag Manager)
+
+Blog dùng Google Tag Manager để quản lý các thẻ đo lường. Khi bạn truy cập, Google có thể đặt cookie và nhận thông tin kỹ thuật như địa chỉ IP, loại trình duyệt, thiết bị, trang bạn xem và nguồn truy cập. Mình dùng số liệu tổng hợp này để biết bài nào hữu ích và cải thiện nội dung, không dùng để nhận diện cá nhân bạn.
+
+Bạn có thể chặn hoặc xóa cookie trong trình duyệt, hoặc dùng tiện ích chặn theo dõi. Xem thêm cách Google xử lý dữ liệu tại [policies.google.com](https://policies.google.com/technologies/partner-sites).
+
+## 4. Quảng cáo và liên kết tiếp thị
+
+Một số bài có banner gắn liên kết tiếp thị (hiện là của AZDIGI), được ghi rõ là “Quảng cáo”. Nếu bạn mua qua liên kết đó, mình nhận hoa hồng. Khi bạn bấm, AZDIGI có thể đặt cookie để ghi nhận người giới thiệu theo chính sách của họ. Phía mình chỉ đếm tổng số lượt bấm, không gắn với danh tính của bạn.
+
+## 5. Biểu mẫu liên hệ và email thông báo bài mới
+
+Khi bạn điền email hoặc lời nhắn ở trang [Về mình](/about#contact), thông tin chỉ dùng để phản hồi bạn. Nếu bạn tự tick “Thông báo bài mới” ở trang Tài khoản, mình dùng email tài khoản Google của bạn và các chủ đề bạn chọn để gửi tối đa mỗi tuần một email về bài mới. Việc tick này được thực hiện khi bạn đã đăng nhập, nên mình không gửi thêm email xác nhận. Mình lưu thời điểm bạn đồng ý, và dùng Resend (dịch vụ gửi email) để gửi, nên email và tên của bạn được chuyển cho Resend chỉ để gửi thư này. Mỗi email có link hủy một chạm; bạn cũng tắt được ở trang Tài khoản, khi đó mình xóa cấu hình thông báo của bạn. Mình không bán, trao đổi hay cho bên thứ ba khác thông tin này.
+
+## 6. Nhật ký máy chủ
+
+Như hầu hết website, máy chủ ghi lại nhật ký truy cập (địa chỉ IP, thời gian, đường dẫn, trình duyệt) để vận hành, phát hiện lỗi và chống lạm dụng. Nhật ký chỉ giữ trong thời gian cần thiết cho mục đích đó.
+
+## 7. Dịch vụ bên thứ ba
+
+- **Google**: Tag Manager như mục 3 và đăng nhập bằng Google như mục 2.
+- **Liên kết ra ngoài**: bài viết có thể dẫn tới trang khác. Mình không kiểm soát chính sách của các trang đó, bạn nên đọc chính sách của họ.
+
+## 8. Trẻ em
+
+Blog hướng tới người làm kỹ thuật và không chủ ý thu thập dữ liệu của trẻ em dưới 13 tuổi.
+
+## 9. Quyền của bạn
+
+Bạn có quyền hỏi mình đang giữ dữ liệu gì về bạn, yêu cầu chỉnh sửa hoặc xóa. Hãy liên hệ qua [trang liên hệ](/about#contact).
+
+## 10. Thay đổi chính sách
+
+Khi có thay đổi, mình sẽ cập nhật nội dung và ngày ở đầu trang này. Việc bạn tiếp tục dùng blog sau đó nghĩa là bạn đồng ý với bản cập nhật. Xem thêm [Điều khoản sử dụng](/dieu-khoan).',
+'published', '2026-12-17 00:00:00', '2026-12-17 00:00:00');
+
+INSERT IGNORE INTO pages (id, slug, title, meta_description, content_md, status, created_at, updated_at)
+VALUES (UUID(), 'dieu-khoan', 'Điều khoản sử dụng', 'Điều khoản khi đọc, chia sẻ và sử dụng nội dung trên blog tuanitz.com của Tuấn IT.',
+'Khi truy cập tuanitz.com (“Tuấn IT”), bạn đồng ý với các điều khoản dưới đây. Nếu không đồng ý, bạn vui lòng ngừng sử dụng blog.
+
+## 1. Mục đích nội dung
+
+Bài viết chia sẻ kiến thức và kinh nghiệm cá nhân về lập trình, hệ thống và DevOps, chỉ mang tính tham khảo. Mình cố gắng viết chính xác, nhưng công nghệ thay đổi nhanh nên nội dung có thể chưa đầy đủ hoặc đã cũ. Hãy kiểm tra lại với tài liệu chính thức và thử trong môi trường an toàn trước khi áp dụng vào hệ thống thật.
+
+## 2. Miễn trừ trách nhiệm
+
+Nội dung được cung cấp “nguyên trạng”, không bảo đảm nào về tính phù hợp cho mục đích cụ thể. Mình không chịu trách nhiệm cho thiệt hại phát sinh từ việc bạn áp dụng thông tin, mã nguồn hay lệnh trong bài, nhất là các thao tác trên dữ liệu và máy chủ production.
+
+## 3. Quyền sở hữu và cách dùng lại nội dung
+
+- Văn bản, hình minh họa và bố cục do Tuấn IT tạo ra thuộc quyền của tác giả.
+- Bạn được chia sẻ liên kết, trích dẫn ngắn kèm ghi rõ nguồn và liên kết về bài gốc.
+- Không sao chép toàn bộ bài, đăng lại thương mại hoặc nhận là của mình khi chưa được đồng ý.
+- Mã nguồn và tên thương hiệu của bên thứ ba trong bài thuộc về chủ sở hữu tương ứng và theo giấy phép của họ.
+
+## 4. Hành vi không được phép
+
+- Cố ý gây quá tải, dò quét lỗ hổng hay truy cập trái phép vào hệ thống.
+- Dùng công cụ tự động thu thập nội dung với tần suất gây ảnh hưởng đến việc vận hành.
+- Gửi nội dung vi phạm pháp luật hoặc quấy rối qua biểu mẫu liên hệ.
+
+## 5. Liên kết bên ngoài
+
+Bài viết có thể dẫn tới website khác. Mình không kiểm soát và không chịu trách nhiệm về nội dung hay chính sách của các trang đó.
+
+## 6. Quyền riêng tư
+
+Cách mình xử lý dữ liệu được nêu trong [Chính sách bảo mật](/chinh-sach-bao-mat).
+
+## 7. Thay đổi và liên hệ
+
+Mình có thể cập nhật điều khoản này và sẽ đổi ngày ở đầu trang. Có góp ý, báo lỗi nội dung hay yêu cầu gỡ bài, bạn liên hệ qua [trang liên hệ](/about#contact).
+
+## 8. Luật áp dụng
+
+Điều khoản này được hiểu và áp dụng theo pháp luật Việt Nam.',
+'published', '2026-12-16 00:00:00', '2026-12-16 00:00:00');
