@@ -5,7 +5,7 @@ import { loadUser, requireUser } from '~/auth';
 import { INTERVIEW, PAYMENT } from '~/config/constants';
 import { env } from '~/config/env';
 import { sendOrderCreated } from '~/mail';
-import { activateOrder } from '~/services/orders';
+import { activateOrder, hasQuestions } from '~/services/orders';
 import { findOrderCode, newOrderCode, paymentOpen, qrUrl, validSignature } from '~/services/sepay';
 import { vipUntil } from '~/services/vip';
 
@@ -54,7 +54,10 @@ router.post(
   handle(async (req, res) => {
     const plan = INTERVIEW.plans.find((item) => item.id === req.body.plan);
     if (!plan) return res.status(400).json({ error: 'Gói không hợp lệ' });
-    if (!paymentOpen()) return res.status(503).json({ error: 'Thanh toán chưa mở' });
+    // admin vẫn mua được khi chưa có đề để chuyển khoản thử thật
+    if (!paymentOpen() || (!req.user!.isAdmin && !(await hasQuestions()))) {
+      return res.status(503).json({ error: 'Thanh toán chưa mở' });
+    }
 
     const [[pending]] = await db.execute<RowDataPacket[]>(
       `SELECT code FROM orders WHERE user_id = ? AND plan = ? AND amount = ? AND status = 'pending'

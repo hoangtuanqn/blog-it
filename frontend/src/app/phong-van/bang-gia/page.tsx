@@ -103,7 +103,9 @@ export default async function PricingPage() {
                 </p>
                 <ul className="mb-8 space-y-3 text-sm">
                   {[
-                    `Mở đủ ${total} đáp án, thêm ${total - free} câu so với Free`,
+                    total
+                      ? `Mở đủ ${total} đáp án, thêm ${total - free} câu so với Free`
+                      : 'Mở đủ mọi đáp án khi đề lên',
                     'Ý chính, câu hỏi nối tiếp và lỗi thường gặp',
                     'Xem không giới hạn số câu mỗi ngày',
                     `Dùng trọn ${plan.months} tháng, không tự gia hạn`,
@@ -126,7 +128,9 @@ export default async function PricingPage() {
           <h2 className="text-center font-display text-3xl font-extrabold tracking-tight text-balance">
             Mỗi câu hỏi, bạn có thêm bốn thứ
           </h2>
-          <p className="mt-3 text-center text-muted">Áp dụng cho cả {total - free} câu đang khóa.</p>
+          <p className="mt-3 text-center text-muted">
+            {total ? `Áp dụng cho cả ${total - free} câu đang khóa.` : 'Đề đang được chuẩn bị.'}
+          </p>
           <ul className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
             {PERKS.map(([title, text, tone]) => (
               <li key={title} className={`border-l-4 pl-5 ${tone}`}>
@@ -137,43 +141,45 @@ export default async function PricingPage() {
           </ul>
         </section>
 
-        <section className="mt-20">
-          <h2 className="text-center font-display text-2xl font-bold">So với gói Free</h2>
-          <div className="mt-6 overflow-hidden rounded-3xl border border-line">
-            <table className="w-full text-sm">
-              <thead className="bg-card">
-                <tr>
-                  <th scope="col" className="p-4 text-left font-semibold">
-                    Quyền lợi
-                  </th>
-                  <th scope="col" className="w-24 p-4 font-semibold md:w-40">
-                    Free
-                  </th>
-                  <th scope="col" className="w-24 bg-accent/10 p-4 font-bold text-accent md:w-40">
-                    VIP
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(([label, freeValue, vipValue]) => (
-                  <tr key={String(label)} className="border-t border-line">
-                    <th scope="row" className="p-4 text-left font-medium">
-                      {label}
+        {total > 0 && (
+          <section className="mt-20">
+            <h2 className="text-center font-display text-2xl font-bold">So với gói Free</h2>
+            <div className="mt-6 overflow-hidden rounded-3xl border border-line">
+              <table className="w-full text-sm">
+                <thead className="bg-card">
+                  <tr>
+                    <th scope="col" className="p-4 text-left font-semibold">
+                      Quyền lợi
                     </th>
-                    <td className="p-4 text-center text-muted">{freeValue}</td>
-                    <td className="bg-accent/5 p-4 text-center font-semibold">{vipValue}</td>
+                    <th scope="col" className="w-24 p-4 font-semibold md:w-40">
+                      Free
+                    </th>
+                    <th scope="col" className="w-24 bg-accent/10 p-4 font-bold text-accent md:w-40">
+                      VIP
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-4 text-center text-sm text-muted">
-            Chưa muốn mua?{' '}
-            <Link href="/phong-van" className="font-semibold text-accent underline">
-              Luyện {free} câu miễn phí trước
-            </Link>
-          </p>
-        </section>
+                </thead>
+                <tbody>
+                  {rows.map(([label, freeValue, vipValue]) => (
+                    <tr key={String(label)} className="border-t border-line">
+                      <th scope="row" className="p-4 text-left font-medium">
+                        {label}
+                      </th>
+                      <td className="p-4 text-center text-muted">{freeValue}</td>
+                      <td className="bg-accent/5 p-4 text-center font-semibold">{vipValue}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-4 text-center text-sm text-muted">
+              Chưa muốn mua?{' '}
+              <Link href="/phong-van" className="font-semibold text-accent underline">
+                Luyện {free} câu miễn phí trước
+              </Link>
+            </p>
+          </section>
+        )}
 
         <section className="mt-20">
           <h2 className="text-center font-display text-2xl font-bold">Mua trong một phút</h2>

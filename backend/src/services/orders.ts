@@ -2,6 +2,14 @@ import type { RowDataPacket } from 'mysql2';
 import db from '~/db';
 import { sendVipActivated, type VipReceipt } from '~/mail';
 
+/** Chưa có câu hỏi nào thì không bán: người mua sẽ trả tiền mà không nhận được gì. */
+export async function hasQuestions() {
+  const [[row]] = await db.query<RowDataPacket[]>(
+    "SELECT 1 FROM interview_questions WHERE status = 'published' LIMIT 1",
+  );
+  return Boolean(row);
+}
+
 /**
  * Đánh dấu đã trả và cộng hạn. Đơn không còn chờ hay trả thiếu thì không đổi gì và trả về false. `payment` là null khi
  * quản trị viên đã tự đối soát tiền.
