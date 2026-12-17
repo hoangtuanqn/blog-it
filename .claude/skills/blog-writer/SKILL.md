@@ -26,6 +26,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 3. **Nếu bài thuộc loại demo**: chạy thật, ghi lại môi trường (ngôn ngữ + version, OS/arch), input, output. Số trong bài là số chạy ra, không làm tròn đẹp.
 4. **Dựng khung H2** theo mẫu loại bài, mỗi H2 là một câu hỏi con có thể đứng độc lập.
 5. **Viết** theo "Giọng văn" và "Cấu trúc đoạn" bên dưới.
+5b. **Gọt văn bằng skill `vn-humanize`** (bắt buộc, cho cả bài mới lẫn bài sửa): đọc `.claude/skills/vn-humanize/SKILL.md` rồi làm theo chế độ Sửa trên bản nháp: chạy `python -I .claude/skills/vn-humanize/scripts/quet-dau-vet.py <bản-nháp.md>`, đọc bảng mẫu `references/cac-mau-dau-vet-ai.md`, sửa, chạy `references/bang-tu-kiem.md`, rồi `python -I .claude/skills/vn-humanize/scripts/kiem-tra-so-lieu.py <bản-trước> <bản-sau>` để chắc không thêm bớt số hay tên. Lưu bản trước vào `_workspace/<slug>-draft-vN.md` để so sánh. Quy tắc của blog thắng khi mâu thuẫn với skill: giữ `## Kết luận`, định nghĩa "**X là** ...", hình, bảng và dấu `"` trong chú thích ảnh. Báo `quet-dau-vet.py` bắt nhầm các chỗ đó thì bỏ qua, nhưng phải đọc từng chỗ bị báo. Không được bịa chi tiết, kế hoạch hay trải nghiệm cá nhân để câu nghe "người" hơn (đã từng bịa câu “mình sẽ chạy SSL Checker ngay tuần này”).
 6. **Đối chiếu nguồn:** mở lại từng nguồn đã dẫn (WebFetch hoặc agent `web-fetch`, model `haiku`) và xác nhận mỗi con số, ngày, tên version có trong trang đó; không tìm lại được thì sửa theo nguồn hoặc bỏ. Số từ demo thì chạy lại khối code trích trong bài.
 7. **Chạy script kiểm:** `node .claude/skills/blog-writer/scripts/check-post.ts <bản-nháp.md> --keyword "<từ khóa chính>" --slug <slug>` (xem mục "Script kiểm bài"). Sửa mọi FAIL, xem từng WARN, chạy lại đến khi 0 FAIL.
 8. **Tự kiểm** bằng checklist cuối file. Với bài mới (không phải sửa nhỏ), nhờ một subagent đọc riêng (model `sonnet`, chỉ đưa bản nháp và checklist, không đưa kết luận của mình) tìm: nội dung lệch câu hỏi chính, khẳng định thiếu nguồn, câu nghe như văn mẫu. Sửa rồi mới báo xong.
@@ -48,7 +49,7 @@ Mọi loại bài đều kết bằng: `## Kết luận` (tóm lại + bullet C�
 - **Từ đệm mềm:** "nha", "nhé", "cùng ... xem" xuất hiện **tối đa 1-2 lần mỗi bài**, ở cuối đoạn mở bài hoặc trước khối code. Ví dụ: "Chúng ta thử xem đoạn code dưới đây nha:". Quá nhiều sẽ mất độ tin cậy.
 - **Phân biệt fact và ý kiến bằng từ khóa cố định:**
   - Fact: "Theo bài báo ... của ...", "Theo tài liệu chính thức", "Anthropic viết rằng ...".
-  - Suy luận: "mình đoán", "mình suy ra" kèm lý do ("bài gốc không ghi năm, nhưng đăng tháng 10/2026 nên mình suy ra là 2026").
+  - Suy luận: "Theo mình suy luận là ...", "mình đoán", "mình suy ra" kèm lý do. Gắn nhãn ngay trong câu chứ không báo trước kiểu “Phần này là mình suy ra, X không viết vậy” ("bài gốc không ghi năm, nhưng đăng tháng 10/2026 nên mình suy ra là 2026").
   - Quan điểm: "Theo mình", "Mình chọn ... khi ...".
 - **Thuật ngữ:** giữ nguyên tiếng Anh cho thuật ngữ kỹ thuật (hash ring, virtual node, context window, harness, KV cache). Lần đầu xuất hiện gắn giải nghĩa: "attention budget, tức ngân sách chú ý hữu hạn của model". Dùng mẫu "tức", "gọi là", "hay còn gọi".
 - **Ví dụ đời thường** cho khái niệm trừu tượng, mở bằng "Bạn có thể hình dung ... giống như ...". Một ví dụ cho mỗi khái niệm khó, không chồng nhiều ví dụ.
@@ -248,6 +249,27 @@ Nguồn: bảng câu hỏi đánh giá nội dung hữu ích mà chủ blog dán
 Không bịa trải nghiệm: bài nào chưa có thứ gì thật để kể thì chạy demo trước khi viết, hoặc chưa đăng. Bài chỉ tổng hợp tài liệu mà không có dấu vết nào thì chưa đạt câu 18, dù đúng và đủ nguồn. Đặt dấu vết sớm (mở bài hoặc đoạn demo), không dồn xuống cuối.
 
 **Uy tín (câu 14).** Uy tín của site tích lũy theo thời gian và bài viết không tự tạo ra bằng lời khen. Ở mức bài, làm được những điều sau: dẫn nguồn gốc (RFC, tài liệu chính thức) với ngày và version; nói thẳng giới hạn của bằng chứng; link qua lại với bài cùng cụm chủ đề để site thể hiện chiều sâu ở một mảng; không khẳng định tuyệt đối thiếu dữ liệu. Phần ở ngoài bài (trang Giới thiệu, hồ sơ tác giả, liên kết mạng xã hội trong dữ liệu có cấu trúc) do chủ blog và frontend lo, không nhét vào thân bài; gặp thì báo chủ blog.
+
+## Liên kết nội bộ hai chiều và bản đồ cụm chủ đề (từ 17/12/2026)
+
+Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có phải nối ngược về bài mới. Làm đủ ba bước, không bỏ bước nào:
+
+1. **Trước khi viết:** lấy danh sách bài đã đăng (`curl localhost:4000/api/posts` hoặc đọc bảng dưới), chọn 1-3 bài thật sự liên quan để link trong thân bài (ở chỗ khái niệm nền, không dồn vào Đọc thêm) và ghi vào brief.
+2. **Khi đẩy bài vào DB:** thêm link ngược vào bài cũ liên quan, gồm một dòng trong `## Đọc thêm` (nói vì sao nên đọc) và, nếu bài cũ có đoạn nói đúng chủ đề, một câu link trong thân. Dùng một script tạm trong `backend/scripts/` (đọc `content_md`, `replace`, `UPDATE`, rồi xóa script); kiểm tra bằng `curl` trang bài cũ thấy link mới.
+3. **Sau khi xong:** thêm dòng cho bài mới vào bảng cụm dưới đây.
+
+| Cụm | Bài (slug) |
+|---|---|
+| TLS, chứng chỉ, HTTPS | `tls-ssl-la-gi` (bài gốc), `chrome-ngung-tin-cay-chung-chi-p-256`, `replay-attack-la-gi` (0-RTT) |
+| Xác thực, đăng nhập | `oauth-la-gi` (bài gốc), `sso-la-gi`, `replay-attack-la-gi` |
+| Kiểm tra website bằng công cụ miễn phí | `agent-readiness-la-gi`, `chrome-ngung-tin-cay-chung-chi-p-256` |
+| Backend khác | `uuid-la-gi`, `goroutines-la-gi`, `httpsms-la-gi` |
+
+Bài tin chen ngang cụm (như Chrome P-256) vẫn link về bài gốc của cụm và được bài gốc link lại. Link chỉ thêm khi hai bài thật sự liên quan, không thêm cho đủ số lượng.
+
+## Dùng Chrome của chủ blog làm bằng chứng
+
+Khi bài nói về một công cụ hoặc trang web (kiểm tra SSL, Agent Readiness...), mở công cụ trong Chrome của chủ blog (`claude-in-chrome`), chạy trên một ví dụ **bị ảnh hưởng** và một ví dụ **không bị**, chụp màn hình phần có kết quả (cuộn tới bảng chính, không chụp quảng cáo) rồi chèn làm hình có chú thích “Hình n.”. Đây là dấu vết trải nghiệm thật (câu 18). Chạy thêm một lệnh đối chứng độc lập (ví dụ `openssl`) để không dựa vào mỗi một công cụ. Chỉ dán tên miền công khai vào công cụ ngoài; không đưa dữ liệu riêng tư.
 
 ## Nguồn và độ chính xác
 
