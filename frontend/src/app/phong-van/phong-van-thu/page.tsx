@@ -22,7 +22,7 @@ export default async function MockPage() {
     )
     .sort((a, b) => b.total - a.total);
   return (
-    <main id="main" className="stage min-h-dvh max-lg:-mb-[calc(3.5rem+env(safe-area-inset-bottom))]">
+    <main id="main" className="call min-h-dvh max-lg:-mb-[calc(3.5rem+env(safe-area-inset-bottom))]">
       <MockInterview sets={sets} levels={LEVELS} cloudVoice={voice} cloudText={transcribing} />
     </main>
   );

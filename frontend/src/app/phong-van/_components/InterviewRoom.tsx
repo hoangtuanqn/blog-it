@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { introUrl, talk, transcribe, voiceUrl, warmVoice } from '@/api-requests/interview';
@@ -10,9 +11,8 @@ import { useDictation } from '@/hooks/useDictation';
 import { useRecorder } from '@/hooks/useRecorder';
 import { useSpeech } from '@/hooks/useSpeech';
 import type { MockQuestion, Turn } from '@/lib/interview';
-import { Icon, LevelBars, Office, RoundButton, SelfView } from './CallParts';
+import { Dots, Icon, INTERVIEWER_PHOTO, LevelBars, RoundButton, SelfView, Speaking } from './CallParts';
 import { Countdown } from './Countdown';
-import { Mascot, type Mood } from './Mascot';
 
 const SECONDS = 120;
 // nói xong rồi im chừng này thì tự gửi, như nói chuyện thật
@@ -24,7 +24,6 @@ const STATUS = {
   listening: 'Đang nghe bạn',
   thinking: 'Đang xem câu trả lời',
 };
-const MOODS: Record<keyof typeof STATUS, Mood> = { speaking: 'talking', listening: 'listening', thinking: 'thinking' };
 
 type Props = {
   question: MockQuestion;
@@ -223,41 +222,40 @@ export function InterviewRoom(props: Props) {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-3 px-3 py-3 sm:px-4">
-      <header className="flex items-center gap-3">
-        <p className="shrink-0 text-sm font-bold">
+    <div className="mx-auto flex h-dvh max-w-6xl flex-col gap-3 px-3 py-3 sm:px-4">
+      <header className="flex items-center gap-3 text-sm text-white/70">
+        <p className="shrink-0 font-semibold text-white">Phỏng vấn thử</p>
+        <p className="shrink-0">
           Câu {index + 1}/{total}
         </p>
-        <ol className="flex flex-1 gap-1.5" aria-label={`Câu ${index + 1} trên ${total}`}>
-          {Array.from({ length: total }, (_, i) => (
-            <li
-              key={i}
-              className={`h-1.5 flex-1 rounded-full ${i < index ? 'bg-sun' : i === index ? 'bg-white' : 'bg-white/20'}`}
-            />
-          ))}
-        </ol>
+        <span className="flex-1" />
         <Elapsed since={props.startedAt} />
       </header>
-
-      <h1 className="rounded-2xl bg-white/10 px-4 py-3 text-center font-display text-lg font-extrabold leading-snug text-pretty sm:text-2xl">
-        {question.title}
-      </h1>
+      <div className="h-0.5 overflow-hidden rounded-full bg-white/10">
+        <div
+          className="h-full bg-[#8ab4f8] transition-[width] duration-700 ease-out"
+          style={{ width: `${((index + 1) / total) * 100}%` }}
+        />
+      </div>
 
       <div
-        className={`relative min-h-80 flex-1 overflow-hidden rounded-3xl border-2 transition ${phase === 'speaking' ? 'border-sun' : 'border-white/10'}`}
+        className={`relative min-h-64 flex-1 overflow-hidden rounded-2xl bg-[#1b1c1f] ring-2 transition-shadow duration-300 ${phase === 'speaking' ? 'ring-[#8ab4f8]' : 'ring-transparent'}`}
       >
-        <Office />
-        <div className="absolute inset-x-0 bottom-0 flex justify-center">
-          <Mascot key={phase} mood={MOODS[phase]} className="h-60 w-60 sm:h-80 sm:w-80" />
-        </div>
-        <p className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold">
-          Tech Lead
-          <span role="status" className="text-sun">
-            {STATUS[phase]}
-          </span>
-        </p>
+        <Image
+          src={INTERVIEWER_PHOTO}
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 1152px) 1120px, 100vw"
+          className="call-photo object-cover object-[50%_30%]"
+        />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 to-transparent" />
+
+        <h1 className="call-in absolute left-3 right-36 top-3 w-fit max-w-md rounded-xl bg-black/60 px-4 py-2.5 text-sm font-semibold leading-snug text-pretty backdrop-blur-md sm:right-60 sm:text-base">
+          {question.title}
+        </h1>
         <div
-          className={`absolute right-3 top-3 h-24 w-28 overflow-hidden rounded-2xl border-2 shadow-xl sm:h-36 sm:w-52 ${active ? 'border-emerald-400' : 'border-white/25'}`}
+          className={`absolute right-3 top-3 h-24 w-28 overflow-hidden rounded-xl shadow-2xl ring-2 transition-shadow sm:h-36 sm:w-52 ${active ? 'ring-emerald-400' : 'ring-white/15'}`}
         >
           <SelfView stream={camera.stream} />
           {active && (
@@ -266,21 +264,39 @@ export function InterviewRoom(props: Props) {
             </span>
           )}
         </div>
+
+        <div className="absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
+          {phase === 'thinking' ? (
+            <Dots />
+          ) : (
+            line && (
+              <p
+                key={line}
+                aria-live={(cloudVoice || hasVoice) && !muted ? 'off' : 'polite'}
+                className="max-w-2xl text-center text-sm font-medium leading-relaxed [text-shadow:0_1px_3px_rgb(0_0_0/0.9)] sm:text-lg"
+              >
+                {line.split(' ').map((word, i) => (
+                  // khoảng 0,22 giây một tiếng, gần với nhịp giọng đọc
+                  <span key={i} className="call-word" style={{ animationDelay: `${i * 0.22}s` }}>
+                    {word}{' '}
+                  </span>
+                ))}
+              </p>
+            )
+          )}
+          <p className="flex items-center gap-2 self-start rounded-lg bg-black/55 px-2.5 py-1 text-xs font-semibold">
+            {phase === 'speaking' && <Speaking />}
+            Tech Lead
+            <span role="status" className="font-normal text-white/70">
+              {STATUS[phase]}
+            </span>
+          </p>
+        </div>
       </div>
 
-      {line && (
-        <p
-          key={line}
-          aria-live={(cloudVoice || hasVoice) && !muted ? 'off' : 'polite'}
-          className="mx-auto max-w-2xl rounded-2xl bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-900 shadow-lg motion-safe:animate-[pop_.3s_ease-out] sm:text-base"
-        >
-          {line}
-        </p>
-      )}
-
       {heard && (
-        <p className="line-clamp-2 px-1 text-sm text-white/70">
-          <span className="font-semibold text-white">Bạn vừa trả lời:</span> {heard}
+        <p key={heard} className="call-in line-clamp-2 px-1 text-sm text-white/60">
+          <span className="font-semibold text-white/90">Bạn:</span> {heard}
         </p>
       )}
       {!cloudVoice && !hasVoice && (
@@ -308,12 +324,12 @@ export function InterviewRoom(props: Props) {
         </div>
       )}
       {problem && (
-        <p role="alert" className="px-1 text-sm font-semibold text-sun">
+        <p role="alert" className="call-in px-1 text-sm font-semibold text-amber-300">
           {problem}
         </p>
       )}
 
-      <footer className="flex flex-wrap items-center justify-center gap-2 rounded-3xl bg-black/40 p-3 sm:gap-3">
+      <footer className="flex flex-wrap items-center justify-center gap-2 py-1 sm:gap-3">
         <RoundButton label={camera.on ? 'Tắt camera' : 'Bật camera'} pressed={camera.on} onClick={camera.toggle}>
           <Icon name={camera.on ? 'camera' : 'cameraOff'} />
         </RoundButton>
@@ -336,7 +352,7 @@ export function InterviewRoom(props: Props) {
             onClick={toggleRecord}
             disabled={!listening}
             aria-pressed={active}
-            className={`flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full px-5 font-bold transition disabled:opacity-40 ${active ? 'bg-rose-600 text-white' : 'bg-sun text-onsun'}`}
+            className={`flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full px-5 font-bold transition disabled:opacity-40 ${active ? 'bg-rose-600 text-white' : 'bg-white/15 text-white hover:bg-white/25'}`}
           >
             <Icon name="mic" />
             {active ? 'Ghi lại từ đầu' : 'Ghi âm'}
@@ -346,7 +362,7 @@ export function InterviewRoom(props: Props) {
           type="button"
           onClick={() => send()}
           disabled={!canSend || Boolean(dictation.interim)}
-          className="min-h-12 whitespace-nowrap rounded-full bg-white px-6 font-bold text-slate-900 transition disabled:opacity-40"
+          className="min-h-12 whitespace-nowrap rounded-full bg-[#8ab4f8] px-6 font-bold text-[#0b1f3a] transition hover:brightness-110 disabled:opacity-40"
         >
           {unsent && listening ? 'Gửi lại' : 'Gửi câu trả lời'}
         </button>
