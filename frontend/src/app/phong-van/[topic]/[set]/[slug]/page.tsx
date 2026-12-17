@@ -191,6 +191,17 @@ export default async function QuestionPage({ params }: Props) {
               <h2 className="font-display text-lg font-bold">Đáp án mẫu</h2>
               <div className="article mt-2" dangerouslySetInnerHTML={html(question.answer)} />
               <Paywall />
+              {question.indexed && (
+                // ẩn với người đọc, chỉ để lập chỉ mục; data-nosnippet để đoạn trả phí không hiện ở kết quả tìm kiếm
+                <div className="paywall hidden" data-nosnippet="">
+                  {[
+                    question.indexed.answer,
+                    question.indexed.keyPoints,
+                    question.indexed.followups,
+                    question.indexed.mistakes,
+                  ].map((part, i) => part && <div key={i} dangerouslySetInnerHTML={html(part)} />)}
+                </div>
+              )}
             </section>
           ) : (
             <div className={question.premium ? 'paywall' : undefined}>
