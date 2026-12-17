@@ -76,8 +76,24 @@ test('agent search rejects an empty query', async () => {
   assert.equal((await fetch(`${BASE}/.well-known/search`)).status, 400);
 });
 
-test('poppy manifest is served and oauth-protected-resource is 404', async () => {
+test('poppy manifest is served and names the same domain as the oauth issuer', async () => {
   const poppy = await (await fetch(`${BASE}/.well-known/poppy.json`)).json();
   assert.equal(poppy.organization.domain, 'tuanitz.com');
-  assert.equal((await fetch(`${BASE}/.well-known/oauth-protected-resource`)).status, 404);
+  const resource = await (await fetch(`${BASE}/.well-known/oauth-protected-resource`)).json();
+  assert.equal(resource.resource, `https://${poppy.organization.domain}`);
+});
+
+test('personal tool without a token is 401 with a resource_metadata challenge', async () => {
+  const res = await rpc('tools/call', { name: 'my_saved_posts', arguments: {} });
+  assert.equal(res.status, 401);
+  assert.match(res.headers.get('www-authenticate') ?? '', /resource_metadata=".*oauth-protected-resource"/);
+});
+
+test('oauth metadata is published and consistent', async () => {
+  const server = await (await fetch(`${BASE}/.well-known/oauth-authorization-server`)).json();
+  const resource = await (await fetch(`${BASE}/.well-known/oauth-protected-resource`)).json();
+  assert.deepEqual(server.code_challenge_methods_supported, ['S256']);
+  assert.ok(server.grant_types_supported.includes('refresh_token'));
+  assert.deepEqual(resource.authorization_servers, [server.issuer]);
+  assert.ok((await (await fetch(`${BASE}/auth.md`)).text()).startsWith('# auth.md'));
 });

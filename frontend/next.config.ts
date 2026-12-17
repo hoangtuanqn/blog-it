@@ -3,7 +3,8 @@ import type { NextConfig } from 'next';
 import { API_PROXY_URL } from './src/config/env';
 
 // trang riêng tư/không có nội dung cho người tìm kiếm: giữ noindex (khớp meta robots ở từng page)
-const PRIVATE = 'admin|dang-nhap|danh-cho-ban|dat-lai-mat-khau|quen-mat-khau|saved|tai-khoan|thong-bao|xac-minh|api';
+const PRIVATE =
+  'admin|dang-nhap|danh-cho-ban|dat-lai-mat-khau|quen-mat-khau|saved|tai-khoan|thong-bao|xac-minh|oauth|api';
 
 const nextConfig: NextConfig = {
   turbopack: {
@@ -50,6 +51,21 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: '/.well-known/api-catalog', headers: [{ key: 'Content-Type', value: 'application/linkset+json' }] },
+      {
+        source: '/.well-known/oauth-authorization-server',
+        headers: [
+          { key: 'Content-Type', value: 'application/json' },
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+        ],
+      },
+      {
+        source: '/.well-known/oauth-protected-resource',
+        headers: [
+          { key: 'Content-Type', value: 'application/json' },
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+        ],
+      },
+      { source: '/auth.md', headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }] },
       { source: '/.well-known/mcp/server-card.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
       { source: '/.well-known/agent-skills/index.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
       { source: '/.well-known/ai-catalog.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },

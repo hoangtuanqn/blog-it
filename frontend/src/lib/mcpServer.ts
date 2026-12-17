@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { getPost, getPosts, getTags } from '@/lib/api';
+import type { Post } from '@/lib/types';
 import { MCP } from '@/config/constants';
 import { absUrl } from '@/lib/seo';
 
@@ -8,7 +9,7 @@ const asText = (value: unknown) => ({
   content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value) }],
 });
 
-export function createMcpServer() {
+export function createMcpServer(saved?: Post[]) {
   const server = new McpServer({ name: MCP.name, version: MCP.version });
 
   server.registerTool(
@@ -56,6 +57,22 @@ export function createMcpServer() {
     'list_tags',
     { description: 'List all blog tags with post counts.', inputSchema: {}, annotations: { readOnlyHint: true } },
     async () => asText(await getTags()),
+  );
+
+  server.registerTool(
+    'my_saved_posts',
+    {
+      description:
+        'List the posts the signed-in reader saved. Requires an OAuth access token with scope saved:read (see https://tuanitz.com/auth.md).',
+      inputSchema: {},
+      annotations: { readOnlyHint: true },
+    },
+    async () => {
+      if (!saved) return { ...asText('Authentication required'), isError: true };
+      return asText(
+        saved.map((p) => ({ slug: p.slug, title: p.title, summary: p.meta_description, url: absUrl(`/${p.slug}`) })),
+      );
+    },
   );
 
   return server;

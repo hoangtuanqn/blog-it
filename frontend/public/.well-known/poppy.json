@@ -1,11 +1,14 @@
 {
   "protocol_version": "1.0",
-  "organization": { "name": "Tuấn IT", "domain": "tuanitz.com" },
+  "organization": {
+    "name": "Tuấn IT",
+    "domain": "tuanitz.com"
+  },
   "apis": [
     {
       "type": "mcp",
       "url": "https://tuanitz.com/mcp",
-      "description": "Read-only search and reading of published blog posts about backend, authentication and system design"
+      "description": "Search and read published blog posts; one tool (my_saved_posts) needs an OAuth token, see https://tuanitz.com/auth.md"
     },
     {
       "type": "openapi",
