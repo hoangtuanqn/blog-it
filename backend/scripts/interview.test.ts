@@ -1,3 +1,5 @@
+import { createHmac } from 'node:crypto';
+import { findOrderCode, newOrderCode, validSignature } from '~/services/sepay';
 import assert from 'node:assert';
 import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
@@ -56,4 +58,17 @@ test('meter: three per day, forged or stale cookies count as empty', () => {
   assert.deepStrictEqual([meterAllows(seen, 2), meterAllows(seen, 4)], [true, false]);
   assert.deepStrictEqual(readMeter(cookie, 'secret', '2026-01-02'), []);
   assert.deepStrictEqual(readMeter(cookie.replace('1.2.3', '4'), 'secret', '2026-01-01'), []);
+});
+
+test('payment: order code is found inside bank text, signature covers the raw body', () => {
+  assert.equal(findOrderCode('MBVCB.123 pv00012345 chuyen tien'), 'PV00012345');
+  assert.equal(findOrderCode('PV123 thieu so'), null);
+  assert.match(newOrderCode(), /^PV\d{8}$/);
+
+  const body = Buffer.from('{"id":1}');
+  const good = `sha256=${createHmac('sha256', 'key').update('100.{"id":1}').digest('hex')}`;
+  assert.ok(validSignature('key', '100', body, good));
+  assert.ok(!validSignature('key', '101', body, good));
+  assert.ok(!validSignature('key', '100', Buffer.from('{"id":2}'), good));
+  assert.ok(!validSignature('key', '100', body, ''));
 });

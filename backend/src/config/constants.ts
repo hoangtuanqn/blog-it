@@ -164,3 +164,12 @@ export const INTERVIEW = {
     { id: 'm8', months: 8, price: 349_000 },
   ],
 };
+
+export const PAYMENT = {
+  // mã đơn nằm trong nội dung chuyển khoản; mẫu trên SePay phải khớp tiền tố và độ dài này
+  codePrefix: 'PV',
+  codeDigits: 8,
+  // mở lại trang mua trong khoảng này thì dùng lại đơn đang chờ
+  reuseHours: 24,
+  qrUrl: 'https://vietqr.app/img',
+};

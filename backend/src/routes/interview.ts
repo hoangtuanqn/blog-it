@@ -5,16 +5,15 @@ import { cookies, loadUser, rand, setCookie } from '~/auth';
 import { INTERVIEW, SECONDS_PER_DAY } from '~/config/constants';
 import { listInput, sqlFilter } from '~/services/listQuery';
 import { clientIp, isRateLimited } from '~/services/rateLimit';
+import { paymentOpen } from '~/services/sepay';
+import { loadVip } from '~/services/vip';
 import { meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 
 const router = Router();
-router.use(loadUser);
+router.use(loadUser, loadVip);
 
 // shortcut: khóa ký ngẫu nhiên theo tiến trình, restart là đếm lại; đưa vào .env nếu chạy nhiều tiến trình
 const METER_SECRET = rand();
-
-// shortcut: VIP hiện chỉ là admin; bước thanh toán sẽ cộng thêm đơn đã trả còn hạn
-const isVip = (req: Request) => Boolean(req.user?.isAdmin);
 
 const seenToday = (req: Request) => readMeter(cookies(req)[INTERVIEW.meterCookie], METER_SECRET);
 
@@ -26,7 +25,7 @@ const handle =
     work(req, res).catch(next);
 
 router.get('/plans', (req, res) => {
-  res.json({ items: INTERVIEW.plans });
+  res.json({ items: INTERVIEW.plans, open: paymentOpen() });
 });
 
 router.get(
@@ -74,7 +73,7 @@ router.get(
       `SELECT ${CARD} FROM ${PUBLISHED} ${filter.where()} ORDER BY s.name, q.position LIMIT ? OFFSET ?`,
       [...filter.params, perPage, offset],
     );
-    const vip = isVip(req);
+    const vip = Boolean(req.vip);
     res.json({ total, perPage, items: rows.map(({ is_free, ...row }) => ({ ...row, locked: !vip && !is_free })) });
   }),
 );
@@ -120,7 +119,7 @@ router.get(
        ORDER BY position LIMIT ? OFFSET ?`,
       [...filter.params, perPage, offset],
     );
-    const vip = isVip(req);
+    const vip = Boolean(req.vip);
     res.json({
       topicName: info.topicName,
       name: info.name,
@@ -145,7 +144,7 @@ router.get(
     );
     if (!row) return res.status(404).json({ error: 'Không tìm thấy câu hỏi' });
 
-    const vip = isVip(req);
+    const vip = Boolean(req.vip);
     const premium = !row.is_free;
     let locked = premium && !vip;
     let metered = false;
