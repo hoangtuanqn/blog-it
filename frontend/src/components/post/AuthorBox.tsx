@@ -1,8 +1,8 @@
-import Link from "next/link";
-import { Avatar } from "@/components/ui/Avatar";
+import Link from 'next/link';
+import { Avatar } from '@/components/ui/Avatar';
 
 export function AuthorBox() {
-  const icon = { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": true } as const;
+  const icon = { width: 18, height: 18, viewBox: '0 0 24 24', 'aria-hidden': true } as const;
   return (
     <section aria-labelledby="author-h" className="mt-12">
       <h2 id="author-h" className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
@@ -17,12 +17,22 @@ export function AuthorBox() {
           </div>
           <p className="mt-2 font-semibold">Software Engineer &amp; Founder MST Software</p>
           <p className="mt-4 text-muted leading-relaxed">
-            Nghiên cứu và phát triển các giải pháp công nghệ trong lĩnh vực MMO, giúp doanh nghiệp bán hàng trực tuyến tự động hóa quy trình vận hành và nâng cao hiệu quả kinh doanh.
+            Nghiên cứu và phát triển các giải pháp công nghệ trong lĩnh vực MMO, giúp doanh nghiệp bán hàng trực tuyến
+            tự động hóa quy trình vận hành và nâng cao hiệu quả kinh doanh.
           </p>
-          <p className="mt-2 text-muted leading-relaxed">Sinh viên năm 2 Đại học FPT, tốt nghiệp loại xuất sắc FPT Aptech (2024–2026).</p>
+          <p className="mt-2 text-muted leading-relaxed">
+            Sinh viên năm 2 Đại học FPT, tốt nghiệp loại xuất sắc FPT Aptech (2024–2026).
+          </p>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold text-accent">
             <Link href="/" className="inline-flex min-h-11 items-center gap-2 hover:underline">
-              <svg {...icon} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                {...icon}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5Z" />
                 <path d="M19 9h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-1M8 9h7M8 13h7" />
               </svg>
@@ -35,7 +45,14 @@ export function AuthorBox() {
               GitHub
             </a>
             <Link href="/about" className="inline-flex min-h-11 items-center gap-2 hover:underline">
-              <svg {...icon} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                {...icon}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 21a8 8 0 0 1 16 0" />
               </svg>

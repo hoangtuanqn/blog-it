@@ -1,0 +1,85 @@
+export const API_BASE_PATH = '/api';
+
+export const API_ROUTES = {
+  auth: {
+    me: '/auth/me',
+    logout: '/auth/logout',
+    login: '/auth/login',
+    register: '/auth/register',
+    verify: '/auth/verify',
+    forgot: '/auth/forgot',
+    reset: '/auth/reset',
+    google: '/auth/google',
+    github: '/auth/github',
+  },
+  posts: {
+    list: '/posts',
+    detail: (slug: string) => `/posts/${encodeURIComponent(slug)}`,
+    comments: (slug: string) => `/posts/${encodeURIComponent(slug)}/comments`,
+  },
+  tags: '/tags',
+  categories: '/categories',
+  comments: {
+    detail: (id: number) => `/comments/${id}`,
+    report: (id: number) => `/comments/${id}/report`,
+  },
+  admin: {
+    reports: '/admin/reports',
+    commentStatus: (id: number) => `/admin/comments/${id}/status`,
+    commentDismiss: (id: number) => `/admin/comments/${id}/dismiss`,
+  },
+  me: {
+    profile: '/me',
+    comments: '/me/comments',
+    history: '/me/history',
+    read: '/me/read',
+    forYou: '/me/for-you',
+    notify: '/me/notify',
+    saved: '/me/saved',
+    savedSync: '/me/saved/sync',
+    savedItem: (id: string) => `/me/saved/${encodeURIComponent(id)}`,
+  },
+  notifyUnsubscribe: '/notify/unsubscribe',
+} as const;
+
+export const QUERY_KEYS = {
+  me: ['me'],
+  comments: (slug: string) => ['comments', slug],
+  forYou: (limit: number) => ['for-you', limit],
+  savedPosts: ['saved-posts'],
+  myComments: ['my-comments'],
+  history: ['history'],
+  notify: ['notify'],
+  tags: ['tags'],
+  adminReports: ['admin-reports'],
+} as const;
+
+export const STORAGE_KEYS = {
+  authed: 'authed',
+  saved: 'saved',
+  reading: 'reading',
+  welcome: 'welcome',
+  savedSynced: 'saved-synced',
+} as const;
+
+export const EVENTS = {
+  openLogin: 'open-login',
+  savedChange: 'saved-change',
+} as const;
+
+export const REVALIDATE_SECONDS = 3600;
+
+export const PAGE_SIZE = {
+  home: 12,
+  header: 100,
+  notFound: 6,
+  feed: 20,
+  tag: 50,
+  search: 20,
+  sitemap: 1000,
+  forYouWidget: 3,
+  forYouFeed: 12,
+} as const;
+
+export const DEFAULT_COMMENT_MAX = 1000;
+export const QUERY_STALE_MS = 60_000;
