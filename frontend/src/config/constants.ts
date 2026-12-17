@@ -98,4 +98,6 @@ export const MCP = {
   maxLimit: 50,
   defaultLimit: 10,
   maxBodyBytes: 16_384,
+  rateLimit: { max: 60, windowMs: 60_000 },
+  rateLimitMaxKeys: 5000,
 } as const;
