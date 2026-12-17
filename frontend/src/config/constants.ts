@@ -103,6 +103,7 @@ export const STORAGE_KEYS = {
   savedSynced: 'saved-synced',
   practiced: 'pv-practiced',
   hideAnswer: 'pv-hide-answer',
+  draft: (questionId: number) => `pv-draft-${questionId}`,
 } as const;
 
 export const EVENTS = {

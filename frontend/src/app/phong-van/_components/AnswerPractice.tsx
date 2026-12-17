@@ -4,8 +4,10 @@ import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 import { gradeAnswer } from '@/api-requests/interview';
+import { STORAGE_KEYS } from '@/config/constants';
 import { useDictation } from '@/hooks/useDictation';
 import { useMe } from '@/hooks/useMe';
+import { useStorage } from '@/hooks/useStorage';
 import { openLogin } from '@/lib/auth';
 import { Confetti } from './Confetti';
 import type { Grade } from '@/lib/interview';
@@ -16,14 +18,23 @@ const ANSWER_MAX = 4000;
 const CELEBRATE_FROM = 8;
 
 /** Trả lời bằng chữ hoặc giọng nói rồi để AI chấm. */
-export function AnswerPractice({ id, best }: { id: number; best: number | null }) {
+type Props = { id: number; best: number | null; gradesLeft: number | null };
+
+export function AnswerPractice({ id, best, gradesLeft }: Props) {
   const me = useMe();
-  const [answer, setAnswer] = useState('');
+  const draftKey = STORAGE_KEYS.draft(id);
+  const [answer, setAnswer] = useStorage(draftKey, '');
+  const [left, setLeft] = useState(gradesLeft);
   const [top, setTop] = useState(best);
-  const dictation = useDictation((text) => setAnswer((old) => `${old} ${text}`.trim().slice(0, ANSWER_MAX)));
+  const dictation = useDictation((text) =>
+    setAnswer(`${localStorage.getItem(draftKey) ?? ''} ${text}`.trim().slice(0, ANSWER_MAX)),
+  );
   const grading = useMutation({
     mutationFn: () => gradeAnswer(id, answer.trim()),
-    onSuccess: ({ score }) => setTop((old) => Math.max(old ?? 0, score)),
+    onSuccess: ({ score, remaining }) => {
+      setTop((old) => Math.max(old ?? 0, score));
+      setLeft(remaining);
+    },
   });
   const grade = grading.data;
   const count = answer.trim().length;
@@ -41,11 +52,20 @@ export function AnswerPractice({ id, best }: { id: number; best: number | null }
         <h2 className="font-display text-lg font-bold">
           <label htmlFor="practice-answer">Trả lời thử</label>
         </h2>
-        {top !== null && (
-          <p className="text-sm text-muted">
-            Cao nhất <span className="font-bold text-accent">{top}/10</span>
-          </p>
-        )}
+        <p className="flex flex-wrap justify-end gap-x-4 text-sm text-muted">
+          {left === 0 ? (
+            <Link href="/phong-van/bang-gia" className="font-semibold text-accent underline">
+              Hết lượt chấm, xem gói VIP
+            </Link>
+          ) : (
+            left !== null && <span>Còn {left} lượt chấm</span>
+          )}
+          {top !== null && (
+            <span>
+              Cao nhất <span className="font-bold text-accent">{top}/10</span>
+            </span>
+          )}
+        </p>
       </div>
       <div
         className={`mt-3 rounded-[1.75rem] border bg-bg shadow-lg transition ${dictation.listening ? 'border-rose-500 shadow-rose-500/15' : 'border-line shadow-black/5 focus-within:border-accent focus-within:shadow-xl focus-within:shadow-accent/15'}`}
@@ -92,7 +112,7 @@ export function AnswerPractice({ id, best }: { id: number; best: number | null }
           <button
             type="button"
             onClick={submit}
-            disabled={me === undefined || tooShort || grading.isPending}
+            disabled={me === undefined || tooShort || left === 0 || grading.isPending}
             className="ml-auto min-h-12 rounded-full bg-accent px-7 font-semibold text-onacc transition hover:opacity-90 disabled:bg-card disabled:text-muted"
           >
             {grading.isPending ? 'Đang chấm...' : 'Chấm điểm'}
@@ -114,7 +134,7 @@ export function AnswerPractice({ id, best }: { id: number; best: number | null }
 const WAVE = ['h-3', 'h-6', 'h-4', 'h-7', 'h-3', 'h-5'];
 
 function Result({ grade }: { grade: Grade }) {
-  const { score, covered, missing, wrong, better, remaining } = grade;
+  const { score, covered, missing, wrong, better } = grade;
   const tone = score >= 7 ? 'text-emerald-500' : score >= 4 ? 'text-accent' : 'text-rose-500';
   const rows = [
     ...covered.map((text) => ({ text, label: 'Đúng', mark: '✓', color: 'text-emerald-500' })),
@@ -148,14 +168,6 @@ function Result({ grade }: { grade: Grade }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-muted">
-        Còn {remaining} lượt chấm.{' '}
-        {remaining === 0 && (
-          <Link href="/phong-van/bang-gia" className="font-semibold text-accent underline">
-            Xem gói VIP
-          </Link>
-        )}
-      </p>
     </div>
   );
 }
