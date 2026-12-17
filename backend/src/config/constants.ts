@@ -91,3 +91,21 @@ export const OAUTH = {
 export const MEDIA_MIGRATION_PREFIX: Record<string, string> = {
   'replay-attack-la-gi': 'replay-reflection-',
 };
+
+export const AGENT_OAUTH = {
+  accessTtlSec: 3600,
+  codeTtlSec: 60,
+  refreshTtlDays: 30,
+  scopes: { 'saved:read': 'Xem danh sách bài bạn đã lưu' } as Record<string, string>,
+  defaultScope: 'saved:read',
+  clientNameMax: 100,
+  redirectUrisMax: 5,
+  redirectUriMax: 2000,
+  codeBytes: 32,
+  idBytes: 16,
+  rateLimit: {
+    register: { max: 10, windowMs: HOUR_MS },
+    token: { max: 60, windowMs: 60e3 },
+    decision: { max: 30, windowMs: 60e3 },
+  },
+};

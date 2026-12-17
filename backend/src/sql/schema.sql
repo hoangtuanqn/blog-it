@@ -125,3 +125,41 @@ CREATE TABLE IF NOT EXISTS notify_topics (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (tag) REFERENCES tags(name) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- OAuth for agents (authorization code + PKCE). Only hashes of codes and refresh tokens are stored.
+CREATE TABLE IF NOT EXISTS oauth_clients (
+  id CHAR(22) NOT NULL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  redirect_uris JSON NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS oauth_codes (
+  code_hash CHAR(64) NOT NULL PRIMARY KEY,
+  family_id CHAR(22) NOT NULL,
+  client_id CHAR(22) NOT NULL,
+  user_id BIGINT NOT NULL,
+  redirect_uri VARCHAR(2000) NOT NULL,
+  scope VARCHAR(200) NOT NULL,
+  code_challenge CHAR(43) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  INDEX idx_expires (expires_at),
+  FOREIGN KEY (client_id) REFERENCES oauth_clients(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS oauth_refresh_tokens (
+  token_hash CHAR(64) NOT NULL PRIMARY KEY,
+  family_id CHAR(22) NOT NULL,
+  client_id CHAR(22) NOT NULL,
+  user_id BIGINT NOT NULL,
+  scope VARCHAR(200) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  revoked_at DATETIME NULL,
+  INDEX idx_family (family_id),
+  INDEX idx_expires (expires_at),
+  FOREIGN KEY (client_id) REFERENCES oauth_clients(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
