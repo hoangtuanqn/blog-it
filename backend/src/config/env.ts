@@ -37,5 +37,6 @@ export const env = {
     .split(',')
     .map((email) => email.trim())
     .filter(Boolean),
+  oauthSigningJwk: process.env.OAUTH_SIGNING_JWK,
   commentMax: Number(process.env.COMMENT_MAX) || 1000,
 };
