@@ -99,6 +99,7 @@ export function AnswerPractice({ id, title, best, gradesLeft, cloudVoice, cloudT
         Nghe câu hỏi
       </button>
       <AnswerBox
+        questionId={id}
         cloud={cloudText}
         value={answer}
         onChange={setAnswer}
