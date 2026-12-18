@@ -14,6 +14,7 @@ export type InterviewSet = {
 };
 export type Card = { id: number; path: string; title: string; level: string; setName: string; locked: boolean };
 export type ReviewCard = Card & { best: number | null };
+export type QuestionLink = { path: string; title: string };
 export type SearchResult = { items: Card[]; total: number; perPage: number };
 export type InterviewTopic = { slug: string; name: string; sets: InterviewSet[] };
 export type Plan = { id: string; months: number; price: number };
@@ -87,6 +88,8 @@ export type Question = {
   keyPoints?: string;
   followups?: string;
   mistakes?: string;
+  related: QuestionLink[];
+  posts: { slug: string; title: string }[];
   nearby: { id: number; slug: string; title: string; position: number; locked: boolean; best: number | null }[];
   prev: { slug: string; title: string } | null;
   next: { slug: string; title: string } | null;
@@ -117,6 +120,9 @@ export const getPricing = async () =>
 
 export const getSet = (topic: string, set: string, query: string) =>
   getAsVisitor<SetPage>(`${API_ROUTES.interview.set(topic, set)}?${query}`);
+
+export const getQuestionsForPost = async (slug: string) =>
+  (await getAsVisitor<{ items: QuestionLink[] }>(API_ROUTES.interview.forPost(slug)))?.items ?? [];
 
 export const getQuestion = cache((topic: string, set: string, slug: string) =>
   getAsVisitor<Question>(API_ROUTES.interview.question(topic, set, slug)),

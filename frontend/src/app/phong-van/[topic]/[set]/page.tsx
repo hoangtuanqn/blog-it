@@ -171,7 +171,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
             />
           )}
           {pages > 1 && (
-            <nav aria-label="Phân trang" className="mt-6 flex items-center justify-between text-sm">
+            <nav aria-label="Phân trang" className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm">
               {page > 1 ? (
                 <Link href={href({ level, page: page - 1 })} className={pageLink}>
                   Trang trước
@@ -179,8 +179,19 @@ export default async function SetQuestions({ params, searchParams }: Props) {
               ) : (
                 <span />
               )}
-              <span className="text-muted">
-                Trang {page} trên {pages}
+              <span className="flex flex-wrap items-center justify-center gap-1">
+                <span className="sr-only">Trang</span>
+                {Array.from({ length: pages }, (_, i) => (
+                  <Link
+                    key={i}
+                    href={href({ level, page: i + 1 })}
+                    prefetch={false}
+                    aria-current={page === i + 1 ? 'page' : undefined}
+                    className="grid h-11 min-w-11 place-items-center rounded-xl text-muted hover:text-fg aria-[current=page]:bg-accent/10 aria-[current=page]:font-bold aria-[current=page]:text-accent"
+                  >
+                    {i + 1}
+                  </Link>
+                ))}
               </span>
               {page < pages ? (
                 <Link href={href({ level, page: page + 1 })} className={pageLink}>
