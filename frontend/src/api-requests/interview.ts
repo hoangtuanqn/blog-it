@@ -22,11 +22,13 @@ export const talk = async (id: number, turns: Turn[]) =>
   (await http.post<{ reply: string; followup: boolean; audio?: string }>(API_ROUTES.interview.talk(id), { turns }))
     .data;
 
-export const transcribe = async (audio: Blob) =>
+// mã câu hỏi để máy chủ gợi ý thuật ngữ cho bên chép lời
+export const transcribe = async (id: number, audio: Blob) =>
   (
     await http.post<{ text: string }>(API_ROUTES.interview.transcribe, audio, {
       headers: { 'Content-Type': audio.type || 'audio/webm' },
       timeout: 40_000,
+      params: { question: id },
     })
   ).data.text;
 
