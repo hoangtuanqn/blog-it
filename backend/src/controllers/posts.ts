@@ -3,6 +3,8 @@ import type { RowDataPacket } from 'mysql2';
 import pool from '~/db';
 import { PAGINATION } from '~/config/constants';
 import { adCount, pickAds, type Ad } from '~/services/ads';
+import { rankPosts } from '~/services/postSearch';
+import { searchDocs } from '~/services/searchIndex';
 
 export const BRIEF =
   'p.id, p.slug, p.title, p.meta_description, p.lede, p.category, p.read_minutes, p.thumbnail, p.author, p.created_at, p.updated_at';
@@ -25,6 +27,23 @@ export async function withTags<T extends RowDataPacket>(rows: T[]) {
   }));
 }
 
+async function search(q: string, where: string, params: (string | number)[], limit: number, offset: number) {
+  const [allowedRows] = await pool.execute<RowDataPacket[]>(
+    `SELECT p.id FROM posts p ${where} ORDER BY p.created_at DESC`,
+    params,
+  );
+  const docs = await searchDocs();
+  const allowed = allowedRows.flatMap((row) => docs.get(row.id) ?? []);
+  const ranked = rankPosts(allowed, q);
+  const ids = ranked.slice(offset, offset + limit);
+  if (!ids.length) return { items: [], total: ranked.length };
+
+  const [rows] = await pool.query<RowDataPacket[]>(`SELECT ${BRIEF} FROM posts p WHERE p.id IN (?)`, [ids]);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const items = await withTags(ids.flatMap((id) => byId.get(id) ?? []));
+  return { items, total: ranked.length };
+}
+
 export const list = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { category, tag, q } = req.query as Record<string, string | undefined>;
@@ -41,10 +60,8 @@ export const list = async (req: Request, res: Response, next: NextFunction) => {
       where += ' AND EXISTS (SELECT 1 FROM post_tags t WHERE t.post_id = p.id AND t.tag = ?)';
       params.push(tag);
     }
-    if (q) {
-      where += ' AND (p.title LIKE ? OR p.lede LIKE ?)';
-      params.push(`%${q}%`, `%${q}%`);
-    }
+
+    if (q) return res.json(await search(String(q), where, params, limit, offset));
 
     const [[{ total }]] = await pool.execute<RowDataPacket[]>(`SELECT COUNT(*) AS total FROM posts p ${where}`, params);
     const [rows] = await pool.query<RowDataPacket[]>(
