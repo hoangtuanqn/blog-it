@@ -6,6 +6,7 @@ import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/ser
 import { gradeAnswer } from '~/services/grading';
 import { reply, type Turn } from '~/services/interviewer';
 import { fromElevenLabs, fromGemini, transcribe } from '~/services/voice';
+import { related } from '~/services/related';
 import { keyterms } from '~/services/keyterms';
 import { dueQuestions } from '~/services/review';
 import { parseInterviewFile } from '~/services/interviewImport';
@@ -177,4 +178,11 @@ test('thuật ngữ: lấy từ tiếng Anh và code, bỏ chữ tiếng Việt,
     'goroutine',
   );
   assert.deepStrictEqual(terms, ['Goroutine', 'thread', 'sync.WaitGroup', 'sync', 'WaitGroup', 'API', 'deadlock']);
+});
+
+test('liên quan: chung thuật ngữ hiếm xếp trước, không chung thì không gợi ý', () => {
+  const titles = ['Apollo Server cache ra sao?', 'Context trong Apollo Server là gì?', 'Kể về dự án của bạn'];
+  const found = related('Đưa user vào context của Apollo Server', titles, (title) => title, 5);
+  assert.deepStrictEqual(found, [titles[1], titles[0]]);
+  assert.deepStrictEqual(related('GraphQL API', ['Gateway SMS có API'], (title) => title, 5), []);
 });

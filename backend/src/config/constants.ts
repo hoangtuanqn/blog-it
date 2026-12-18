@@ -159,6 +159,10 @@ export const INTERVIEW = {
   teaserMin: 120,
   teaserMax: 400,
   pageSize: 30,
+  // thanh bên chỉ kê vài câu quanh câu đang xem: kê cả đề thì Google coi trang này cũng nói về các câu khác
+  nearbyRadius: 5,
+  relatedSize: 5,
+  relatedPosts: 3,
   plans: [
     { id: 'm3', months: 3, price: 199_000 },
     { id: 'm8', months: 8, price: 349_000 },
