@@ -13,6 +13,7 @@ const MAX_RECORD_MS = 180_000;
 const WAVE = ['h-3', 'h-6', 'h-4', 'h-7', 'h-3', 'h-5'];
 
 type Props = {
+  questionId: number;
   value: string;
   onChange: (text: string) => void;
   onSubmit: () => void;
@@ -24,7 +25,7 @@ type Props = {
 };
 
 /** Ô trả lời bằng chữ hoặc giọng nói. */
-export function AnswerBox({ value, onChange, onSubmit, submitLabel, disabled, onListening, cloud }: Props) {
+export function AnswerBox({ questionId, value, onChange, onSubmit, submitLabel, disabled, onListening, cloud }: Props) {
   // micro giữ callback từ lúc bắt đầu nghe, nên đọc chữ mới nhất qua ref
   const latest = useRef(value);
   useEffect(() => {
@@ -37,6 +38,7 @@ export function AnswerBox({ value, onChange, onSubmit, submitLabel, disabled, on
   const recorder = useRecorder();
   const [converting, setConverting] = useState(false);
   const [failure, setFailure] = useState('');
+  const [heard, setHeard] = useState(false);
   // đoạn ghi chưa chép được thì giữ lại để gửi lại
   const [unsent, setUnsent] = useState<Blob | null>(null);
 
@@ -44,7 +46,8 @@ export function AnswerBox({ value, onChange, onSubmit, submitLabel, disabled, on
     setConverting(true);
     setFailure('');
     try {
-      const text = await transcribe(audio);
+      const text = await transcribe(questionId, audio);
+      setHeard(Boolean(text));
       latest.current = `${latest.current} ${text}`.trim().slice(0, ANSWER_MAX);
       onChange(latest.current);
       setUnsent(null);
@@ -141,7 +144,9 @@ export function AnswerBox({ value, onChange, onSubmit, submitLabel, disabled, on
             </button>
           ) : (
             <span className="text-sm text-muted">
-              {count > 0 && count < ANSWER_MIN && `Thêm ${ANSWER_MIN - count} ký tự`}
+              {count > 0 && count < ANSWER_MIN
+                ? `Thêm ${ANSWER_MIN - count} ký tự`
+                : count > 0 && heard && 'Xem lại thuật ngữ trước khi chấm'}
             </span>
           )}
           <button
