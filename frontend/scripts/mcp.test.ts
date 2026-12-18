@@ -22,10 +22,10 @@ test('initialize returns server info', async () => {
   assert.equal(body.result.serverInfo.name, 'tuanitz-blog');
 });
 
-test('tools/list exposes the three read-only tools', async () => {
+test('tools/list exposes the read-only tools', async () => {
   const body = await (await rpc('tools/list')).json();
   const names = body.result.tools.map((tool: { name: string }) => tool.name).sort();
-  assert.deepEqual(names, ['get_post', 'list_tags', 'search_posts']);
+  assert.deepEqual(names, ['get_post', 'list_tags', 'my_saved_posts', 'search_posts']);
 });
 
 test('search_posts returns posts', async () => {
