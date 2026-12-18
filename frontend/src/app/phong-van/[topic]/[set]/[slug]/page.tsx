@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AUTHOR } from '@/config/site';
+import { LinkList } from '../../../_components/LinkList';
 import { getQuestion, getPricing } from '@/lib/interview';
 import { renderMarkdown } from '@/lib/markdown';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
@@ -51,6 +53,7 @@ export default async function QuestionPage({ params }: Props) {
       name: question.title,
       url: absUrl(`${base}/${slug}`),
       inLanguage: 'vi',
+      author: { '@type': 'Person', name: AUTHOR.fullName, url: absUrl('/about') },
       educationalLevel: question.level,
       isAccessibleForFree: !question.premium,
       ...(question.premium && {
@@ -109,6 +112,7 @@ export default async function QuestionPage({ params }: Props) {
             </div>
             <ol
               data-outline
+              data-nosnippet=""
               className="relative mt-4 max-h-96 space-y-0.5 overflow-y-auto lg:overscroll-contain pr-1.5 [scrollbar-color:rgb(var(--line))_transparent] [scrollbar-width:thin] lg:max-h-[calc(100vh-19rem)]"
             >
               {question.nearby.map((item) => {
@@ -153,6 +157,12 @@ export default async function QuestionPage({ params }: Props) {
                 <LevelBadge level={question.level} />
               </span>
               <span>{question.kind}</span>
+              <span>
+                Biên soạn:{' '}
+                <Link href="/about" className="underline">
+                  {AUTHOR.fullName}
+                </Link>
+              </span>
               {!question.premium && <span className="font-semibold text-sun">Miễn phí</span>}
               {!question.locked && (
                 <span className="order-last w-full sm:ml-auto sm:w-auto">
@@ -217,7 +227,16 @@ export default async function QuestionPage({ params }: Props) {
             </div>
           )}
 
-          <nav aria-label="Câu hỏi khác" className="mt-12 grid gap-3 sm:grid-cols-2">
+          <LinkList
+            heading="Câu hỏi liên quan"
+            links={question.related.map(({ path, title }) => ({ href: `/phong-van/${path}`, title }))}
+          />
+          <LinkList
+            heading="Bài viết liên quan"
+            links={question.posts.map(({ slug, title }) => ({ href: `/${slug}`, title }))}
+          />
+
+          <nav aria-label="Câu hỏi khác" data-nosnippet="" className="mt-12 grid gap-3 sm:grid-cols-2">
             {question.prev ? (
               <Link href={`${base}/${question.prev.slug}`} prefetch={false} className={neighbour}>
                 <span className="block text-xs font-semibold text-muted">Câu trước</span>

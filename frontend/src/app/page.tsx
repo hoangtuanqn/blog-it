@@ -8,6 +8,7 @@ import { PAGE_SIZE } from '@/config/constants';
 import { DEFAULT_OG, RSS_TYPES, SITE_DESC, SITE_LOCALE, SITE_NAME, SITE_TITLE } from '@/config/site';
 import { jsonLdString, siteJsonLd } from '@/lib/seo';
 import { AuthorIntro } from './_home/AuthorIntro';
+import { InterviewSets } from './_home/InterviewSets';
 import { FeaturedPost } from './_home/FeaturedPost';
 import { LatestSection } from './_home/LatestSection';
 import { PopularTags } from './_home/PopularTags';
@@ -74,6 +75,8 @@ export default async function HomePage() {
         {(latest.length > 0 || side.length > MOBILE_SIDE_POSTS) && (
           <LatestSection posts={latest} mobileExtra={side.slice(MOBILE_SIDE_POSTS)} categories={categories} />
         )}
+
+        <InterviewSets />
 
         <div className={`${latest.length ? 'mt-16 border-t border-line pt-10' : 'mt-14'} grid gap-10 md:grid-cols-3`}>
           <RecentPosts posts={all.slice(0, RECENT_POSTS_COUNT)} />
