@@ -91,6 +91,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // gộp www về một tên miền để Google không thấy hai bản của cùng một trang
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.tuanitz.com' }],
+        destination: 'https://tuanitz.com/:path*',
+        permanent: true,
+      },
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/:slug((?!googlead1289df403320e8\\.html).+).html', destination: '/:slug', permanent: true },
     ];
