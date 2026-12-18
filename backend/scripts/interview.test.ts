@@ -6,6 +6,7 @@ import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/ser
 import { gradeAnswer } from '~/services/grading';
 import { reply, type Turn } from '~/services/interviewer';
 import { fromElevenLabs, fromGemini, transcribe } from '~/services/voice';
+import { keyterms } from '~/services/keyterms';
 import { dueQuestions } from '~/services/review';
 import { parseInterviewFile } from '~/services/interviewImport';
 
@@ -162,8 +163,18 @@ test('chép lời gửi file kèm ngôn ngữ và trả chữ đã cắt khoản
     sent = init.body as FormData;
     return Response.json({ text: ' cache response ' });
   }) as unknown as typeof fetch;
-  assert.equal(await transcribe(Buffer.from('a'), 'audio/webm', ok), 'cache response');
+  assert.equal(await transcribe(Buffer.from('a'), 'audio/webm', ['goroutine', 'channel'], ok), 'cache response');
   assert.equal(sent!.get('language_code'), 'vi');
+  assert.deepStrictEqual(sent!.getAll('keyterms'), ['goroutine', 'channel']);
   const refused = (async () => new Response('', { status: 401 })) as typeof fetch;
-  await assert.rejects(transcribe(Buffer.from('a'), 'audio/webm', refused), /401/);
+  await assert.rejects(transcribe(Buffer.from('a'), 'audio/webm', [], refused), /401/);
+});
+
+test('thuật ngữ: lấy từ tiếng Anh và code, bỏ chữ tiếng Việt, khối code, link', () => {
+  const terms = keyterms(
+    'Goroutine khác thread ra sao?',
+    '- Dùng `sync.WaitGroup` khi cho API chạy, tránh deadlock. [xem](https://example.com)\n```go\nfmt.Println()\n```',
+    'goroutine',
+  );
+  assert.deepStrictEqual(terms, ['Goroutine', 'thread', 'sync.WaitGroup', 'sync', 'WaitGroup', 'API', 'deadlock']);
 });

@@ -147,7 +147,7 @@ export function InterviewRoom(props: Props) {
       if (audio) {
         setUnsent(audio);
         try {
-          text = (await transcribe(audio)).slice(0, ANSWER_MAX);
+          text = (await transcribe(question.id, audio)).slice(0, ANSWER_MAX);
         } catch (error) {
           if (run.current !== current) return;
           if (over.current) return finish();
@@ -348,13 +348,11 @@ export function InterviewRoom(props: Props) {
             </div>
           ) : recordMode ? (
             <div className="flex min-h-14 flex-1 items-center gap-3 px-2 text-white/70">
-              {recorder.recording ? (
-                'Cứ nói tự nhiên, ngừng lại là mình tự nhận.'
-              ) : listening ? (
-                'Bấm micro rồi trả lời.'
-              ) : (
-                'Chờ nghe xong câu hỏi'
-              )}
+              {recorder.recording
+                ? 'Cứ nói tự nhiên, ngừng lại là mình tự nhận.'
+                : listening
+                  ? 'Bấm micro rồi trả lời.'
+                  : 'Chờ nghe xong câu hỏi'}
             </div>
           ) : (
             <textarea
