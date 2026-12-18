@@ -10,12 +10,13 @@ export const voiceEnabled = () => useEleven() || Boolean(env.vieneuUrl || env.ge
 export const transcribeEnabled = () => Boolean(env.elevenApiKey);
 
 /** Chép lời một đoạn ghi âm tiếng Việt, có xen thuật ngữ tiếng Anh. */
-export async function transcribe(audio: Buffer, type: string, request = fetch) {
+export async function transcribe(audio: Buffer, type: string, terms: string[] = [], request = fetch) {
   const { url, model } = VOICE.transcribe;
   const form = new FormData();
   form.append('model_id', model);
   form.append('language_code', 'vi');
   form.append('tag_audio_events', 'false');
+  for (const term of terms) form.append('keyterms', term);
   form.append('file', new Blob([new Uint8Array(audio)], { type }), 'answer');
   const response = await request(url, {
     method: 'POST',
