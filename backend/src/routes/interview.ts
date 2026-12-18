@@ -10,6 +10,7 @@ import { hasQuestions } from '~/services/orders';
 import { paymentOpen } from '~/services/sepay';
 import { loadVip } from '~/services/vip';
 import { keyterms } from '~/services/keyterms';
+import { related } from '~/services/related';
 import { cachedVoice, synthesize, transcribe, transcribeEnabled, voiceEnabled } from '~/services/voice';
 import { reply, type Turn } from '~/services/interviewer';
 import { dueQuestions, type Scored } from '~/services/review';
@@ -194,13 +195,23 @@ router.get(
       metered = true;
     }
 
-    // cả đề, để thanh bên trái cuộn được tới câu bất kỳ
     const [around] = await db.execute<RowDataPacket[]>(
       `SELECT id, slug, title, position, is_free FROM interview_questions
        WHERE set_id = ? AND status = 'published' ORDER BY position`,
       [row.set_id],
     );
     const here = around.findIndex((other) => other.position === row.position);
+    const nearby = around.slice(Math.max(here - INTERVIEW.nearbyRadius, 0), here + INTERVIEW.nearbyRadius + 1);
+    const [sameTopic] = await db.execute<(RowDataPacket & { id: number; title: string; path: string })[]>(
+      `SELECT q.id, q.title, CONCAT(t.slug, '/', s.slug, '/', q.slug) AS path FROM ${PUBLISHED}
+       WHERE q.status = 'published' AND t.id = (SELECT topic_id FROM interview_sets WHERE id = ?)`,
+      [row.set_id],
+    );
+    const shown = new Set(nearby.map((other) => other.id));
+    const others = sameTopic.filter((other) => !shown.has(other.id));
+    const [posts] = await db.query<(RowDataPacket & { slug: string; title: string })[]>(
+      "SELECT slug, title FROM posts WHERE status = 'published'",
+    );
     const scores = await bestScores(req.user?.id);
     const gradesLeft = req.user && vip ? (await gradeQuota(req.user.id)).left : null;
     const full = {
@@ -232,7 +243,12 @@ router.get(
       remaining: metered ? INTERVIEW.meterPerDay - new Set([...seen, row.id]).size : 0,
       prev: around[here - 1] ?? null,
       next: around[here + 1] ?? null,
-      nearby: around.map(({ is_free, ...other }) => ({
+      related: related(row.title, others, (other) => other.title, INTERVIEW.relatedSize).map(({ title, path }) => ({
+        title,
+        path,
+      })),
+      posts: related(row.title, posts, (post) => post.title, INTERVIEW.relatedPosts),
+      nearby: nearby.map(({ is_free, ...other }) => ({
         ...other,
         locked: !vip && !is_free,
         best: scores.get(other.id) ?? null,
@@ -476,6 +492,23 @@ router.get(
        WHERE q.status = 'published'`,
     );
     res.json({ items: rows });
+  }),
+);
+
+// câu hỏi phỏng vấn gắn với một bài blog
+router.get(
+  '/for-post/:slug',
+  handle(async (req, res) => {
+    const [[post]] = await db.execute<RowDataPacket[]>(
+      "SELECT title FROM posts WHERE slug = ? AND status = 'published'",
+      [String(req.params.slug)],
+    );
+    if (!post) return res.json({ items: [] });
+    const [rows] = await db.query<(RowDataPacket & { title: string; path: string })[]>(
+      `SELECT q.title, CONCAT(t.slug, '/', s.slug, '/', q.slug) AS path FROM ${PUBLISHED}
+       WHERE q.status = 'published'`,
+    );
+    res.json({ items: related(post.title, rows, (row) => row.title, INTERVIEW.relatedSize) });
   }),
 );
 

@@ -17,6 +17,8 @@ import { ShareLinks } from '@/components/post/ShareLinks';
 import { TocMobile, TocSidebar } from '@/components/post/Toc';
 import { StaticPage } from '@/components/layout/StaticPage';
 import { getPage, getPost } from '@/lib/api';
+import { getQuestionsForPost } from '@/lib/interview';
+import { LinkList } from '../phong-van/_components/LinkList';
 import { postToCard, publicPath } from '@/lib/format';
 import { placeAds } from '@/lib/adPlacement';
 import { renderMarkdown } from '@/lib/markdown';
@@ -55,6 +57,7 @@ export default async function PostPage({ params }: Props) {
   const adsBefore = (index: number) =>
     ads.filter((_, i) => slots[i] === index).map((ad) => <AdSlot key={ad.id} ad={ad} wide={ad === wideAd} />);
   const url = absUrl(`/${post.slug}`);
+  const questions = await getQuestionsForPost(post.slug).catch(() => []);
 
   return (
     <main id="main" className="max-w-6xl mx-auto px-4 pt-8 pb-20">
@@ -107,6 +110,10 @@ export default async function PostPage({ params }: Props) {
           <PostTags tags={post.tags} />
           <ShareCallout url={url} />
 
+          <LinkList
+            heading="Câu hỏi phỏng vấn về chủ đề này"
+            links={questions.map(({ path, title }) => ({ href: `/phong-van/${path}`, title }))}
+          />
           <AuthorBox />
           <Comments slug={post.slug} />
           <ReadTracker slug={post.slug} />
