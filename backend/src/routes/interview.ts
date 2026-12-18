@@ -9,6 +9,7 @@ import { clientIp, isRateLimited } from '~/services/rateLimit';
 import { hasQuestions } from '~/services/orders';
 import { paymentOpen } from '~/services/sepay';
 import { loadVip } from '~/services/vip';
+import { keyterms } from '~/services/keyterms';
 import { cachedVoice, synthesize, transcribe, transcribeEnabled, voiceEnabled } from '~/services/voice';
 import { reply, type Turn } from '~/services/interviewer';
 import { dueQuestions, type Scored } from '~/services/review';
@@ -417,7 +418,12 @@ router.post(
       return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
     }
     try {
-      res.json({ text: await transcribe(req.body, req.get('content-type')!) });
+      const [[question]] = await db.execute<(RowDataPacket & Rubric)[]>(
+        `SELECT q.title, q.answer_md, q.key_points_md FROM ${PUBLISHED} WHERE q.status = 'published' AND q.id = ?`,
+        [Number(req.query.question) || 0],
+      );
+      const terms = question ? keyterms(question.title, question.key_points_md, question.answer_md) : [];
+      res.json({ text: await transcribe(req.body, req.get('content-type')!, terms) });
     } catch (error) {
       console.error((error as Error).message);
       res.status(502).json({ error: 'Chưa chép được lời, bạn bấm gửi lại nhé' });
