@@ -5,7 +5,9 @@ const SHOWN = 12;
 
 /** Các đề nhiều câu nhất, để trang chủ dẫn thẳng vào khu phỏng vấn. */
 export async function InterviewSets() {
-  const sets = (await getTopics())
+  // khu phỏng vấn lỗi thì chỉ mất mục này, trang chủ vẫn lên
+  const topics = await getTopics().catch(() => undefined);
+  const sets = (topics ?? [])
     .flatMap((topic) => topic.sets.map((set) => ({ ...set, href: `/phong-van/${topic.slug}/${set.slug}` })))
     .sort((a, b) => b.total - a.total)
     .slice(0, SHOWN);

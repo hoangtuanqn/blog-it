@@ -57,7 +57,7 @@ export default async function PostPage({ params }: Props) {
   const adsBefore = (index: number) =>
     ads.filter((_, i) => slots[i] === index).map((ad) => <AdSlot key={ad.id} ad={ad} wide={ad === wideAd} />);
   const url = absUrl(`/${post.slug}`);
-  const questions = await getQuestionsForPost(post.slug);
+  const questions = await getQuestionsForPost(post.slug).catch(() => []);
 
   return (
     <main id="main" className="max-w-6xl mx-auto px-4 pt-8 pb-20">
