@@ -21,7 +21,7 @@ export function AdSlot({ ad, wide }: { ad: Ad; wide?: boolean }) {
         rel="sponsored nofollow noopener"
         onClick={count}
         onAuxClick={count}
-        className="block overflow-hidden rounded-xl border border-line transition hover:border-accent"
+        className="mx-auto block w-fit overflow-hidden rounded-xl border border-line transition hover:border-accent"
       >
         {/* data-no-zoom: bấm banner phải mở link, không phóng to như ảnh trong bài */}
         <picture>
@@ -31,7 +31,7 @@ export function AdSlot({ ad, wide }: { ad: Ad; wide?: boolean }) {
             src={ad.image}
             alt={ad.title}
             loading="lazy"
-            className="mx-auto h-auto max-h-96 w-full object-contain"
+            className="block h-auto max-h-96 w-auto max-w-full"
           />
         </picture>
       </a>
