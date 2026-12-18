@@ -19,10 +19,9 @@ export async function GET(req: Request) {
     return markdown(`# Invalid query\n\nPass \`?q=\` with 1 to ${AGENT_SEARCH.maxQueryLength} characters.`, 400);
   }
 
-  const { items, total } = await getPosts({ q: query, limit: AGENT_SEARCH.maxResults }).catch(() => ({
-    items: [],
-    total: 0,
-  }));
+  const found = await getPosts({ q: query, limit: AGENT_SEARCH.maxResults }).catch(() => null);
+  if (!found) return markdown('# Search unavailable\n\nRetry in a minute.', 503, { 'Retry-After': '60' });
+  const { items, total } = found;
   const lines = items.map((p, i) => `${i + 1}. [${p.title}](${absUrl(`/${p.slug}`)}): ${p.meta_description}`);
   const body = lines.length
     ? `# Search results for: "${query}"\n\n${total} matching posts, showing ${lines.length}.\n\n${lines.join('\n')}\n`
