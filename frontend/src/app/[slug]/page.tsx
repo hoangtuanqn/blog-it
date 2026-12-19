@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ImageLightbox } from '@/components/post/ImageLightbox';
 import { AdSlot } from '@/components/post/AdSlot';
+import { ReadingToolbar } from '@/components/post/ReadingToolbar';
 import { ArticleEnhancer } from '@/components/post/ArticleEnhancer';
 import { AuthorBox } from '@/components/post/AuthorBox';
 import { Comments } from '@/components/post/Comments';
@@ -19,7 +20,7 @@ import { StaticPage } from '@/components/layout/StaticPage';
 import { getPage, getPost } from '@/lib/api';
 import { getQuestionsForPost } from '@/lib/interview';
 import { LinkList } from '../phong-van/_components/LinkList';
-import { postToCard, publicPath } from '@/lib/format';
+import { categoryLabel, postToCard, publicPath } from '@/lib/format';
 import { placeAds } from '@/lib/adPlacement';
 import { renderMarkdown } from '@/lib/markdown';
 import { absUrl, jsonLdString, pageMetadata, postJsonLd, postMetadata } from '@/lib/seo';
@@ -35,6 +36,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (post) return postMetadata(post);
   const page = await loadPage(slug);
   return page ? pageMetadata({ title: page.title, description: page.meta_description, path: `/${slug}` }) : {};
+}
+
+// trang bài: gạch chân chuyên mục của bài; dưới lg nhường chỗ cho thanh công cụ đọc nên ẩn hàng chuyên mục và menu đáy
+function postChromeCss(category: string) {
+  return `
+#catnav a[data-cat=${JSON.stringify(category.toLowerCase())}] { border-color: rgb(var(--accent)); color: rgb(var(--fg)); }
+@media (max-width: 1023px) {
+  #catnav, #bottomnav { display: none; }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  html { scroll-padding-bottom: 5rem; }
+  #to-top { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+}`;
 }
 
 export default async function PostPage({ params }: Props) {
@@ -81,6 +94,10 @@ export default async function PostPage({ params }: Props) {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ld) }} />
       ))}
       <ArticleEnhancer minutes={post.read_minutes} />
+      <style>{postChromeCss(post.category)}</style>
+      <ReadingToolbar
+        item={{ id: post.slug, title: post.title, url: `/${post.slug}`, cat: categoryLabel(post.category) }}
+      />
       <ImageLightbox />
 
       <article>
@@ -131,8 +148,6 @@ export default async function PostPage({ params }: Props) {
       </article>
 
       <RelatedPosts posts={(post.related ?? []).map(postToCard)} />
-
-      <div className="h-16 lg:hidden" aria-hidden="true" />
     </main>
   );
 }

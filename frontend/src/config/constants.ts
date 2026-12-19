@@ -104,6 +104,13 @@ export const QUERY_KEYS = {
   tags: ['tags'],
 } as const;
 
+export const SITE_SECTIONS = [
+  ['/topics', 'Chủ đề'],
+  ['/series', 'Series'],
+  ['/phong-van', 'Phỏng vấn'],
+  ['/about', 'Về mình'],
+] as const;
+
 export const STORAGE_KEYS = {
   authed: 'authed',
   saved: 'saved',
@@ -141,7 +148,11 @@ export const QUERY_STALE_MS = 60_000;
 export const COPY_FEEDBACK_MS = 1500;
 export const TOAST_MS = 5000;
 export const SWIPE_THRESHOLD_PX = 60;
-export const MOBILE_BAR_REVEAL_SCROLL_PX = 500;
+export const BACK_TO_TOP_REVEAL_SCROLL_PX = 500;
+export const BACK_TO_TOP_DURATION_MS = 900;
+export const MENU_ANIMATION_MS = 280;
+export const TOOLBAR_REVEAL_SCROLL_PX = 200;
+export const READ_SCALE = { min: 1, max: 1.4, step: 0.05 };
 export const ACTIVE_HEADING_OFFSET_PX = 140;
 export const COMMENT_NEAR_LIMIT_RATIO = 0.9;
 

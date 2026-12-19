@@ -129,6 +129,9 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 19/12/2026 (vòng 34, bài Clean Architecture): chủ blog muốn AI khác chấm cấu trúc rồi sửa, lặp đến khi đạt (bản đầu 6,5/10). Đã thành bước 8 của `blog-writer`; toàn bộ sai lầm và cách làm đúng ở mục “Bài giải thích khái niệm, kiến trúc”.
 
 - 19/12/2026 (vòng 35, bài Clean Architecture): câu chữ chưa hợp người nghe (khô, cụt); dùng “nghiệp vụ” thay “luật”, văn nói tự nhiên mà chính xác. Đã ghi ở “Giọng văn” của `blog-writer`.
+- 19/12/2026 (vòng 36, nút ↑): bấm lên đầu trang còn chừa một khúc. Nút lên đầu trang phải về đúng `scrollY = 0`, và phải có hiệu ứng trượt lên từ từ (tự chạy bằng `requestAnimationFrame`, giảm chuyển động thì nhảy thẳng).
+- 19/12/2026 (vòng 37, nút ↑): một nút tròn nổi góc dưới phải cho cả PC và mobile, có ở mọi trang (trừ admin), trượt lên nhẹ nhàng khoảng 0,9 giây; không đặt thanh cố định “Chia sẻ bài viết” ở đáy màn hình khi đọc bài.
+- 19/12/2026 (vòng 38, header như vietnamnet.vn): hàng logo cuộn đi, chỉ ghim hàng chuyên mục; trang bài gạch chân chuyên mục; mobile ở trang bài ẩn hàng chuyên mục và menu đáy, cuộn xuống hiện thanh công cụ đọc (☰, bình luận, chia sẻ, lưu, Aa). Học cách bố trí, giữ màu và font của blog. Không trộn mục của site (Chủ đề, Series, Phỏng vấn, Về mình) với chuyên mục bài viết trong cùng một hàng hay một danh sách. Menu trượt: nút X nằm đúng chỗ nút ☰ (góc trên trái), có hiệu ứng mở và đóng, chia nhóm rõ ràng, danh sách dòng phẳng, không ô nền. Cỡ chữ: bấm Aa hiện thanh trượt, không bấm để xoay vòng mức; không lưu, tải lại trang thì về cỡ mặc định.
 
 ## Checklist trước khi báo "xong"
 

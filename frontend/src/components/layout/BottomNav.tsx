@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SavedCount } from './SavedCount';
 
-const TABS = [
+export const TABS = [
   { href: '/', label: 'Bài viết', d: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V11z' },
   { href: '/topics', label: 'Chủ đề', d: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
   { href: '/phong-van', label: 'Phỏng vấn', d: 'M4 4h16v12H9l-5 4V4zM9 9h6M9 12h4' },
@@ -17,6 +17,7 @@ export function BottomNav() {
   const path = usePathname();
   return (
     <nav
+      id="bottomnav"
       aria-label="Menu chính"
       className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
     >
