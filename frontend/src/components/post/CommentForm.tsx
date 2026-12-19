@@ -15,32 +15,43 @@ export function CommentForm({ slug, parentId, onDone, autoFocus, max }: Props) {
   const isInvalid = !text.trim() || text.length > max;
   const [highlights, setHighlights] = useState<TextRange[]>([]);
 
+  const [reviewWarning, setReviewWarning] = useState('');
+
   function changeText(value: string) {
     setText(value);
     setHighlights([]);
+    setReviewWarning('');
   }
 
   // The server's indexes are into the trimmed body, so add back the leading whitespace.
-  function highlightBannedWords(error: Error) {
-    const { banned = [] } = (error.cause ?? {}) as { banned?: { word: string; start: number }[] };
+  function showWordProblems(error: Error) {
+    type Match = { word: string; start: number };
+    const { banned, suspicious } = (error.cause ?? {}) as { banned?: Match[]; suspicious?: Match[] };
     const lead = text.length - text.trimStart().length;
-    setHighlights(banned.map(({ word, start }) => ({ start: start + lead, end: start + lead + word.length })));
+    setHighlights(
+      (banned ?? suspicious ?? []).map(({ word, start }) => ({
+        start: start + lead,
+        end: start + lead + word.length,
+        doubtful: !banned,
+      })),
+    );
+    setReviewWarning(suspicious ? error.message : '');
+    if (!suspicious) toast(error.message);
   }
 
+  // Pressing send again while the warning shows means "send it anyway".
   function submit() {
     if (isSending || isInvalid) return;
     createComment.mutate(
-      { body: text, parentId },
+      { body: text, parentId, confirmReview: !!reviewWarning },
       {
-        onSuccess: () => {
+        onSuccess: ({ data }) => {
           track('comment_submit', { post: slug });
-          setText('');
+          changeText('');
+          if (data.pending) toast('Đã gửi. Bình luận sẽ hiện sau khi quản trị viên duyệt.');
           onDone?.();
         },
-        onError: (err) => {
-          toast(err.message);
-          highlightBannedWords(err);
-        },
+        onError: showWordProblems,
       },
     );
   }
@@ -62,6 +73,11 @@ export function CommentForm({ slug, parentId, onDone, autoFocus, max }: Props) {
         autoFocus={autoFocus}
         placeholder={parentId ? 'Viết câu trả lời…' : 'Bạn nghĩ gì về bài viết? Có thể dán code trong khối ```'}
       />
+      {reviewWarning && (
+        <p role="alert" className="rounded-xl border border-amber-500 bg-amber-500/10 px-4 py-3 text-sm">
+          {reviewWarning}
+        </p>
+      )}
       <div className="flex justify-end">
         <button
           type="submit"
@@ -69,7 +85,7 @@ export function CommentForm({ slug, parentId, onDone, autoFocus, max }: Props) {
           aria-busy={isSending}
           className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-onacc transition hover:opacity-90"
         >
-          {isSending ? 'Đang gửi…' : 'Gửi'}
+          {isSending ? 'Đang gửi…' : reviewWarning ? 'Vẫn gửi' : 'Gửi'}
         </button>
       </div>
     </form>
