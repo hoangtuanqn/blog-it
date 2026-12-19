@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSet, getTopics, LEVELS } from '@/lib/interview';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
+import { setSubject, setTitle } from '@/lib/setLabel';
 import { QuestionList } from '../../_components/QuestionList';
 import { Crumbs, LevelBar, SearchIcon } from '../../_components/ui';
 
@@ -28,13 +29,14 @@ function queryString(filters: { level?: string; q?: string; page?: number; statu
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const [{ topic, set }, { page }] = await Promise.all([params, searchParams]);
-  const data = await getSet(topic, set, '');
+  const [data, topics] = await Promise.all([getSet(topic, set, ''), getTopics()]);
   if (!data) return {};
   const number = Math.max(Math.floor(Number(page)) || 1, 1);
   const suffix = queryString({ page: number });
+  const subject = setSubject(topics, data.topicName, data.name);
   return pageMetadata({
-    title: `${data.total} câu hỏi phỏng vấn ${data.name} kèm đáp án${number > 1 ? ` - Trang ${number}` : ''}`,
-    description: `Luyện phỏng vấn ${data.name}: ${data.total} câu hỏi từ Fresher đến Senior kèm đáp án mẫu, ${data.free} câu xem miễn phí.`,
+    title: `${setTitle(subject, data.total)}${number > 1 ? ` - Trang ${number}` : ''}`,
+    description: `Luyện phỏng vấn ${subject}: ${data.total} câu hỏi từ Fresher đến Senior kèm đáp án mẫu, ${data.free} câu xem miễn phí.`,
     path: `/phong-van/${topic}/${set}${suffix && `?${suffix}`}`,
   });
 }
@@ -50,6 +52,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
   const levels = topics.find((entry) => entry.slug === topic)?.sets.find((entry) => entry.slug === set)?.levels ?? {};
 
   const base = `/phong-van/${topic}/${set}`;
+  const subject = setSubject(topics, data.topicName, data.name);
   const href = (next: { level?: string; page?: number; status?: string }) => {
     const query = queryString({ q, status, ...next });
     return query ? `${base}?${query}` : base;
@@ -68,7 +71,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
           __html: jsonLdString(
             breadcrumb([
               { name: 'Luyện phỏng vấn', url: absUrl('/phong-van') },
-              { name: data.name, url: absUrl(base) },
+              { name: subject, url: absUrl(base) },
             ]),
           ),
         }}
@@ -89,7 +92,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
               />
             </div>
             <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
-              Câu hỏi phỏng vấn <span className="scribble text-sun">{data.name}</span>
+              Câu hỏi phỏng vấn <span className="scribble text-sun">{subject}</span>
             </h1>
             <p className="mt-4 text-lg text-white/75">
               {data.total} câu hỏi, {data.vip ? 'bạn đang mở toàn bộ' : `${data.free} câu đọc trọn miễn phí`}
