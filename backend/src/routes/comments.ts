@@ -4,6 +4,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import db from '~/db';
 import { loadUser, requireUser, requireAdmin } from '~/auth';
 import { buildCommentTree } from '~/services/commentTree';
+import { findBannedWords } from '~/services/wordFilter';
 import { env } from '~/config/env';
 import { COMMENTS_PER_MINUTE, REPORT_REASON_MAX } from '~/config/constants';
 
@@ -11,7 +12,7 @@ const router = Router();
 
 router.use(loadUser);
 
-const cleanBody = (body: unknown) => (typeof body === 'string' ? body.trim() : '');
+const cleanBody = (body: unknown) => (typeof body === 'string' ? body.normalize('NFC').trim() : '');
 
 async function postIdOf(slug: string) {
   const [rows] = await db.execute<RowDataPacket[]>("SELECT id FROM posts WHERE slug = ? AND status = 'published'", [
@@ -20,12 +21,14 @@ async function postIdOf(slug: string) {
   return rows[0]?.id;
 }
 
-function invalidBodyError() {
-  return { error: `Comment must be 1-${env.commentMax} characters` };
-}
-
-function isValidBody(body: string) {
-  return body.length > 0 && body.length <= env.commentMax;
+function findBodyError(body: string) {
+  if (!body.length || body.length > env.commentMax) {
+    return { error: `Comment must be 1-${env.commentMax} characters` };
+  }
+  const banned = findBannedWords(body);
+  if (!banned.length) return null;
+  const words = [...new Set(banned.map(({ word }) => `“${word}”`))].join(', ');
+  return { error: `Bình luận có từ không phù hợp: ${words}. Bạn sửa lại rồi gửi nhé.`, banned };
 }
 
 router.get('/posts/:slug/comments', async (req: Request, res: Response, next: NextFunction) => {
@@ -52,7 +55,8 @@ router.get('/posts/:slug/comments', async (req: Request, res: Response, next: Ne
 router.post('/posts/:slug/comments', requireUser, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const body = cleanBody(req.body?.body);
-    if (!isValidBody(body)) return res.status(400).json(invalidBodyError());
+    const bodyError = findBodyError(body);
+    if (bodyError) return res.status(400).json(bodyError);
 
     const postId = await postIdOf(req.params.slug as string);
     if (!postId) return res.status(404).json({ error: 'Post not found' });
@@ -105,7 +109,8 @@ async function findOwnedComment(req: Request, res: Response) {
 router.patch('/comments/:id', requireUser, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const body = cleanBody(req.body?.body);
-    if (!isValidBody(body)) return res.status(400).json(invalidBodyError());
+    const bodyError = findBodyError(body);
+    if (bodyError) return res.status(400).json(bodyError);
 
     const comment = await findOwnedComment(req, res);
     if (!comment) return;
