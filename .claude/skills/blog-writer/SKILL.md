@@ -29,7 +29,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 5b. **Gọt văn bằng skill `vn-humanize`** (bắt buộc, cho cả bài mới lẫn bài sửa): đọc `.claude/skills/vn-humanize/SKILL.md` rồi làm theo chế độ Sửa trên bản nháp: chạy `python -I .claude/skills/vn-humanize/scripts/quet-dau-vet.py <bản-nháp.md>`, đọc bảng mẫu `references/cac-mau-dau-vet-ai.md`, sửa, chạy `references/bang-tu-kiem.md`, rồi `python -I .claude/skills/vn-humanize/scripts/kiem-tra-so-lieu.py <bản-trước> <bản-sau>` để chắc không thêm bớt số hay tên. Lưu bản trước vào `_workspace/<slug>-draft-vN.md` để so sánh. Quy tắc của blog thắng khi mâu thuẫn với skill: giữ `## Kết luận`, định nghĩa "**X là** ...", hình, bảng và dấu `"` trong chú thích ảnh. Báo `quet-dau-vet.py` bắt nhầm các chỗ đó thì bỏ qua, nhưng phải đọc từng chỗ bị báo. Không được bịa chi tiết, kế hoạch hay trải nghiệm cá nhân để câu nghe "người" hơn (đã từng bịa câu “mình sẽ chạy SSL Checker ngay tuần này”).
 6. **Đối chiếu nguồn:** mở lại từng nguồn đã dẫn (WebFetch hoặc agent `web-fetch`, model `haiku`) và xác nhận mỗi con số, ngày, tên version có trong trang đó; không tìm lại được thì sửa theo nguồn hoặc bỏ. Số từ demo thì chạy lại khối code trích trong bài.
 7. **Chạy script kiểm:** `node .claude/skills/blog-writer/scripts/check-post.ts <bản-nháp.md> --keyword "<từ khóa chính>" --slug <slug>` (xem mục "Script kiểm bài"). Sửa mọi FAIL, xem từng WARN, chạy lại đến khi 0 FAIL.
-8. **Tự kiểm** bằng checklist cuối file, rồi **vòng review bằng AI khác** (bắt buộc với bài mới và bài viết lại): một subagent model `sonnet` chỉ đọc, đóng vai người đọc mục tiêu, chấm cấu trúc và độ dễ hiểu (điểm /10, ĐẠT/CHƯA ĐẠT, tối đa 8 lỗi: khái niệm dùng trước khi giải thích, nhảy cóc, lặp, thừa, thiếu ví dụ, khẳng định sai). Không đưa cho nó kết luận của mình. Sửa, gửi lại chính agent đó (`SendMessage`), lặp đến khi ĐẠT từ 8/10, tối đa 3 vòng. Báo điểm từng vòng và lỗi còn lại.
+8. **Tự kiểm** bằng checklist cuối file, rồi **vòng review bằng AI khác** (bắt buộc với bài mới và bài viết lại): một subagent model `sonnet` chỉ đọc, đóng vai người đọc mục tiêu, chấm cấu trúc và độ dễ hiểu (điểm /10, ĐẠT/CHƯA ĐẠT, tối đa 8 lỗi: khái niệm dùng trước khi giải thích, nhảy cóc, lặp, thừa, thiếu ví dụ, khẳng định sai). Không đưa cho nó kết luận của mình. Sửa, gửi lại chính agent đó (`SendMessage`), lặp đến khi **điểm trên 9/10** (chủ blog chốt 19/12/2026; 8,5 là chưa đạt). Đưa ngưỡng này cho người chấm nhưng không xin điểm; sau 4 vòng vẫn chưa trên 9 thì báo điểm thật và lỗi còn lại. Báo điểm từng vòng.
 
 ## Trước khi viết: chốt đầu vào, không chắc thì hỏi (chủ blog chốt 19/12/2026)
 
@@ -327,6 +327,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | AI và kiểm chứng code | `rattle-la-gi` |
 | AI agent và MCP | `cloudflare-code-mode-mcp` (bài gốc), `agent-readiness-la-gi` |
 | Frontend, trợ năng | `web-accessibility-la-gi` (bài gốc), `agent-readiness-la-gi` |
+| Bình luận, kiểm duyệt | `chan-binh-luan-tuc-tiu` (bài gốc), `oauth-la-gi` |
 | Backend khác | `uuid-la-gi`, `goroutines-la-gi`, `synchronous-va-asynchronous-la-gi`, `clean-architecture-la-gi`, `httpsms-la-gi` |
 
 Bài tin chen ngang cụm (như Chrome P-256) vẫn link về bài gốc của cụm và được bài gốc link lại. Link chỉ thêm khi hai bài thật sự liên quan, không thêm cho đủ số lượng.

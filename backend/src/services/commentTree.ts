@@ -8,12 +8,14 @@ export function buildCommentTree(rows: RowDataPacket[], viewerId?: number) {
     createdAt: row.createdAt,
     author: { name: row.name, picture: row.picture, vip: Boolean(row.vip) },
     mine: viewerId === row.userId,
+    pending: row.status === 'pending',
+    rejected: row.status === 'hidden',
   }));
   const topLevel = items.filter((item) => !item.parentId).reverse();
   const tree = topLevel.map((item) => ({
     ...item,
     replies: items.filter((reply) => reply.parentId === item.id),
   }));
-  const total = tree.reduce((count, item) => count + 1 + item.replies.length, 0);
+  const total = items.filter((item) => !item.pending && !item.rejected).length;
   return { tree, total };
 }
