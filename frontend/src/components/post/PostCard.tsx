@@ -5,19 +5,15 @@ import type { CardPost } from '@/lib/types';
 const TITLE_LINK_CLASS =
   'after:absolute after:inset-0 bg-gradient-to-r from-accent to-accent bg-[length:0%_2px] bg-left-bottom bg-no-repeat transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]';
 
-type ThumbProps = { post: CardPost; priority?: boolean; hasBadge?: boolean };
+const THUMB_SIZES = '(min-width:1024px) 360px, (min-width:640px) 50vw, 100vw';
+const WIDE_THUMB_SIZES = '(min-width:1024px) 450px, (min-width:640px) 60vw, 100vw';
 
-function Thumb({ post, priority, hasBadge = true }: ThumbProps) {
+type ThumbProps = { post: CardPost; priority?: boolean; hasBadge?: boolean; sizes?: string };
+
+function Thumb({ post, priority, hasBadge = true, sizes = THUMB_SIZES }: ThumbProps) {
   return (
     <div className="relative aspect-video overflow-hidden rounded-2xl bg-line ring-1 ring-line transition group-hover:ring-accent">
-      <Image
-        src={post.thumb}
-        alt=""
-        fill
-        sizes="(min-width:1024px) 360px, (min-width:640px) 50vw, 100vw"
-        priority={priority}
-        className="object-cover"
-      />
+      <Image src={post.thumb} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
       {hasBadge && (
         <span className="absolute left-3 top-3 rounded-md bg-bg/85 backdrop-blur px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-accent">
           {post.category}
@@ -42,16 +38,18 @@ type CardProps = { post: CardPost; priority?: boolean };
 function WideCard({ post, priority }: CardProps) {
   return (
     <article className="group relative sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-      <div className="sm:w-1/2 shrink-0">
-        <Thumb post={post} priority={priority} />
+      <div className="sm:w-3/5 shrink-0">
+        <Thumb post={post} priority={priority} sizes={WIDE_THUMB_SIZES} />
       </div>
       <div>
-        <h3 className="text-xl md:text-2xl font-bold leading-snug">
+        <h3 className="text-xl font-bold leading-snug">
           <Link href={post.href} className={TITLE_LINK_CLASS}>
             {post.title}
           </Link>
         </h3>
-        {post.desc && <p className="mt-2 text-muted leading-relaxed line-clamp-3 hidden sm:block">{post.desc}</p>}
+        {post.desc && (
+          <p className="mt-2 text-sm text-muted leading-relaxed line-clamp-2 hidden xl:block">{post.desc}</p>
+        )}
         <div className="mt-3">
           <Meta post={post} />
         </div>
