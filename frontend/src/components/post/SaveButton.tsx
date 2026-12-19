@@ -19,7 +19,8 @@ export function SaveButton({ item, compact }: { item: SavedItem; compact?: boole
     <button
       type="button"
       aria-pressed={on}
-      aria-label={compact ? 'Lưu đọc sau' : undefined}
+      aria-label="Lưu đọc sau"
+      title="Lưu đọc sau"
       onClick={() => {
         const on = toggleSaved(item);
         if (on) track('save_post', { post: item.url });
@@ -28,14 +29,14 @@ export function SaveButton({ item, compact }: { item: SavedItem; compact?: boole
       className={
         compact
           ? `grid h-11 w-11 place-items-center rounded-full hover:bg-card ${on ? 'text-accent' : 'text-muted'}`
-          : `ml-auto inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition hover:border-accent hover:text-accent ${on ? 'text-accent border-accent' : 'border-line text-muted'}`
+          : `share-btn ${on ? '!border-accent !text-accent' : ''}`
       }
     >
       <svg
-        width="16"
-        height="16"
+        width="18"
+        height="18"
         viewBox="0 0 24 24"
-        fill={compact && on ? 'currentColor' : 'none'}
+        fill={on ? 'currentColor' : 'none'}
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
@@ -44,7 +45,6 @@ export function SaveButton({ item, compact }: { item: SavedItem; compact?: boole
       >
         <path d="M6 3h12v18l-6-4-6 4V3Z" />
       </svg>
-      {!compact && <span>{on ? 'Đã lưu' : 'Lưu đọc sau'}</span>}
     </button>
   );
 }
