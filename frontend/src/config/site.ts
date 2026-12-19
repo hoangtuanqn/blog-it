@@ -12,6 +12,8 @@ export const LLMS_NOTE = 'Nội dung viết bằng tiếng Việt, có dẫn ngu
 
 export const GTM_ID = 'GTM-N3QN4WLG';
 
+export const DMCA_ID = '89f6dc7a-cd7c-4ad5-b565-4263d6961568';
+
 export const AUTHOR = {
   name: 'Tuấn',
   fullName: 'Hoàng Tuấn',
