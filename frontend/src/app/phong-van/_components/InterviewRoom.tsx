@@ -336,7 +336,7 @@ export function InterviewRoom(props: Props) {
         )}
       </div>
 
-      <div className="mt-5 rounded-3xl border border-white/15 bg-black/30 p-3 backdrop-blur">
+      <div className="mt-5 rounded-3xl border border-white/15 bg-black/30 p-3 backdrop-blur has-[textarea:focus]:border-sun has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-sun">
         <div className="flex items-start gap-3">
           {thinking ? (
             <div className="flex min-h-14 flex-1 items-center gap-3 px-2 font-semibold text-white">

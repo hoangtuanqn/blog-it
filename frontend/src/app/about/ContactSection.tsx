@@ -3,7 +3,7 @@ import { ContactForm } from './ContactForm';
 
 export function ContactSection() {
   return (
-    <section id="contact" className="mt-6 scroll-mt-24 rounded-2xl border border-line bg-card p-6 md:p-10">
+    <section id="contact" className="mt-6 scroll-mt-4 rounded-2xl border border-line bg-card p-6 md:p-10">
       <div className="grid gap-8 md:grid-cols-2">
         <div>
           <h2 className="font-display text-2xl font-bold">Liên hệ và hợp tác</h2>

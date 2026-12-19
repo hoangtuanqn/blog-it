@@ -46,7 +46,7 @@ export function CommentEditor({ value, onChange, onSubmit, max, placeholder, aut
   const counterClass = isOverLimit ? 'font-semibold text-red-600' : isNearLimit ? 'text-amber-600' : '';
 
   return (
-    <div className="rounded-xl border border-line bg-bg shadow-sm">
+    <div className="rounded-xl border border-line bg-bg shadow-sm has-[textarea:focus]:border-accent has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-accent">
       <div className="flex flex-wrap items-center gap-0.5 border-b border-line px-2 py-1.5">
         <div role="tablist" aria-label="Chế độ" className="mr-2 flex rounded-lg bg-card p-0.5 text-sm">
           {EDITOR_MODES.map(({ label, isPreview: modeIsPreview }) => (

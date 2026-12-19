@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { categoryHref, categoryLabel } from '@/lib/format';
 import type { Category } from '@/lib/types';
 
@@ -10,6 +11,18 @@ const off = 'hover:text-fg py-5 -mb-px';
 
 export function MainNav({ categories }: { categories: Category[] }) {
   const p = usePathname();
+  const groupRef = useRef<HTMLDivElement>(null);
+  const [isDismissed, setIsDismissed] = useState(false);
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const group = groupRef.current;
+      if (group?.contains(document.activeElement)) group.querySelector('a')?.focus();
+      setIsDismissed(true);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
   const is = (s: string) => p === s || p.startsWith(`${s}/`);
   const topics = is('/topics');
   const series = is('/series');
@@ -24,10 +37,16 @@ export function MainNav({ categories }: { categories: Category[] }) {
       <Link href="/" className={posts ? on : off}>
         Bài viết
       </Link>
-      <div className="relative group">
+      <div
+        ref={groupRef}
+        className="relative group"
+        onMouseEnter={() => setIsDismissed(false)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setIsDismissed(false);
+        }}
+      >
         <Link
           href="/topics"
-          aria-haspopup="true"
           className={`${topics ? 'text-fg' : 'hover:text-fg group-hover:text-fg'} flex items-center gap-1 py-5 -mb-px`}
         >
           Chủ đề
@@ -44,7 +63,9 @@ export function MainNav({ categories }: { categories: Category[] }) {
             <path d="m6 9 6 6 6-6" />
           </svg>
         </Link>
-        <div className="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition absolute left-0 top-full w-[30rem]">
+        <div
+          className={`${isDismissed ? 'hidden' : ''} invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition absolute left-0 top-full w-[30rem]`}
+        >
           <div className="rounded-xl border border-line bg-bg shadow-lg shadow-black/10 p-2">
             <div className="grid grid-cols-2">
               {categories.map((c) => (
