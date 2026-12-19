@@ -169,7 +169,7 @@ export default async function PricingPage() {
                     <th scope="col" className="w-24 p-4 font-semibold md:w-40">
                       Free
                     </th>
-                    <th scope="col" className="w-24 bg-accent/10 p-4 font-bold text-accent md:w-40">
+                    <th scope="col" className="w-24 bg-accent/5 p-4 font-bold text-accent md:w-40">
                       VIP
                     </th>
                   </tr>
