@@ -103,6 +103,8 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 
 ## Lỗi đã mắc (đọc trước khi vẽ)
 
+- **19/12/2026, bìa bài freelance:** khung chú thích dưới cùng cách ô sơ đồ chỉ 10px, nhìn như dính mép. Mọi khối cách nhau tối thiểu 40px (bìa nên 70px trở lên quanh khung chú thích), chữ trong khung cách viền ít nhất 25px; soi riêng từng khe hở khi xem ảnh.
+
 - **19/12/2026, bài freelance:** đường mốc thời gian chạy xuyên qua vòng số, nhìn như gạch bỏ. Không cho đường kẻ hay mũi tên đi qua chữ, số, icon hoặc vòng tròn: vẽ thành từng đoạn, dừng cách mép khoảng 8px (`circle`/`num` không che được nét phía sau). Cùng bài: ảnh ghi “2 dự án” còn thân bài ghi “1-2 dự án”; sửa chữ trong bài thì rà lại chữ trong ảnh. Mở ảnh ra phải soi từng chỗ hai nét giao nhau.
 
 - **17/12/2026, bài Agent Readiness:** vẽ bìa và sơ đồ bằng script SVG riêng (nền teal, thẻ bo tròn, chữ sans, vòng đo tự chế), bị chê “xấu quá”, phải vẽ lại từ đầu. Nguyên nhân: không đọc lại skill sau khi nó đổi sang kiểu vẽ tay. Cách đúng: mở `SKILL.md` bản hiện tại, viết `draw.js` dùng `rd.js` và chạy `scripts/sketch/build.py`; ảnh chụp màn hình của chủ blog giữ nguyên.
