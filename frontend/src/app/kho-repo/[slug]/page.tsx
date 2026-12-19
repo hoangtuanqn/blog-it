@@ -261,29 +261,23 @@ export default async function RepoDetailPage({ params }: Props) {
                 />
               </figure>
             </div>
-            {sections.map(([title, items]) => {
-              const cards = title === 'Điểm nổi bật';
-              return (
-                <section key={title} className="mt-10">
-                  <h2 className="font-display text-2xl font-bold tracking-tight">{title}</h2>
-                  <ul className={`mt-4 grid gap-3 ${cards ? 'sm:grid-cols-2' : ''}`}>
-                    {items.map((item) => (
-                      <li
-                        key={item}
-                        className={`flex gap-3 leading-relaxed text-muted [&_strong]:text-fg ${cards ? 'rounded-2xl border border-line p-4' : ''}`}
-                      >
-                        <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
-                          <FaCheck aria-hidden="true" className="size-3" />
-                        </span>
-                        <span>
-                          <Rich text={item} />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
+            {sections.map(([title, items]) => (
+              <section key={title} className="mt-10">
+                <h2 className="font-display text-2xl font-bold tracking-tight">{title}</h2>
+                <ul className="mt-4 grid gap-3">
+                  {items.map((item) => (
+                    <li key={item} className="flex gap-3 leading-relaxed text-muted [&_strong]:text-fg">
+                      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
+                        <FaCheck aria-hidden="true" className="size-3" />
+                      </span>
+                      <span>
+                        <Rich text={item} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
             <div className="article mt-10 text-muted [&_h2]:text-fg [&_strong]:text-fg [&>h2:first-child]:!mt-0">
               {repo.detail?.note && (
                 <aside className="callout" data-variant="info">
