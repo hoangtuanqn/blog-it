@@ -9,7 +9,7 @@ export function RecentPosts({ posts }: { posts: CardPost[] }) {
       <ol className="mt-4 space-y-5">
         {posts.map((p, i) => (
           <li key={p.href} className="group relative flex gap-3">
-            <span className="font-display text-2xl font-bold text-accent/60 leading-none w-7 shrink-0">
+            <span className="font-display text-2xl font-bold text-accent leading-none w-7 shrink-0">
               {String(i + 1).padStart(2, '0')}
             </span>
             <div>
