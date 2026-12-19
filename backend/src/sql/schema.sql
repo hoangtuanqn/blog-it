@@ -280,3 +280,22 @@ CREATE TABLE IF NOT EXISTS interview_attempts (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (question_id) REFERENCES interview_questions(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- kho repo GitHub; summary là tóm tắt tiếng Việt do AI viết từ README
+CREATE TABLE IF NOT EXISTS repos (
+  full_name VARCHAR(140) NOT NULL PRIMARY KEY,
+  category VARCHAR(20) NOT NULL,
+  language VARCHAR(40) NOT NULL DEFAULT '',
+  stars INT NOT NULL DEFAULT 0,
+  description VARCHAR(500) NOT NULL DEFAULT '',
+  summary VARCHAR(600) NULL,
+  tags VARCHAR(120) NOT NULL DEFAULT '',
+  detail TEXT NULL,
+  meta TEXT NULL,
+  archived BOOLEAN NOT NULL DEFAULT FALSE,
+  cover VARCHAR(300) NOT NULL DEFAULT '',
+  pushed_at CHAR(20) NOT NULL DEFAULT '',
+  born_at CHAR(20) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_repos_category (category, stars)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
