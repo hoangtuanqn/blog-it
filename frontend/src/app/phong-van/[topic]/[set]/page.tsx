@@ -105,7 +105,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
         </div>
       </header>
 
-      <div className="top-16 z-20 [@media(min-height:600px)]:sticky border-b border-line bg-bg/95 backdrop-blur">
+      <div className="top-12 z-20 [@media(min-height:600px)]:sticky border-b border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4">
           <nav aria-label="Lọc theo cấp độ" className="flex max-w-full overflow-x-auto">
             <Link href={href({})} className={tab(!level)} aria-current={!level || undefined}>
