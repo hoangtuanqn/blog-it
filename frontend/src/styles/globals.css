@@ -199,16 +199,16 @@ button[aria-busy='true'] {
     width: 2.25rem;
     height: 2.25rem;
   }
-  /* tooltip nằm dưới nút, trong khoảng trống nên không che chữ; viền trong suốt để rê chuột vào được */
+  /* tooltip nằm trên nút, trong khoảng trống nên không che chữ; viền trong suốt để rê chuột vào được */
   .share-btn[data-tip]:hover::after,
   .share-btn[data-tip]:focus-visible::after {
     content: attr(data-tip);
     position: absolute;
-    top: 100%;
+    bottom: 100%;
     left: 50%;
     z-index: 10;
     transform: translateX(-50%);
-    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
     border-radius: 0.375rem;
     background: rgb(var(--fg)) padding-box;
     padding: 0.25rem 0.5rem;
