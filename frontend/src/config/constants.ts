@@ -107,12 +107,16 @@ export const QUERY_KEYS = {
   tags: ['tags'],
 } as const;
 
-export const SITE_SECTIONS = [
-  ['/topics', 'Chủ đề'],
-  ['/series', 'Series'],
-  ['/phong-van', 'Phỏng vấn'],
-  ['/kho-repo', 'Kho Repo'],
-  ['/about', 'Về mình'],
+// Một danh sách cho mọi menu: thanh trên (desktop), thanh đáy và menu ☰ (mobile).
+export const NAV_ITEMS = [
+  { href: '/', label: 'Bài viết', desktop: false, d: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V11z' },
+  { href: '/topics', label: 'Chủ đề', d: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+  { href: '/series', label: 'Series', d: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5' },
+  { href: '/phong-van', label: 'Phỏng vấn', d: 'M4 4h16v12H9l-5 4V4zM9 9h6M9 12h4' },
+  { href: '/kho-repo', label: 'Kho Repo', d: 'M5 20V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-2 2 2 0 0 1 2-2h12' },
+  { href: '/saved', label: 'Đã lưu', desktop: false, badge: true, d: 'M6 3h12v18l-6-4-6 4V3z' },
+  // thanh đáy chỉ đủ chỗ cho 6 mục
+  { href: '/about', label: 'Về mình', bottom: false, d: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' },
 ] as const;
 
 export const STORAGE_KEYS = {
