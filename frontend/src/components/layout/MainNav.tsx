@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { SITE_SECTIONS } from '@/config/constants';
+import { NAV_ITEMS } from '@/config/constants';
 
 export function MainNav() {
   const path = usePathname();
   return (
     <nav aria-label="Menu chính" className="hidden lg:block">
       <ul className="flex gap-5 xl:gap-7 whitespace-nowrap text-sm font-medium text-muted">
-        {SITE_SECTIONS.map(([href, label]) => (
+        {NAV_ITEMS.filter((item) => !('desktop' in item)).map(({ href, label }) => (
           <li key={href}>
             <Link
               href={href}
