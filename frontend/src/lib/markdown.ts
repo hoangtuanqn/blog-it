@@ -94,7 +94,7 @@ function collectConsecutiveCode(tokens: Token[], start: number) {
 
 function renderHeading(heading: Tokens.Heading, id: string) {
   // ẩn khỏi trình đọc màn hình để tên tiêu đề không bị chen chữ; mục lục đã có link tới từng mục
-  return `<h2 id="${id}"><a href="#${id}" class="anchor" aria-hidden="true" tabindex="-1">#</a>${md.parseInline(heading.text)}</h2>`;
+  return `<h2 id="${id}"><a href="#${id}" class="anchor" aria-hidden="true" tabindex="-1"></a>${md.parseInline(heading.text)}</h2>`;
 }
 
 function renderFigure(img: Tokens.Image) {

@@ -215,6 +215,10 @@ button[aria-busy='true'] {
   margin-top: 2rem;
   scroll-margin-top: 1rem;
 }
+/* dấu # vẽ bằng CSS: chữ thật đang ẩn bị công cụ đo tính là thiếu tương phản */
+.article h2 .anchor::before {
+  content: '#';
+}
 .article h2 .anchor {
   position: absolute;
   left: -1.5rem;
