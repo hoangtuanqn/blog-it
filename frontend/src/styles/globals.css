@@ -58,6 +58,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* header và thanh menu dưới không được che phần tử đang focus */
+  scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
@@ -200,14 +202,14 @@ button[aria-busy='true'] {
   font-weight: 700;
   letter-spacing: -0.01em;
   margin-top: 3rem;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 1rem;
   position: relative;
 }
 .article h3 {
   font-size: 1.2rem;
   font-weight: 700;
   margin-top: 2rem;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 1rem;
 }
 .article h2 .anchor {
   position: absolute;
@@ -442,6 +444,9 @@ html:has(dialog[open]) {
 
 /* thanh menu dưới (dưới lg) không che cuối trang */
 @media (max-width: 1023px) {
+  html {
+    scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
   body {
     padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
   }

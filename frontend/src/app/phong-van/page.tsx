@@ -107,7 +107,7 @@ export default async function InterviewHome() {
         )}
 
         {tabs.length > 0 && (
-          <section id="de-luyen" className="scroll-mt-20 pt-14">
+          <section id="de-luyen" className="pt-14">
             <h2 className="font-display text-3xl font-extrabold tracking-tight">Đề luyện</h2>
             <TopicTabs tabs={tabs} />
           </section>
