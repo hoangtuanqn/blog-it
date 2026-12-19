@@ -16,7 +16,7 @@ export function PostRow({ post }: { post: CardPost }) {
           />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1.5 py-1 pr-2">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+          <span className="font-mono text-[0.625rem] font-semibold uppercase tracking-wider text-accent">
             {post.category}
           </span>
           <h3 className="line-clamp-2 text-sm font-bold leading-snug transition-colors group-hover:text-accent">

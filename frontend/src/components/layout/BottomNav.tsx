@@ -28,7 +28,7 @@ export function BottomNav() {
               <Link
                 href={t.href}
                 aria-current={on ? 'page' : undefined}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-[10.5px] font-medium whitespace-nowrap transition min-[360px]:text-[11px] [@media(max-height:500px)]:min-h-11 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:gap-1.5 ${on ? 'text-accent' : 'text-muted hover:text-fg'}`}
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-[0.65625rem] font-medium whitespace-nowrap transition min-[360px]:text-[0.6875rem] [@media(max-height:500px)]:min-h-11 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:gap-1.5 ${on ? 'text-accent' : 'text-muted hover:text-fg'}`}
               >
                 <span className="relative">
                   <svg
