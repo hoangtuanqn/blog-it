@@ -1,6 +1,6 @@
-import { API_ROUTES } from '@/config/constants';
+import { API_ROUTES, REVALIDATE_SECONDS } from '@/config/constants';
 import { serverHttp } from './http';
-import type { Category, Post, PostList, StaticPageData, Tag } from './types';
+import type { Category, Post, PostList, StaticPageData, Tag, RepoList, RepoDetail } from './types';
 
 type NextFetchOptions = RequestInit & { next?: { revalidate: number } };
 
@@ -50,3 +50,17 @@ export async function getAgentSaved(token: string): Promise<AgentSaved> {
   });
   return { status: res.status, posts: res.status === 200 ? res.data.items : [] };
 }
+
+export const getRepos = (query: Record<string, string>) =>
+  list<RepoList>(`${API_ROUTES.repos}?${new URLSearchParams(query)}`, {
+    items: [],
+    total: 0,
+    perPage: 1,
+    all: 0,
+    categories: [],
+  });
+
+export const getRepo = (slug: string) => get<RepoDetail>(API_ROUTES.repo(slug), REVALIDATE_SECONDS);
+
+export const getRepoSlugs = async () =>
+  (await list<{ items: string[] }>(API_ROUTES.repoSlugs, { items: [] }, REVALIDATE_SECONDS)).items;

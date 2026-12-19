@@ -24,6 +24,9 @@ export const API_ROUTES = {
     decision: '/oauth/authorize/decision',
   },
   contact: '/contact',
+  repos: '/repos',
+  repo: (slug: string) => `/repos/${encodeURIComponent(slug)}`,
+  repoSlugs: '/repos/slugs',
   interview: {
     topics: '/interview/topics',
     plans: '/interview/plans',
@@ -108,6 +111,7 @@ export const SITE_SECTIONS = [
   ['/topics', 'Chủ đề'],
   ['/series', 'Series'],
   ['/phong-van', 'Phỏng vấn'],
+  ['/kho-repo', 'Kho Repo'],
   ['/about', 'Về mình'],
 ] as const;
 
@@ -179,6 +183,8 @@ export const AGENT_SEARCH = {
 } as const;
 
 export const SEARCH_DEBOUNCE_MS = 350;
+// trang kế đã tải sẵn nên hiện tức thì; giữ khung chờ đủ lâu để người đọc thấy có thêm thẻ
+export const LOAD_MORE_MS = 700;
 export const ADMIN_PAGE_SIZE = 20;
 export const MEDIA_PAGE_SIZE = 60;
 // trùng ADMIN_LIST_LIMIT của backend: danh sách gợi ý trong trình soạn thảo
