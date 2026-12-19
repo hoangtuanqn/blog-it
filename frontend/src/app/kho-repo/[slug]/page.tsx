@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: titleOf(repo),
       description: descriptionOf(repo),
       path: `/kho-repo/${repo.slug}`,
-      image: repo.cover,
+      image: `/kho-repo/${repo.slug}/og`,
     }),
     keywords: [name, repo.name, ...repo.tags.split(',').filter(Boolean)],
   };
