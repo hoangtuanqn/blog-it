@@ -8,7 +8,8 @@ export const useComments = (slug: string) =>
 export function useCreateComment(slug: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ body, parentId }: { body: string; parentId?: number }) => createComment(slug, body, parentId),
+    mutationFn: ({ body, parentId, confirmReview }: { body: string; parentId?: number; confirmReview?: boolean }) =>
+      createComment(slug, body, parentId, confirmReview),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.comments(slug) }),
   });
 }

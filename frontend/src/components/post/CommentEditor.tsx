@@ -13,7 +13,7 @@ const EDITOR_MODES = [
   { label: 'Xem trước', isPreview: true },
 ] as const;
 
-export type TextRange = { start: number; end: number };
+export type TextRange = { start: number; end: number; doubtful?: boolean };
 
 type Props = {
   highlights?: TextRange[];
@@ -136,10 +136,12 @@ export function CommentEditor({ value, onChange, onSubmit, max, placeholder, aut
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden whitespace-pre-wrap break-words px-4 py-3 text-sm leading-relaxed text-transparent"
             >
-              {highlights.map(({ start, end }, index) => (
+              {highlights.map(({ start, end, doubtful }, index) => (
                 <Fragment key={start}>
                   {value.slice(highlights[index - 1]?.end ?? 0, start)}
-                  <mark className="rounded-sm bg-red-500/40 text-transparent">{value.slice(start, end)}</mark>
+                  <mark className={`rounded-sm text-transparent ${doubtful ? 'bg-amber-500/40' : 'bg-red-500/40'}`}>
+                    {value.slice(start, end)}
+                  </mark>
                 </Fragment>
               ))}
               {value.slice(highlights.at(-1)?.end)}{' '}

@@ -43,10 +43,19 @@ export function CommentRow({ comment, slug, isSignedIn, canReply, max }: Props) 
             <strong>{comment.author.name}</strong>{' '}
             <span className="text-muted text-xs">{toDisplayDate(comment.createdAt)}</span>
           </p>
-          <div className="cmt mt-1 text-sm" dangerouslySetInnerHTML={{ __html: renderComment(comment.body) }} />
+          {comment.pending && (
+            <p className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-400">Chờ duyệt, chỉ bạn thấy</p>
+          )}
+          {comment.rejected && (
+            <p className="mt-1 text-xs font-semibold text-red-700 dark:text-red-400">Không được duyệt, chỉ bạn thấy</p>
+          )}
+          <div
+            className={`cmt mt-1 text-sm ${comment.pending || comment.rejected ? 'opacity-50' : ''}`}
+            dangerouslySetInnerHTML={{ __html: renderComment(comment.body) }}
+          />
           {isSignedIn && (
             <div className="mt-2 flex gap-4 text-xs text-muted">
-              {canReply && (
+              {canReply && !comment.pending && !comment.rejected && (
                 <button type="button" onClick={() => setIsReplying(!isReplying)} className="hover:text-accent">
                   Trả lời
                 </button>

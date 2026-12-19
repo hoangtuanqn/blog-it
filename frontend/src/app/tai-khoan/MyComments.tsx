@@ -22,7 +22,7 @@ export function MyComments() {
         {comments?.map((c) => (
           <li key={c.id} className="py-3 text-sm">
             <div
-              className="cmt"
+              className={`cmt ${c.status === 'visible' ? '' : 'opacity-50'}`}
               onClick={handleCopyClick}
               dangerouslySetInnerHTML={{ __html: renderComment(c.body) }}
             />
@@ -31,9 +31,8 @@ export function MyComments() {
               <Link href={`/${c.slug}#binh-luan`} className="hover:text-accent">
                 {c.title}
               </Link>
-              {c.status === 'hidden' && (
-                <span className="ml-2 rounded bg-line px-1.5 py-0.5">Đã bị ẩn bởi quản trị viên</span>
-              )}
+              {c.status === 'pending' && <span className="ml-2 rounded bg-line px-1.5 py-0.5">Đang chờ duyệt</span>}
+              {c.status === 'hidden' && <span className="ml-2 rounded bg-line px-1.5 py-0.5">Không được duyệt</span>}
               <span className="ml-3">
                 <ConfirmButton
                   label="Xóa"
