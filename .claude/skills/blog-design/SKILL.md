@@ -20,7 +20,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - **Mô tả chữ xám (`text-muted`)**, tên và tiêu đề đậm màu, để phân biệt.
 - Trong mô tả dài, **in đậm thông tin cần thiết** (tính năng, con số, giới hạn); không in đậm cả câu.
 - Tóm tắt trên thẻ: hiện 2-3 dòng (khoảng 90-115 ký tự), mở bằng việc làm được, đúng trọng tâm. Dài quá làm chìm ý chính, ngắn quá bị chê cụt.
-- Trang chi tiết repo phân tích rõ: là gì, **dành cho ai**, **dùng khi nào**, điểm nổi bật, lưu ý trước khi dùng; kèm số liệu GitHub đầy đủ và badge của repo.
+- Trang chi tiết repo phân tích rõ: là gì, **dành cho ai**, **dùng khi nào**, điểm nổi bật, lưu ý trước khi dùng; kèm badge của repo. **Khung “Thông tin repo” chỉ giữ vài dòng có ích cho người chọn dùng** (giấy phép, bản phát hành, issue đang mở, ngày tạo), không lặp số đã hiện ở đầu trang.
 - Tên repo viết `tác-giả/tên-repo` trên một dòng.
 - Nhãn nhóm dùng “&” thay cho “và”.
 
