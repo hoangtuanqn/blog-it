@@ -18,7 +18,7 @@ export function QuestionEffects({ meteredId, prevHref, nextHref }: Props) {
     const onKey = (event: KeyboardEvent) => {
       // Alt+← là "quay lại" của trình duyệt; trong ô nhập, khối code hay popup thì mũi tên có việc khác
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if ((event.target as Element).closest('input, textarea, pre, dialog')) return;
+      if ((event.target as Element).closest('input, textarea, pre, dialog, .table-wrap')) return;
       const href = event.key === 'ArrowLeft' ? prevHref : event.key === 'ArrowRight' ? nextHref : null;
       if (href) router.push(href);
     };

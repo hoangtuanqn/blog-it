@@ -6,6 +6,7 @@ async function copyCodeBlock(button: HTMLButtonElement) {
   try {
     await navigator.clipboard.writeText(button.closest('figure')!.querySelector('pre')!.innerText);
     button.textContent = 'Đã chép ✓';
+    toast('Đã chép code');
     setTimeout(() => (button.textContent = 'Sao chép'), COPY_FEEDBACK_MS);
   } catch {
     toast('Không chép được code');
@@ -16,7 +17,7 @@ function selectCodeTab(tab: HTMLButtonElement, group: Element) {
   const tabs = [...group.querySelectorAll('.tab-btn')];
   const panels = [...group.querySelectorAll<HTMLElement>('[data-panel]')];
   const selectedIndex = tabs.indexOf(tab);
-  tabs.forEach((t, i) => t.setAttribute('aria-selected', String(i === selectedIndex)));
+  tabs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === selectedIndex)));
   panels.forEach((p, i) => (p.hidden = i !== selectedIndex));
 }
 

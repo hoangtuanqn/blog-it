@@ -1,4 +1,4 @@
-import { Marked, type Token, type Tokens } from 'marked';
+import { Marked, Renderer, type Token, type Tokens } from 'marked';
 import { publicPath } from './format';
 import { esc, highlight, LANG } from './highlight';
 
@@ -34,12 +34,16 @@ const md = new Marked({
       if (!kind) return `<blockquote>${this.parser.parse(tokens)}</blockquote>`;
       (lead as Tokens.Text).text = (lead as Tokens.Text).text.replace(CALLOUT_MARKER, '');
       const { variant, label } = CALLOUTS[kind.toUpperCase()];
-      return `<aside class="callout" data-variant="${variant}" data-label="${label}">${this.parser.parse(tokens)}</aside>\n`;
+      return `<aside class="callout" data-variant="${variant}"><strong class="callout-label">${label}</strong>${this.parser.parse(tokens)}</aside>\n`;
     },
     link({ href, tokens }) {
       const safe = SAFE_URL.test(href) ? href : '#';
       const ext = /^https?:/i.test(safe);
       return `<a href="${esc(safe)}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${this.parser.parseInline(tokens)}</a>`;
+    },
+    // vùng cuộn ngang phải nhận focus để cuộn được bằng bàn phím
+    table(token) {
+      return `<div class="table-wrap" role="region" aria-label="Bảng" tabindex="0">${Renderer.prototype.table.call(this, token)}</div>\n`;
     },
     image: ({ href, text }) =>
       `<img src="${esc(publicPath(href))}" alt="${esc(text)}" loading="lazy" class="w-full h-auto rounded-xl border border-line">`,
@@ -52,7 +56,7 @@ function codeFig(t: Tokens.Code, hidden = false, idx?: number) {
     `<figure class="code"${idx !== undefined ? ` data-panel="${idx}"` : ''}${hidden ? ' hidden' : ''}>` +
     `<div class="flex items-center justify-between border-b border-line px-4 py-2 text-xs font-mono text-muted"><span>${esc(LANG[lang] ?? (lang || 'code'))}</span>` +
     `<button type="button" data-copy class="rounded px-2 py-1 pointer-coarse:py-2.5 hover:bg-line hover:text-fg transition">Sao chép</button></div>` +
-    `<pre><code>${highlight(lang, t.text)}</code></pre></figure>`
+    `<pre tabindex="0"><code>${highlight(lang, t.text)}</code></pre></figure>`
   );
 }
 
@@ -60,10 +64,10 @@ function codeGroup(blocks: Tokens.Code[]) {
   if (blocks.length === 1) return codeFig(blocks[0]);
   const name = (b: Tokens.Code) => esc(LANG[b.lang ?? ''] ?? (b.lang || 'code'));
   const tabs = blocks
-    .map((b, i) => `<button type="button" class="tab-btn" aria-selected="${i === 0}">${name(b)}</button>`)
+    .map((b, i) => `<button type="button" class="tab-btn" aria-pressed="${i === 0}">${name(b)}</button>`)
     .join('');
   const panels = blocks.map((b, i) => codeFig(b, i > 0, i)).join('');
-  return `<div data-tabs class="not-prose"><div class="mb-2 flex flex-wrap gap-2" role="tablist">${tabs}</div>${panels}</div>`;
+  return `<div data-tabs class="not-prose"><div class="mb-2 flex flex-wrap gap-2" role="group" aria-label="Ngôn ngữ">${tabs}</div>${panels}</div>`;
 }
 
 /** Sections: HTML cắt ngay trước mỗi H2, để trang bài chèn quảng cáo giữa các mục. */
@@ -89,7 +93,8 @@ function collectConsecutiveCode(tokens: Token[], start: number) {
 }
 
 function renderHeading(heading: Tokens.Heading, id: string) {
-  return `<h2 id="${id}"><a href="#${id}" class="anchor" aria-label="Liên kết tới mục này">#</a>${md.parseInline(heading.text)}</h2>`;
+  // ẩn khỏi trình đọc màn hình để tên tiêu đề không bị chen chữ; mục lục đã có link tới từng mục
+  return `<h2 id="${id}"><a href="#${id}" class="anchor" aria-hidden="true" tabindex="-1">#</a>${md.parseInline(heading.text)}</h2>`;
 }
 
 function renderFigure(img: Tokens.Image) {
@@ -99,11 +104,19 @@ function renderFigure(img: Tokens.Image) {
   return `<figure class="not-prose"><img src="${esc(publicPath(img.href))}" alt="${esc(img.text)}" loading="lazy" class="w-full h-auto rounded-xl border border-line">${caption}</figure>`;
 }
 
+function uniqueId(base: string, used: Set<string>) {
+  let id = base;
+  for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+  used.add(id);
+  return id;
+}
+
 export function renderMarkdown(src: string): RenderedPost {
   const tokens = md.lexer(src);
   const html: string[] = [];
   const toc: RenderedPost['toc'] = [];
   const starts = [0];
+  const usedIds = new Set<string>();
 
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
@@ -114,7 +127,7 @@ export function renderMarkdown(src: string): RenderedPost {
       i = lastIndex;
       html.push(codeGroup(blocks));
     } else if (isSubheading(token)) {
-      const id = slugify(token.text);
+      const id = uniqueId(slugify(token.text), usedIds);
       toc.push({ id, text: token.text });
       if (html.length) starts.push(html.length);
       html.push(renderHeading(token, id));
