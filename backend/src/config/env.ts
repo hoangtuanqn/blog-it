@@ -38,6 +38,7 @@ export const env = {
     holder: process.env.SEPAY_HOLDER || '',
     secret: process.env.SEPAY_WEBHOOK_SECRET || '',
   },
+  githubToken: process.env.GITHUB_TOKEN,
   anthropicApiKey: process.env.ANTHROPIC_API_KEY,
   geminiApiKey: process.env.GEMINI_API_KEY,
   vieneuUrl: process.env.VIENEU_URL,
