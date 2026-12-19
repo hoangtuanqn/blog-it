@@ -45,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...['/topics', '/series', '/phong-van'].map((p) => ({ url: absUrl(p), changeFrequency: 'weekly' as const, priority: 0.5 })),
     { url: absUrl('/about'), changeFrequency: 'yearly', priority: 0.4 },
-    ...['/chinh-sach-bao-mat', '/dieu-khoan'].map((p) => ({
+    ...['/chinh-sach-bao-mat', '/dieu-khoan', '/tro-nang'].map((p) => ({
       url: absUrl(p),
       changeFrequency: 'yearly' as const,
       priority: 0.2,
