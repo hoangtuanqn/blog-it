@@ -289,8 +289,7 @@ button[aria-busy='true'] {
 .article .callout[data-variant='danger'] {
   --c: 220 38 38;
 }
-.article .callout::before {
-  content: attr(data-label);
+.article .callout-label {
   display: block;
   margin-bottom: 0.3rem;
   font:
@@ -308,9 +307,10 @@ button[aria-busy='true'] {
 .article blockquote p + p {
   margin-top: 0.6rem;
 }
-.article table {
-  display: block;
+.article .table-wrap {
   overflow-x: auto;
+}
+.article table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.95rem;
@@ -374,7 +374,7 @@ button[aria-busy='true'] {
   border-color: rgb(var(--accent));
   color: rgb(var(--accent));
 }
-.tab-btn[aria-selected='true'] {
+.tab-btn[aria-pressed='true'] {
   background: rgb(var(--accent));
   border-color: transparent;
   color: rgb(var(--onacc));
