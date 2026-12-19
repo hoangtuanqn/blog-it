@@ -83,10 +83,11 @@ export default async function PostPage({ params }: Props) {
       <ArticleEnhancer minutes={post.read_minutes} />
       <ImageLightbox />
 
-      <PostHeader post={post} />
+      <article>
+        <PostHeader post={post} />
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-12 xl:gap-16">
-        <article className="relative min-w-0">
+        <div className="relative min-w-0">
           <div
             className="hidden min-[1360px]:block absolute -left-[4.75rem] top-0 h-full"
             role="group"
@@ -123,10 +124,11 @@ export default async function PostPage({ params }: Props) {
           <Comments slug={post.slug} />
           <ReadTracker slug={post.slug} />
           <ReadingProgress slug={post.slug} title={post.title} url={`/${post.slug}`} />
-        </article>
+        </div>
 
         <TocSidebar toc={toc} minutes={post.read_minutes} />
       </div>
+      </article>
 
       <RelatedPosts posts={(post.related ?? []).map(postToCard)} />
 

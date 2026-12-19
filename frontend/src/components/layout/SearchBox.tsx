@@ -149,7 +149,7 @@ function SearchListbox({ id, query, results, activeIndex, optionId, onSelect }: 
     <div
       id={id}
       role="listbox"
-      className="absolute left-0 top-full z-50 mt-2 w-full min-w-[20rem] max-w-[92vw] md:w-[26rem] overflow-hidden rounded-xl border border-line bg-bg shadow-lg shadow-black/10 p-1"
+      className="absolute left-0 top-full z-50 mt-2 w-full min-w-[min(20rem,calc(100vw-2rem))] max-w-[92vw] md:w-[26rem] overflow-hidden rounded-xl border border-line bg-bg shadow-lg shadow-black/10 p-1"
     >
       {posts.length > 0 && <GroupHeading>Bài viết</GroupHeading>}
       {posts.map((post, index) => (

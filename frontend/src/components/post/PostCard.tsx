@@ -69,7 +69,7 @@ function DefaultCard({ post, priority, showDesc }: CardProps & { showDesc?: bool
       </div>
       <div className="min-w-0">
         {showDesc && (
-          <p className="mt-3 max-sm:hidden font-mono text-[11px] font-bold uppercase tracking-wider text-accent">
+          <p className="mt-3 max-sm:hidden font-mono text-[0.6875rem] font-bold uppercase tracking-wider text-accent">
             {post.category}
           </p>
         )}

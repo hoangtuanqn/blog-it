@@ -42,7 +42,8 @@ export function ArticleEnhancer({ minutes }: { minutes: number }) {
         </button>
         <button
           type="button"
-          onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}
+          // không truyền behavior để theo CSS, vốn tắt cuộn mượt khi người dùng chọn giảm chuyển động
+          onClick={() => scrollTo({ top: 0 })}
           aria-label="Lên đầu trang"
           className="min-h-11 w-11 grid place-items-center rounded-full border border-line text-muted hover:text-fg"
         >
