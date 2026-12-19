@@ -251,16 +251,8 @@ export default async function RepoDetailPage({ params }: Props) {
 
           <aside className="order-first self-start max-lg:w-full lg:order-none">
             <h2 className="font-display font-bold">Thông tin repo</h2>
-            <p className="mt-1 text-xs text-muted">Số liệu lấy từ GitHub, cập nhật hằng tuần.</p>
-            <dl className="mt-2 divide-y divide-line border-y border-line text-sm">
-              {facts.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 py-2.5">
-                  <dt className="text-muted">{label}</dt>
-                  <dd className="text-right font-semibold break-words">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-4 flex gap-2">
+            <p className="mt-1 text-xs text-muted">Số liệu lấy từ GitHub.</p>
+            <div className="my-3 flex gap-2">
               {links.map(([label, href, Icon, style]) => (
                 <a
                   key={label}
@@ -275,6 +267,14 @@ export default async function RepoDetailPage({ params }: Props) {
                 </a>
               ))}
             </div>
+            <dl className="mt-2 divide-y divide-line border-y border-line text-sm">
+              {facts.map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 py-2.5">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="text-right font-semibold break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </aside>
         </div>
       </article>
