@@ -3,8 +3,18 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Form from 'next/form';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import { searchPosts } from '@/api-requests/posts';
+import { useDebounce } from '@/hooks/useDebounce';
+import { categoryLabel } from '@/lib/format';
 import { useRouter } from 'next/navigation';
-import { buildSearchIndex, type SearchData, type SearchResults } from './searchIndex';
+import {
+  buildSearchIndex,
+  MAX_POST_RESULTS,
+  withRankedPosts,
+  type SearchData,
+  type SearchResults,
+} from './searchIndex';
 import { useSearchShortcut } from './useSearchShortcut';
 
 type Props = {
@@ -37,7 +47,19 @@ export function SearchBox({ formClassName = '', inputClassName, shortcut, data }
 
   const query = value.trim();
   const search = useMemo(() => buildSearchIndex(data), [data]);
-  const results = useMemo(() => search(query), [search, query]);
+  const settled = useDebounce(query);
+  const { data: ranked } = useQuery({
+    queryKey: ['post-search', settled],
+    queryFn: () => searchPosts({ q: settled, limit: MAX_POST_RESULTS }),
+    enabled: settled.length >= 2,
+  });
+  const fresh = settled === query ? ranked?.items : undefined;
+  const results = useMemo(() => {
+    const local = search(query);
+    if (!fresh) return local;
+    const hits = fresh.map((p) => ({ title: p.title, category: categoryLabel(p.category), href: `/${p.slug}` }));
+    return withRankedPosts(local, hits, query);
+  }, [search, query, fresh]);
   const isListVisible = isOpen && query !== '';
 
   const closeList = () => {
@@ -129,7 +151,7 @@ function SearchListbox({ id, query, results, activeIndex, optionId, onSelect }: 
       {posts.length > 0 && <GroupHeading>Bài viết</GroupHeading>}
       {posts.map((post, index) => (
         <Link
-          key={post.title}
+          key={post.href}
           id={optionId(index)}
           role="option"
           aria-selected={activeIndex === index}
@@ -159,7 +181,7 @@ function SearchListbox({ id, query, results, activeIndex, optionId, onSelect }: 
         );
       })}
       {!posts.length && !topics.length && (
-        <p className="px-3 py-4 text-sm text-muted">Không tìm thấy kết quả cho “{query}”. Thử từ khoá ngắn hơn.</p>
+        <p className="px-3 py-4 text-sm text-muted">Không tìm thấy kết quả cho “{query}”. Thử từ khoá khác.</p>
       )}
       <Link
         id={optionId(seeAllIndex)}
