@@ -20,7 +20,7 @@ export function SaveButton({ item, compact }: { item: SavedItem; compact?: boole
       type="button"
       aria-pressed={on}
       aria-label="Lưu đọc sau"
-      title="Lưu đọc sau"
+      data-tip={on ? 'Đã lưu' : 'Lưu đọc sau'}
       onClick={() => {
         const on = toggleSaved(item);
         if (on) track('save_post', { post: item.url });
@@ -33,8 +33,8 @@ export function SaveButton({ item, compact }: { item: SavedItem; compact?: boole
       }
     >
       <svg
-        width="18"
-        height="18"
+        width="16"
+        height="16"
         viewBox="0 0 24 24"
         fill={on ? 'currentColor' : 'none'}
         stroke="currentColor"
