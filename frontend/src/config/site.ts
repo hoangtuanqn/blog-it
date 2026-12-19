@@ -35,6 +35,6 @@ export const IMAGES = {
   loginArt: '/assets/login-art.webp',
 } as const;
 
-export const DEFAULT_OG = { url: '/assets/og-default.png', width: 1280, height: 720, alt: SITE_NAME };
+export const DEFAULT_OG = { url: '/assets/og-default-v2.png', width: 1280, height: 720, alt: SITE_NAME };
 export const OG_SIZE = { width: 1280, height: 720 } as const;
 export const RSS_TYPES = { 'application/rss+xml': [{ url: '/feed.xml', title: SITE_NAME }] };
