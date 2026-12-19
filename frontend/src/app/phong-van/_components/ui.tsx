@@ -131,7 +131,11 @@ export function LevelBar({ levels }: { levels: Record<string, number> }) {
 export const PASS_SCORE = 8;
 
 export const scoreTone = (score: number) =>
-  score >= PASS_SCORE ? 'text-emerald-500' : score >= 5 ? 'text-amber-500' : 'text-rose-500';
+  score >= PASS_SCORE
+    ? 'text-emerald-700 dark:text-emerald-400'
+    : score >= 5
+      ? 'text-amber-700 dark:text-amber-400'
+      : 'text-rose-700 dark:text-rose-400';
 
 /** Vòng điểm nhỏ cạnh câu hỏi đã được chấm. */
 export function ScoreRing({ score, className = 'h-9 w-9 text-xs' }: { score: number; className?: string }) {

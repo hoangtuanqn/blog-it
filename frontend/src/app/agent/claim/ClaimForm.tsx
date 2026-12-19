@@ -75,10 +75,10 @@ export function ClaimForm() {
           autoFocus
           aria-label="Mã xác nhận"
           placeholder="000000"
-          className="mt-4 w-full rounded-lg border border-line bg-bg px-3 py-2 text-center font-mono text-2xl tracking-[0.4em]"
+          className="mt-4 w-full rounded-lg border border-field bg-bg px-3 py-2 text-center font-mono text-2xl tracking-[0.4em]"
         />
         {lookup.error && (
-          <p role="alert" className="mt-3 text-sm text-red-600">
+          <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
             {errorText(lookup.error.message)}
           </p>
         )}
@@ -111,7 +111,7 @@ export function ClaimForm() {
         hạn.
       </p>
       {decide.error && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
           {errorText(decide.error.message)}
         </p>
       )}

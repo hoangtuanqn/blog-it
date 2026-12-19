@@ -29,7 +29,7 @@ export async function Header() {
           data={search}
           shortcut
           formClassName="ml-auto hidden md:block"
-          inputClassName="w-40 lg:w-60 xl:w-48 rounded-full bg-card border border-line px-4 py-2 text-sm outline-none focus:border-accent"
+          inputClassName="w-40 lg:w-60 xl:w-48 rounded-full bg-card border border-field px-4 py-2 text-sm outline-none focus:border-accent"
         />
         <ThemeToggle />
         <Link

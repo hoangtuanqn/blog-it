@@ -37,7 +37,7 @@ function Row({ label, value, copy, mark }: { label: string; value: string; copy?
           onClick={() => navigator.clipboard.writeText(copy).then(() => setCopied(true))}
           aria-label={copied ? `Đã chép ${label.toLowerCase()}` : `Sao chép ${label.toLowerCase()}`}
           title="Sao chép"
-          className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition hover:border-accent ${copied ? 'border-emerald-500 text-emerald-600' : 'border-line text-accent'}`}
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition hover:border-accent ${copied ? 'border-emerald-500 text-emerald-700 dark:text-emerald-400' : 'border-line text-accent'}`}
         >
           {copied ? <CheckIcon /> : <CopyIcon />}
         </button>
@@ -252,7 +252,11 @@ export function Checkout({ code }: { code: string }) {
             <div className="col-span-2 flex items-center justify-between sm:col-span-1 sm:block sm:text-right">
               <dt className="text-xs text-muted sm:mb-1">{expired ? 'Trạng thái' : 'Đơn hết hạn sau'}</dt>
               <dd>
-                {expired ? <span className="font-bold text-rose-600">Đã quá hạn</span> : <Countdown seconds={left} />}
+                {expired ? (
+                  <span className="font-bold text-rose-700 dark:text-rose-400">Đã quá hạn</span>
+                ) : (
+                  <Countdown seconds={left} />
+                )}
               </dd>
             </div>
           </dl>

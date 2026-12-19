@@ -88,7 +88,7 @@ export function AnswerBox({ questionId, value, onChange, onSubmit, submitLabel, 
   return (
     <>
       <div
-        className={`mt-3 rounded-[1.75rem] border bg-bg text-left text-fg shadow-lg transition ${listening ? 'border-rose-500 shadow-rose-500/15' : 'border-line shadow-black/5 focus-within:border-accent focus-within:shadow-xl focus-within:shadow-accent/15'}`}
+        className={`mt-3 rounded-[1.75rem] border bg-bg text-left text-fg shadow-lg transition ${listening ? 'border-rose-500 shadow-rose-500/15' : 'border-field shadow-black/5 focus-within:border-accent focus-within:shadow-xl focus-within:shadow-accent/15'}`}
       >
         <textarea
           aria-label="Câu trả lời của bạn"
@@ -115,7 +115,7 @@ export function AnswerBox({ questionId, value, onChange, onSubmit, submitLabel, 
             </button>
           )}
           {listening ? (
-            <span className="flex items-center gap-1 text-rose-500">
+            <span className="flex items-center gap-1 text-rose-700 dark:text-rose-400">
               {WAVE.map((height, i) => (
                 <span
                   key={i}
@@ -164,7 +164,7 @@ export function AnswerBox({ questionId, value, onChange, onSubmit, submitLabel, 
         </div>
       </div>
       {problem && (
-        <p role="alert" className="mt-3 rounded-xl bg-bg px-4 py-3 text-left text-sm text-rose-600">
+        <p role="alert" className="mt-3 rounded-xl bg-bg px-4 py-3 text-left text-sm text-rose-700 dark:text-rose-400">
           {problem}
         </p>
       )}

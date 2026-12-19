@@ -21,7 +21,7 @@ export function TopicList({ topics, initialQ = '' }: { topics: Tag[]; initialQ?:
         onChange={(e) => setQ(e.target.value)}
         placeholder="Tìm chủ đề… (vd: docker, redis)"
         aria-label="Tìm chủ đề"
-        className="mt-6 w-full max-w-xl rounded-md bg-card border border-line px-4 py-3 outline-none focus:border-accent"
+        className="mt-6 w-full max-w-xl rounded-md bg-card border border-field px-4 py-3 outline-none focus:border-accent"
       />
       {!v && (
         <div className="mt-5 flex flex-wrap gap-1.5">

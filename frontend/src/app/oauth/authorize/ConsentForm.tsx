@@ -96,7 +96,7 @@ export function ConsentForm() {
         ))}
       </fieldset>
       {decide.error && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
           Có lỗi, thử lại sau
         </p>
       )}
