@@ -31,7 +31,7 @@ export function MainNav({ categories }: { categories: Category[] }) {
   const posts = !topics && !series && !about && !interview;
   return (
     <nav
-      aria-label="Chính"
+      aria-label="Menu chính"
       className="hidden lg:flex items-center gap-5 xl:gap-7 whitespace-nowrap text-sm font-medium text-muted"
     >
       <Link href="/" className={posts ? on : off}>
@@ -77,7 +77,7 @@ export function MainNav({ categories }: { categories: Category[] }) {
                   <span className="flex items-baseline justify-between font-semibold text-fg">
                     {categoryLabel(c.name)}
                   </span>
-                  <span className="block text-[13px] font-normal text-muted">{c.count} bài viết</span>
+                  <span className="block text-[0.8125rem] font-normal text-muted">{c.count} bài viết</span>
                 </Link>
               ))}
             </div>

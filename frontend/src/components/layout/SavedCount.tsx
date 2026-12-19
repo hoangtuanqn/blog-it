@@ -19,7 +19,7 @@ export function SavedCount() {
   return (
     <span
       hidden={!n}
-      className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-onacc"
+      className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[0.625rem] font-bold text-onacc"
     >
       {n}
     </span>

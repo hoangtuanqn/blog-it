@@ -13,7 +13,7 @@ export function PopularTags({ tags }: { tags: Tag[] }) {
           <Link
             key={t.name}
             href={`/tag/${encodeURIComponent(t.name)}`}
-            className="inline-flex min-h-11 md:min-h-0 items-center rounded-md border border-line px-2.5 py-1 text-[13px] hover:border-accent hover:text-accent transition"
+            className="inline-flex min-h-11 md:min-h-0 items-center rounded-md border border-line px-2.5 py-1 text-[0.8125rem] hover:border-accent hover:text-accent transition"
           >
             {t.name}
           </Link>
