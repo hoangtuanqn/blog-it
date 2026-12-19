@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useForgotPassword, useResetPassword, useVerifyEmail } from '@/hooks/useAuthMutations';
-import { inputClass } from './authStyles';
+import { fieldLabelClass, inputClass } from './authStyles';
 
 const btn =
   'min-h-12 w-full rounded-xl bg-accent text-sm font-semibold text-onacc transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
@@ -39,17 +39,20 @@ export function ForgotForm() {
         }}
         className="space-y-3"
       >
-        <input
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="Email"
-          aria-label="Email"
-          className={inputClass}
-        />
+        <label className={fieldLabelClass}>
+          Email
+          <input
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            aria-invalid={Boolean(err)}
+            aria-describedby={err ? 'forgot-error' : undefined}
+            className={`mt-1 ${inputClass}`}
+          />
+        </label>
         {err && (
-          <p role="alert" className="text-red-600 dark:text-red-400">
+          <p id="forgot-error" role="alert" className="text-red-600 dark:text-red-400">
             {err}
           </p>
         )}
@@ -83,21 +86,24 @@ export function ResetForm({ token }: { token: string }) {
         }}
         className="space-y-3"
       >
-        <input
-          name="password"
-          type={show ? 'text' : 'password'}
-          required
-          minLength={8}
-          autoComplete="new-password"
-          placeholder="Mật khẩu mới (từ 8 ký tự)"
-          aria-label="Mật khẩu mới"
-          className={inputClass}
-        />
+        <label className={fieldLabelClass}>
+          Mật khẩu mới (từ 8 ký tự)
+          <input
+            name="password"
+            type={show ? 'text' : 'password'}
+            required
+            minLength={8}
+            autoComplete="new-password"
+            aria-invalid={Boolean(err)}
+            aria-describedby={err ? 'reset-error' : undefined}
+            className={`mt-1 ${inputClass}`}
+          />
+        </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Hiện mật khẩu
         </label>
         {err && (
-          <p role="alert" className="text-red-600 dark:text-red-400">
+          <p id="reset-error" role="alert" className="text-red-600 dark:text-red-400">
             {err}{' '}
             <Link href="/quen-mat-khau" className="font-semibold text-accent hover:underline">
               Gửi liên kết mới
