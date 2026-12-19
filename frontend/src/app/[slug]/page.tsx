@@ -14,7 +14,6 @@ import { ReadingProgress } from '@/components/post/ReadingProgress';
 import { ReadTracker } from '@/components/post/ReadTracker';
 import { RelatedPosts } from '@/components/post/RelatedPosts';
 import { ShareCallout } from '@/components/post/ShareCallout';
-import { ShareLinks } from '@/components/post/ShareLinks';
 import { TocMobile, TocSidebar } from '@/components/post/Toc';
 import { StaticPage } from '@/components/layout/StaticPage';
 import { getPage, getPost } from '@/lib/api';
@@ -104,17 +103,7 @@ export default async function PostPage({ params }: Props) {
         <PostHeader post={post} />
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-12 xl:gap-16">
-          <div className="relative min-w-0">
-            <div
-              className="hidden min-[1360px]:block absolute -left-[4.75rem] top-0 h-full"
-              role="group"
-              aria-label="Chia sẻ bài viết"
-            >
-              <div className="sticky top-28 flex flex-col items-center gap-2">
-                <ShareLinks url={url} />
-              </div>
-            </div>
-
+          <div className="min-w-0">
             <TocMobile toc={toc} />
 
             {/* sections là HTML do lib/markdown.ts dựng: đã escape HTML thô, link chỉ http(s)/mailto/nội bộ */}
