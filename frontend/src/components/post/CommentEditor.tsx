@@ -43,10 +43,14 @@ export function CommentEditor({ value, onChange, onSubmit, max, placeholder, aut
 
   const isOverLimit = value.length > max;
   const isNearLimit = value.length > max * COMMENT_NEAR_LIMIT_RATIO;
-  const counterClass = isOverLimit ? 'font-semibold text-red-600' : isNearLimit ? 'text-amber-600' : '';
+  const counterClass = isOverLimit
+    ? 'font-semibold text-red-600 dark:text-red-400'
+    : isNearLimit
+      ? 'text-amber-700 dark:text-amber-400'
+      : '';
 
   return (
-    <div className="rounded-xl border border-line bg-bg shadow-sm has-[textarea:focus]:border-accent has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-accent">
+    <div className="rounded-xl border border-field bg-bg shadow-sm has-[textarea:focus]:border-accent has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-accent">
       <div className="flex flex-wrap items-center gap-0.5 border-b border-line px-2 py-1.5">
         <div role="tablist" aria-label="Chế độ" className="mr-2 flex rounded-lg bg-card p-0.5 text-sm">
           {EDITOR_MODES.map(({ label, isPreview: modeIsPreview }) => (
@@ -117,7 +121,7 @@ export function CommentEditor({ value, onChange, onSubmit, max, placeholder, aut
           autoFocus={autoFocus}
           placeholder={placeholder}
           aria-label="Nội dung bình luận"
-          className="cmt-input block w-full resize-y bg-transparent px-4 py-3 text-sm leading-relaxed outline-none placeholder:text-muted/70"
+          className="cmt-input block w-full resize-y bg-transparent px-4 py-3 text-sm leading-relaxed outline-none placeholder:text-muted"
         />
       )}
       <div className="flex justify-end px-3 pb-2 text-xs text-muted">

@@ -132,7 +132,7 @@ export function LoginForm({ next, onDone }: { next: string; onDone: () => void }
           </Link>
         )}
         {errorMessage && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {errorMessage}
           </p>
         )}

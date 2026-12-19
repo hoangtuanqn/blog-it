@@ -32,7 +32,7 @@ export function BuyButton({ plan, open, best }: { plan: string; open: boolean; b
         {!canBuy ? 'Thanh toán sắp mở' : order.isPending ? 'Đang tạo đơn...' : 'Mua gói này'}
       </button>
       {order.isError && (
-        <p role="alert" className="mt-2 text-sm text-rose-600">
+        <p role="alert" className="mt-2 text-sm text-rose-700 dark:text-rose-400">
           {order.error.message}
         </p>
       )}

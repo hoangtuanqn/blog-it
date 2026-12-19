@@ -72,7 +72,7 @@ function Panel({ search }: { search: SearchData }) {
       <SearchBox
         data={search}
         formClassName="md:hidden py-3"
-        inputClassName="w-full rounded-full bg-card border border-line px-4 py-2.5 outline-none focus:border-accent"
+        inputClassName="w-full rounded-full bg-card border border-field px-4 py-2.5 outline-none focus:border-accent"
       />
     </div>
   );

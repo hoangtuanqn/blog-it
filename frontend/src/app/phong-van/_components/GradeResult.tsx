@@ -5,10 +5,15 @@ import { PASS_SCORE } from './ui';
 /** Nhận xét của AI cho một câu trả lời. */
 export function GradeResult({ grade, quiet }: { grade: Omit<Grade, 'remaining'>; quiet?: boolean }) {
   const { score, covered, missing, wrong, better } = grade;
-  const tone = score >= 7 ? 'text-emerald-500' : score >= 4 ? 'text-accent' : 'text-rose-500';
+  const tone =
+    score >= 7
+      ? 'text-emerald-700 dark:text-emerald-400'
+      : score >= 4
+        ? 'text-accent'
+        : 'text-rose-700 dark:text-rose-400';
   const rows = [
-    ...covered.map((text) => ({ text, label: 'Đúng', mark: '✓', color: 'text-emerald-500' })),
-    ...wrong.map((text) => ({ text, label: 'Sai', mark: '✕', color: 'text-rose-500' })),
+    ...covered.map((text) => ({ text, label: 'Đúng', mark: '✓', color: 'text-emerald-700 dark:text-emerald-400' })),
+    ...wrong.map((text) => ({ text, label: 'Sai', mark: '✕', color: 'text-rose-700 dark:text-rose-400' })),
     ...missing.map((text) => ({ text, label: 'Còn thiếu', mark: '+', color: 'text-muted' })),
   ];
   return (

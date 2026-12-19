@@ -7,7 +7,9 @@
   --card: 244 244 238;
   --line: 223 224 214;
   --fg: 20 30 24;
-  --muted: 105 115 108;
+  --muted: 95 105 98;
+  /* viền ô nhập cần tương phản tối thiểu 3:1, đậm hơn đường kẻ trang trí */
+  --field: 130 138 132;
   --accent: 14 116 144;
   --onacc: 255 255 255;
   --code: 244 246 244;
@@ -23,6 +25,7 @@
   --line: 38 48 43;
   --fg: 236 242 238;
   --muted: 140 154 146;
+  --field: 100 112 106;
   --accent: 94 234 212;
   --onacc: 4 38 46;
   --code: 14 20 17;
@@ -36,6 +39,7 @@
   --color-line: rgb(var(--line));
   --color-fg: rgb(var(--fg));
   --color-muted: rgb(var(--muted));
+  --color-field: rgb(var(--field));
   --color-accent: rgb(var(--accent));
   --color-onacc: rgb(var(--onacc));
   --color-stage: rgb(var(--stage));
@@ -352,6 +356,9 @@ button[aria-busy='true'] {
   font-weight: 700;
 }
 .code .s {
+  color: #b45309;
+}
+.dark .code .s {
   color: #d97706;
 }
 .code .c {
