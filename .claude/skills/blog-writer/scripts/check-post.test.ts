@@ -37,3 +37,10 @@ test('passes a clean figure caption and a named source link', () => {
   for (const id of ['figure-order', 'figure-ref', 'banned-phrases', 'kw-lead', 'opening-announce'])
     assert.ok(!f.includes(id), id);
 });
+
+test('rejects insider wording in the description and warns about jargon', () => {
+  const raw = `# X\n\n**Meta description:** Mục chưa có thì cứ để đỏ, còn đăng nhập thì chọn PKCE.\n\nX.\n`;
+  const results = check(raw);
+  assert.strictEqual(results.find((r) => r.id === 'meta-plain')?.level, 'FAIL');
+  assert.strictEqual(results.find((r) => r.id === 'meta-jargon')?.level, 'WARN');
+});

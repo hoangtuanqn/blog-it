@@ -52,11 +52,11 @@ export function check(raw: string, { keyword = '', slug = '' }: { keyword?: stri
   }
   if (meta) {
     const n = [...meta].length;
-    add(
-      n >= 140 && n <= 155 ? 'PASS' : n >= 120 && n <= 160 ? 'WARN' : 'FAIL',
-      'meta-length',
-      `meta description ${n} chars (target 140-155, max 160)`,
-    );
+    add(n >= 120 && n <= 160 ? 'PASS' : 'FAIL', 'meta-length', `meta description ${n} chars (target 120-160)`);
+    const inside = meta.match(/bài này|bài viết|đọc xong|để đỏ/i);
+    add(inside ? 'FAIL' : 'PASS', 'meta-plain', inside ? `description says "${inside[0]}"` : 'description has no filler or insider wording');
+    const jargon = meta.match(/\b(PKCE|OIDC|SLA|idempotency|nonce|certbot|token|data race|queue|worker|handshake)\b/i);
+    if (jargon) add('WARN', 'meta-jargon', `explain or drop "${jargon[0]}": readers have not read the post yet`);
   }
 
   if (keyword) {
