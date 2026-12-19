@@ -161,4 +161,5 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 19/12/2026 (vòng 42, thanh cuộn): thanh cuộn chỗ mặc định chỗ tự chỉnh nhìn không đồng bộ. Một kiểu duy nhất đặt ở `globals.css` cho mọi vùng cuộn ngang và dọc; không đặt `scrollbar-*` riêng cho từng thành phần (chỉ được ẩn hẳn khi cần).
 - 19/12/2026 (vòng 43, popup đăng nhập): popup “Tạo tài khoản” cao hơn popup đăng nhập, có thanh cuộn và ảnh bên bị cắt mép. Các chế độ của cùng một popup giữ nguyên kích thước; ảnh giữ đúng tỉ lệ, không để chiều cao form kéo giãn ảnh.
 - 19/12/2026 (vòng 44, chia sẻ trên mobile): dưới lg đã có nút chia sẻ và lưu ở thanh công cụ đọc nên ẩn hàng nút dưới tác giả và khối “Gửi cho đồng đội” cuối bài.
+- 19/12/2026 (vòng 45, trang bài): khoảng trống giữa hàng nút chia sẻ và thân bài bị dài (48px); trên desktop để 24px.
 - 19/12/2026 (vòng 39, logo footer): logo chưa thẳng mép trái với chữ bên dưới vì PNG có viền trong suốt (8px khi cao 32px); `Logo` bù bằng `-ml-2`. Căn lề phải đo theo nét nhìn thấy, không theo khung ảnh.
