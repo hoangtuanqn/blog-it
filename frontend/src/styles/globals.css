@@ -60,6 +60,25 @@
   }
 }
 
+/* một kiểu thanh cuộn cho mọi vùng cuộn, ngang và dọc; để trong layer base cho class ẩn thanh cuộn còn đè được */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--muted) / 0.45) transparent;
+  }
+  /* trình duyệt chưa hỗ trợ scrollbar-color (Safari cũ) */
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      border-radius: 9999px;
+      background: rgb(var(--muted) / 0.45);
+    }
+  }
+}
+
 html {
   scroll-behavior: smooth;
   /* header và thanh menu dưới không được che phần tử đang focus */
@@ -417,8 +436,6 @@ button[aria-busy='true'] {
 }
 #toc {
   max-height: calc(100vh - 17rem);
-  scrollbar-width: thin;
-  scrollbar-color: rgb(var(--line)) transparent;
 }
 
 /* ---- Bình luận (Markdown) ---- */
