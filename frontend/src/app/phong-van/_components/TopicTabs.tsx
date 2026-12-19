@@ -32,7 +32,7 @@ export function TopicTabs({ tabs }: { tabs: Tab[] }) {
             type="button"
             aria-pressed={tab === active}
             onClick={() => pick(tab.slug)}
-            className={`min-h-11 shrink-0 scroll-mt-40 border-b-2 text-sm transition ${tab === active ? 'border-accent font-bold text-fg' : 'border-transparent text-muted hover:text-fg'}`}
+            className={`min-h-11 shrink-0 scroll-mt-20 border-b-2 text-sm transition ${tab === active ? 'border-accent font-bold text-fg' : 'border-transparent text-muted hover:text-fg'}`}
           >
             {tab.name} <sup className="tabular-nums">{tab.count}</sup>
           </button>

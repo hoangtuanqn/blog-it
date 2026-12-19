@@ -41,7 +41,7 @@ export function TopicList({ topics, initialQ = '' }: { topics: Tag[]; initialQ?:
           <section
             key={l}
             id={`l-${l}`}
-            className="scroll-mt-24 py-6 border-t border-line grid md:grid-cols-[4rem_1fr] gap-4"
+            className="scroll-mt-4 py-6 border-t border-line grid md:grid-cols-[4rem_1fr] gap-4"
           >
             <h2 className="font-display text-3xl font-bold text-accent">{l}</h2>
             <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2">
