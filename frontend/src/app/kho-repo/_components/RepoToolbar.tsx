@@ -1,0 +1,131 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { SEARCH_DEBOUNCE_MS } from '@/config/constants';
+import { useDismissOnOutsideOrEscape } from '@/hooks/useDismissOnOutsideOrEscape';
+
+type Props = { q: string; category: string; sort: string };
+
+const icon = 'size-4 shrink-0 fill-none stroke-current stroke-2';
+
+export function RepoToolbar({ q, category, sort }: Props) {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  useDismissOnOutsideOrEscape(open, menu, () => setOpen(false));
+
+  // bấm gợi ý hay nhóm khác thì ô tìm theo URL; đang gõ thì không ghi đè
+  useEffect(() => {
+    if (input.current && document.activeElement !== input.current) input.current.value = q;
+  }, [q]);
+  useEffect(() => () => clearTimeout(timer.current), [category]);
+
+  function go(next: Partial<Props>) {
+    clearTimeout(timer.current);
+    const params = { q: input.current?.value.trim() ?? '', category, sort, ...next };
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
+    router.replace(qs ? `/kho-repo?${qs}` : '/kho-repo', { scroll: false });
+  }
+
+  const options = [
+    ['', q ? 'Liên quan nhất' : 'Nhiều sao nhất'],
+    ...(q ? [['stars', 'Nhiều sao nhất']] : []),
+    ['updated', 'Mới cập nhật'],
+    ['created', 'Repo mới nhất'],
+    ['name', 'Tên A–Z'],
+  ];
+  const current = options.find(([value]) => value === sort)?.[1] ?? options[0][1];
+
+  return (
+    <div className="sticky top-12 z-10 mb-3 flex flex-wrap gap-2 bg-bg py-2">
+      <form
+        role="search"
+        className="flex min-w-52 flex-1 items-center gap-2.5 rounded-xl border border-field bg-card pl-4 pr-1 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30"
+        onSubmit={(e) => {
+          e.preventDefault();
+          go({});
+        }}
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className={`${icon} text-muted`}>
+          <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" />
+        </svg>
+        <input
+          ref={input}
+          type="search"
+          defaultValue={q}
+          aria-label="Tìm repo"
+          placeholder="Bạn cần làm gì? Ví dụ: OCR, tự host"
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
+          onChange={() => {
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => go({}), SEARCH_DEBOUNCE_MS);
+          }}
+        />
+        {q && (
+          <button
+            type="button"
+            aria-label="Xóa từ khóa"
+            className="grid size-9 place-items-center rounded-lg text-muted hover:bg-bg hover:text-fg"
+            onClick={() => {
+              if (input.current) input.current.value = '';
+              go({ q: '' });
+              input.current?.focus();
+            }}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className={icon}>
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        )}
+      </form>
+
+      <div ref={menu} className="relative">
+        <button
+          type="button"
+          aria-haspopup="true"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="flex min-h-12 min-w-48 items-center gap-2.5 rounded-xl border border-field bg-card px-4 text-sm font-semibold hover:border-accent"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className={`${icon} text-muted`}>
+            <path d="M3 6h14M3 12h10M3 18h6M18 10v10M15 17l3 3 3-3" />
+          </svg>
+          <span className="flex-1 text-left">
+            <span className="sr-only">Sắp xếp: </span>
+            {current}
+          </span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className={`${icon} ${open ? 'rotate-180' : ''}`}>
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        {open && (
+          <ul className="absolute right-0 top-full z-20 mt-2 w-56 rounded-xl border border-line bg-bg p-1.5 shadow-xl">
+            {options.map(([value, label]) => (
+              <li key={value}>
+                <button
+                  type="button"
+                  aria-pressed={sort === value}
+                  onClick={() => {
+                    setOpen(false);
+                    go({ sort: value });
+                  }}
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm hover:bg-card aria-pressed:font-semibold aria-pressed:text-accent"
+                >
+                  {label}
+                  {sort === value && (
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className={icon}>
+                      <path d="M5 12l5 5 9-10" />
+                    </svg>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -136,3 +136,46 @@ export type AdminOrder = {
   ended: number | null;
   overdue: number;
 };
+
+export type Repo = {
+  name: string;
+  category: string;
+  language: string;
+  stars: number;
+  description: string;
+  summary: string | null;
+  cover: string;
+  tags: string;
+  archived: number;
+  slug: string;
+  pushedAt: string;
+};
+
+export type RepoDetail = Repo & {
+  categoryLabel: string;
+  detail: { intro: string; points: string[]; audience?: string[]; when?: string[]; note?: string } | null;
+  bornAt: string;
+  meta: {
+    forks: number;
+    issues: number;
+    pulls: number;
+    watchers: number;
+    license: string;
+    branch: string;
+    commits: number;
+    release: string;
+    releasedAt: string;
+    homepage: string;
+    sizeKb: number;
+    badges?: { src: string; alt: string }[];
+  } | null;
+  related: Repo[];
+};
+
+export type RepoList = {
+  items: Repo[];
+  total: number;
+  perPage: number;
+  all: number;
+  categories: { key: string; label: string; group: string; count: number }[];
+};

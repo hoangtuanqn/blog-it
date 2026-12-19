@@ -1,0 +1,50 @@
+---
+name: blog-design
+description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút từ góp ý của chủ blog. Đọc TRƯỚC khi tạo hoặc sửa bất kỳ trang, component, style nào trong frontend/ (làm đẹp, redesign, thêm trang, thẻ, nút, ô nhập, icon, màu, chữ).
+---
+
+# Thiết kế giao diện tuanitz.com
+
+**Tự động cập nhật kiến thức vào rule, không cần chờ chủ blog phải nhắc.** Chủ góp ý, chốt quy ước hoặc mình tự phát hiện lỗi giao diện: ghi vào file này ngay trong lượt đó, sửa quy tắc cũ bị mâu thuẫn, báo một dòng đã ghi gì.
+
+Đọc kèm mục “Giao diện và trải nghiệm” trong `owner-standards` (popup xác nhận, con trỏ, focus, sáng/tối, lightbox).
+
+## Trước khi vẽ
+- **Trang mới dùng cùng khung với trang đang có.** Mở trang gần nhất cùng loại (chi tiết thì xem `app/[slug]/page.tsx`: breadcrumb, h1, câu dẫn, tác giả, nút chia sẻ, thân bài + cột phải, mục liên quan) và dùng lại component của nó. Không tự dựng phong cách riêng (khối hero tối, khung cửa sổ giả).
+- **“Tinh gọn” là bớt khối, không phải đổi bố cục của site.** Vẫn đủ thông tin và phải cuốn hút.
+- Có web mẫu thì mở xem và so ảnh chụp, không được thua mẫu.
+- Trang để chia sẻ cho cộng đồng phải đẹp ngay từ bản đầu: ảnh bìa thật, `og:image`, nút chia sẻ.
+
+## Chữ
+- Cỡ chữ trên PC vừa phải (thẻ: mô tả 13px, chữ thường). Không tự tăng cỡ khi chưa được yêu cầu.
+- **Mô tả chữ xám (`text-muted`)**, tên và tiêu đề đậm màu, để phân biệt.
+- Trong mô tả dài, **in đậm thông tin cần thiết** (tính năng, con số, giới hạn); không in đậm cả câu.
+- Tóm tắt trên thẻ: hiện 2-3 dòng (khoảng 90-115 ký tự), mở bằng việc làm được, đúng trọng tâm. Dài quá làm chìm ý chính, ngắn quá bị chê cụt.
+- Trang chi tiết repo phân tích rõ: là gì, **dành cho ai**, **dùng khi nào**, điểm nổi bật, lưu ý trước khi dùng; kèm số liệu GitHub đầy đủ và badge của repo.
+- Tên repo viết `tác-giả/tên-repo` trên một dòng.
+- Nhãn nhóm dùng “&” thay cho “và”.
+
+## Bố cục và thành phần
+- Lưới thẻ tối đa 3 cột trên PC; thẻ repo luôn hiện ảnh bìa tỉ lệ 2:1 (đúng cỡ ảnh GitHub, không cắt).
+- Danh sách cột bên: nhãn ngắn để không xuống dòng, có icon, hàng cách nhau thoáng.
+- Danh sách dài: nút “Tải thêm” (tải sẵn trang sau), không phân trang. Bấm phải **thấy hiệu ứng tải** (khung chờ + vòng xoay, khoảng 0,7 giây), không hiện cái bụp.
+- Danh sách có tìm kiếm trực tiếp và sắp xếp.
+- **Không dùng `input`, `select` trần của trình duyệt**: ô tìm có icon và nút xóa, dropdown tự dựng.
+
+## Icon và màu
+- Thao tác quen thuộc (sao chép, mở GitHub, tải ZIP, trang chủ dự án ở trang chi tiết) dùng **icon** (có `aria-label`, `title`), không dùng chữ.
+- Link ra ngoài (GitHub) phải **có icon và viền như nút** để người ta biết bấm được, không để chữ trơn.
+- Số sao trên thẻ repo nằm ở **góc trên bên phải ảnh bìa**.
+- Ngôi sao: hình đặc, bo góc, **màu vàng** (`StarIcon`), không dùng ký tự “★”.
+- **Không dùng nền be/nâu** cho ô và khối trong trang chi tiết; không phủ quầng vàng lên nền xanh (ra màu nâu).
+
+## Không thêm thứ không cần
+- Không thêm dòng ghi nguồn danh sách ở Kho repo (chủ đã chốt, đã báo rủi ro).
+
+## Nội dung hàng loạt
+- **Làm mẫu một nhóm, chủ duyệt rồi mới làm toàn bộ.** Đọc README thật khi viết, không suy từ tên repo.
+
+## Trước khi báo xong
+- Chụp trang thật và **đọc ảnh**: PC và 375px, sáng và tối, không tràn ngang.
+- Component đặt trong `.article` bị CSS của thân bài đè (từng làm khối lệnh thành chữ trắng nền trắng): đặt ngoài `.article` hoặc kiểm bằng ảnh.
+- Trên mobile, hành động chính (mở GitHub, chia sẻ) không được nằm tận cuối trang.

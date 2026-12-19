@@ -137,6 +137,10 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 19/12/2026 (vòng 49, bài Code Mode): title và bìa phải cùng nói đủ điều gây bất ngờ. Trước khi vẽ, liệt kê các ý đó (ở bài này: “MCP đã chết?”, cách dùng MCP kiểu mới, tiết kiệm bao nhiêu token) rồi kiểm từng ý có mặt, chữ lớn, ở cả title lẫn bìa.
 - 19/12/2026 (vòng 50, bài Code Mode): title giật tít mà đặt câu hỏi thì không trả lời luôn (“MCP đã chết? Không, …” bị chê), để người đọc tò mò; câu dưới tiêu đề và ảnh bìa cũng không lộ đáp án, đáp án nằm trong bài (khung Tóm tắt).
 
+- 19/12/2026 (vòng 61, Kho repo): nhiều lượt chê giao diện (bố cục lệch website, nền nâu, chữ, icon); đã gom thành skill `blog-design`, đọc trước khi làm giao diện và tự cập nhật vào đó.
+
+- 19/12/2026 (vòng 62, Kho repo): tóm tắt viết hàng loạt chưa đạt. Phải làm mẫu một nhóm cho chủ duyệt trước; quy ước nội dung ở `blog-design`.
+
 ## Checklist trước khi báo "xong"
 
 1. Đã mở trang thật bằng trình duyệt (playwright-cli), chụp và xem ảnh, ở sáng và tối, desktop và mobile khi liên quan.
@@ -176,3 +180,5 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 19/12/2026 (vòng 56, bình luận): bộ lọc áp dụng cho cả admin như người dùng thường (chặn từ cấm, từ nghi ngờ vẫn chờ duyệt), không có ngoại lệ.
 - 19/12/2026 (vòng 57, bình luận): không thêm nút riêng cho “gửi chờ duyệt”; nút “Gửi” đổi thành “Vẫn gửi” khi có cảnh báo. Nhãn trạng thái viết gọn (“Chờ duyệt, chỉ bạn thấy”).
 - 19/12/2026 (vòng 58, bình luận): bình luận bị từ chối hoặc bị ẩn vẫn hiện mờ cho chính người viết, nhãn “Không được duyệt, chỉ bạn thấy”, để họ biết; người khác không thấy.
+- 19/12/2026 (vòng 59, Kho repo): trang để chia sẻ cho cộng đồng phải đẹp ngay từ MVP: thẻ có ảnh bìa, đầu trang có hình ảnh thật (không để nửa trống), có ảnh og:image riêng và nút chia sẻ; bản chỉ có chữ, thẻ trơn bị chê.
+- 19/12/2026 (vòng 60, Kho repo): chữ PC đang to thì thu lại; nhãn category dùng “&” thay “và”, ngắn để không xuống hàng, có icon; danh sách dài dùng nút “Tải thêm” thay phân trang; chủ blog quyết định trang Kho repo không ghi dòng nguồn (đã báo rủi ro). Mô tả hàng loạt thì tự tóm tắt bằng agent, không gọi API key của chủ khi chưa được phép.
