@@ -35,6 +35,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Danh sách cột bên: nhãn ngắn để không xuống dòng, có icon, hàng cách nhau thoáng.
 - Danh sách dài: nút “Tải thêm” (tải sẵn trang sau), không phân trang. Bấm phải **thấy hiệu ứng tải** (khung chờ + vòng xoay, khoảng 0,7 giây), không hiện cái bụp.
 - Danh sách có tìm kiếm trực tiếp và sắp xếp.
+- **Trên điện thoại phần đầu trang danh sách phải gọn** (chủ chê to quá): ô tìm và sắp xếp chung một thanh (sắp xếp chỉ còn icon), chip gợi ý một hàng cuộn ngang, chữ ô nhập 16px để iOS không tự phóng to.
 - **Không dùng `input`, `select` trần của trình duyệt**: ô tìm có icon và nút xóa, dropdown tự dựng.
 
 ## Icon và màu
