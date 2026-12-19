@@ -2,12 +2,38 @@ type Item = { id: string; text: string };
 
 export function TocMobile({ toc }: { toc: Item[] }) {
   return (
-    <details className="lg:hidden mt-6 rounded-xl border border-line bg-card p-4">
-      <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Mục lục</summary>
-      <ol className="mt-1 text-sm text-muted">
+    <details className="group lg:hidden mt-6 overflow-hidden rounded-xl border border-line bg-card">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 font-semibold [&::-webkit-details-marker]:hidden">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-5 text-accent"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        >
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        </svg>
+        Mục lục
+        <span className="ml-auto text-xs font-normal text-muted">{toc.length} mục</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-5 text-muted transition-transform group-open:rotate-180"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+      <ol className="border-t border-line px-4 text-sm text-muted">
         {toc.map((t) => (
-          <li key={t.id}>
-            <a href={`#${t.id}`} className="flex min-h-11 items-center hover:text-accent">
+          <li key={t.id} className="border-b border-line last:border-b-0">
+            <a href={`#${t.id}`} className="flex min-h-11 items-center py-2 hover:text-accent">
               {t.text}
             </a>
           </li>
