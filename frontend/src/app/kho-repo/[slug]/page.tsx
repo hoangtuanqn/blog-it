@@ -1,5 +1,4 @@
-import { Fragment } from 'react';
-import { FaDownload, FaGithub, FaGlobe } from 'react-icons/fa6';
+import { FaCheck, FaCodeFork, FaDownload, FaGithub, FaGlobe, FaScaleBalanced } from 'react-icons/fa6';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -9,8 +8,9 @@ import type { RepoDetail } from '@/lib/types';
 import { PostTags } from '@/components/post/PostTags';
 import { ShareLinks } from '@/components/post/ShareLinks';
 import { CopyCommand } from '../_components/CopyCommand';
-import { RepoCard } from '../_components/RepoCard';
+import { LANGUAGE_COLORS, RepoCard } from '../_components/RepoCard';
 import { Rich } from '../_components/Rich';
+import { StarIcon } from '../_components/StarIcon';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -107,6 +107,7 @@ export default async function RepoDetailPage({ params }: Props) {
   ].filter(([, value]) => value);
   const homepage = meta?.homepage && /^https?:\/\//.test(meta.homepage) ? meta.homepage : '';
 
+  const chip = 'inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5';
   const outline = 'border border-field hover:border-accent hover:text-accent';
   const sections = [
     ['Dành cho ai?', repo.detail?.audience],
@@ -182,6 +183,34 @@ export default async function RepoDetailPage({ params }: Props) {
           <p className="mt-4 max-w-3xl text-lg text-muted" lang={repo.summary ? 'vi' : 'en'}>
             {repo.summary ?? repo.description}
           </p>
+          <ul aria-label="Số liệu chính" className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
+            <li className={chip}>
+              <StarIcon />
+              {number.format(repo.stars)} sao
+            </li>
+            {meta?.forks !== undefined && (
+              <li className={chip}>
+                <FaCodeFork aria-hidden="true" className="text-muted" />
+                {number.format(meta.forks)} fork
+              </li>
+            )}
+            {repo.language && (
+              <li className={chip}>
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 rounded-full"
+                  style={{ background: LANGUAGE_COLORS[repo.language] ?? 'rgb(var(--muted))' }}
+                />
+                {repo.language}
+              </li>
+            )}
+            {meta?.license && (
+              <li className={chip}>
+                <FaScaleBalanced aria-hidden="true" className="text-muted" />
+                {license}
+              </li>
+            )}
+          </ul>
           {!!meta?.badges?.length && (
             <ul aria-label="Badge của repo" className="mt-4 flex flex-wrap items-center gap-2">
               {meta.badges.map((badge) => (
@@ -248,25 +277,38 @@ export default async function RepoDetailPage({ params }: Props) {
                   className="aspect-[2/1] w-full rounded-2xl bg-white object-cover ring-1 ring-line"
                 />
               </figure>
-              {sections.map(([title, items]) => (
-                <Fragment key={title}>
-                  <h2>{title}</h2>
-                  <ul>
+            </div>
+            {sections.map(([title, items]) => {
+              const cards = title === 'Điểm nổi bật';
+              return (
+                <section key={title} className="mt-10">
+                  <h2 className="font-display text-2xl font-bold tracking-tight">{title}</h2>
+                  <ul className={`mt-4 grid gap-3 ${cards ? 'sm:grid-cols-2' : ''}`}>
                     {items.map((item) => (
-                      <li key={item}>
-                        <Rich text={item} />
+                      <li
+                        key={item}
+                        className={`flex gap-3 leading-relaxed text-muted [&_strong]:text-fg ${cards ? 'rounded-2xl border border-line p-4' : ''}`}
+                      >
+                        <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
+                          <FaCheck aria-hidden="true" className="size-3" />
+                        </span>
+                        <span>
+                          <Rich text={item} />
+                        </span>
                       </li>
                     ))}
                   </ul>
-                </Fragment>
-              ))}
+                </section>
+              );
+            })}
+            <div className="article mt-10 text-muted [&_h2]:text-fg [&_strong]:text-fg [&>h2:first-child]:!mt-0">
               {repo.detail?.note && (
-                <>
-                  <h2>Lưu ý trước khi dùng</h2>
+                <aside className="callout" data-variant="info">
+                  <strong className="callout-label">Lưu ý trước khi dùng</strong>
                   <p>
                     <Rich text={repo.detail.note} />
                   </p>
-                </>
+                </aside>
               )}
               <h2>Tải mã nguồn</h2>
             </div>
@@ -274,11 +316,11 @@ export default async function RepoDetailPage({ params }: Props) {
             <PostTags tags={tags} hrefOf={(tag) => `/kho-repo?q=${encodeURIComponent(tag)}`} />
           </div>
 
-          <aside className="self-start max-lg:w-full">
+          <aside className="self-start rounded-2xl border border-line p-5 max-lg:w-full lg:[@media(min-height:800px)]:sticky lg:[@media(min-height:800px)]:top-16">
             <h2 className="font-display font-bold">Thông tin repo</h2>
             <p className="mt-1 text-xs text-muted">Số liệu lấy từ GitHub.</p>
             <div className="my-3 flex gap-2 max-lg:hidden">{actions}</div>
-            <dl className="mt-2 divide-y divide-line border-y border-line text-sm">
+            <dl className="mt-2 divide-y divide-line border-t border-line text-sm">
               {facts.map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-4 py-2.5">
                   <dt className="text-muted">{label}</dt>
