@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { CommentFormatGuide } from '@/components/post/CommentFormatGuide';
 import { EmojiPicker } from '@/components/post/EmojiPicker';
 import { ToolbarButton } from '@/components/post/ToolbarButton';
@@ -13,7 +13,10 @@ const EDITOR_MODES = [
   { label: 'Xem trước', isPreview: true },
 ] as const;
 
+export type TextRange = { start: number; end: number };
+
 type Props = {
+  highlights?: TextRange[];
   value: string;
   onChange: (value: string) => void;
   onSubmit: () => void;
@@ -22,10 +25,24 @@ type Props = {
   autoFocus?: boolean;
 };
 
-export function CommentEditor({ value, onChange, onSubmit, max, placeholder, autoFocus }: Props) {
+export function CommentEditor({ value, onChange, onSubmit, max, placeholder, autoFocus, highlights = [] }: Props) {
   const { textareaRef, wrapSelection, insertAtCursor, prefixLine } = useTextareaFormatting({ value, onChange });
   const [isPreview, setIsPreview] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+
+  const backdropRef = useRef<HTMLDivElement>(null);
+
+  // A textarea cannot style part of its text, so an identical transparent copy behind it paints the marks.
+  function syncBackdrop() {
+    const textarea = textareaRef.current;
+    const backdrop = backdropRef.current;
+    if (!textarea || !backdrop) return;
+    // Global CSS resizes textareas on phones, so copy the real font instead of repeating the classes.
+    backdrop.style.font = getComputedStyle(textarea).font;
+    backdrop.style.width = `${textarea.clientWidth}px`;
+    backdrop.scrollTop = textarea.scrollTop;
+  }
+  useLayoutEffect(syncBackdrop);
 
   const makeBold = () => wrapSelection('**', '**', 'đậm');
   const makeItalic = () => wrapSelection('*', '*', 'nghiêng');
@@ -112,17 +129,36 @@ export function CommentEditor({ value, onChange, onSubmit, max, placeholder, aut
           }}
         />
       ) : (
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          rows={5}
-          autoFocus={autoFocus}
-          placeholder={placeholder}
-          aria-label="Nội dung bình luận"
-          className="cmt-input block w-full resize-y bg-transparent px-4 py-3 text-sm leading-relaxed outline-none placeholder:text-muted"
-        />
+        <div className="relative">
+          {highlights.length > 0 && (
+            <div
+              ref={backdropRef}
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden whitespace-pre-wrap break-words px-4 py-3 text-sm leading-relaxed text-transparent"
+            >
+              {highlights.map(({ start, end }, index) => (
+                <Fragment key={start}>
+                  {value.slice(highlights[index - 1]?.end ?? 0, start)}
+                  <mark className="rounded-sm bg-red-500/40 text-transparent">{value.slice(start, end)}</mark>
+                </Fragment>
+              ))}
+              {value.slice(highlights.at(-1)?.end)}{' '}
+            </div>
+          )}
+          <textarea
+            ref={textareaRef}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onScroll={syncBackdrop}
+            aria-invalid={highlights.length > 0}
+            rows={5}
+            autoFocus={autoFocus}
+            placeholder={placeholder}
+            aria-label="Nội dung bình luận"
+            className="cmt-input relative block w-full resize-y bg-transparent px-4 py-3 text-sm leading-relaxed outline-none placeholder:text-muted"
+          />
+        </div>
       )}
       <div className="flex justify-end px-3 pb-2 text-xs text-muted">
         <span className={counterClass}>
