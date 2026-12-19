@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ACTIVE_HEADING_OFFSET_PX, MOBILE_BAR_REVEAL_SCROLL_PX } from '@/config/constants';
+import { ACTIVE_HEADING_OFFSET_PX } from '@/config/constants';
 
 const ACTIVE_LINK_CLASSES = ['border-accent', 'text-fg'];
 
@@ -23,7 +23,6 @@ export function useArticleReadingProgress(minutes: number) {
     const progressBar = document.getElementById('bar2');
     const percentLabel = document.getElementById('pct');
     const minutesLeftLabel = document.getElementById('left');
-    const mobileBar = document.getElementById('mbar');
 
     const handleScroll = () => {
       const progress = computeProgress(article);
@@ -34,10 +33,6 @@ export function useArticleReadingProgress(minutes: number) {
       links.forEach((link, n) => {
         ACTIVE_LINK_CLASSES.forEach((cls) => link.classList.toggle(cls, n === activeIndex));
       });
-      if (mobileBar) {
-        mobileBar.inert = scrollY < MOBILE_BAR_REVEAL_SCROLL_PX;
-        mobileBar.classList.toggle('translate-y-full', mobileBar.inert);
-      }
     };
 
     addEventListener('scroll', handleScroll, { passive: true });
