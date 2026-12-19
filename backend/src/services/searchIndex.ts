@@ -48,5 +48,17 @@ async function loadQuestions() {
   );
 }
 
+async function loadRepos() {
+  const [rows] = await pool.query<RowDataPacket[]>('SELECT full_name, language, description, summary, tags FROM repos');
+  return new Map(
+    rows.map((row) => {
+      const summary = `${row.summary ?? ''} ${row.tags} ${row.language}`;
+      const doc = buildDoc(row.full_name, { title: row.full_name, summary, body: row.description });
+      return [row.full_name as string, doc];
+    }),
+  );
+}
+
+export const repoDocs = cached(loadRepos);
 export const searchDocs = cached(loadPosts);
 export const questionDocs = cached(loadQuestions);
