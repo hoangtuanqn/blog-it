@@ -107,7 +107,7 @@ export default async function PostPage({ params }: Props) {
             <TocMobile toc={toc} />
 
             {/* sections là HTML do lib/markdown.ts dựng: đã escape HTML thô, link chỉ http(s)/mailto/nội bộ */}
-            <div className="article mt-6">
+            <div className="article mt-6 lg:mt-0">
               {sections.map((html, i) => (
                 <Fragment key={i}>
                   {i === coverAt && cover}
