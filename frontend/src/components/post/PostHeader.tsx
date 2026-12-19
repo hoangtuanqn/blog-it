@@ -67,15 +67,8 @@ export async function PostHeader({ post }: { post: Post }) {
         <div className="mt-5 border-b border-line pb-5">
           <Link href="/about" className="group flex items-center gap-3 text-sm">
             <Avatar className="h-11 w-11" />
-            <span>
-              <span className="block font-semibold group-hover:text-accent lg:text-base lg:text-accent">
-                {post.author || AUTHOR.name}
-              </span>
-              <span className="block text-xs text-accent group-hover:underline lg:hidden">Xem thêm về tác giả</span>
-            </span>
-            <span className="ml-auto hidden items-center gap-2 text-accent lg:flex">
-              <span aria-hidden="true">→</span>
-              <span className="underline">Xem thêm về tác giả</span>
+            <span className="font-semibold group-hover:text-accent lg:text-base lg:text-accent">
+              {post.author || AUTHOR.name}
             </span>
           </Link>
         </div>
