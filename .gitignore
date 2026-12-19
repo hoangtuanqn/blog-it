@@ -12,3 +12,7 @@ backend/setup.sql
 _workspace/
 dist
 voice-cache/
+
+# tool caches
+__pycache__/
+.playwright-cli/
