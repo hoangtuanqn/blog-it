@@ -17,6 +17,10 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 
 6. **Chủ blog phàn nàn gì thì ghi lại ngay trong lượt đó** (một dòng ở “Nhật ký”, và sửa quy tắc trong skill liên quan), không đợi nhắc “ghi vào rule”.
 
+7. **Không chắc ý chính, đầu vào lan man, hay thiếu nguồn thì hỏi trước khi làm** (một lần, kèm phương án đề xuất). Đừng đoán rồi bắt chủ sửa nhiều vòng.
+
+8. **Tự động cập nhật kiến thức vào rule, không cần người dùng nhắc:** không chỉ khi bị phàn nàn (mục 6), mà cả khi chủ chốt quy ước mới, hoặc mình tự phát hiện lỗi và cách sửa. Sửa luôn quy tắc cũ mâu thuẫn, báo một dòng đã ghi gì.
+
 ## Giao diện và trải nghiệm
 
 - **Thao tác phá hủy (xóa, ẩn, báo cáo, hủy tài khoản) luôn có popup xác nhận dạng modal** (`ConfirmButton`: nền mờ, Esc, nút Hủy được focus mặc định, nút nguy hiểm màu đỏ). Không xóa ngay khi bấm, không dùng `alert/confirm` của trình duyệt.
@@ -111,6 +115,20 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 17/12/2026 (vòng 17, khu quản trị): “giống WordPress” là bản **cổ điển** quen mắt (menu tối, xanh #2271b1, Dashicons, Classic Editor), không phải trình soạn khối hay màu xanh tím của bản mới, và không tự chế kiểu riêng. Trang tĩnh (chính sách, điều khoản) phải sửa được trong admin ở mục “Trang”.
 - 17/12/2026 (vòng 18, admin): chữ dính icon (nút flex thiếu gap); tên chuyên mục, thẻ, số bài trông bấm được thì phải dẫn tới danh sách bài đã lọc, có tiêu đề ghi rõ đang lọc gì; chuyển trang hoặc đổi bộ lọc phải có hiệu ứng tải đủ lâu để thấy. Được báo một lỗi giao diện thì quét mọi trang tìm lỗi cùng loại.
 - 17/12/2026 (vòng 19, admin): danh sách admin phải phân trang và tìm kiếm ở DB (không lọc ở trình duyệt), ô tìm có debounce; dùng `useAdminList` + `Pager`. Lối vào admin ở menu tài khoản phải ghi đúng tên (“Trang quản trị”): đổi phạm vi tính năng thì sửa cả nhãn dẫn tới nó.
+
+- 19/12/2026 (vòng 29, bài Clean Architecture): chủ blog nói “đọc được rồi chia sẻ lại” thì bài phải ghi rõ nguồn như bài Sync/Async; title không giống title người ta, chốt mục tiêu bài rồi mới suy ra; không lạc đề, một bài chỉ một thông tin chính. Đã ghi vào mục “Viết bài dựa trên tài liệu của người khác” của `blog-writer`.
+
+- 19/12/2026 (vòng 30, bài Clean Architecture): bản đầu lan man, vào ví dụ khi chưa định nghĩa rõ khái niệm và thiếu hình kinh điển của nó (bốn vòng tròn). Bài giải thích khái niệm: định nghĩa gọn, hình quen thuộc của khái niệm (tự vẽ lại) ngay mục 1, giải thích từng phần trong hình, rồi mới tới code; đoạn nào không phục vụ thì cắt.
+
+- 19/12/2026 (vòng 31, bài Clean Architecture): hình nào trên mạng đã có (sơ đồ kinh điển của khái niệm) thì tìm và dùng bản có giấy phép, hạn chế tự vẽ; chỉ tự vẽ khi không có ảnh dùng được.
+
+- 19/12/2026 (vòng 32, bài Clean Architecture): chủ blog quyết định dùng thẳng ảnh sơ đồ gốc của Robert C. Martin (không ghi giấy phép), ghi tác giả và link dưới ảnh; đã báo rủi ro bị yêu cầu gỡ.
+
+- 19/12/2026 (vòng 33, bài Clean Architecture): “cô đọng” không có nghĩa là ngắn. Bài giải thích kiến trúc phải nói kỹ triết lý (vì sao), mỗi phần của khái niệm có định nghĩa và ví dụ code riêng, có ví dụ trước/sau, dài và chi tiết ngang bài 200lab; chỉ cắt chỗ lạc ý, lan man.
+
+- 19/12/2026 (vòng 34, bài Clean Architecture): chủ blog muốn AI khác chấm cấu trúc rồi sửa, lặp đến khi đạt (bản đầu 6,5/10). Đã thành bước 8 của `blog-writer`; toàn bộ sai lầm và cách làm đúng ở mục “Bài giải thích khái niệm, kiến trúc”.
+
+- 19/12/2026 (vòng 35, bài Clean Architecture): câu chữ chưa hợp người nghe (khô, cụt); dùng “nghiệp vụ” thay “luật”, văn nói tự nhiên mà chính xác. Đã ghi ở “Giọng văn” của `blog-writer`.
 
 ## Checklist trước khi báo "xong"
 

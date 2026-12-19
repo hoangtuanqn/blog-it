@@ -29,7 +29,35 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 5b. **Gọt văn bằng skill `vn-humanize`** (bắt buộc, cho cả bài mới lẫn bài sửa): đọc `.claude/skills/vn-humanize/SKILL.md` rồi làm theo chế độ Sửa trên bản nháp: chạy `python -I .claude/skills/vn-humanize/scripts/quet-dau-vet.py <bản-nháp.md>`, đọc bảng mẫu `references/cac-mau-dau-vet-ai.md`, sửa, chạy `references/bang-tu-kiem.md`, rồi `python -I .claude/skills/vn-humanize/scripts/kiem-tra-so-lieu.py <bản-trước> <bản-sau>` để chắc không thêm bớt số hay tên. Lưu bản trước vào `_workspace/<slug>-draft-vN.md` để so sánh. Quy tắc của blog thắng khi mâu thuẫn với skill: giữ `## Kết luận`, định nghĩa "**X là** ...", hình, bảng và dấu `"` trong chú thích ảnh. Báo `quet-dau-vet.py` bắt nhầm các chỗ đó thì bỏ qua, nhưng phải đọc từng chỗ bị báo. Không được bịa chi tiết, kế hoạch hay trải nghiệm cá nhân để câu nghe "người" hơn (đã từng bịa câu “mình sẽ chạy SSL Checker ngay tuần này”).
 6. **Đối chiếu nguồn:** mở lại từng nguồn đã dẫn (WebFetch hoặc agent `web-fetch`, model `haiku`) và xác nhận mỗi con số, ngày, tên version có trong trang đó; không tìm lại được thì sửa theo nguồn hoặc bỏ. Số từ demo thì chạy lại khối code trích trong bài.
 7. **Chạy script kiểm:** `node .claude/skills/blog-writer/scripts/check-post.ts <bản-nháp.md> --keyword "<từ khóa chính>" --slug <slug>` (xem mục "Script kiểm bài"). Sửa mọi FAIL, xem từng WARN, chạy lại đến khi 0 FAIL.
-8. **Tự kiểm** bằng checklist cuối file. Với bài mới (không phải sửa nhỏ), nhờ một subagent đọc riêng (model `sonnet`, chỉ đưa bản nháp và checklist, không đưa kết luận của mình) tìm: nội dung lệch câu hỏi chính, khẳng định thiếu nguồn, câu nghe như văn mẫu. Sửa rồi mới báo xong.
+8. **Tự kiểm** bằng checklist cuối file, rồi **vòng review bằng AI khác** (bắt buộc với bài mới và bài viết lại): một subagent model `sonnet` chỉ đọc, đóng vai người đọc mục tiêu, chấm cấu trúc và độ dễ hiểu (điểm /10, ĐẠT/CHƯA ĐẠT, tối đa 8 lỗi: khái niệm dùng trước khi giải thích, nhảy cóc, lặp, thừa, thiếu ví dụ, khẳng định sai). Không đưa cho nó kết luận của mình. Sửa, gửi lại chính agent đó (`SendMessage`), lặp đến khi ĐẠT từ 8/10, tối đa 3 vòng. Báo điểm từng vòng và lỗi còn lại.
+
+## Trước khi viết: chốt đầu vào, không chắc thì hỏi (chủ blog chốt 19/12/2026)
+
+Rút ra từ bài Clean Architecture phải viết lại nhiều lần.
+
+**Chốt được bốn thứ này rồi mới viết:**
+1. **Một ý chính**, nói được trong một câu (“đọc xong người đọc hiểu/làm được …”).
+2. **Người đọc** đã biết gì, chưa biết gì.
+3. **Độ sâu:** giới thiệu nhanh hay giải thích kỹ kèm ví dụ.
+4. **Nguồn:** chủ blog đọc ở đâu, của ai, link nào.
+
+**Phải hỏi lại trước khi viết** khi: đầu vào lan man hoặc có nhiều ý ngang nhau; không xác định được ý chính; chủ blog nhắc một nguồn hay bài mẫu mà trong phiên không có; thiếu tác giả hoặc link nguồn. Gộp thành một lần hỏi, kèm 2-3 phương án ý chính mình đề xuất để chủ chọn. Đầu vào đã rõ thì làm luôn, chỉ nói ý chính đã chọn ở báo cáo.
+
+**Câu lệnh ngắn hai nghĩa** (“đăng lại đi” là đăng lại ảnh hay đăng bài): làm theo nghĩa hoàn tác được và nói rõ đã hiểu thế nào. Chỉ deploy khi chủ nói rõ.
+
+## Bài giải thích khái niệm, kiến trúc: sai lầm đã mắc và cách làm đúng
+
+| Sai lầm | Cách làm đúng |
+|---|---|
+| Vào code khi chưa định nghĩa khái niệm | Định nghĩa + hình quen thuộc của khái niệm → không dùng thì sao (ví dụ trước khi áp dụng) → triết lý (vì sao) → từng phần → đổi yêu cầu thì sửa ở đâu → test → cái giá |
+| Triết lý nói quá ít, người đọc không hiểu | Một mục riêng: câu cốt lõi, một ví dụ đời thường, bảng tính chất gắn với ví dụ của bài |
+| “Cô đọng” hiểu thành ngắn, thiếu ví dụ | Dài và chi tiết ngang bài 200lab (bài kiến trúc khoảng 1.700-2.000 từ); mỗi phần có định nghĩa, code, điều không được đặt vào; chỉ cắt đoạn lạc ý |
+| Dùng tên package, interface, struct trước khi giới thiệu | Đặt bản đồ “phần của khái niệm → thư mục → được import gì” trước code; khai báo trước khi dùng |
+| Nói về test hay CLI mà không có code đủ nghĩa | Code người đọc làm theo được; ví dụ phải có ý nghĩa thật (CLI lưu vào bộ nhớ là vô nghĩa) |
+| Tin code trong bài nguồn | Chạy thật, thử trường hợp biên (chuỗi rỗng, ký tự có dấu, giới hạn độ dài của thư viện, request đồng thời) |
+| Title hứa quá demo (“đổi database” khi mới đổi sang `map`) | Title chỉ hứa điều bài chứng minh được |
+| Khái niệm khó mà mục giải thích các phần chỉ có chữ và code | Thêm hình đi một ví dụ cụ thể qua từng phần (một request qua bốn vòng), dùng cùng màu với sơ đồ kinh điển; không đợi chủ blog nhắc |
+| Tự vẽ sơ đồ kinh điển đã có trên mạng | Tìm ảnh có sẵn trước; chỉ tự vẽ khi không có ảnh dùng được |
 
 ## Loại bài và khung H2
 
@@ -60,6 +88,10 @@ Mọi loại bài đều kết bằng: `## Kết luận` (tóm lại + bullet C�
 - **Nói thẳng cái gì là sai:** cách làm sai thì gọi đúng tên là sai (có thể kể lỗi mình từng gặp hoặc niềm tin sai phổ biến), và nêu khi nào không nên dùng. Khẳng định phải có bằng chứng người đọc tự kiểm chứng được (code chạy được, số đo, link tài liệu chính thức); không chắc thì viết "mình chưa kiểm chứng điều này".
 - **Không nhắc tên ngôn ngữ khi khái niệm không gắn với ngôn ngữ nào:** title, meta description, mở bài và kết không liệt kê "JS, TS, Python, PHP..." (UUID, hashing, cache, phân trang... là lý thuyết, ngôn ngữ nào cũng làm được). Tên ngôn ngữ chỉ xuất hiện ở khối code và dòng ghi phiên bản runtime; chỉ đưa vào title/meta khi bài thật sự về một ngôn ngữ hay framework cụ thể.
 - **Không dùng:** lời chào sáo ("Trong thế giới công nghệ ngày nay..."), cường điệu ("cách mạng", "đột phá", "siêu"), emoji, câu cảm thán, kết bài kêu gọi chung chung ("Hy vọng bài viết hữu ích").
+
+- **Dùng từ dân IT quen:** viết “nghiệp vụ” (business logic), không viết “luật”, “luật nghiệp vụ”; quy tắc kỹ thuật thì gọi là “quy tắc” (chủ blog chốt 19/12/2026).
+
+- **Câu phải như đang nói với đồng nghiệp, mà vẫn chính xác** (chủ blog chốt 19/12/2026): không viết câu cụt, khô như văn dịch. Ví dụ: “thì có gì đó sai” → “thì có gì đó sai sai nhỉ?”. Được dùng câu hỏi ngắn (“đúng không?”, “nhỉ?”) ở chỗ người đọc dễ thắc mắc; thuật ngữ dân IT quen thì giữ (layer, query, JSON tag).
 
 ## Chế độ "cô đọng cho người mới"
 
@@ -204,7 +236,7 @@ Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người �
 1. Với mỗi H2, hỏi: "Người đọc có phải tự dựng hình trong đầu để hiểu không?" Có → đánh dấu cần ảnh.
 2. Ghi mỗi ảnh một dòng mục đích: "ảnh này giúp người đọc thấy ___". Không điền được → bỏ ảnh.
 3. Số lượng tham khảo: bài giải thích khái niệm 2-4 ảnh, bài tin 0-2, deep dive có demo 3-5 (gồm biểu đồ kết quả). Đây là gợi ý, thấy thừa thì bỏ, thiếu thì thêm.
-4. Vẽ bằng skill `blog-visuals` (kiểu `figure`). Số trên ảnh phải khớp số trong bài.
+4. Tìm ảnh có sẵn dùng được trước (mục “Ảnh lấy từ web”), không có mới vẽ bằng skill `blog-visuals` (kiểu `figure`). Số trên ảnh phải khớp số trong bài.
 
 **Cách chèn trong Markdown:** `![mô tả ngắn cho alt](media/<slug>/ten-anh.avif "Chú thích: điều cần nhìn trong hình")`. Đặt ảnh **sau** câu dẫn nhắc tới nó ("Hình dưới cho thấy ..."), không đặt trước mục đầu tiên của H2. Chú thích nói điều người đọc nên nhìn, không lặp lại title ảnh. Có dòng "Nguồn ảnh: ..." **chỉ khi** ảnh trích từ bên ngoài.
 
@@ -214,7 +246,7 @@ Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người �
 
 Bài nên trộn ảnh tự vẽ (sơ đồ, biểu đồ số đo) với **ảnh có sẵn trên web**: hình minh họa chính thức của dự án, slide của buổi nói chuyện, ảnh từ tài liệu gốc. Ảnh thật, có ngữ cảnh làm bài bớt đơn điệu và tăng độ tin cậy. Mục tiêu là 1-3 ảnh loại này cho mỗi bài dài, đặt cạnh ảnh tự vẽ.
 
-**Chỉ lấy ảnh có giấy phép cho phép dùng lại.** Search Google tìm ảnh rồi tải về từ blog của người khác mà không có giấy phép là vi phạm bản quyền, kể cả khi ghi nguồn. Cho nên:
+**Chỉ lấy ảnh có giấy phép cho phép dùng lại.** Ngoại lệ: sơ đồ kinh điển không ghi giấy phép thì báo chủ blog rủi ro bị yêu cầu gỡ; chủ đồng ý cho ảnh đó thì dùng, ghi tác giả và link (đã đồng ý cho sơ đồ Clean Architecture của Robert C. Martin, 19/12/2026). Search Google tìm ảnh rồi tải về từ blog của người khác mà không có giấy phép là vi phạm bản quyền, kể cả khi ghi nguồn. Cho nên:
 
 1. **Tìm ở nơi có giấy phép rõ:** trang tài liệu/blog chính thức của dự án mã nguồn mở (ví dụ go.dev, kubernetes.io, rust-lang.org), slide hội nghị mà tác giả công khai, Wikimedia Commons, Unsplash/Pexels, ảnh gắn CC BY / CC BY-SA / CC0. Dùng WebSearch với `site:` hoặc `allowed_domains` để khoanh vùng; thêm từ khóa "license", "CC BY", "images".
 2. **Đọc giấy phép của đúng ảnh đó**, không suy từ giấy phép của cả website. Ghi lại: tên giấy phép (và phiên bản), tác giả, URL trang chứa ảnh. Không tìm được giấy phép thì **không dùng**.
@@ -293,7 +325,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | Kiểm tra website bằng công cụ miễn phí | `agent-readiness-la-gi`, `chrome-ngung-tin-cay-chung-chi-p-256` |
 | Sự nghiệp | `freelance-lap-trinh-bao-gia` |
 | Frontend, trợ năng | `web-accessibility-la-gi` (bài gốc), `agent-readiness-la-gi` |
-| Backend khác | `uuid-la-gi`, `goroutines-la-gi`, `synchronous-va-asynchronous-la-gi`, `httpsms-la-gi` |
+| Backend khác | `uuid-la-gi`, `goroutines-la-gi`, `synchronous-va-asynchronous-la-gi`, `clean-architecture-la-gi`, `httpsms-la-gi` |
 
 Bài tin chen ngang cụm (như Chrome P-256) vẫn link về bài gốc của cụm và được bài gốc link lại. Link chỉ thêm khi hai bài thật sự liên quan, không thêm cho đủ số lượng.
 
@@ -322,6 +354,13 @@ Mục tiêu: không vi phạm bản quyền, không bị người đọc bắt b
 - Nêu tên tài liệu (hyperlink), tác giả và đơn vị phát hành ở đoạn mở bài và trong `## Nguồn tham khảo`; chỗ nào lấy ý thì nói rõ là ý của tác giả.
 - Sau lần giới thiệu đó, thân bài gọi là “tác giả” (“Tác giả khuyên ...”), không lặp “ebook khuyên ...” (chủ blog chốt 19/12/2026).
 - Slug ngắn, là từ khóa cộng chủ đề (`freelance-lap-trinh-bao-gia`): không cụt đến mức không biết bài nói gì, không chép nguyên title.
+
+**Chủ blog nói “mình đọc được ở đâu đó” (bắt buộc, chốt 19/12/2026):**
+- Đoạn ngay sau khung Tóm tắt phải nói rõ là đọc được bài nào, của ai, ở đâu (link), rồi mình chia sẻ lại theo cách hiểu; nêu ý và ví dụ nào là của bài đó, phần nào mình thêm. Mẫu: bài `synchronous-va-asynchronous-la-gi` (đoạn “Mình cũng mới học Golang thôi. Hôm lướt một group...”).
+- `## Nguồn tham khảo` có dòng cho bài đó.
+- Chưa có tên tác giả hoặc link thì không bịa: ghi tên bài gốc và hỏi chủ blog trước khi đăng.
+- Title tự đặt, không chép hay đảo chữ title nguồn: chốt trước một câu “đọc xong người đọc làm được gì”, rồi mới suy ra title.
+- Một bài một ý: viết ra câu hỏi duy nhất bài trả lời; mục nào của nguồn không phục vụ câu đó thì bỏ hoặc gộp còn vài câu.
 
 **Để không bị chửi:**
 - Kiểm từng con số và lời khuyên như một khẳng định chưa được chứng minh. Số không nguồn ("90% dev", "70% tỷ lệ chốt") và lời hứa thu nhập thì bỏ.
