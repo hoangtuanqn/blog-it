@@ -57,7 +57,7 @@ export function PostHeader({ post }: { post: Post }) {
           <span className="text-muted">{post.read_minutes} phút đọc</span>
         </div>
         <div
-          className="mt-6 flex flex-wrap gap-2 border-t border-line pt-6"
+          className="mt-6 flex flex-wrap gap-2 border-t border-line pt-6 max-lg:hidden"
           role="group"
           aria-label="Chia sẻ và lưu bài viết"
         >
