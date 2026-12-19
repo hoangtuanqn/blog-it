@@ -15,6 +15,8 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 4. **Tài liệu phải đúng với thực tế.** Trước khi tin hoặc viết "chưa cấp HTTPS", "chưa làm X" phải kiểm tra thật; thấy lệch thì sửa tài liệu ngay (đã sai: ghi chú VPS nói HTTPS chưa cấp trong khi đã có).
 5. **Báo cáo ngắn, thật, nói rõ chưa kiểm chứng gì.** Không khoe, không giấu lỗi.
 
+6. **Chủ blog phàn nàn gì thì ghi lại ngay trong lượt đó** (một dòng ở “Nhật ký”, và sửa quy tắc trong skill liên quan), không đợi nhắc “ghi vào rule”.
+
 ## Giao diện và trải nghiệm
 
 - **Thao tác phá hủy (xóa, ẩn, báo cáo, hủy tài khoản) luôn có popup xác nhận dạng modal** (`ConfirmButton`: nền mờ, Esc, nút Hủy được focus mặc định, nút nguy hiểm màu đỏ). Không xóa ngay khi bấm, không dùng `alert/confirm` của trình duyệt.
@@ -125,3 +127,5 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 19/12/2026 (vòng 21, bài freelance): bài nghề nghiệp mà chèn khối code để tính tiền bị hỏi “có nhầm không”; bài không dạy lập trình thì viết công thức bằng chữ kèm ví dụ, script kiểm tra số để ở `_workspace/`. Người đọc mặc định là dev Việt Nam: title không thu hẹp đối tượng (“quốc tế”) khi chủ không yêu cầu.
 - 19/12/2026 (vòng 22, bài DMCA): ý chính chưa rõ, và phần phụ (Tín nhiệm mạng, Bộ Công Thương) bị chia thành từng heading như ý chính. Câu đầu bài phải nói thẳng kết luận chính, các H2 bám theo kết luận đó; phần phụ gộp vào một mục “Gợi ý thêm” ngắn.
 - 19/12/2026 (vòng 23, bài DMCA): ảnh chụp màn hình bị chê mờ (chụp qua tiện ích Chrome ra JPEG rộng 1230px rồi nén AVIF thêm lần nữa). Ảnh chụp trang web đưa vào bài phải chụp bằng Playwright với `deviceScaleFactor: 2`, lưu PNG, rồi mới đổi AVIF chất lượng khoảng 80.
+- 19/12/2026 (vòng 24, bài DMCA): bản đầu và bản viết lại còn sơ sài, chủ blog muốn chi tiết, đầy đủ, mạch lạc như nguồn gửi; bố cục phải giới thiệu đủ DMCA và dịch vụ rồi mới hướng dẫn; đổi title khi không được yêu cầu bị chê. Đã thành mục “Bài giới thiệu luật, dịch vụ hoặc công cụ” trong `blog-writer`.
+- 19/12/2026 (vòng 25): “phàn nàn cái gì thì cứ note vào, tránh bị sau này nữa”. Thành nguyên tắc chung số 6.
