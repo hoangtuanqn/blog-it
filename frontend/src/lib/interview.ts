@@ -12,7 +12,15 @@ export type InterviewSet = {
   free: number;
   levels: Record<string, number>;
 };
-export type Card = { id: number; path: string; title: string; level: string; setName: string; locked: boolean };
+export type Card = {
+  id: number;
+  path: string;
+  title: string;
+  level: string;
+  setName: string;
+  topicName: string;
+  locked: boolean;
+};
 export type ReviewCard = Card & { best: number | null };
 export type QuestionLink = { path: string; title: string };
 export type SearchResult = { items: Card[]; total: number; perPage: number };
