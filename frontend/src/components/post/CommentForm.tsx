@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CommentEditor } from '@/components/post/CommentEditor';
+import { CommentEditor, type TextRange } from '@/components/post/CommentEditor';
 import { useCreateComment } from '@/hooks/useComments';
 import { toast } from '@/lib/toast';
 import { track } from '@/lib/track';
@@ -13,6 +13,19 @@ export function CommentForm({ slug, parentId, onDone, autoFocus, max }: Props) {
   const createComment = useCreateComment(slug);
   const isSending = createComment.isPending;
   const isInvalid = !text.trim() || text.length > max;
+  const [highlights, setHighlights] = useState<TextRange[]>([]);
+
+  function changeText(value: string) {
+    setText(value);
+    setHighlights([]);
+  }
+
+  // The server's indexes are into the trimmed body, so add back the leading whitespace.
+  function highlightBannedWords(error: Error) {
+    const { banned = [] } = (error.cause ?? {}) as { banned?: { word: string; start: number }[] };
+    const lead = text.length - text.trimStart().length;
+    setHighlights(banned.map(({ word, start }) => ({ start: start + lead, end: start + lead + word.length })));
+  }
 
   function submit() {
     if (isSending || isInvalid) return;
@@ -24,7 +37,10 @@ export function CommentForm({ slug, parentId, onDone, autoFocus, max }: Props) {
           setText('');
           onDone?.();
         },
-        onError: (err) => toast(err.message),
+        onError: (err) => {
+          toast(err.message);
+          highlightBannedWords(err);
+        },
       },
     );
   }
@@ -39,7 +55,8 @@ export function CommentForm({ slug, parentId, onDone, autoFocus, max }: Props) {
     >
       <CommentEditor
         value={text}
-        onChange={setText}
+        onChange={changeText}
+        highlights={highlights}
         onSubmit={submit}
         max={max}
         autoFocus={autoFocus}

@@ -14,7 +14,8 @@ http.interceptors.response.use(
   (res) => res,
   (err) => {
     const message = axios.isAxiosError(err) ? err.response?.data?.error : undefined;
-    return Promise.reject(new Error(message || DEFAULT_ERROR));
+    const cause = axios.isAxiosError(err) ? err.response?.data : undefined;
+    return Promise.reject(new Error(message || DEFAULT_ERROR, { cause }));
   },
 );
 
