@@ -12,10 +12,16 @@ export function CopyLinkButton() {
     }
   }
   return (
-    <button type="button" onClick={copy} aria-label="Sao chép liên kết" title="Sao chép liên kết" className="share-btn">
+    <button
+      type="button"
+      onClick={copy}
+      aria-label="Sao chép liên kết"
+      data-tip="Sao chép liên kết"
+      className="share-btn"
+    >
       <svg
-        width="18"
-        height="18"
+        width="16"
+        height="16"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
