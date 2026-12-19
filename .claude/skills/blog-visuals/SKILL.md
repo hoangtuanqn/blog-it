@@ -103,6 +103,8 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 
 ## Lỗi đã mắc (đọc trước khi vẽ)
 
+- **19/12/2026, ảnh bìa site (`og-default`):** vẽ cùng kiểu vẽ tay với thumbnail bài, bị chê phải khác và xịn hơn. Ảnh bìa site là ảnh thương hiệu: **nền phẳng một màu** (không quầng sáng, không lưới, không gradient: bị chê giống AI), logo thật của site, chữ sans, **không đưa ảnh chủ blog vào** (chủ blog đã yêu cầu bỏ); không dùng sơ đồ hay khung vẽ tay. Đổi ảnh thì đổi tên file và `DEFAULT_OG` trong `frontend/src/config/site.ts`.
+
 - **19/12/2026, bìa bài freelance:** khung chú thích dưới cùng cách ô sơ đồ chỉ 10px, nhìn như dính mép. Mọi khối cách nhau tối thiểu 40px (bìa nên 70px trở lên quanh khung chú thích), chữ trong khung cách viền ít nhất 25px; soi riêng từng khe hở khi xem ảnh.
 
 - **19/12/2026, bài freelance:** đường mốc thời gian chạy xuyên qua vòng số, nhìn như gạch bỏ. Không cho đường kẻ hay mũi tên đi qua chữ, số, icon hoặc vòng tròn: vẽ thành từng đoạn, dừng cách mép khoảng 8px (`circle`/`num` không che được nét phía sau). Cùng bài: ảnh ghi “2 dự án” còn thân bài ghi “1-2 dự án”; sửa chữ trong bài thì rà lại chữ trong ảnh. Mở ảnh ra phải soi từng chỗ hai nét giao nhau.
