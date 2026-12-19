@@ -46,6 +46,23 @@ test('short words match whole words only', () => {
   assert.deepEqual(find('go'), ['go']);
 });
 
+test('C# is not C', () => {
+  const langs = [
+    buildDoc('c', { title: 'Con trỏ trong C', summary: '', body: '' }),
+    buildDoc('csharp', { title: 'async trong C#', summary: '', body: '' }),
+  ];
+  assert.deepEqual(rankPosts(langs, 'C#'), ['csharp']);
+});
+
+test('naming a set beats a question that merely contains the words', () => {
+  const questions = [
+    buildDoc('nginx', { title: 'burst thay đổi hành vi của limit_req', summary: 'DevOps Nginx', body: '' }),
+    buildDoc('set', { title: 'Kể về một lần bạn xóa nhầm dữ liệu', summary: 'DevOps Hành vi', body: '' }),
+    buildDoc('other', { title: 'Kubernetes là gì', summary: 'DevOps Kubernetes', body: '' }),
+  ];
+  assert.equal(rankPosts(questions, 'hành vi devops')[0], 'set');
+});
+
 test('partial words still match titles and summaries', () => {
   assert.deepEqual(find('microserv'), ['micro']);
 });

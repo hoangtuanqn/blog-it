@@ -5,6 +5,8 @@ import { cookies, loadUser, rand, requireUser, setCookie } from '~/auth';
 import { GRADING, INTERVIEW, SECONDS_PER_DAY, TALK, VOICE } from '~/config/constants';
 import { gradeAnswer, gradingEnabled, type Rubric } from '~/services/grading';
 import { listInput, sqlFilter } from '~/services/listQuery';
+import { rankPosts } from '~/services/postSearch';
+import { questionDocs } from '~/services/searchIndex';
 import { clientIp, isRateLimited } from '~/services/rateLimit';
 import { hasQuestions } from '~/services/orders';
 import { paymentOpen } from '~/services/sepay';
@@ -93,28 +95,35 @@ router.get(
   }),
 );
 
-const CARD = `CONCAT(t.slug, '/', s.slug, '/', q.slug) AS path, q.id, q.title, q.level, q.is_free, s.name AS setName`;
+const CARD = `CONCAT(t.slug, '/', s.slug, '/', q.slug) AS path, q.id, q.title, q.level, q.is_free, s.name AS setName, t.name AS topicName`;
 
 router.get(
   '/search',
   handle(async (req, res) => {
-    const { q, text, offset, like, perPage } = listInput({ ...req.query, perPage: INTERVIEW.pageSize });
+    const { q, text, offset, perPage } = listInput({ ...req.query, perPage: INTERVIEW.pageSize });
     // chưa gõ gì thì không đổ cả ngân hàng câu hỏi ra
     if (q.length < 2) return res.json({ items: [], total: 0, perPage });
 
     const filter = sqlFilter();
     filter.add("q.status = 'published'");
-    filter.add('q.title LIKE ?', like);
     if (INTERVIEW.levels.includes(text('level'))) filter.add('q.level = ?', text('level'));
 
-    const [[{ total }]] = await db.query<RowDataPacket[]>(
-      `SELECT COUNT(*) AS total FROM ${PUBLISHED} ${filter.where()}`,
+    const [allowedRows] = await db.query<RowDataPacket[]>(
+      `SELECT q.id FROM ${PUBLISHED} ${filter.where()} ORDER BY s.name, q.position`,
       filter.params,
     );
-    const [rows] = await db.query<RowDataPacket[]>(
-      `SELECT ${CARD} FROM ${PUBLISHED} ${filter.where()} ORDER BY s.name, q.position LIMIT ? OFFSET ?`,
-      [...filter.params, perPage, offset],
+    const docs = await questionDocs();
+    const ranked = rankPosts(
+      allowedRows.flatMap((row) => docs.get(String(row.id)) ?? []),
+      q,
     );
+    const ids = ranked.slice(offset, offset + perPage);
+    const total = ranked.length;
+    if (!ids.length) return res.json({ total, perPage, items: [] });
+
+    const [found] = await db.query<RowDataPacket[]>(`SELECT ${CARD} FROM ${PUBLISHED} WHERE q.id IN (?)`, [ids]);
+    const byId = new Map(found.map((row) => [String(row.id), row]));
+    const rows = ids.flatMap((id) => byId.get(id) ?? []);
     const vip = Boolean(req.vip);
     res.json({ total, perPage, items: rows.map(({ is_free, ...row }) => ({ ...row, locked: !vip && !is_free })) });
   }),

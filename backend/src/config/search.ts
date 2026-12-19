@@ -7,6 +7,7 @@ export const SEARCH = {
   weights: { title: 8, summary: 4, body: 1 },
   pairBonus: 2,
   phraseBonus: 8,
+  allInSummaryFactor: 2,
   titleStartBonus: 4,
   tailRatio: 0.2,
 };
