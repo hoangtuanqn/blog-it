@@ -11,6 +11,8 @@ export type RepoInput = {
 const CATEGORIES = new Set(Object.values(REPO_GROUPS).flatMap((group) => Object.keys(group)));
 const NAME = /^[\w.-]+\/[\w.-]+$/;
 const HAN = /\p{Script=Han}/u;
+// lệnh chép nguyên từ README được phép có chữ Hán
+const CODE_BLOCK = /^```[\s\S]*?^```/gm;
 
 /** Lỗi của một repo mới theo quy tắc trong skill repo-add; mảng rỗng là đạt. */
 export function repoInputErrors(repo: Partial<RepoInput>): string[] {
@@ -25,6 +27,6 @@ export function repoInputErrors(repo: Partial<RepoInput>): string[] {
     !detail?.intro && 'thiếu detail.intro',
     !lists.every((list) => list?.length) && 'detail cần đủ audience, when, points',
     texts.some((text) => text.split('**').length % 2 === 0) && 'dấu ** không khép',
-    [...texts, detail?.guide ?? ''].some((text) => HAN.test(text)) && 'còn chữ Hán',
+    [...texts, (detail?.guide ?? '').replace(CODE_BLOCK, '')].some((text) => HAN.test(text)) && 'còn chữ Hán',
   ].filter((error): error is string => !!error);
 }
