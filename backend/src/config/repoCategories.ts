@@ -1,5 +1,7 @@
 export const REPO_PAGE_SIZE = 30;
 
+export const REPO_REFRESH_MS = 5 * 60 * 60 * 1000;
+
 export const REPO_GROUPS: Record<string, Record<string, string>> = {
   AI: {
     agent: 'AI Agent & MCP',
