@@ -44,6 +44,8 @@ export type CommentItem = {
   createdAt: string;
   author: { name: string; picture: string; vip: boolean };
   mine: boolean;
+  pending: boolean;
+  rejected: boolean;
   replies?: CommentItem[];
 };
 

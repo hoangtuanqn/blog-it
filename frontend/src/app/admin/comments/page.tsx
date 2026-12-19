@@ -26,7 +26,7 @@ import {
   Tabs,
 } from '../_components/ui';
 
-type Tab = 'all' | 'hidden' | 'reported';
+type Tab = 'all' | 'pending' | 'hidden' | 'reported';
 
 type CommentPage = Paged<AdminComment> & { counts: Record<Tab, number> };
 
@@ -57,6 +57,7 @@ export default function CommentsPage() {
           items={(
             [
               ['all', 'Tất cả'],
+              ['pending', 'Chờ duyệt'],
               ['hidden', 'Đang ẩn'],
               ['reported', 'Bị báo cáo'],
             ] as const
@@ -93,6 +94,11 @@ export default function CommentsPage() {
                           <StatusBadge tone="off">Đang ẩn</StatusBadge>
                         </span>
                       )}
+                      {c.status === 'pending' && (
+                        <span className="mr-1">
+                          <StatusBadge tone="bad">Chờ duyệt</StatusBadge>
+                        </span>
+                      )}
                       {c.reports > 0 && <StatusBadge tone="bad">{c.reports} báo cáo</StatusBadge>}
                       <div
                         className="cmt"
@@ -100,17 +106,19 @@ export default function CommentsPage() {
                         dangerouslySetInnerHTML={{ __html: renderComment(c.body) }}
                       />
                       <div className="row-actions">
-                        <button
-                          type="button"
-                          className={link}
-                          onClick={() => {
-                            setReplying(c.id);
-                            setReply('');
-                          }}
-                        >
-                          Trả lời
-                        </button>
-                        {c.status === 'hidden' ? (
+                        {c.status !== 'pending' && (
+                          <button
+                            type="button"
+                            className={link}
+                            onClick={() => {
+                              setReplying(c.id);
+                              setReply('');
+                            }}
+                          >
+                            Trả lời
+                          </button>
+                        )}
+                        {c.status !== 'visible' && (
                           <button
                             type="button"
                             className={link}
@@ -118,11 +126,12 @@ export default function CommentsPage() {
                           >
                             Duyệt
                           </button>
-                        ) : (
+                        )}
+                        {c.status !== 'hidden' && (
                           <ConfirmButton
-                            label="Bỏ duyệt"
+                            label={c.status === 'pending' ? 'Từ chối' : 'Bỏ duyệt'}
                             title="Ẩn bình luận"
-                            question="Bình luận sẽ không còn hiện công khai, bạn có thể duyệt lại sau."
+                            question="Chỉ người viết còn thấy, kèm nhãn “Không được duyệt”. Bạn có thể duyệt lại sau."
                             confirmLabel="Ẩn"
                             danger={false}
                             className={link}
@@ -137,7 +146,7 @@ export default function CommentsPage() {
                         <ConfirmButton
                           label="Xóa vĩnh viễn"
                           title="Xóa hẳn bình luận"
-                          question="Bình luận và các trả lời của nó sẽ bị xóa vĩnh viễn."
+                          question="Bình luận và các trả lời của nó sẽ bị xóa vĩnh viễn, người viết không được báo."
                           className={danger}
                           onConfirm={() => remove.mutate(API_ROUTES.comments.detail(c.id))}
                         />
