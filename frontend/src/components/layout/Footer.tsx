@@ -91,6 +91,9 @@ function FooterLegalBar() {
         <Link href="/dieu-khoan" className="hover:text-fg">
           Điều khoản
         </Link>
+        <Link href="/tro-nang" className="hover:text-fg">
+          Trợ năng
+        </Link>
         <a
           href={`https://www.dmca.com/site-report/${SITE_DOMAIN}`}
           title="DMCA.com Protection Status"
