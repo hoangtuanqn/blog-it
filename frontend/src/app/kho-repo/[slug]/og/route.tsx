@@ -1,7 +1,5 @@
 import { getRepo } from '@/lib/api';
-import { Chip, coverImage, Star } from '../../_components/cover';
-
-const number = new Intl.NumberFormat('vi-VN');
+import { coverImage } from '../../_components/cover';
 
 // ảnh đại diện lỗi thì dùng chữ cái đầu, không để hỏng cả ảnh bìa
 async function avatar(owner: string) {
@@ -23,52 +21,59 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
   if (!repo) return new Response('Not found', { status: 404 });
   const [owner, name] = repo.name.split('/');
   const picture = await avatar(owner);
-  const summary = repo.summary ?? repo.description;
+  const oneLine = repo.name.length <= 24;
   return coverImage(
-    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1, paddingTop: 40 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 48 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-          <div style={{ fontSize: 34, color: 'rgba(255,255,255,0.75)' }}>{`${owner} /`}</div>
-          <div
-            style={{
-              fontSize: name.length > 30 ? 50 : name.length > 18 ? 64 : 88,
-              fontWeight: 800,
-              lineHeight: 1.15,
-              wordBreak: 'break-all',
-            }}
-          >
-            {name}
-          </div>
-          <div style={{ marginTop: 20, fontSize: 32, lineHeight: 1.45, color: 'rgba(255,255,255,0.9)' }}>
-            {summary.length > 130 ? `${summary.slice(0, summary.lastIndexOf(' ', 130))}…` : summary}
-          </div>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div
+        style={{
+          display: 'flex',
+          width: 168,
+          height: 168,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 36,
+          background: '#fff',
+          color: '#063a4a',
+          fontSize: 96,
+          fontWeight: 800,
+          overflow: 'hidden',
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- ảnh được vẽ vào PNG, không phải trang web */}
+        {picture ? <img src={picture} alt="" width={168} height={168} /> : owner[0].toUpperCase()}
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: oneLine ? 'row' : 'column',
+          alignItems: 'center',
+          marginTop: 32,
+          lineHeight: 1.2,
+        }}
+      >
+        <div style={{ fontSize: oneLine ? 76 : 36, color: '#9fc4ce' }}>{`${owner}/`}</div>
         <div
           style={{
-            display: 'flex',
-            width: 220,
-            height: 220,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: 40,
-            background: '#fff',
-            color: '#063a4a',
-            fontSize: 120,
+            maxWidth: 1072,
+            fontSize: oneLine ? 76 : name.length > 40 ? 36 : name.length > 30 ? 44 : name.length > 18 ? 60 : 72,
             fontWeight: 800,
-            overflow: 'hidden',
+            wordBreak: 'break-all',
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- ảnh được vẽ vào PNG, không phải trang web */}
-          {picture ? <img src={picture} alt="" width={200} height={200} /> : owner[0].toUpperCase()}
+          {name}
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 18 }}>
-        <Chip>
-          <Star />
-          {`${number.format(repo.stars)} sao`}
-        </Chip>
-        {repo.language ? <Chip>{repo.language}</Chip> : null}
-        <Chip>{repo.categoryLabel}</Chip>
+      <div
+        style={{
+          display: 'flex',
+          marginTop: 28,
+          padding: '8px 28px',
+          borderRadius: 999,
+          border: '2px solid rgba(255,255,255,0.35)',
+          fontSize: 30,
+        }}
+      >
+        {repo.categoryLabel}
       </div>
     </div>,
   );

@@ -1,9 +1,12 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { ReactNode } from 'react';
-import { SITE_NAME } from '@/config/site';
+import { IMAGES, SITE_DOMAIN } from '@/config/site';
 
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@';
 const CACHE = { next: { revalidate: 86400 } };
+const MUTED = '#9fc4ce';
 
 // next/font chỉ cho woff2, trình vẽ ảnh cần TTF; Google Fonts trả TTF khi request không kèm user agent trình duyệt
 async function font(weight: 500 | 800) {
@@ -13,10 +16,11 @@ async function font(weight: 500 | 800) {
   return { name: 'Be Vietnam Pro', weight, data: await (await fetch(url, CACHE)).arrayBuffer() };
 }
 
-/** Khung chung của ảnh chia sẻ Kho repo. */
+/** Khung chung của ảnh chia sẻ Kho repo: logo góc trái, nội dung ở giữa. Không ghi số dễ thay đổi. */
 export async function coverImage(children: ReactNode) {
   // thiếu font thì vẫn phải ra ảnh, dùng font mặc định
   const fonts = await Promise.all([font(500), font(800)]).catch(() => undefined);
+  const logo = await readFile(path.join(process.cwd(), 'public', IMAGES.logoDark), 'base64');
   return new ImageResponse(
     <div
       style={{
@@ -24,47 +28,27 @@ export async function coverImage(children: ReactNode) {
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: '56px 64px',
-        background: 'linear-gradient(135deg, #063a4a 0%, #0e7490 100%)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '110px 64px 90px',
+        background: '#063a4a',
         color: '#fff',
         fontFamily: 'Be Vietnam Pro',
         fontWeight: 500,
+        textAlign: 'center',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 30, fontWeight: 800 }}>
-        <span>{SITE_NAME}</span>
-        <span style={{ color: '#fbbf24' }}>Kho repo GitHub</span>
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh được vẽ vào PNG, không phải trang web */}
+      <img
+        src={`data:image/png;base64,${logo}`}
+        alt=""
+        height={56}
+        style={{ position: 'absolute', top: 40, left: 48 }}
+      />
       {children}
+      <div style={{ position: 'absolute', bottom: 36, fontSize: 28, color: MUTED }}>{`${SITE_DOMAIN}/kho-repo`}</div>
     </div>,
     // khớp kích thước khai trong pageMetadata
     { width: 1200, height: 630, fonts },
-  );
-}
-
-export function Chip({ children }: { children: ReactNode }) {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: '10px 26px',
-        borderRadius: 999,
-        border: '2px solid rgba(255,255,255,0.35)',
-        fontSize: 30,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function Star() {
-  return (
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="#fbbf24">
-      <path d="M12 3.5l2.5 5.3 5.7.8-4.1 4.1 1 5.8-5.1-2.8-5.1 2.8 1-5.8-4.1-4.1 5.7-.8z" />
-    </svg>
   );
 }
