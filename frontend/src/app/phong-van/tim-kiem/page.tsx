@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LEVELS, searchQuestionsOnServer } from '@/lib/interview';
+import { setLabel } from '@/lib/setLabel';
 import { QuestionList } from '../_components/QuestionList';
 import { Crumbs } from '../_components/ui';
 
@@ -65,7 +66,7 @@ export default async function InterviewSearch({ searchParams }: Props) {
             ...item,
             href: `/phong-van/${item.path}`,
             position: (page - 1) * data.perPage + i + 1,
-            note: item.setName,
+            note: setLabel(item.topicName, item.setName),
           }))}
         />
       </div>

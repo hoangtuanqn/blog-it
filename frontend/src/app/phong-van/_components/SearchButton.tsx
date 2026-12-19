@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { searchQuestions } from '@/api-requests/interview';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useModalDialog } from '@/hooks/useModalDialog';
+import { setLabel } from '@/lib/setLabel';
 import { LevelBadge, LockIcon, SearchIcon } from './ui';
 
 export function SearchButton({ big = false }: { big?: boolean }) {
@@ -79,7 +80,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
         ) : !data ? (
           <p className={note}>Đang tìm...</p>
         ) : data.items.length === 0 ? (
-          <p className={note}>Không có câu nào chứa “{q}”. Thử từ ngắn hơn.</p>
+          <p className={note}>Không có câu nào khớp “{q}”. Thử từ khóa khác.</p>
         ) : (
           <>
             <ul>
@@ -95,7 +96,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                       <span className="block text-sm font-medium">{item.title}</span>
                       <span className="mt-1 flex items-center gap-2 text-xs text-muted">
                         <LevelBadge level={item.level} />
-                        {item.setName}
+                        {setLabel(item.topicName, item.setName)}
                       </span>
                     </span>
                     {item.locked && (
