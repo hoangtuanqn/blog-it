@@ -37,29 +37,31 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
   return (
     <main id="main" className="pb-20">
       <header className="relative overflow-hidden bg-stage text-white">
-        <div className="max-w-7xl mx-auto grid items-center gap-10 px-4 py-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <div className="relative z-10">
-            <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight text-balance">
+        <div className="max-w-7xl mx-auto grid items-center gap-10 px-4 py-5 lg:py-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <div className="relative z-10 min-w-0">
+            <h1 className="pr-14 font-display text-2xl md:text-4xl font-extrabold tracking-tight text-balance lg:pr-0">
               Kho repo GitHub cho dân IT
             </h1>
             <p className="mt-2 max-w-xl text-sm text-white/85">
               <strong className="text-sun tabular-nums">{stars.format(all)}</strong> dự án mã nguồn mở đáng biết, chia
               theo việc bạn đang cần làm.
             </p>
-            <ul aria-label="Gợi ý tìm kiếm" className="mt-3 flex flex-wrap gap-2 text-[13px]">
+            <ul
+              aria-label="Gợi ý tìm kiếm"
+              className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 text-[13px] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+            >
               {SUGGESTIONS.map((word) => (
-                <li key={word}>
-                  <Link
-                    href={href({ q: word })}
-                    className="inline-flex min-h-11 sm:min-h-8 items-center rounded-full border border-white/25 px-3 text-white/90 hover:border-sun hover:text-sun"
-                  >
-                    {word}
+                <li key={word} className="shrink-0">
+                  <Link href={href({ q: word })} className="group inline-flex min-h-11 items-center sm:min-h-8">
+                    <span className="rounded-full border border-white/25 px-3 py-1 text-white/90 group-hover:border-sun group-hover:text-sun">
+                      {word}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex items-center gap-3 text-[13px] text-white/85">
-              Chia sẻ kho repo này
+            <div className="absolute top-0 right-0 flex items-center gap-3 text-[13px] text-white/85 lg:static lg:mt-3">
+              <span className="sr-only lg:not-sr-only">Chia sẻ kho repo này</span>
               <CopyLinkButton />
             </div>
           </div>
@@ -87,20 +89,19 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto grid items-start gap-6 px-4 pt-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="max-w-7xl mx-auto grid items-start gap-x-6 px-4 pt-2 lg:pt-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="hidden lg:block lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pr-2">
           {menu}
         </aside>
-        {/* key đóng lại danh sách sau khi chọn nhóm */}
-        <details key={category} className="rounded-2xl border border-line lg:hidden">
-          <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
-            Nhóm: {selected?.label ?? 'Tất cả'}
-          </summary>
-          <div className="max-h-[60vh] overflow-y-auto border-t border-line p-2">{menu}</div>
-        </details>
-
         <section aria-label="Danh sách repo">
           <RepoToolbar q={q} category={category} sort={sort} />
+          {/* key đóng lại danh sách sau khi chọn nhóm */}
+          <details key={category} className="mb-2 rounded-xl border border-line lg:hidden">
+            <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
+              Nhóm: {selected?.label ?? 'Tất cả'}
+            </summary>
+            <div className="max-h-[60vh] overflow-y-auto border-t border-line p-2">{menu}</div>
+          </details>
           <p className="mb-3 text-[13px] text-muted">
             {stars.format(total)} repo{selected && ` trong ${selected.label}`}
             {q && ` khớp “${q}”`}
