@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SearchBox } from './SearchBox';
 import type { SearchData } from './searchIndex';
 
@@ -24,6 +23,7 @@ function BurgerButton() {
       type="button"
       aria-label="Tìm kiếm"
       aria-expanded={open}
+      aria-controls="mnav"
       onClick={() => window.dispatchEvent(new CustomEvent('mnav', { detail: !open }))}
       className="md:hidden w-9 h-9 grid place-items-center rounded-full text-muted hover:bg-card"
     >
@@ -46,6 +46,10 @@ function BurgerButton() {
 function Panel({ search }: { search: SearchData }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) panelRef.current?.querySelector('input')?.focus();
+  }, [open]);
   useEffect(() => {
     const on = (e: Event) => setOpen((e as CustomEvent<boolean>).detail);
     window.addEventListener('mnav', on);
@@ -55,9 +59,14 @@ function Panel({ search }: { search: SearchData }) {
     window.dispatchEvent(new CustomEvent('mnav', { detail: false }));
   }, [pathname]);
   return (
-    <nav
+    <div
+      ref={panelRef}
       id="mnav"
-      aria-label="Tìm kiếm"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        window.dispatchEvent(new CustomEvent('mnav', { detail: false }));
+        document.getElementById('burger')?.focus();
+      }}
       className={`${open ? '' : 'hidden'} md:hidden border-t border-line bg-bg px-4 pb-3 text-sm font-medium`}
     >
       <SearchBox
@@ -65,6 +74,6 @@ function Panel({ search }: { search: SearchData }) {
         formClassName="md:hidden py-3"
         inputClassName="w-full rounded-full bg-card border border-line px-4 py-2.5 outline-none focus:border-accent"
       />
-    </nav>
+    </div>
   );
 }
