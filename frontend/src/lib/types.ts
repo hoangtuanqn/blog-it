@@ -153,7 +153,14 @@ export type Repo = {
 
 export type RepoDetail = Repo & {
   categoryLabel: string;
-  detail: { intro: string; points: string[]; audience?: string[]; when?: string[]; note?: string } | null;
+  detail: {
+    intro: string;
+    points: string[];
+    audience?: string[];
+    when?: string[];
+    note?: string;
+    guide?: string;
+  } | null;
   bornAt: string;
   meta: {
     forks: number;

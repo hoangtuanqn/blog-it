@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getRepo } from '@/lib/api';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
+import { renderMarkdown } from '@/lib/markdown';
 import type { RepoDetail } from '@/lib/types';
 import { PostTags } from '@/components/post/PostTags';
 import { ShareLinks } from '@/components/post/ShareLinks';
+import { CodeActions } from '../_components/CodeActions';
 import { CopyCommand } from '../_components/CopyCommand';
 import { LANGUAGE_COLORS, RepoCard } from '../_components/RepoCard';
 import { Rich } from '../_components/Rich';
@@ -76,13 +78,20 @@ export default async function RepoDetailPage({ params }: Props) {
     keywords: tags.join(', ') || undefined,
     inLanguage: 'vi',
     image: repo.cover || undefined,
-    author: { '@type': 'Organization', name: owner, url: `https://github.com/${owner}` },
+    author: {
+      '@type': 'Organization',
+      name: owner,
+      url: `https://github.com/${owner}`,
+    },
     dateCreated: repo.bornAt || undefined,
     dateModified: repo.pushedAt || undefined,
   };
   const crumbs = breadcrumb([
     { name: 'Kho repo', url: absUrl('/kho-repo') },
-    { name: repo.categoryLabel, url: absUrl(`/kho-repo?category=${repo.category}`) },
+    {
+      name: repo.categoryLabel,
+      url: absUrl(`/kho-repo?category=${repo.category}`),
+    },
     { name: repo.name, url: absUrl(`/kho-repo/${repo.slug}`) },
   ]);
   const { meta } = repo;
@@ -191,7 +200,9 @@ export default async function RepoDetailPage({ params }: Props) {
                 <span
                   aria-hidden="true"
                   className="size-2.5 rounded-full"
-                  style={{ background: LANGUAGE_COLORS[repo.language] ?? 'rgb(var(--muted))' }}
+                  style={{
+                    background: LANGUAGE_COLORS[repo.language] ?? 'rgb(var(--muted))',
+                  }}
                 />
                 {repo.language}
               </li>
@@ -281,6 +292,15 @@ export default async function RepoDetailPage({ params }: Props) {
                 </ul>
               </section>
             ))}
+            {repo.detail?.guide && (
+              <>
+                <CodeActions />
+                <div
+                  className="article mt-10 text-muted [&_h2]:text-fg [&_h3]:text-fg [&_strong]:text-fg"
+                  dangerouslySetInnerHTML={{ __html: renderMarkdown(repo.detail.guide).sections.join('') }}
+                />
+              </>
+            )}
             <div className="article mt-10 text-muted [&_h2]:text-fg [&_strong]:text-fg [&>h2:first-child]:!mt-0">
               {repo.detail?.note && (
                 <aside className="callout" data-variant="info">

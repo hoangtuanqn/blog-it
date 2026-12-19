@@ -19,6 +19,7 @@ Chủ đưa link hoặc `owner/name` thì tự làm từ đầu đến bước 4
 - `summary`: 90-115 ký tự, mở bằng việc làm được, chứa từ khóa người ta tìm.
 - `tags`: 3 cụm người đọc gõ khi tìm.
 - `detail`: tiếng Việt, `intro` là khối Tóm tắt; in đậm `**...**` đúng thông tin cần thiết; `note` là giới hạn hoặc rủi ro, không có thì bỏ. Không bịa số liệu.
+- `detail.guide` (Markdown, bắt buộc): phân tích kỹ từ **toàn bộ README**, khoảng 600-900 từ, viết lại bằng lời mình, không dịch nguyên văn. Các mục `##`: cách hoạt động, chức năng chính (bảng hoặc danh sách), cài đặt và dùng thử (lệnh chép đúng README, giữa hai khối mã phải có chữ), hạn chế, câu hỏi thường gặp (`###` mỗi câu). Mục nào README không có thì bỏ, không bịa. `summary` giữ nguyên khi chỉ bổ sung chi tiết (đổi summary là phải vẽ lại ảnh bìa).
 - Repo nội dung người lớn: một tag phải chứa `18+` (trang đó tự gắn `rating: adult`), `note` ghi rõ 18+ và rủi ro; không đặt quảng cáo trên trang repo đó.
 - Repo dễ bị lạm dụng (đổi mặt, nhái giọng, vượt chống bot): hỏi chủ trước.
 
