@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { STORAGE_KEYS } from '@/config/constants';
 import { IMAGES } from '@/config/site';
 import { useLogin } from '@/hooks/useAuthMutations';
 import { githubHref, loginHref } from '@/lib/auth';
 import { EyeIcon, GithubIcon, GoogleIcon } from './AuthIcons';
-import { inputClass, socialButtonClass } from './authStyles';
+import { fieldLabelClass, inputClass, socialButtonClass } from './authStyles';
 
 type AuthMode = 'login' | 'register';
 
@@ -30,31 +30,38 @@ function SocialButtons({ next }: { next: string }) {
   );
 }
 
-function PasswordField({ mode }: { mode: AuthMode }) {
+function PasswordField({ mode, errorId }: { mode: AuthMode; errorId?: string }) {
+  const id = useId();
   const [isVisible, setIsVisible] = useState(false);
   const isRegister = mode === 'register';
 
   return (
-    <div className="relative">
-      <input
-        name="password"
-        type={isVisible ? 'text' : 'password'}
-        required
-        minLength={isRegister ? 8 : 1}
-        autoComplete={isRegister ? 'new-password' : 'current-password'}
-        placeholder={isRegister ? 'Mật khẩu (từ 8 ký tự)' : 'Mật khẩu'}
-        aria-label="Mật khẩu"
-        className={`${inputClass} pr-12`}
-      />
-      <button
-        type="button"
-        onClick={() => setIsVisible(!isVisible)}
-        aria-label={isVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-        aria-pressed={isVisible}
-        className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-muted transition hover:text-fg"
-      >
-        <EyeIcon off={isVisible} />
-      </button>
+    <div>
+      <label htmlFor={id} className={fieldLabelClass}>
+        {isRegister ? 'Mật khẩu (từ 8 ký tự)' : 'Mật khẩu'}
+      </label>
+      <div className="relative mt-1">
+        <input
+          id={id}
+          aria-invalid={Boolean(errorId)}
+          aria-describedby={errorId}
+          name="password"
+          type={isVisible ? 'text' : 'password'}
+          required
+          minLength={isRegister ? 8 : 1}
+          autoComplete={isRegister ? 'new-password' : 'current-password'}
+          className={`${inputClass} pr-12`}
+        />
+        <button
+          type="button"
+          onClick={() => setIsVisible(!isVisible)}
+          aria-label={isVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+          aria-pressed={isVisible}
+          className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-muted transition hover:text-fg"
+        >
+          <EyeIcon off={isVisible} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -82,10 +89,14 @@ function useLoginSubmit(mode: AuthMode, onDone: () => void) {
   return { isPending: login.isPending, errorMessage, clearError: () => setErrorMessage(''), handleSubmit };
 }
 
-export function LoginForm({ next, onDone }: { next: string; onDone: () => void }) {
+type LoginFormProps = { next: string; onDone: () => void; heading?: 'h1' | 'h2' };
+
+export function LoginForm({ next, onDone, heading: Heading = 'h2' }: LoginFormProps) {
   const [mode, setMode] = useState<AuthMode>('login');
   const { isPending, errorMessage, clearError, handleSubmit } = useLoginSubmit(mode, onDone);
   const isLogin = mode === 'login';
+  const errorId = useId();
+  const describedBy = errorMessage ? errorId : undefined;
 
   function handleToggleMode() {
     setMode(isLogin ? 'register' : 'login');
@@ -94,9 +105,9 @@ export function LoginForm({ next, onDone }: { next: string; onDone: () => void }
 
   return (
     <div>
-      <h2 id="login-title" className="font-display text-2xl font-bold">
+      <Heading id="login-title" className="font-display text-2xl font-bold">
         {isLogin ? 'Chào mừng quay lại' : 'Tạo tài khoản'}
-      </h2>
+      </Heading>
       <p className="mt-1 text-sm text-muted">Lưu bài, bình luận và nhận bài mới theo chủ đề.</p>
       <SocialButtons next={next} />
       <div className="my-5 flex items-center gap-3 text-xs text-muted">
@@ -106,33 +117,31 @@ export function LoginForm({ next, onDone }: { next: string; onDone: () => void }
       </div>
       <form onSubmit={handleSubmit} className="space-y-3">
         {!isLogin && (
-          <input
-            name="name"
-            required
-            maxLength={60}
-            autoComplete="name"
-            placeholder="Tên hiển thị"
-            aria-label="Tên hiển thị"
-            className={inputClass}
-          />
+          <label className={fieldLabelClass}>
+            Tên hiển thị
+            <input name="name" required maxLength={60} autoComplete="name" className={`mt-1 ${inputClass}`} />
+          </label>
         )}
-        <input
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="Email"
-          aria-label="Email"
-          className={inputClass}
-        />
-        <PasswordField mode={mode} />
+        <label className={fieldLabelClass}>
+          Email
+          <input
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            aria-invalid={Boolean(describedBy)}
+            aria-describedby={describedBy}
+            className={`mt-1 ${inputClass}`}
+          />
+        </label>
+        <PasswordField mode={mode} errorId={describedBy} />
         {isLogin && (
           <Link href="/quen-mat-khau" className="block text-right text-sm text-muted hover:text-accent hover:underline">
             Quên mật khẩu?
           </Link>
         )}
         {errorMessage && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p id={errorId} role="alert" className="text-sm text-red-600 dark:text-red-400">
             {errorMessage}
           </p>
         )}
@@ -166,22 +175,22 @@ export function LoginModal({ next, onClose }: { next: string; onClose: () => voi
       onClose={onClose}
       onClick={(e) => e.target === dialogRef.current && onClose()}
       aria-labelledby="login-title"
-      className="m-auto w-[min(94vw,54rem)] overflow-hidden rounded-3xl border border-line bg-bg p-0 text-fg shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[94dvh] w-[min(94vw,54rem)] overflow-y-auto rounded-3xl border border-line bg-bg p-0 text-fg shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
     >
       <button
         type="button"
         onClick={onClose}
         aria-label="Đóng"
-        className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-lg text-white transition hover:bg-white/30"
+        className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/50 text-lg text-white transition hover:bg-black/70"
       >
         ✕
       </button>
-      <div className="grid grid-cols-[1.05fr_1fr]">
-        <div className="p-9">
+      <div className="grid md:grid-cols-[1.05fr_1fr]">
+        <div className="p-6 pt-14 md:p-9">
           <LoginForm next={next} onDone={() => window.location.reload()} />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={IMAGES.loginArt} alt="" className="h-full w-full object-cover" />
+        <img src={IMAGES.loginArt} alt="" className="hidden h-full w-full object-cover md:block" />
       </div>
     </dialog>
   );
