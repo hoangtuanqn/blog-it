@@ -1,6 +1,8 @@
 import Link from 'next/link';
 
-export function PostTags({ tags }: { tags: string[] }) {
+type Props = { tags: string[]; hrefOf?: (tag: string) => string };
+
+export function PostTags({ tags, hrefOf = (tag) => `/tag/${encodeURIComponent(tag)}` }: Props) {
   if (tags.length === 0) return null;
 
   return (
@@ -8,7 +10,7 @@ export function PostTags({ tags }: { tags: string[] }) {
       {tags.map((tag) => (
         <Link
           key={tag}
-          href={`/tag/${encodeURIComponent(tag)}`}
+          href={hrefOf(tag)}
           className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-muted transition hover:border-accent hover:text-accent"
         >
           #{tag}
