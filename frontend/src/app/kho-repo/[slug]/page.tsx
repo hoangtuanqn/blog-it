@@ -54,6 +54,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       image: `/kho-repo/${repo.slug}/og`,
     }),
     keywords: [name, repo.name, ...repo.tags.split(',').filter(Boolean)],
+    // thẻ có “18+” là repo người lớn: báo cho SafeSearch để nó không lọc lây sang phần còn lại của site
+    ...(repo.tags.includes('18+') && { other: { rating: 'adult' } }),
   };
 }
 

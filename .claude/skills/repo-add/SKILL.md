@@ -19,6 +19,7 @@ Chủ đưa link hoặc `owner/name` thì tự làm từ đầu đến bước 4
 - `summary`: 90-115 ký tự, mở bằng việc làm được, chứa từ khóa người ta tìm.
 - `tags`: 3 cụm người đọc gõ khi tìm.
 - `detail`: tiếng Việt, `intro` là khối Tóm tắt; in đậm `**...**` đúng thông tin cần thiết; `note` là giới hạn hoặc rủi ro, không có thì bỏ. Không bịa số liệu.
+- Repo nội dung người lớn: một tag phải chứa `18+` (trang đó tự gắn `rating: adult`), `note` ghi rõ 18+ và rủi ro; không đặt quảng cáo trên trang repo đó.
 - Repo dễ bị lạm dụng (đổi mặt, nhái giọng, vượt chống bot): hỏi chủ trước.
 
 3. **Nhập vào DB local:** `cd backend && npx tsx scripts/import-repos.ts <đường dẫn repos.json>`. Script kiểm định dạng, lỗi thì không ghi gì; lấy số liệu và badge từ GitHub.
