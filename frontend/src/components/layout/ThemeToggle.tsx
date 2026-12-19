@@ -1,8 +1,17 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+
+function watchTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ['class'] });
+  return () => observer.disconnect();
+}
+
+const isDarkTheme = () => document.documentElement.classList.contains('dark');
 
 export function ThemeToggle() {
+  const isDark = useSyncExternalStore(watchTheme, isDarkTheme, () => false);
   useEffect(() => {
     const mq = matchMedia('(prefers-color-scheme: dark)');
     const on = () => !localStorage.theme && document.documentElement.classList.toggle('dark', mq.matches);
@@ -18,7 +27,9 @@ export function ThemeToggle() {
       id="theme"
       type="button"
       onClick={toggle}
-      aria-label="Đổi giao diện sáng/tối"
+      aria-label="Giao diện tối"
+      aria-pressed={isDark}
+      title="Đổi giao diện sáng/tối"
       className="ml-auto md:ml-0 w-9 h-9 grid place-items-center rounded-full text-muted hover:text-fg hover:bg-card"
     >
       <svg

@@ -139,6 +139,7 @@ export const DEFAULT_COMMENT_MAX = 1000;
 export const QUERY_STALE_MS = 60_000;
 
 export const COPY_FEEDBACK_MS = 1500;
+export const TOAST_MS = 5000;
 export const SWIPE_THRESHOLD_PX = 60;
 export const MOBILE_BAR_REVEAL_SCROLL_PX = 500;
 export const ACTIVE_HEADING_OFFSET_PX = 140;
