@@ -158,12 +158,7 @@ export default async function QuestionPage({ params }: Props) {
                 <LevelBadge level={question.level} />
               </span>
               <span>{question.kind}</span>
-              <span>
-                Biên soạn:{' '}
-                <Link href="/about" className="underline">
-                  {AUTHOR.fullName}
-                </Link>
-              </span>
+             
               {!question.premium && <span className="font-semibold text-sun">Miễn phí</span>}
               {!question.locked && (
                 <span className="order-last w-full sm:ml-auto sm:w-auto">

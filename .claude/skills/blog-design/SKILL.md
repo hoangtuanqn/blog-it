@@ -26,7 +26,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 
 ## Bố cục và thành phần
 - **Kho repo dành cho nhiều ngành nghề, không chỉ dân IT**: câu chữ và chủ đề nêu cả marketing, kế toán, văn phòng, video, học tập. Bìa tránh kiểu “thẻ tròn nhiều màu, căn giữa” (bị chê giống AI); theo kiểu vẽ tay của `blog-visuals`.
-- **Ảnh chia sẻ (`og:image`) của Kho repo vẽ bằng code** (`kho-repo/_components/cover.tsx`), mọi trang chi tiết đều có; không dùng ảnh chụp màn hình. Ảnh bìa **đơn giản, không ghi số dễ thay đổi** (sao, fork, số repo); **làm một ảnh mẫu cho chủ duyệt trước** khi sửa code.
+- **Ảnh chia sẻ (`og:image`) của Kho repo vẽ tay theo `blog-visuals`** (theme ocean), mọi trang chi tiết đều có; không ghi số dễ thay đổi (sao, fork), không dùng ảnh chụp màn hình; **làm một ảnh mẫu cho chủ duyệt trước** khi sửa code. Nguồn vẽ: `repo-add/covers/`.
 - **Ngày lấy từ GitHub ghi là “Commit lần cuối …”**, không ghi “Cập nhật …” vì người đọc tưởng blog cập nhật.
 - **Breadcrumb trang chi tiết repo giống trang bài viết:** chỉ tên chủ đề (điện thoại thêm icon nhà về Kho repo), không lặp tên repo.
 - **Trang chi tiết có khối “Tóm tắt”** (`.callout[data-variant=summary]` như bài viết) ngay đầu nội dung. Trên mobile, nội dung đứng trước bảng số liệu; chỉ nút thao tác ở phía trên.
