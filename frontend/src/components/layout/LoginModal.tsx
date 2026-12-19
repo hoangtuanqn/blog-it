@@ -17,7 +17,7 @@ function rememberWelcome(mode: AuthMode) {
 
 function SocialButtons({ next }: { next: string }) {
   return (
-    <div className="mt-6 space-y-3">
+    <div className="mt-4 space-y-2">
       <a href={loginHref(next)} onClick={() => rememberWelcome('login')} className={socialButtonClass}>
         <GoogleIcon />
         Tiếp tục với Google
@@ -110,12 +110,12 @@ export function LoginForm({ next, onDone, heading: Heading = 'h2', initialMode =
       </Heading>
       <p className="mt-1 text-sm text-muted">Lưu bài, bình luận và nhận bài mới theo chủ đề.</p>
       <SocialButtons next={next} />
-      <div className="my-5 flex items-center gap-3 text-xs text-muted">
+      <div className="my-3 flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-line" />
         hoặc dùng email
         <span className="h-px flex-1 bg-line" />
       </div>
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-2.5">
         {!isLogin && (
           <label className={fieldLabelClass}>
             Tên hiển thị
@@ -152,7 +152,7 @@ export function LoginForm({ next, onDone, heading: Heading = 'h2', initialMode =
           {isPending ? 'Đang gửi…' : isLogin ? 'Đăng nhập' : 'Đăng ký'}
         </button>
       </form>
-      <p className="mt-5 text-center text-sm text-muted">
+      <p className="mt-3 text-center text-sm text-muted">
         {isLogin ? 'Chưa có tài khoản?' : 'Đã có tài khoản?'}{' '}
         <button type="button" onClick={handleToggleMode} className="font-semibold text-accent hover:underline">
           {isLogin ? 'Đăng ký' : 'Đăng nhập'}
@@ -187,12 +187,17 @@ export function LoginModal({ next, initialMode, onClose }: LoginModalProps) {
       >
         ✕
       </button>
-      <div className="grid md:grid-cols-[1.05fr_1fr]">
-        <div className="p-6 pt-14 md:p-9">
-          <LoginForm next={next} initialMode={initialMode} onDone={() => window.location.reload()} />
+      {/* chiều cao cố định khớp tỉ lệ ảnh: đăng nhập và đăng ký cùng cỡ, ảnh không bị cắt mép */}
+      <div className="grid md:h-[38rem] md:max-h-[94dvh] md:grid-cols-[1fr_1.15fr] md:grid-rows-[minmax(0,1fr)]">
+        <div className="p-6 pt-14 md:flex md:flex-col md:overflow-y-auto md:px-9 md:py-5">
+          <div className="md:my-auto">
+            <LoginForm next={next} initialMode={initialMode} onDone={() => window.location.reload()} />
+          </div>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={IMAGES.loginArt} alt="" className="hidden h-full w-full object-cover md:block" />
+        <div className="relative hidden md:block">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={IMAGES.loginArt} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        </div>
       </div>
     </dialog>
   );
