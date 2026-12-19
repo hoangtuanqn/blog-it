@@ -86,48 +86,48 @@ export default async function PostPage({ params }: Props) {
       <article>
         <PostHeader post={post} />
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-12 xl:gap-16">
-        <div className="relative min-w-0">
-          <div
-            className="hidden min-[1360px]:block absolute -left-[4.75rem] top-0 h-full"
-            role="group"
-            aria-label="Chia sẻ bài viết"
-          >
-            <div className="sticky top-28 flex flex-col items-center gap-2">
-              <ShareLinks url={url} />
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-12 xl:gap-16">
+          <div className="relative min-w-0">
+            <div
+              className="hidden min-[1360px]:block absolute -left-[4.75rem] top-0 h-full"
+              role="group"
+              aria-label="Chia sẻ bài viết"
+            >
+              <div className="sticky top-28 flex flex-col items-center gap-2">
+                <ShareLinks url={url} />
+              </div>
             </div>
+
+            <TocMobile toc={toc} />
+
+            {/* sections là HTML do lib/markdown.ts dựng: đã escape HTML thô, link chỉ http(s)/mailto/nội bộ */}
+            <div className="article mt-6">
+              {sections.map((html, i) => (
+                <Fragment key={i}>
+                  {i === coverAt && cover}
+                  {adsBefore(i)}
+                  <div dangerouslySetInnerHTML={{ __html: html }} className="contents" />
+                </Fragment>
+              ))}
+              {coverAt >= sections.length && cover}
+              {adsBefore(sections.length)}
+            </div>
+
+            <PostTags tags={post.tags} />
+            <ShareCallout url={url} />
+
+            <LinkList
+              heading="Câu hỏi phỏng vấn về chủ đề này"
+              links={questions.map(({ path, title }) => ({ href: `/phong-van/${path}`, title }))}
+            />
+            <AuthorBox />
+            <Comments slug={post.slug} />
+            <ReadTracker slug={post.slug} />
+            <ReadingProgress slug={post.slug} title={post.title} url={`/${post.slug}`} />
           </div>
 
-          <TocMobile toc={toc} />
-
-          {/* sections là HTML do lib/markdown.ts dựng: đã escape HTML thô, link chỉ http(s)/mailto/nội bộ */}
-          <div className="article mt-6">
-            {sections.map((html, i) => (
-              <Fragment key={i}>
-                {i === coverAt && cover}
-                {adsBefore(i)}
-                <div dangerouslySetInnerHTML={{ __html: html }} className="contents" />
-              </Fragment>
-            ))}
-            {coverAt >= sections.length && cover}
-            {adsBefore(sections.length)}
-          </div>
-
-          <PostTags tags={post.tags} />
-          <ShareCallout url={url} />
-
-          <LinkList
-            heading="Câu hỏi phỏng vấn về chủ đề này"
-            links={questions.map(({ path, title }) => ({ href: `/phong-van/${path}`, title }))}
-          />
-          <AuthorBox />
-          <Comments slug={post.slug} />
-          <ReadTracker slug={post.slug} />
-          <ReadingProgress slug={post.slug} title={post.title} url={`/${post.slug}`} />
+          <TocSidebar toc={toc} minutes={post.read_minutes} />
         </div>
-
-        <TocSidebar toc={toc} minutes={post.read_minutes} />
-      </div>
       </article>
 
       <RelatedPosts posts={(post.related ?? []).map(postToCard)} />
