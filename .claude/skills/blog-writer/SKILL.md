@@ -281,6 +281,27 @@ Khi bài nói về một công cụ hoặc trang web (kiểm tra SSL, Agent Read
 - Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.
 - Bài tin có ngày công bố ở đoạn đầu; nếu nội dung có thể đổi (giá, beta), ghi "tại thời điểm viết".
 
+## Viết bài dựa trên tài liệu của người khác (ebook, sách, khóa học, bài blog)
+
+Mục tiêu: không vi phạm bản quyền, không bị người đọc bắt bẻ, và vẫn đáng xếp hạng. Ghi nguồn không biến việc chép thành hợp lệ.
+
+**Bản quyền** (Luật Sở hữu trí tuệ, [văn bản hợp nhất](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf); đây không phải tư vấn pháp lý):
+- Điều 25 khoản 1 điểm đ cho trích dẫn hợp lý để bình luận, giới thiệu, minh họa, không làm sai ý tác giả, và **phải nêu tên tác giả, nguồn gốc**. Điều 15 khoản 3 không bảo hộ quy trình, phương pháp, khái niệm, số liệu: được dùng ý và công thức, không được dùng lời văn, ảnh, mẫu thư, checklist nguyên bộ.
+- Tự viết lại mẫu, ví dụ, sơ đồ. Không dùng ảnh trong tài liệu, không dịch hay đổi từ đồng nghĩa từng câu, không đi theo dàn ý từng mục.
+- "Tải miễn phí" không có nghĩa là được đăng lại. Không đăng file, không dẫn link tải lậu; link về trang chính thức của tác giả.
+- Nêu tên tài liệu (hyperlink), tác giả và đơn vị phát hành ở đoạn mở bài và trong `## Nguồn tham khảo`; chỗ nào lấy ý thì nói rõ là ý của tác giả.
+- Sau lần giới thiệu đó, thân bài gọi là “tác giả” (“Tác giả khuyên ...”), không lặp “ebook khuyên ...” (chủ blog chốt 19/12/2026).
+- Slug ngắn, là từ khóa cộng chủ đề (`freelance-lap-trinh-bao-gia`): không cụt đến mức không biết bài nói gì, không chép nguyên title.
+
+**Để không bị chửi:**
+- Kiểm từng con số và lời khuyên như một khẳng định chưa được chứng minh. Số không nguồn ("90% dev", "70% tỷ lệ chốt") và lời hứa thu nhập thì bỏ.
+- Đối chiếu lời khuyên với điều khoản của nền tảng (ví dụ Upwork cấm đưa liên lạc ra ngoài trước hợp đồng) và với tài liệu kỹ thuật chính thức.
+- Không xui nói khống kinh nghiệm, số liệu. Thuế, pháp lý: dẫn văn bản chính thức, bảo người đọc hỏi cơ quan có thẩm quyền.
+- Khác tài liệu gốc thì nói lý do, không chê tác giả.
+- Không viết như thể mình đã làm điều chỉ đọc trong tài liệu.
+
+**SEO:** theo [chính sách spam của Google](https://developers.google.com/search/docs/essentials/spam-policies), đăng lại nội dung không thêm giá trị là "scraping" kể cả khi có ghi nguồn. Mỗi bài phải có phần riêng kiểm chứng được (bảng tính đã chạy, đối chiếu tài liệu gốc, hình tự vẽ), title và H2 theo câu người đọc gõ chứ không lấy tên ebook làm title.
+
 ## Áp dụng quy tắc mới cho bài cũ
 
 Mỗi lần quy tắc trong file này đổi, rà lại các bài đã đăng: lấy `content_md` từng bài ghi ra file nháp (thêm dòng `# title` và `**Meta description:**` ở đầu), chạy `check-post.ts` với từ khóa chính của bài, sửa mọi FAIL và các WARN mang tính hình thức (Kết luận, câu quá dài, URL trần, link nội bộ, ảnh còn dòng "minh họa"). Chỉ sửa cách trình bày và nguồn đã kiểm chứng; không bịa demo, số đo hay trải nghiệm cho bài chưa có (ghi riêng danh sách bài còn hụt câu 18 để báo chủ blog). Sửa xong ghi vào DB local, kiểm tra trên trình duyệt, chờ chủ blog OK rồi mới deploy theo `publish-flow`. Link ngược từ bài cũ sang bài mới chỉ thêm khi hai bài thật sự liên quan.
