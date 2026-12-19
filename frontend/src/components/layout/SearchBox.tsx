@@ -84,7 +84,10 @@ export function SearchBox({ formClassName = '', inputClassName, shortcut, data }
       e.preventDefault();
       router.push(results.hrefs[activeIndex]);
       closeList();
-    } else if (e.key === 'Escape') closeList();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeList();
+    }
   }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {

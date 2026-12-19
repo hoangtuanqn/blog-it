@@ -12,7 +12,11 @@ function useDismissOnOutsideOrEscape(ref: React.RefObject<HTMLElement | null>, i
     const onMouseDown = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) onDismiss();
     };
-    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && onDismiss();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      ref.current?.querySelector('button')?.focus();
+      onDismiss();
+    };
     document.addEventListener('mousedown', onMouseDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
