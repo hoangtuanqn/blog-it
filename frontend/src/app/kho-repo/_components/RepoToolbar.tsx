@@ -33,7 +33,7 @@ export function RepoToolbar({ q, category, sort }: Props) {
   const options = [
     ['', q ? 'Liên quan nhất' : 'Nhiều sao nhất'],
     ...(q ? [['stars', 'Nhiều sao nhất']] : []),
-    ['updated', 'Tác giả mới cập nhật'],
+    ['updated', 'Mới commit'],
     ['created', 'Repo mới nhất'],
     ['name', 'Tên A–Z'],
   ];
