@@ -1,5 +1,4 @@
-import { Fragment } from 'react';
-import { FaDownload, FaGithub, FaGlobe } from 'react-icons/fa6';
+import { FaCheck, FaCodeFork, FaDownload, FaGithub, FaGlobe } from 'react-icons/fa6';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -9,8 +8,9 @@ import type { RepoDetail } from '@/lib/types';
 import { PostTags } from '@/components/post/PostTags';
 import { ShareLinks } from '@/components/post/ShareLinks';
 import { CopyCommand } from '../_components/CopyCommand';
-import { RepoCard } from '../_components/RepoCard';
+import { LANGUAGE_COLORS, RepoCard } from '../_components/RepoCard';
 import { Rich } from '../_components/Rich';
+import { StarIcon } from '../_components/StarIcon';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: titleOf(repo),
       description: descriptionOf(repo),
       path: `/kho-repo/${repo.slug}`,
-      image: repo.cover,
+      image: `/kho-repo/${repo.slug}/og`,
     }),
     keywords: [name, repo.name, ...repo.tags.split(',').filter(Boolean)],
   };
@@ -85,28 +85,18 @@ export default async function RepoDetailPage({ params }: Props) {
   ]);
   const { meta } = repo;
   const day = (iso: string) => (iso ? date.format(new Date(iso)) : '');
-  const count = (value?: number) => (value === undefined ? '' : number.format(value));
   // NOASSERTION: GitHub thấy file giấy phép nhưng không nhận ra loại
   const license = meta?.license === 'NOASSERTION' ? 'Giấy phép riêng' : meta?.license || 'Chưa rõ';
-  const size = meta?.sizeKb ? `${number.format(Math.max(1, Math.round(meta.sizeKb / 1024)))} MB` : '';
+  // sao, fork, ngôn ngữ và ngày commit đã có ở đầu trang nên không lặp lại
   const facts = [
-    ['Sao', number.format(repo.stars)],
-    ['Fork', count(meta?.forks)],
-    ['Người theo dõi', count(meta?.watchers)],
-    ['Ngôn ngữ', repo.language || 'Không rõ'],
-    ['Issue đang mở', count(meta?.issues)],
-    ['Pull request đang mở', count(meta?.pulls)],
-    ['Commit', meta?.commits ? number.format(meta.commits) : ''],
     ['Giấy phép', meta ? license : ''],
     ['Bản phát hành mới', meta?.release ? [meta.release, day(meta.releasedAt)].filter(Boolean).join(', ') : ''],
-    ['Commit lần cuối', day(repo.pushedAt)],
+    ['Issue đang mở', meta?.issues === undefined ? '' : number.format(meta.issues)],
     ['Ngày tạo', day(repo.bornAt)],
-    ['Nhánh mặc định', meta?.branch ?? ''],
-    ['Dung lượng', size],
-    ['Tác giả', owner],
   ].filter(([, value]) => value);
   const homepage = meta?.homepage && /^https?:\/\//.test(meta.homepage) ? meta.homepage : '';
 
+  const chip = 'inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5';
   const outline = 'border border-field hover:border-accent hover:text-accent';
   const sections = [
     ['Dành cho ai?', repo.detail?.audience],
@@ -142,29 +132,30 @@ export default async function RepoDetailPage({ params }: Props) {
       ))}
       <article>
         <div className="flex flex-wrap items-center justify-between gap-x-4">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
-              <li>
-                <Link href="/kho-repo" className="inline-flex min-h-11 items-center text-muted hover:text-fg">
-                  Kho repo
+          {/* giống đầu bài viết: máy tính chỉ có tên chủ đề, điện thoại thêm icon về trang gốc */}
+          <nav aria-label="Breadcrumb" className="text-sm font-semibold">
+            <ol className="flex items-center gap-1">
+              <li className="lg:hidden">
+                <Link
+                  href="/kho-repo"
+                  aria-label="Kho repo"
+                  className="-ml-2 grid h-11 w-8 place-items-center text-muted hover:text-fg"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z" />
+                  </svg>
                 </Link>
               </li>
-              <li aria-hidden="true" className="text-muted">
+              <li aria-hidden="true" className="text-muted lg:hidden">
                 /
               </li>
               <li>
                 <Link
                   href={`/kho-repo?category=${repo.category}`}
-                  className="inline-flex min-h-11 items-center font-bold uppercase tracking-wide text-accent hover:underline"
+                  className="inline-flex min-h-11 items-center px-1 text-accent lg:px-0 lg:font-bold lg:uppercase lg:tracking-wide lg:hover:underline"
                 >
                   {repo.categoryLabel}
                 </Link>
-              </li>
-              <li aria-hidden="true" className="text-muted">
-                /
-              </li>
-              <li aria-current="page" className="break-all">
-                {name}
               </li>
             </ol>
           </nav>
@@ -182,6 +173,28 @@ export default async function RepoDetailPage({ params }: Props) {
           <p className="mt-4 max-w-3xl text-lg text-muted" lang={repo.summary ? 'vi' : 'en'}>
             {repo.summary ?? repo.description}
           </p>
+          <ul aria-label="Số liệu chính" className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
+            <li className={chip}>
+              <StarIcon />
+              {number.format(repo.stars)} sao
+            </li>
+            {meta?.forks !== undefined && (
+              <li className={chip}>
+                <FaCodeFork aria-hidden="true" className="text-muted" />
+                {number.format(meta.forks)} fork
+              </li>
+            )}
+            {repo.language && (
+              <li className={chip}>
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 rounded-full"
+                  style={{ background: LANGUAGE_COLORS[repo.language] ?? 'rgb(var(--muted))' }}
+                />
+                {repo.language}
+              </li>
+            )}
+          </ul>
           {!!meta?.badges?.length && (
             <ul aria-label="Badge của repo" className="mt-4 flex flex-wrap items-center gap-2">
               {meta.badges.map((badge) => (
@@ -248,25 +261,32 @@ export default async function RepoDetailPage({ params }: Props) {
                   className="aspect-[2/1] w-full rounded-2xl bg-white object-cover ring-1 ring-line"
                 />
               </figure>
-              {sections.map(([title, items]) => (
-                <Fragment key={title}>
-                  <h2>{title}</h2>
-                  <ul>
-                    {items.map((item) => (
-                      <li key={item}>
+            </div>
+            {sections.map(([title, items]) => (
+              <section key={title} className="mt-10">
+                <h2 className="font-display text-2xl font-bold tracking-tight">{title}</h2>
+                <ul className="mt-4 grid gap-3">
+                  {items.map((item) => (
+                    <li key={item} className="flex gap-3 leading-relaxed text-muted [&_strong]:text-fg">
+                      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
+                        <FaCheck aria-hidden="true" className="size-3" />
+                      </span>
+                      <span>
                         <Rich text={item} />
-                      </li>
-                    ))}
-                  </ul>
-                </Fragment>
-              ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <div className="article mt-10 text-muted [&_h2]:text-fg [&_strong]:text-fg [&>h2:first-child]:!mt-0">
               {repo.detail?.note && (
-                <>
-                  <h2>Lưu ý trước khi dùng</h2>
+                <aside className="callout" data-variant="info">
+                  <strong className="callout-label">Lưu ý trước khi dùng</strong>
                   <p>
                     <Rich text={repo.detail.note} />
                   </p>
-                </>
+                </aside>
               )}
               <h2>Tải mã nguồn</h2>
             </div>
@@ -274,11 +294,11 @@ export default async function RepoDetailPage({ params }: Props) {
             <PostTags tags={tags} hrefOf={(tag) => `/kho-repo?q=${encodeURIComponent(tag)}`} />
           </div>
 
-          <aside className="self-start max-lg:w-full">
+          <aside className="self-start rounded-2xl border border-line p-5 max-lg:w-full lg:[@media(min-height:800px)]:sticky lg:[@media(min-height:800px)]:top-16">
             <h2 className="font-display font-bold">Thông tin repo</h2>
             <p className="mt-1 text-xs text-muted">Số liệu lấy từ GitHub.</p>
             <div className="my-3 flex gap-2 max-lg:hidden">{actions}</div>
-            <dl className="mt-2 divide-y divide-line border-y border-line text-sm">
+            <dl className="mt-2 divide-y divide-line border-t border-line text-sm">
               {facts.map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-4 py-2.5">
                   <dt className="text-muted">{label}</dt>

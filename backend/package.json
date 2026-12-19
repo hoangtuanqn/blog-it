@@ -12,7 +12,7 @@
     "test:ads": "tsx --test scripts/ads.test.ts",
     "test:list": "tsx --test scripts/list.test.ts",
     "test:search": "tsx --test scripts/search.test.ts",
-    "test:repos": "tsx --test scripts/repoBadges.test.ts",
+    "test:repos": "tsx --test scripts/repoBadges.test.ts scripts/repoInput.test.ts",
     "test:interview": "tsx --test scripts/interview.test.ts"
   },
   "dependencies": {
