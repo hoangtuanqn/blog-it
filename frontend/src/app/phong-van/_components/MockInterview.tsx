@@ -180,7 +180,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
                     <LevelBadge level={question.level} />
                   </summary>
                   {typeof outcome === 'string' ? (
-                    <p className="mt-3 text-sm text-rose-600">Chưa chấm được: {outcome}</p>
+                    <p className="mt-3 text-sm text-rose-700 dark:text-rose-400">Chưa chấm được: {outcome}</p>
                   ) : outcome ? (
                     <GradeResult grade={outcome} quiet />
                   ) : (
@@ -196,7 +196,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
                           required
                           minLength={ANSWER_MIN}
                           maxLength={4000}
-                          className="mt-1 block min-h-24 w-full rounded-xl border border-line bg-transparent px-3 py-2 font-normal [field-sizing:content] focus:border-accent"
+                          className="mt-1 block min-h-24 w-full rounded-xl border border-field bg-transparent px-3 py-2 font-normal [field-sizing:content] focus:border-accent"
                         />
                       </label>
                       <button type="submit" className="min-h-11 text-sm font-semibold text-accent underline">

@@ -49,7 +49,7 @@ export function ForgotForm() {
           className={inputClass}
         />
         {err && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="text-red-600 dark:text-red-400">
             {err}
           </p>
         )}
@@ -97,7 +97,7 @@ export function ResetForm({ token }: { token: string }) {
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Hiện mật khẩu
         </label>
         {err && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="text-red-600 dark:text-red-400">
             {err}{' '}
             <Link href="/quen-mat-khau" className="font-semibold text-accent hover:underline">
               Gửi liên kết mới

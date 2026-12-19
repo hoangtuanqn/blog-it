@@ -32,7 +32,7 @@ export function ProfileForm({ me }: { me: Me }) {
               onChange={(e) => setName(e.target.value)}
               maxLength={60}
               required
-              className="mt-1 w-full rounded-xl border border-line bg-card px-4 py-2.5 text-sm outline-none focus:border-accent"
+              className="mt-1 w-full rounded-xl border border-field bg-card px-4 py-2.5 text-sm outline-none focus:border-accent"
             />
           </label>
           <p className="text-xs text-muted">

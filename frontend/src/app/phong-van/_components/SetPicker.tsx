@@ -70,7 +70,7 @@ export function SetPicker({ sets, value, onChange }: Props) {
               event.preventDefault();
               pick(found[0].index);
             }}
-            className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-900 outline-none focus:border-slate-400"
+            className="min-h-11 w-full rounded-xl border border-slate-500 bg-slate-50 px-3 text-slate-900 outline-none focus:border-slate-400"
           />
           <ul className="mt-2 h-[min(24rem,55dvh)] overflow-y-auto overscroll-contain">
             {groups.map((group) => (

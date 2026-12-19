@@ -109,7 +109,7 @@ export function AnswerPractice({ id, title, best, gradesLeft, cloudVoice, cloudT
         disabled={tooShort || left === 0 || grading.isPending}
       />
       {grading.isError && (
-        <p role="alert" className="mt-3 px-1 text-sm text-rose-600">
+        <p role="alert" className="mt-3 px-1 text-sm text-rose-700 dark:text-rose-400">
           {grading.error.message}
         </p>
       )}
