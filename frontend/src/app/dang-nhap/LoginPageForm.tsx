@@ -1,7 +1,7 @@
 'use client';
 
-import { LoginForm } from '@/components/layout/LoginModal';
+import { LoginForm, type AuthMode } from '@/components/layout/LoginModal';
 
-export function LoginPageForm({ next }: { next: string }) {
-  return <LoginForm heading="h1" next={next} onDone={() => window.location.assign(next)} />;
+export function LoginPageForm({ next, initialMode }: { next: string; initialMode: AuthMode }) {
+  return <LoginForm heading="h1" next={next} initialMode={initialMode} onDone={() => window.location.assign(next)} />;
 }

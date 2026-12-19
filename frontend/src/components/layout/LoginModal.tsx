@@ -9,7 +9,7 @@ import { githubHref, loginHref } from '@/lib/auth';
 import { EyeIcon, GithubIcon, GoogleIcon } from './AuthIcons';
 import { fieldLabelClass, inputClass, socialButtonClass } from './authStyles';
 
-type AuthMode = 'login' | 'register';
+export type AuthMode = 'login' | 'register';
 
 function rememberWelcome(mode: AuthMode) {
   sessionStorage.setItem(STORAGE_KEYS.welcome, mode);
@@ -89,10 +89,10 @@ function useLoginSubmit(mode: AuthMode, onDone: () => void) {
   return { isPending: login.isPending, errorMessage, clearError: () => setErrorMessage(''), handleSubmit };
 }
 
-type LoginFormProps = { next: string; onDone: () => void; heading?: 'h1' | 'h2' };
+type LoginFormProps = { next: string; onDone: () => void; heading?: 'h1' | 'h2'; initialMode?: AuthMode };
 
-export function LoginForm({ next, onDone, heading: Heading = 'h2' }: LoginFormProps) {
-  const [mode, setMode] = useState<AuthMode>('login');
+export function LoginForm({ next, onDone, heading: Heading = 'h2', initialMode = 'login' }: LoginFormProps) {
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const { isPending, errorMessage, clearError, handleSubmit } = useLoginSubmit(mode, onDone);
   const isLogin = mode === 'login';
   const errorId = useId();
@@ -162,7 +162,9 @@ export function LoginForm({ next, onDone, heading: Heading = 'h2' }: LoginFormPr
   );
 }
 
-export function LoginModal({ next, onClose }: { next: string; onClose: () => void }) {
+type LoginModalProps = { next: string; initialMode: AuthMode; onClose: () => void };
+
+export function LoginModal({ next, initialMode, onClose }: LoginModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -187,7 +189,7 @@ export function LoginModal({ next, onClose }: { next: string; onClose: () => voi
       </button>
       <div className="grid md:grid-cols-[1.05fr_1fr]">
         <div className="p-6 pt-14 md:p-9">
-          <LoginForm next={next} onDone={() => window.location.reload()} />
+          <LoginForm next={next} initialMode={initialMode} onDone={() => window.location.reload()} />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={IMAGES.loginArt} alt="" className="hidden h-full w-full object-cover md:block" />
