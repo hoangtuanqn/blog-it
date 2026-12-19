@@ -25,6 +25,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Nhãn nhóm dùng “&” thay cho “và”.
 
 ## Bố cục và thành phần
+- **Ảnh chia sẻ (`og:image`) của Kho repo vẽ bằng code** (`kho-repo/_components/cover.tsx`), mọi trang chi tiết đều có; không dùng ảnh chụp màn hình.
 - **Ngày lấy từ GitHub ghi là “Commit lần cuối …”**, không ghi “Cập nhật …” vì người đọc tưởng blog cập nhật.
 - **Breadcrumb trang chi tiết repo kết thúc bằng tên repo hiện tại** (trang bài viết thì không lặp tiêu đề).
 - **Trang chi tiết có khối “Tóm tắt”** (`.callout[data-variant=summary]` như bài viết) ngay đầu nội dung. Trên mobile, nội dung đứng trước bảng số liệu; chỉ nút thao tác ở phía trên.
