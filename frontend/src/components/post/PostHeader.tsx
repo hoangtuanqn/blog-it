@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { Avatar } from '@/components/ui/Avatar';
 import { SaveButton } from '@/components/post/SaveButton';
+import { ShareLinks } from '@/components/post/ShareLinks';
 import { AUTHOR } from '@/config/site';
 import { categoryHref, categoryLabel, fmtDate, fmtIsoDate } from '@/lib/format';
+import { absUrl } from '@/lib/seo';
 import type { Post } from '@/lib/types';
 
 export function PostHeader({ post }: { post: Post }) {
@@ -12,7 +14,7 @@ export function PostHeader({ post }: { post: Post }) {
   const lede = post.lede || post.meta_description;
 
   return (
-    <section className="mb-10 border-b border-line pb-8">
+    <section className="mb-6">
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
@@ -53,6 +55,13 @@ export function PostHeader({ post }: { post: Post }) {
             <time dateTime={updated}>{fmtDate(post.updated_at)}</time>
           </span>
           <span className="text-muted">{post.read_minutes} phút đọc</span>
+        </div>
+        <div
+          className="mt-6 flex flex-wrap gap-2 border-t border-line pt-6"
+          role="group"
+          aria-label="Chia sẻ và lưu bài viết"
+        >
+          <ShareLinks url={absUrl(`/${post.slug}`)} />
           <SaveButton item={{ id: post.slug, title: post.title, url: `/${post.slug}`, cat: category }} />
         </div>
       </header>

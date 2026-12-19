@@ -36,10 +36,10 @@ export function ShareLinks({ url }: { url: string }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={label}
-          title={title}
+          data-tip={title}
           className="share-btn"
         >
-          <svg width="18" height="18" viewBox={ICONS[k].vb} fill="currentColor" aria-hidden="true">
+          <svg width="16" height="16" viewBox={ICONS[k].vb} fill="currentColor" aria-hidden="true">
             <path d={ICONS[k].d} />
           </svg>
         </a>
