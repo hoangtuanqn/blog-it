@@ -49,7 +49,7 @@ export function TocSidebar({ toc, minutes }: { toc: Item[]; minutes: number }) {
       <div className="sticky top-24 space-y-8">
         <nav aria-label="Mục lục">
           <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-muted">Trong bài này</p>
-          <ol id="toc" className="mt-3 overflow-y-auto border-l border-line text-[13px] leading-snug text-muted">
+          <ol id="toc" className="mt-3 overflow-y-auto border-l border-line text-[0.8125rem] leading-snug text-muted">
             {toc.map((t) => (
               <li key={t.id}>
                 <a

@@ -347,7 +347,7 @@ function Choices<T extends string | number>(props: {
             type="button"
             onClick={() => props.onChange(value)}
             aria-pressed={props.value === value}
-            className="min-h-11 flex-1 rounded-full border border-white/20 px-2 text-[13px] sm:px-3 sm:text-sm whitespace-nowrap text-white/80 transition hover:border-sun hover:text-white aria-pressed:border-sun aria-pressed:font-bold aria-pressed:text-sun"
+            className="min-h-11 flex-1 rounded-full border border-white/20 px-2 text-[0.8125rem] sm:px-3 sm:text-sm whitespace-nowrap text-white/80 transition hover:border-sun hover:text-white aria-pressed:border-sun aria-pressed:font-bold aria-pressed:text-sun"
           >
             {text}
           </button>

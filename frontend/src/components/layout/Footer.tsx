@@ -49,7 +49,7 @@ function FooterLinks({ links }: { links: FooterLink[] }) {
 function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) {
   return (
     <div className="order-3 md:order-none">
-      <h3 className={HEADING_CLASS}>{title}</h3>
+      <h2 className={HEADING_CLASS}>{title}</h2>
       <ul className="mt-4 space-y-2.5 text-sm text-muted">
         <FooterLinks links={links} />
       </ul>
@@ -72,7 +72,7 @@ function FooterBrand() {
 function FeaturedTopics() {
   return (
     <div className="col-span-2 order-2 md:col-span-1 md:order-none">
-      <h3 className="font-mono text-sm md:text-xs font-bold uppercase tracking-[0.18em] text-fg">Chủ đề nổi bật</h3>
+      <h2 className="font-mono text-sm md:text-xs font-bold uppercase tracking-[0.18em] text-fg">Chủ đề nổi bật</h2>
       <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-base md:block md:space-y-2.5 md:text-sm text-muted">
         <FooterLinks links={FEATURED_TOPIC_LINKS} />
       </ul>
