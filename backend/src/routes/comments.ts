@@ -4,7 +4,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import db from '~/db';
 import { loadUser, requireUser, requireAdmin } from '~/auth';
 import { buildCommentTree } from '~/services/commentTree';
-import { findBannedWords } from '~/services/wordFilter';
+import { findBannedWords, findSuspiciousWords } from '~/services/wordFilter';
 import { env } from '~/config/env';
 import { COMMENTS_PER_MINUTE, REPORT_REASON_MAX } from '~/config/constants';
 
@@ -27,8 +27,14 @@ function findBodyError(body: string) {
   }
   const banned = findBannedWords(body);
   if (!banned.length) return null;
-  const words = [...new Set(banned.map(({ word }) => `“${word}”`))].join(', ');
-  return { error: `Bình luận có từ không phù hợp: ${words}. Bạn sửa lại rồi gửi nhé.`, banned };
+  return { error: `Bình luận có từ không phù hợp: ${quoteWords(banned)}. Bạn sửa lại rồi gửi nhé.`, banned };
+}
+
+const quoteWords = (matches: { word: string }[]) => [...new Set(matches.map(({ word }) => `“${word}”`))].join(', ');
+
+function reviewWarning(suspicious: { word: string; start: number }[]) {
+  const error = `Bình luận có từ bị nghi ngờ: ${quoteWords(suspicious)}. Bạn sửa lại, hoặc bấm “Vẫn gửi” để quản trị viên duyệt.`;
+  return { error, suspicious };
 }
 
 router.get('/posts/:slug/comments', async (req: Request, res: Response, next: NextFunction) => {
@@ -37,11 +43,12 @@ router.get('/posts/:slug/comments', async (req: Request, res: Response, next: Ne
     if (!postId) return res.status(404).json({ error: 'Post not found' });
 
     const [rows] = await db.execute<RowDataPacket[]>(
-      `SELECT c.id, c.parent_id AS parentId, c.body, c.created_at AS createdAt, c.user_id AS userId, u.name, u.picture,
+      `SELECT c.id, c.parent_id AS parentId, c.body, c.status, c.created_at AS createdAt, c.user_id AS userId, u.name, u.picture,
          ${vipColumn('u.id')}
        FROM comments c JOIN users u ON u.id = c.user_id
-       WHERE c.post_id = ? AND c.status = 'visible' ORDER BY c.created_at`,
-      [postId],
+       WHERE c.post_id = ? AND (c.status = 'visible' OR c.user_id = ?)
+       ORDER BY c.created_at`,
+      [postId, req.user?.id ?? 0],
     );
 
     const { tree, total } = buildCommentTree(rows, req.user?.id);
@@ -81,18 +88,22 @@ router.post('/posts/:slug/comments', requireUser, async (req: Request, res: Resp
       parentId = parent.id;
     }
 
+    const suspicious = findSuspiciousWords(body);
+    if (suspicious.length && !req.body.confirmReview) return res.status(422).json(reviewWarning(suspicious));
+    const status = suspicious.length ? 'pending' : 'visible';
+
     const [result] = await db.execute<ResultSetHeader>(
-      'INSERT INTO comments (post_id, user_id, parent_id, body) VALUES (?,?,?,?)',
-      [postId, req.user!.id, parentId, body],
+      'INSERT INTO comments (post_id, user_id, parent_id, body, status) VALUES (?,?,?,?,?)',
+      [postId, req.user!.id, parentId, body, status],
     );
-    res.status(201).json({ id: result.insertId });
+    res.status(201).json({ id: result.insertId, pending: status === 'pending' });
   } catch (e) {
     next(e);
   }
 });
 
 async function findOwnedComment(req: Request, res: Response) {
-  const [[comment]] = await db.query<RowDataPacket[]>('SELECT id, user_id FROM comments WHERE id = ?', [
+  const [[comment]] = await db.query<RowDataPacket[]>('SELECT id, user_id, status FROM comments WHERE id = ?', [
     Number(req.params.id),
   ]);
   if (!comment) {
@@ -118,8 +129,17 @@ router.patch('/comments/:id', requireUser, async (req: Request, res: Response, n
       return res.status(403).json({ error: 'Only the author can edit' });
     }
 
-    await db.execute('UPDATE comments SET body = ?, updated_at = NOW() WHERE id = ?', [body, comment.id]);
-    res.json({ ok: true });
+    const suspicious = findSuspiciousWords(body);
+    if (suspicious.length && !req.body.confirmReview) return res.status(422).json(reviewWarning(suspicious));
+    // A comment the admin hid stays hidden whatever its new text says.
+    const status = suspicious.length && comment.status === 'visible' ? 'pending' : comment.status;
+
+    await db.execute('UPDATE comments SET body = ?, status = ?, updated_at = NOW() WHERE id = ?', [
+      body,
+      status,
+      comment.id,
+    ]);
+    res.json({ ok: true, pending: status === 'pending' });
   } catch (e) {
     next(e);
   }

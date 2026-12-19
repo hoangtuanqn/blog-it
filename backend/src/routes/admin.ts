@@ -245,6 +245,7 @@ router.get(
     const input = listInput(req.query);
     const filter = sqlFilter();
     if (input.text('tab') === 'hidden') filter.add("c.status = 'hidden'");
+    if (input.text('tab') === 'pending') filter.add("c.status = 'pending'");
     if (input.text('tab') === 'reported') filter.add(REPORTED);
     if (input.q) filter.add('(u.name LIKE ? OR c.body LIKE ?)', input.like, input.like);
     const list = await paginate(
@@ -259,6 +260,7 @@ router.get(
     );
     const [counts] = await rows(`SELECT COUNT(*) AS \`all\`,
       CAST(COALESCE(SUM(c.status = 'hidden'), 0) AS UNSIGNED) AS hidden,
+      CAST(COALESCE(SUM(c.status = 'pending'), 0) AS UNSIGNED) AS pending,
       CAST(COALESCE(SUM(${REPORTED}), 0) AS UNSIGNED) AS reported
       FROM comments c`);
     res.json({ ...list, counts });
