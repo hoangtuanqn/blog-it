@@ -91,6 +91,12 @@ Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho ngư
 - **Kết:** mục `## Kết luận` theo mục "Mục Kết luận" bên dưới; phần cuối là đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B", lặp lại con số then chốt từ demo hoặc nguồn.
 - **Meta description (150-160 ký tự):** từ khóa + kết quả cụ thể. Ví dụ: "Consistent hashing là gì? Demo Go thêm node từ 4 lên 5: mod N chuyển 79,7% key, hash ring 100 virtual node chỉ chuyển 21,2%."
 
+## Đoạn tóm tắt đầu bài và đánh số mục (chủ blog chốt 19/12/2026)
+
+Đầu `content_md` là khối `> [!SUMMARY]` (khung có nhãn “Tóm tắt”, chữ thường, câu ngắn) chứa MỘT đoạn văn thường như sapo báo, mở bằng “**X là** …” và gói luôn ý chính (cần dấu hiệu khung nền để người đọc nhận ra); không gạch đầu dòng bên trong (chủ blog chê phức tạp). Các H2 đánh số 1..n, trừ Câu hỏi thường gặp, Kết luận, Đọc thêm, Nguồn tham khảo.
+
+Mẫu chủ blog đã chốt (bài `dmca-la-gi`): 3-5 câu ngắn, mỗi câu khoảng 20 từ; chỉ in đậm cụm “X là”; không gạch đầu dòng; khung này không tính vào giới hạn callout và câu chốt. Đoạn ngay sau khung vẫn phải chứa từ khóa chính (script kiểm bỏ qua chữ trong khung). Đổi kiểu trình bày cho nhiều bài: làm một bài cho chủ chốt trước.
+
 ## Mục Kết luận (bắt buộc cho mọi bài)
 
 Nhiều bài giải thích bảo mật và hạ tầng tiếng Việt (ví dụ bài "Replay Attack là gì" của Bizfly Cloud) đóng bằng một phần "Kết luận" để người đọc lướt hoặc đọc xong còn nhớ được gì. Bài của blog này cũng phải có, nhưng cụ thể hơn: bản gốc chỉ nói chung chung, không số liệu, không lựa chọn.
@@ -319,7 +325,7 @@ Kiểm tự động theo quy tắc của blog này (không phải luật của G
 - **Title chủ blog không chê thì giữ nguyên** khi viết lại thân bài.
 - **Nguồn chủ blog gửi mà không đọc được** (403, tường đăng nhập) thì báo ngay từ đầu và xin họ dán nội dung.
 - **Ảnh chụp trang web** chụp bằng Playwright `deviceScaleFactor: 2`, cắt đúng vùng cần xem, bỏ thông tin cá nhân, lưu AVIF chất lượng khoảng 80.
-- **Tóm tắt đầu bài:** trước H2 đầu tiên có khối “Tóm tắt nhanh” 90-110 từ, mở bằng đúng câu người ta tìm (“X là gì?”), 4-5 bullet trả lời các câu hay hỏi (là gì, ai cung cấp, có bắt buộc không, giá, làm gì khi gặp chuyện). Mở bài không được cụt.
+- **Tóm tắt đầu bài:** một đoạn văn thường ngay đầu bài (xem mục “Đoạn tóm tắt đầu bài và đánh số mục”).
 - **Bài “X là gì”:** meta description trả lời luôn (“X là gì? Là …”); lede dưới tiêu đề thì viết như nói với người đọc (tình huống họ gặp, rồi bài giúp gì), không lặp kiểu định nghĩa khô (chủ blog chê 19/12/2026).
 - **Dàn mục theo câu người ta gõ, đánh số:** là gì, hoạt động thế nào, áp dụng cho cái gì, miễn phí hay mất phí, vi phạm bị gì, đăng ký từng bước, báo cáo vi phạm (cách trả phí và cách miễn phí), tự kiểm tra, có nên dùng, hỏi đáp.
 

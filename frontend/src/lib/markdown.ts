@@ -14,12 +14,13 @@ export const slugify = (s: string) =>
 const SAFE_URL = /^(https?:|mailto:|\/|#)/i;
 
 const CALLOUTS: Record<string, { variant: string; label: string }> = {
+  SUMMARY: { variant: 'summary', label: 'Tóm tắt' },
   NOTE: { variant: 'info', label: 'Lưu ý' },
   TIP: { variant: 'tip', label: 'Mẹo' },
   WARNING: { variant: 'warning', label: 'Cảnh báo' },
   CAUTION: { variant: 'danger', label: 'Nguy hiểm' },
 };
-const CALLOUT_MARKER = /^\[!(NOTE|TIP|WARNING|CAUTION)\]\s*/i;
+const CALLOUT_MARKER = /^\[!(SUMMARY|NOTE|TIP|WARNING|CAUTION)\]\s*/i;
 
 const md = new Marked({
   renderer: {
