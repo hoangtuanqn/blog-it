@@ -20,6 +20,7 @@ export const fmtDateTime = (iso: string | null | undefined) =>
         minute: '2-digit',
       })
     : '—';
+export const fmtWeekday = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { timeZone: TZ, weekday: 'long' });
 export const fmtIsoDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ });
 
 export const publicPath = (p: string) => (/^(https?:)?\/\//.test(p) || p.startsWith('/') ? p : `/${p}`);
