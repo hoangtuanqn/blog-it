@@ -57,6 +57,22 @@ export default async function PostPage({ params }: Props) {
   const adsBefore = (index: number) =>
     ads.filter((_, i) => slots[i] === index).map((ad) => <AdSlot key={ad.id} ad={ad} wide={ad === wideAd} />);
   const url = absUrl(`/${post.slug}`);
+  // ảnh bìa đứng sau phần mở bài để người đọc gặp chữ trước; bài không có phần mở thì ảnh đứng đầu
+  const coverAt = sections[0]?.startsWith('<h2') ? 0 : 1;
+  const cover = (
+    <figure className="my-8">
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-line ring-1 ring-line">
+        <Image
+          src={publicPath(post.thumbnail)}
+          alt={post.title}
+          fill
+          priority
+          sizes="(min-width:1024px) 760px, 100vw"
+          className="object-cover"
+        />
+      </div>
+    </figure>
+  );
   const questions = await getQuestionsForPost(post.slug).catch(() => []);
 
   return (
@@ -81,29 +97,18 @@ export default async function PostPage({ params }: Props) {
             </div>
           </div>
 
-          <figure>
-            <div className="relative aspect-video overflow-hidden rounded-2xl bg-line ring-1 ring-line">
-              <Image
-                src={publicPath(post.thumbnail)}
-                alt={post.title}
-                fill
-                priority
-                sizes="(min-width:1024px) 760px, 100vw"
-                className="object-cover"
-              />
-            </div>
-          </figure>
-
           <TocMobile toc={toc} />
 
           {/* sections là HTML do lib/markdown.ts dựng: đã escape HTML thô, link chỉ http(s)/mailto/nội bộ */}
-          <div className="article mt-10">
+          <div className="article mt-6">
             {sections.map((html, i) => (
               <Fragment key={i}>
+                {i === coverAt && cover}
                 {adsBefore(i)}
                 <div dangerouslySetInnerHTML={{ __html: html }} className="contents" />
               </Fragment>
             ))}
+            {coverAt >= sections.length && cover}
             {adsBefore(sections.length)}
           </div>
 
