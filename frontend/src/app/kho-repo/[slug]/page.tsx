@@ -99,7 +99,7 @@ export default async function RepoDetailPage({ params }: Props) {
     ['Commit', meta?.commits ? number.format(meta.commits) : ''],
     ['Giấy phép', meta ? license : ''],
     ['Bản phát hành mới', meta?.release ? [meta.release, day(meta.releasedAt)].filter(Boolean).join(', ') : ''],
-    ['Cập nhật gần nhất', day(repo.pushedAt)],
+    ['Tác giả cập nhật', day(repo.pushedAt)],
     ['Ngày tạo', day(repo.bornAt)],
     ['Nhánh mặc định', meta?.branch ?? ''],
     ['Dung lượng', size],
@@ -170,7 +170,7 @@ export default async function RepoDetailPage({ params }: Props) {
           </nav>
           {repo.pushedAt && (
             <p className="text-sm text-muted">
-              Cập nhật <time dateTime={repo.pushedAt}>{date.format(new Date(repo.pushedAt))}</time>
+              Tác giả cập nhật lần cuối <time dateTime={repo.pushedAt}>{date.format(new Date(repo.pushedAt))}</time>
             </p>
           )}
         </div>
