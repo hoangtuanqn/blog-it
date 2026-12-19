@@ -311,6 +311,15 @@ Mỗi lần quy tắc trong file này đổi, rà lại các bài đã đăng: l
 
 Kiểm tự động theo quy tắc của blog này (không phải luật của Google): độ dài title và meta; từ khóa ở title, 100 từ đầu, H2, meta, slug; mở bài không phải câu báo trước và có định nghĩa "**X là** ..."; có Kết luận (120-200 từ, có "Cần nhớ") và Nguồn tham khảo; số hình liên tục và khớp câu dẫn, alt, dấu `"` lạc trong chú thích; H2 nhiều chữ không có hình; có ảnh giấy phép; câu quá 30 từ; cụm cấm và emoji; URL trần; link nội bộ; khối code quá 25 dòng. Test: `node --test .claude/skills/blog-writer/scripts/check-post.test.ts`. Script chỉ bắt lỗi hình thức; đúng sai kỹ thuật và hay dở vẫn do bước 6 và 8 đảm nhiệm.
 
+## Bài giới thiệu luật, dịch vụ hoặc công cụ (rút từ bài DMCA, 19/12/2026)
+
+- **Giới thiệu đầy đủ trước, hướng dẫn sau.** Phần đầu trả lời: nó là gì, ra đời khi nào, hoạt động thế nào (kèm sơ đồ), cung cấp những gì (bảng dịch vụ và giá), bản miễn phí khác trả phí ra sao, làm được và không làm được gì. Xong mới tới các bước làm, gỡ lỗi và câu hỏi thường gặp.
+- **Chi tiết ngay từ bản đầu**, ngang các bài nguồn chủ blog gửi: hướng dẫn chia từng bước có ảnh chụp, nêu chỗ dán mã theo từng nền tảng, mẫu nội dung cần gửi. Đừng nén thành bài tóm tắt rồi đợi bị yêu cầu viết thêm.
+- **Ý chính nói ngay câu đầu**, các H2 bám theo nó. Phần chủ blog gọi là phụ thì gộp một mục “Gợi ý thêm” ngắn, không chia heading riêng.
+- **Title chủ blog không chê thì giữ nguyên** khi viết lại thân bài.
+- **Nguồn chủ blog gửi mà không đọc được** (403, tường đăng nhập) thì báo ngay từ đầu và xin họ dán nội dung.
+- **Ảnh chụp trang web** chụp bằng Playwright `deviceScaleFactor: 2`, cắt đúng vùng cần xem, bỏ thông tin cá nhân, lưu AVIF chất lượng khoảng 80.
+
 ## Khi review/sửa bài của người khác
 
 Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọc bỏ đi, (2) các vi phạm quy tắc trên kèm vị trí cụ thể (H2 nào, đoạn nào), (3) đề xuất sửa kèm một đoạn viết lại làm mẫu. Nói thẳng điểm yếu, không khen xã giao. Chạy qua checklist bên dưới như một bản kiểm.
