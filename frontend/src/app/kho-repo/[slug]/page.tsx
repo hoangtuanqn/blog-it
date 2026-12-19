@@ -120,6 +120,20 @@ export default async function RepoDetailPage({ params }: Props) {
     ...(homepage ? [['Trang chủ dự án', homepage, FaGlobe, outline] as const] : []),
   ] as const;
 
+  const actions = links.map(([label, href, Icon, style]) => (
+    <a
+      key={label}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      title={label}
+      className={`grid h-11 flex-1 place-items-center rounded-full ${style}`}
+    >
+      <Icon aria-hidden="true" className="size-5" />
+    </a>
+  ));
+
   // cùng khung với trang bài viết: chuyên mục và ngày, tiêu đề, câu dẫn, tác giả, chia sẻ, rồi thân bài và cột phụ
   return (
     <main id="main" className="max-w-6xl mx-auto px-4 pt-8 pb-20">
@@ -200,6 +214,8 @@ export default async function RepoDetailPage({ params }: Props) {
           <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Chia sẻ repo">
             <ShareLinks url={absUrl(`/kho-repo/${repo.slug}`)} />
           </div>
+          {/* mobile: cột phụ nằm cuối trang nên nút thao tác phải có ở đây */}
+          <div className="mt-4 flex gap-2 lg:hidden">{actions}</div>
         </header>
 
         <div className="mt-6 grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem] xl:gap-16">
@@ -208,9 +224,12 @@ export default async function RepoDetailPage({ params }: Props) {
               {repo.detail && (
                 <>
                   <h2>{name} là gì?</h2>
-                  <p>
-                    <Rich text={repo.detail.intro} />
-                  </p>
+                  <aside className="callout" data-variant="summary">
+                    <strong className="callout-label">Tóm tắt</strong>
+                    <p>
+                      <Rich text={repo.detail.intro} />
+                    </p>
+                  </aside>
                 </>
               )}
               <figure className="my-8">
@@ -249,24 +268,10 @@ export default async function RepoDetailPage({ params }: Props) {
             <PostTags tags={tags} hrefOf={(tag) => `/kho-repo?q=${encodeURIComponent(tag)}`} />
           </div>
 
-          <aside className="order-first self-start max-lg:w-full lg:order-none">
+          <aside className="self-start max-lg:w-full">
             <h2 className="font-display font-bold">Thông tin repo</h2>
             <p className="mt-1 text-xs text-muted">Số liệu lấy từ GitHub.</p>
-            <div className="my-3 flex gap-2">
-              {links.map(([label, href, Icon, style]) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  title={label}
-                  className={`grid h-11 flex-1 place-items-center rounded-full ${style}`}
-                >
-                  <Icon aria-hidden="true" className="size-5" />
-                </a>
-              ))}
-            </div>
+            <div className="my-3 flex gap-2 max-lg:hidden">{actions}</div>
             <dl className="mt-2 divide-y divide-line border-y border-line text-sm">
               {facts.map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-4 py-2.5">
