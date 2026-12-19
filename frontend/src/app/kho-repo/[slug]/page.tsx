@@ -1,4 +1,4 @@
-import { FaCheck, FaCodeFork, FaDownload, FaGithub, FaGlobe, FaScaleBalanced } from 'react-icons/fa6';
+import { FaCheck, FaCodeFork, FaDownload, FaGithub, FaGlobe } from 'react-icons/fa6';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -85,25 +85,14 @@ export default async function RepoDetailPage({ params }: Props) {
   ]);
   const { meta } = repo;
   const day = (iso: string) => (iso ? date.format(new Date(iso)) : '');
-  const count = (value?: number) => (value === undefined ? '' : number.format(value));
   // NOASSERTION: GitHub thấy file giấy phép nhưng không nhận ra loại
   const license = meta?.license === 'NOASSERTION' ? 'Giấy phép riêng' : meta?.license || 'Chưa rõ';
-  const size = meta?.sizeKb ? `${number.format(Math.max(1, Math.round(meta.sizeKb / 1024)))} MB` : '';
+  // sao, fork, ngôn ngữ và ngày commit đã có ở đầu trang nên không lặp lại
   const facts = [
-    ['Sao', number.format(repo.stars)],
-    ['Fork', count(meta?.forks)],
-    ['Người theo dõi', count(meta?.watchers)],
-    ['Ngôn ngữ', repo.language || 'Không rõ'],
-    ['Issue đang mở', count(meta?.issues)],
-    ['Pull request đang mở', count(meta?.pulls)],
-    ['Commit', meta?.commits ? number.format(meta.commits) : ''],
     ['Giấy phép', meta ? license : ''],
     ['Bản phát hành mới', meta?.release ? [meta.release, day(meta.releasedAt)].filter(Boolean).join(', ') : ''],
-    ['Commit lần cuối', day(repo.pushedAt)],
+    ['Issue đang mở', meta?.issues === undefined ? '' : number.format(meta.issues)],
     ['Ngày tạo', day(repo.bornAt)],
-    ['Nhánh mặc định', meta?.branch ?? ''],
-    ['Dung lượng', size],
-    ['Tác giả', owner],
   ].filter(([, value]) => value);
   const homepage = meta?.homepage && /^https?:\/\//.test(meta.homepage) ? meta.homepage : '';
 
@@ -202,12 +191,6 @@ export default async function RepoDetailPage({ params }: Props) {
                   style={{ background: LANGUAGE_COLORS[repo.language] ?? 'rgb(var(--muted))' }}
                 />
                 {repo.language}
-              </li>
-            )}
-            {meta?.license && (
-              <li className={chip}>
-                <FaScaleBalanced aria-hidden="true" className="text-muted" />
-                {license}
               </li>
             )}
           </ul>
