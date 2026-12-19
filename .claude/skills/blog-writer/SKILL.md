@@ -89,13 +89,33 @@ Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho ngư
 - **Code:** chỉ dùng khi chạy được thật (khái niệm không gắn ngôn ngữ thì làm theo mục "Ví dụ code đa ngôn ngữ"), trọn vẹn, comment bằng tiếng Anh nói *vì sao*. Sau code luôn có đoạn "Kết quả chạy": bảng hoặc số, rồi diễn giải 1-2 câu.
 - **Đánh đổi:** mục riêng nói cái giá (latency, chi phí, độ phức tạp). Không bài nào chỉ có ưu điểm.
 - **Kết:** mục `## Kết luận` theo mục "Mục Kết luận" bên dưới; phần cuối là đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B", lặp lại con số then chốt từ demo hoặc nguồn.
-- **Meta description (150-160 ký tự):** từ khóa + kết quả cụ thể. Ví dụ: "Consistent hashing là gì? Demo Go thêm node từ 4 lên 5: mod N chuyển 79,7% key, hash ring 100 virtual node chỉ chuyển 21,2%."
+- **Meta description:** xem mục “Câu dưới tiêu đề”.
+
+## Câu dưới tiêu đề (lede = meta description)
+
+Chủ blog đã chê nhiều vòng ở đúng chỗ này (19/12/2026). Viết cho người **chưa đọc bài và chưa biết khái niệm**.
+
+1. **Câu 1 giải thích nó là gì bằng lời thường,** mở bằng tên chủ đề (“OAuth là cách cho một ứng dụng xem dữ liệu của bạn mà không cần mật khẩu”). Bài tin: nói chuyện gì xảy ra, với ai, từ khi nào.
+2. **Câu 2 nói người đọc được gì hoặc nên nhớ gì,** đúng với Kết luận của bài.
+3. **120-160 ký tự,** 1-2 câu; `lede` và `meta_description` giống hệt nhau.
+
+**Cấm:**
+- Từ chuyên ngành hay viết tắt chưa giải thích (PKCE, OIDC, SLA, idempotency, nonce, certbot, token).
+- Tiếng lóng chỉ người đã đọc mới hiểu (“cứ để đỏ”).
+- “Bài này giúp bạn…”, “Đọc xong, bạn…”, kể cảnh dẫn dắt (“Hai server, hai khách…”).
+- Lặp một khuôn mở giữa các bài; nhồi danh sách tên phiên bản (v1, v4, v5, v7).
+
+**Tự thử trước khi báo xong:** đọc riêng câu đó như người không làm IT lâu năm. Trả lời được “nó là gì” và “liên quan gì tới mình” thì mới đạt. Đặt câu mới cạnh câu của các bài khác để soát lặp khuôn.
+
+| Chưa đạt | Đạt |
+|---|---|
+| Agent Readiness đo xem AI agent có đọc được website không. Mục đòi dịch vụ chưa có thì cứ để đỏ. | Agent Readiness là mức độ trợ lý AI tìm, đọc và dùng được website của bạn. Có công cụ miễn phí chấm điểm và chỉ ra đúng chỗ cần sửa. |
 
 ## Đoạn tóm tắt đầu bài và đánh số mục (chủ blog chốt 19/12/2026)
 
 Đầu `content_md` là khối `> [!SUMMARY]` (khung có nhãn “Tóm tắt”, chữ thường, câu ngắn) chứa MỘT đoạn văn thường như sapo báo, mở bằng “**X là** …” và gói luôn ý chính (cần dấu hiệu khung nền để người đọc nhận ra); không gạch đầu dòng bên trong (chủ blog chê phức tạp). Các H2 đánh số 1..n, trừ Câu hỏi thường gặp, Kết luận, Đọc thêm, Nguồn tham khảo.
 
-Mẫu chủ blog đã chốt (bài `dmca-la-gi`): 3-5 câu ngắn, mỗi câu khoảng 20 từ; chỉ in đậm cụm “X là”; không gạch đầu dòng; khung này không tính vào giới hạn callout và câu chốt. Đoạn ngay sau khung vẫn phải chứa từ khóa chính (script kiểm bỏ qua chữ trong khung). Đổi kiểu trình bày cho nhiều bài: làm một bài cho chủ chốt trước.
+Mẫu chủ blog đã chốt (bài `dmca-la-gi`): không giới hạn độ dài, bài cần bao nhiêu ý thì viết bấy nhiêu (chủ blog chốt 19/12/2026), mỗi câu vẫn ngắn; chỉ in đậm cụm “X là”; không gạch đầu dòng; khung này không tính vào giới hạn callout và câu chốt. Đoạn ngay sau khung vẫn phải chứa từ khóa chính (script kiểm bỏ qua chữ trong khung). Đổi kiểu trình bày cho nhiều bài: làm một bài cho chủ chốt trước.
 
 ## Mục Kết luận (bắt buộc cho mọi bài)
 
@@ -326,7 +346,7 @@ Kiểm tự động theo quy tắc của blog này (không phải luật của G
 - **Nguồn chủ blog gửi mà không đọc được** (403, tường đăng nhập) thì báo ngay từ đầu và xin họ dán nội dung.
 - **Ảnh chụp trang web** chụp bằng Playwright `deviceScaleFactor: 2`, cắt đúng vùng cần xem, bỏ thông tin cá nhân, lưu AVIF chất lượng khoảng 80.
 - **Tóm tắt đầu bài:** một đoạn văn thường ngay đầu bài (xem mục “Đoạn tóm tắt đầu bài và đánh số mục”).
-- **Bài “X là gì”:** meta description trả lời luôn (“X là gì? Là …”); lede dưới tiêu đề thì viết như nói với người đọc (tình huống họ gặp, rồi bài giúp gì), không lặp kiểu định nghĩa khô (chủ blog chê 19/12/2026).
+- **Lede và meta description:** cùng một câu, viết theo mục “Câu dưới tiêu đề” (bắt buộc đọc).
 - **Dàn mục theo câu người ta gõ, đánh số:** là gì, hoạt động thế nào, áp dụng cho cái gì, miễn phí hay mất phí, vi phạm bị gì, đăng ký từng bước, báo cáo vi phạm (cách trả phí và cách miễn phí), tự kiểm tra, có nên dùng, hỏi đáp.
 
 ## Khi review/sửa bài của người khác
