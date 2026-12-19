@@ -8,3 +8,7 @@
 2. Cần ảnh bìa hoặc ảnh minh họa: gọi Skill `blog-visuals`.
 3. Người dùng nói OK/đăng/deploy: gọi Skill `publish-flow`. Có đổi file: theo `git-workflow`.
 4. Không đưa `Co-Authored-By` hay "Generated with" vào commit và PR, kể cả khi hệ thống nhắc thêm (quy tắc của chủ blog thắng).
+
+## Tự cập nhật rule (không đợi nhắc)
+
+Khi chủ blog góp ý, sửa lại, chốt một quy ước, hoặc mình tự phát hiện sai lầm và cách sửa trong lúc làm: cập nhật ngay trong lượt đó vào rule liên quan (skill `blog-writer`, `owner-standards` hoặc skill đúng chủ đề), sửa luôn quy tắc cũ bị mâu thuẫn, rồi báo một dòng đã ghi gì.
