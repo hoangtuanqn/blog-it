@@ -13,6 +13,10 @@
 
 Gọi Skill `blog-design` TRƯỚC khi tạo hay sửa trang, component, style trong `frontend/`.
 
+## Khi thêm hoặc sửa repo trong Kho repo
+
+Gọi Skill `repo-add` TRƯỚC và làm đúng quy trình trong đó.
+
 ## Tự cập nhật rule (không đợi nhắc)
 
 Khi chủ blog góp ý, sửa lại, chốt một quy ước, hoặc mình tự phát hiện sai lầm và cách sửa trong lúc làm: cập nhật ngay trong lượt đó vào rule liên quan (skill `blog-writer`, `owner-standards` hoặc skill đúng chủ đề), sửa luôn quy tắc cũ bị mâu thuẫn, rồi báo một dòng đã ghi gì.
