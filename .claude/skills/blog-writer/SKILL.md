@@ -319,6 +319,9 @@ Kiểm tự động theo quy tắc của blog này (không phải luật của G
 - **Title chủ blog không chê thì giữ nguyên** khi viết lại thân bài.
 - **Nguồn chủ blog gửi mà không đọc được** (403, tường đăng nhập) thì báo ngay từ đầu và xin họ dán nội dung.
 - **Ảnh chụp trang web** chụp bằng Playwright `deviceScaleFactor: 2`, cắt đúng vùng cần xem, bỏ thông tin cá nhân, lưu AVIF chất lượng khoảng 80.
+- **Tóm tắt đầu bài:** trước H2 đầu tiên có khối “Tóm tắt nhanh” 90-110 từ, mở bằng đúng câu người ta tìm (“X là gì?”), 4-5 bullet trả lời các câu hay hỏi (là gì, ai cung cấp, có bắt buộc không, giá, làm gì khi gặp chuyện). Mở bài không được cụt.
+- **Bài “X là gì”:** meta description trả lời luôn (“X là gì? Là …”); lede dưới tiêu đề thì viết như nói với người đọc (tình huống họ gặp, rồi bài giúp gì), không lặp kiểu định nghĩa khô (chủ blog chê 19/12/2026).
+- **Dàn mục theo câu người ta gõ, đánh số:** là gì, hoạt động thế nào, áp dụng cho cái gì, miễn phí hay mất phí, vi phạm bị gì, đăng ký từng bước, báo cáo vi phạm (cách trả phí và cách miễn phí), tự kiểm tra, có nên dùng, hỏi đáp.
 
 ## Khi review/sửa bài của người khác
 
