@@ -51,6 +51,8 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - **Khẳng định kỹ thuật không kiểm chứng được thì đối chiếu tài liệu gốc rồi dẫn nguồn**, không viết “theo trí nhớ của mình” hay “chưa kiểm chứng” vào bài.
 - Đánh số ảnh “Hình n.” theo thứ tự xuất hiện; thêm hoặc đổi chỗ ảnh thì đánh số lại và sửa mọi câu dẫn “Hình n” trong bài.
 
+- **Chỉ chèn thứ hợp với loại bài và người đọc.** Trước khi thêm khối code, bảng, callout, hình hay đoạn kỹ thuật, hỏi: người đọc bài này có cần nó để hiểu hoặc làm theo không? Không thì bỏ. Bài nghề nghiệp, thu nhập, kỹ năng mềm không có khối code (kể cả để chứng minh phép tính, hay đóng khung thư mẫu): công thức viết bằng chữ, thư mẫu viết thành trích dẫn. Quy tắc “dấu vết trải nghiệm” không phải lý do để nhét code vào bài.
+
 ## Title trang và ô tìm kiếm (mọi loại trang, không chỉ bài viết)
 
 - **Đọc riêng title là phải hiểu trang nói về gì**, vì trên Google nó đứng một mình. Tên chung hoặc dùng ở nhiều nơi (“Hành vi”, “Git”) phải kèm chủ đề: “Câu hỏi phỏng vấn hành vi DevOps”, “Câu hỏi phỏng vấn Git cho DevOps”. Tên công nghệ rõ nghĩa thì không cần; “Go” ghi là “Golang”.
@@ -120,3 +122,4 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 8. Với bài viết: đã gọt văn bằng `vn-humanize` (bước 5b của `blog-writer`); title bắt đầu bằng từ khóa chính, slug là từ khóa, mở bài không có câu báo trước tên site, nguồn là hyperlink có tên, có ít nhất một link nội bộ trong thân; có `## Kết luận` đúng mục “Mục Kết luận” của `blog-writer`; mỗi H2 nhiều chữ có hình; thumbnail đạt 3 tiêu chí; không còn câu “chưa chạy thử”, “không phải số đo” hay nhãn `[CẦN ...]` trong nội dung; `content_md` không chứa tiêu đề `#` đầu bài và dòng Meta description; số “Hình n” liên tục và khớp câu dẫn.
 - 17/12/2026 (vòng 16, panel admin): yêu cầu “giống WordPress” mà chỉ mượn bố cục thì bị chê; phải đúng bộ icon (Dashicons), bảng màu, kiểu nút/bảng/hộp và thao tác quen tay (menu con, chọn nhiều, thu gọn menu). Khi chủ nói “giống X”, lấy tài nguyên và thông số thật của X (đúng giấy phép) rồi so ảnh chụp, đừng làm bản phỏng theo.
 - 19/12/2026 (vòng 20, title và tìm kiếm): title đề phỏng vấn “65 câu hỏi phỏng vấn Hành vi” không ai hiểu là của ngành nào; ô tìm trên site không trả lời được câu hỏi tự nhiên. Chủ blog chốt từ khóa nằm trong 65 ký tự đầu là được; đã thành mục “Title trang và ô tìm kiếm”.
+- 19/12/2026 (vòng 21, bài freelance): bài nghề nghiệp mà chèn khối code để tính tiền bị hỏi “có nhầm không”; bài không dạy lập trình thì viết công thức bằng chữ kèm ví dụ, script kiểm tra số để ở `_workspace/`. Người đọc mặc định là dev Việt Nam: title không thu hẹp đối tượng (“quốc tế”) khi chủ không yêu cầu.
