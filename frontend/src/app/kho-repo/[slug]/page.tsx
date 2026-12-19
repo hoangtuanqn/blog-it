@@ -143,7 +143,7 @@ export default async function RepoDetailPage({ params }: Props) {
       <article>
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <nav aria-label="Breadcrumb">
-            <ol className="flex items-center gap-2 text-sm font-semibold">
+            <ol className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
               <li>
                 <Link href="/kho-repo" className="inline-flex min-h-11 items-center text-muted hover:text-fg">
                   Kho repo
@@ -159,6 +159,12 @@ export default async function RepoDetailPage({ params }: Props) {
                 >
                   {repo.categoryLabel}
                 </Link>
+              </li>
+              <li aria-hidden="true" className="text-muted">
+                /
+              </li>
+              <li aria-current="page" className="break-all">
+                {name}
               </li>
             </ol>
           </nav>
