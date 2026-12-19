@@ -1,6 +1,6 @@
 export type SearchData = { posts: { title: string; category: string; slug: string }[]; topics: string[] };
 
-const MAX_POST_RESULTS = 5;
+export const MAX_POST_RESULTS = 5;
 const MAX_TOPIC_RESULTS = 3;
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').toLowerCase();
@@ -41,4 +41,10 @@ export function buildSearchIndex(data: SearchData) {
       hrefs: [...postHits.map((p) => p.href), ...topicHits.map((t) => t.href), searchPageHref(rawQuery)],
     };
   };
+}
+
+/** Thay bài lọc tại chỗ bằng bài server đã xếp hạng, giữ nguyên phần chủ đề. */
+export function withRankedPosts(local: SearchResults, posts: PostHit[], query: string): SearchResults {
+  const hrefs = [...posts.map((p) => p.href), ...local.topics.map((t) => t.href), searchPageHref(query)];
+  return { posts, topics: local.topics, hrefs };
 }

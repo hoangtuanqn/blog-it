@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getTopics } from '@/lib/interview';
+import { setSubject } from '@/lib/setLabel';
 
 const SHOWN = 12;
 
@@ -8,7 +9,13 @@ export async function InterviewSets() {
   // khu phỏng vấn lỗi thì chỉ mất mục này, trang chủ vẫn lên
   const topics = await getTopics().catch(() => undefined);
   const sets = (topics ?? [])
-    .flatMap((topic) => topic.sets.map((set) => ({ ...set, href: `/phong-van/${topic.slug}/${set.slug}` })))
+    .flatMap((topic) =>
+      topic.sets.map((set) => ({
+        ...set,
+        label: setSubject(topics ?? [], topic.name, set.name),
+        href: `/phong-van/${topic.slug}/${set.slug}`,
+      })),
+    )
     .sort((a, b) => b.total - a.total)
     .slice(0, SHOWN);
   if (!sets.length) return null;
@@ -29,7 +36,7 @@ export async function InterviewSets() {
               href={set.href}
               className="flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-semibold hover:border-accent hover:text-accent"
             >
-              Phỏng vấn {set.name}
+              Phỏng vấn {set.label}
             </Link>
           </li>
         ))}

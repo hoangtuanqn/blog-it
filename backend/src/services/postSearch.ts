@@ -6,7 +6,7 @@ export type SearchDoc = { id: string } & Record<keyof Fields, Field>;
 
 const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd');
 
-const split = (text: string) => text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const split = (text: string) => text.split(/[^\p{L}\p{N}#+]+/u).filter(Boolean);
 
 const words = (value: string) => split(value.normalize('NFC').toLowerCase());
 
@@ -58,6 +58,8 @@ function scoreDoc(doc: SearchDoc, { terms, pairs, phrase }: ReturnType<typeof pa
     const best = fields.find(([name]) => doc[name].text.includes(pair));
     if (best) score += best[1] * SEARCH.pairBonus;
   }
+  // hỏi đúng tên đề hay tag (“hành vi devops”) thì hơn câu chỉ tình cờ chứa mấy chữ đó
+  if (terms.length > 1 && terms.every((term) => doc.summary.words.has(term))) score *= SEARCH.allInSummaryFactor;
   const hasPhrase =
     phrase.length >= SEARCH.phraseMinLength && (doc.title.text.includes(phrase) || doc.summary.text.includes(phrase));
   if (hasPhrase) return score + SEARCH.phraseBonus;

@@ -6,6 +6,7 @@ import { LinkList } from '../../../_components/LinkList';
 import { getQuestion, getPricing } from '@/lib/interview';
 import { renderMarkdown } from '@/lib/markdown';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
+import { setLabel } from '@/lib/setLabel';
 import { Paywall } from '../../../_components/Paywall';
 import { AnswerPractice } from '../../../_components/AnswerPractice';
 import { AnswerCover } from '../../../_components/AnswerCover';
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .replace(/\s+/g, ' ')
     .trim();
   return pageMetadata({
-    title: `${question.title} (${question.setName})`,
+    title: `${question.title} (${setLabel(question.topicName, question.setName)})`,
     // cắt ở ranh giới từ để mô tả không đứt giữa chữ
     description: plain.length > 155 ? `${plain.slice(0, 154).replace(/\s+\S*$/, '')}…` : plain,
     path: `/phong-van/${topic}/${set}/${slug}`,
@@ -62,7 +63,7 @@ export default async function QuestionPage({ params }: Props) {
     },
     breadcrumb([
       { name: 'Luyện phỏng vấn', url: absUrl('/phong-van') },
-      { name: question.setName, url: absUrl(base) },
+      { name: setLabel(question.topicName, question.setName), url: absUrl(base) },
       { name: question.title, url: absUrl(`${base}/${slug}`) },
     ]),
   ];
