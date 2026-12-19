@@ -36,7 +36,7 @@ export function NotifyAction({ token }: { token: string }) {
       <h1 className="font-display text-3xl font-extrabold">Hủy nhận email bài mới</h1>
       <p className="mt-3 text-muted">Bấm nút để ngừng nhận email bài mới.</p>
       {state === 'error' && (
-        <p role="alert" className="mt-3 text-red-600">
+        <p role="alert" className="mt-3 text-red-600 dark:text-red-400">
           {unsubscribe.error?.message}
         </p>
       )}

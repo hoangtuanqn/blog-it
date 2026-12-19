@@ -32,7 +32,7 @@ export default async function NotFound() {
           name="q"
           placeholder="Tìm bài viết, chủ đề…"
           aria-label="Tìm kiếm"
-          className="w-full rounded-full bg-card border border-line px-5 py-3 outline-none focus:border-accent"
+          className="w-full rounded-full bg-card border border-field px-5 py-3 outline-none focus:border-accent"
         />
       </Form>
       <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm font-semibold">

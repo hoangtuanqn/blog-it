@@ -125,7 +125,7 @@ export default async function SetQuestions({ params, searchParams }: Props) {
           </nav>
           <form action={base} role="search" className="w-full py-2 lg:w-72">
             {level && <input type="hidden" name="level" value={level} />}
-            <label className="flex h-11 items-center gap-2.5 rounded-full border border-line bg-bg px-4 text-sm text-muted transition hover:border-accent/50 focus-within:border-accent focus-within:text-accent">
+            <label className="flex h-11 items-center gap-2.5 rounded-full border border-field bg-bg px-4 text-sm text-muted transition hover:border-accent/50 focus-within:border-accent focus-within:text-accent">
               <SearchIcon />
               <input
                 type="search"

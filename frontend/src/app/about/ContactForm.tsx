@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { sendContact, type ContactInput } from '@/api-requests/contact';
 import { track } from '@/lib/track';
 
-const input = 'mt-1 w-full rounded-md bg-bg border border-line px-4 py-2.5 outline-none focus:border-accent';
+const input = 'mt-1 w-full rounded-md bg-bg border border-field px-4 py-2.5 outline-none focus:border-accent';
 
 export function ContactForm() {
   const [msg, setMsg] = useState<{ text: string; ok: boolean }>({ text: '', ok: true });
