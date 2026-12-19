@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import { Avatar } from '@/components/ui/Avatar';
+import { CategorySwitcher } from '@/components/post/CategorySwitcher';
 import { SaveButton } from '@/components/post/SaveButton';
 import { ShareLinks } from '@/components/post/ShareLinks';
 import { AUTHOR } from '@/config/site';
+import { getCategories } from '@/lib/api';
 import { categoryHref, categoryLabel, fmtDate, fmtIsoDate, fmtWeekday } from '@/lib/format';
 import { absUrl } from '@/lib/seo';
 import type { Post } from '@/lib/types';
 
-export function PostHeader({ post }: { post: Post }) {
+export async function PostHeader({ post }: { post: Post }) {
+  const categories = await getCategories();
   const category = categoryLabel(post.category);
   const published = fmtIsoDate(post.created_at);
   const updated = fmtIsoDate(post.updated_at);
@@ -16,7 +19,7 @@ export function PostHeader({ post }: { post: Post }) {
   return (
     <section className="lg:mb-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <nav aria-label="Breadcrumb" className="text-sm font-semibold">
+        <nav aria-label="Breadcrumb" className="relative text-sm font-semibold">
           <ol className="flex items-center gap-1">
             <li>
               <Link
@@ -36,6 +39,9 @@ export function PostHeader({ post }: { post: Post }) {
               <Link href={categoryHref(post.category)} className="inline-flex min-h-11 items-center px-1 text-accent">
                 {category}
               </Link>
+            </li>
+            <li>
+              <CategorySwitcher current={post.category} categories={categories} />
             </li>
           </ol>
         </nav>
