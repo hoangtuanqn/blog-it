@@ -14,7 +14,7 @@ export function AuthorBox() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <p className="font-display text-2xl font-bold">Hoàng Tuấn</p>
-            <span className="rounded-full bg-accent/15 px-3 py-1 text-sm font-semibold text-accent">Tác giả</span>
+            <span className="rounded-full bg-accent/10 px-3 py-1 text-sm font-semibold text-accent">Tác giả</span>
           </div>
           <p className="mt-2 font-semibold">Software Engineer &amp; Founder MST Software</p>
           <p className="mt-4 text-muted leading-relaxed">
