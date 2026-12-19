@@ -34,6 +34,8 @@ test('lets ordinary Vietnamese and tech text through', () => {
     'gcc -o app main.c, mô hình CĐM, thuật toán LRU, HTML, CLI, lolcat',
     'class Dickens, shitake, scunthorpe, assert(x), LZ77, sha1 4vl2',
     'con chó nhà mình, ngủ ngon, ngữ cảnh',
+    'máy Dell chạy ổn, lệnh DML và redis DEL',
+    'bo me toi, con lon nha toi, má ơi đậu phụ, chó điên cắn người',
   ];
   for (const text of clean) assert.deepEqual(findBannedWords(text), [], text);
 });
