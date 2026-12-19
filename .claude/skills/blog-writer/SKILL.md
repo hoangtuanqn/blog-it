@@ -132,6 +132,8 @@ Nhiều bài giải thích bảo mật và hạ tầng tiếng Việt (ví dụ 
 
 ## Ví dụ code đa ngôn ngữ
 
+**Chỉ đưa code khi người đọc sẽ chép hoặc làm theo nó** (chủ blog chốt 19/12/2026). Code chỉ để tính hoặc chứng minh một con số (công thức tương phản, script đo) thì thay bằng công cụ dán giá trị vào là ra, kèm hình kết quả; quy tắc đa ngôn ngữ dưới đây không áp dụng cho loại đó.
+
 Khái niệm không gắn với một ngôn ngữ (UUID, hashing, phân trang, idempotency, rate limit, JWT...) thì cho người đọc thấy cùng một ý bằng nhiều ngôn ngữ, để ai cũng tìm được đoạn mình dùng. Bài về một công cụ hoặc framework riêng của một ngôn ngữ thì chỉ dùng ngôn ngữ đó.
 
 **Bộ mặc định:** JavaScript, TypeScript, Python, PHP. Thêm Go, Java, C#, Rust hoặc SQL khi chủ đề hay đối tượng đọc cần (ví dụ bài về database thêm SQL, bài về hệ thống phân tán thêm Go). Tối đa 5 ngôn ngữ mỗi ví dụ; thêm nữa thì người đọc phải cuộn qua nhiều hơn là hiểu thêm.
