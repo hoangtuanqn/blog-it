@@ -274,6 +274,10 @@ button[aria-busy='true'] {
   border-radius: 0.75rem;
   padding: 0.9rem 1.15rem 1rem;
 }
+.article .callout[data-variant='summary'] {
+  --c: var(--accent);
+  line-height: 1.8;
+}
 .article .callout[data-variant='tip'] {
   --c: 22 163 74;
 }
