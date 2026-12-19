@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { TABS } from '@/components/layout/BottomNav';
 import { Logo } from '@/components/layout/Logo';
-import { MENU_ANIMATION_MS } from '@/config/constants';
+import { MENU_ANIMATION_MS, NAV_ITEMS } from '@/config/constants';
 import { categoryHref, categoryLabel } from '@/lib/format';
 import type { Category } from '@/lib/types';
 
@@ -112,7 +111,7 @@ export function SiteMenu({ categories }: { categories: Category[] }) {
 
         <p className={HEADING_CLASS}>Khám phá</p>
         <ul className="px-2">
-          {TABS.map((tab) => (
+          {NAV_ITEMS.map((tab) => (
             <li key={tab.href}>
               <Link href={tab.href} className="flex min-h-12 items-center gap-3 rounded-lg px-3 hover:bg-card">
                 <span className="text-muted">
