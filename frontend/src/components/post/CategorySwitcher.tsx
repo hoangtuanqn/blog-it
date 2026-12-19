@@ -28,7 +28,7 @@ export function CategorySwitcher({ current, categories }: { current: string; cat
         aria-label="Chọn chuyên mục khác"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className="grid h-11 w-9 place-items-center text-accent"
+        className="-ml-1 grid h-11 w-8 place-items-center text-accent"
       >
         <svg
           width="16"
@@ -46,14 +46,14 @@ export function CategorySwitcher({ current, categories }: { current: string; cat
         </svg>
       </button>
       {isOpen && (
-        <ul className="absolute left-0 top-full z-30 max-h-[60vh] w-52 overflow-y-auto rounded-xl border border-line bg-bg p-2 text-sm shadow-lg">
+        <ul className="absolute left-9 top-full z-30 max-h-[60vh] w-48 overflow-y-auto py-1 rounded-lg border border-line bg-bg text-sm font-medium shadow-xl">
           {categories.map((c) => (
             <li key={c.name}>
               <Link
                 href={categoryHref(c.name)}
                 aria-current={c.name.toLowerCase() === current.toLowerCase() ? 'true' : undefined}
                 onClick={() => setIsOpen(false)}
-                className="flex min-h-11 items-center rounded-lg px-3 text-muted hover:bg-card hover:text-fg aria-[current=true]:font-semibold aria-[current=true]:text-accent"
+                className="flex min-h-11 items-center px-4 text-muted hover:bg-card hover:text-fg aria-[current=true]:font-semibold aria-[current=true]:text-accent"
               >
                 {categoryLabel(c.name)}
               </Link>

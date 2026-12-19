@@ -21,7 +21,7 @@ export async function PostHeader({ post }: { post: Post }) {
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         <nav aria-label="Breadcrumb" className="relative text-sm font-semibold">
           <ol className="flex items-center gap-1">
-            <li>
+            <li className="lg:hidden">
               <Link
                 href="/"
                 aria-label="Trang chủ"
@@ -32,15 +32,18 @@ export async function PostHeader({ post }: { post: Post }) {
                 </svg>
               </Link>
             </li>
-            <li aria-hidden="true" className="text-muted">
+            <li aria-hidden="true" className="text-muted lg:hidden">
               /
             </li>
             <li>
-              <Link href={categoryHref(post.category)} className="inline-flex min-h-11 items-center px-1 text-accent">
+              <Link
+                href={categoryHref(post.category)}
+                className="inline-flex min-h-11 items-center px-1 text-accent lg:px-0 lg:font-bold lg:uppercase lg:tracking-wide lg:hover:underline"
+              >
                 {category}
               </Link>
             </li>
-            <li>
+            <li className="lg:hidden">
               <CategorySwitcher current={post.category} categories={categories} />
             </li>
           </ol>
@@ -52,8 +55,8 @@ export async function PostHeader({ post }: { post: Post }) {
               {' '}
               · cập nhật <time dateTime={updated}>{fmtDate(post.updated_at)}</time>
             </>
-          )}{' '}
-          · {post.read_minutes} phút đọc
+          )}
+          <span className="lg:hidden"> · {post.read_minutes} phút đọc</span>
         </p>
       </div>
       <header className="mt-2">
@@ -62,11 +65,17 @@ export async function PostHeader({ post }: { post: Post }) {
         </h1>
         <p className="mt-4 max-w-3xl text-lg text-muted">{lede}</p>
         <div className="mt-5 border-b border-line pb-5">
-          <Link href="/about" className="group inline-flex items-center gap-3 text-sm">
+          <Link href="/about" className="group flex items-center gap-3 text-sm">
             <Avatar className="h-11 w-11" />
             <span>
-              <span className="block font-semibold group-hover:text-accent">{post.author || AUTHOR.name}</span>
-              <span className="block text-xs text-accent group-hover:underline">Xem thêm về tác giả</span>
+              <span className="block font-semibold group-hover:text-accent lg:text-base lg:text-accent">
+                {post.author || AUTHOR.name}
+              </span>
+              <span className="block text-xs text-accent group-hover:underline lg:hidden">Xem thêm về tác giả</span>
+            </span>
+            <span className="ml-auto hidden items-center gap-2 text-accent lg:flex">
+              <span aria-hidden="true">→</span>
+              <span className="underline">Xem thêm về tác giả</span>
             </span>
           </Link>
         </div>
