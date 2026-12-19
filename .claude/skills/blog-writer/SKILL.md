@@ -325,6 +325,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | Kiểm tra website bằng công cụ miễn phí | `agent-readiness-la-gi`, `chrome-ngung-tin-cay-chung-chi-p-256` |
 | Sự nghiệp | `freelance-lap-trinh-bao-gia` |
 | AI và kiểm chứng code | `rattle-la-gi` |
+| AI agent và MCP | `cloudflare-code-mode-mcp` (bài gốc), `agent-readiness-la-gi` |
 | Frontend, trợ năng | `web-accessibility-la-gi` (bài gốc), `agent-readiness-la-gi` |
 | Backend khác | `uuid-la-gi`, `goroutines-la-gi`, `synchronous-va-asynchronous-la-gi`, `clean-architecture-la-gi`, `httpsms-la-gi` |
 
