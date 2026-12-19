@@ -22,6 +22,7 @@ const EXPLORE_LINKS: FooterLink[] = [
   { href: '/', label: 'Bài mới nhất' },
   { href: '/series', label: 'Series' },
   { href: '/topics', label: 'Tất cả chủ đề' },
+  { href: '/kho-repo', label: 'Kho repo GitHub' },
   { href: '/about', label: 'Về mình' },
 ];
 
