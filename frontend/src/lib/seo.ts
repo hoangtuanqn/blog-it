@@ -16,7 +16,11 @@ import type { Post } from './types';
 
 export const absUrl = (path: string) => `${SITE_URL}${publicPath(path)}`;
 
-export function pageMetadata(o: { title: string; description: string; path: string }): Metadata {
+export function pageMetadata(o: { title: string; description: string; path: string; image?: string }): Metadata {
+  // ảnh ngoài site (ảnh bìa GitHub) đã là URL đầy đủ
+  const image = o.image
+    ? { url: /^https?:\/\//.test(o.image) ? o.image : absUrl(o.image), width: 1200, height: 630 }
+    : DEFAULT_OG;
   return {
     title: o.title,
     description: o.description,
@@ -28,13 +32,13 @@ export function pageMetadata(o: { title: string; description: string; path: stri
       locale: SITE_LOCALE,
       title: o.title,
       description: o.description,
-      images: [DEFAULT_OG],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title: o.title,
       description: o.description,
-      images: [DEFAULT_OG.url],
+      images: [image.url],
     },
   };
 }

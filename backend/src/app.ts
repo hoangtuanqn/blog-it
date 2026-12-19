@@ -12,6 +12,7 @@ import contactRoutes from '~/routes/contact';
 import commentRoutes from '~/routes/comments';
 import interviewRoutes from '~/routes/interview';
 import pageRoutes from '~/routes/pages';
+import repoRoutes from '~/routes/repos';
 import paymentRoutes from '~/routes/payment';
 import postRoutes from '~/routes/posts';
 import tagRoutes from '~/routes/tags';
@@ -54,6 +55,7 @@ app.use('/api/posts', postRoutes);
 app.use('/api/interview', paymentRoutes);
 app.use('/api/interview', interviewRoutes);
 app.use('/api/pages', pageRoutes);
+app.use('/api/repos', repoRoutes);
 app.use('/api/tags', tagRoutes);
 app.use('/api/categories', categoryRoutes);
 

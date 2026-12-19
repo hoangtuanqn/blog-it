@@ -1,0 +1,122 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { CopyLinkButton } from '@/components/post/CopyLinkButton';
+import { getRepos } from '@/lib/api';
+import { pageMetadata } from '@/lib/seo';
+import { CategoryMenu } from './_components/CategoryMenu';
+import { RepoGrid } from './_components/RepoGrid';
+import { RepoToolbar } from './_components/RepoToolbar';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Kho repo GitHub hay cho lập trình viên',
+  description:
+    'Repo GitHub chọn lọc theo chủ đề, có tóm tắt tiếng Việt, số sao và ngôn ngữ. Tìm nhanh công cụ bạn cần.',
+  path: '/kho-repo',
+  image: '/kho-repo-og.png',
+});
+
+type Params = { q?: string; category?: string; sort?: string };
+
+const SUGGESTIONS = ['AI agent', 'tự host', 'system design', 'học lập trình', 'OCR'];
+
+const stars = new Intl.NumberFormat('vi-VN');
+
+function href(params: Params) {
+  const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
+  return qs ? `/kho-repo?${qs}` : '/kho-repo';
+}
+
+export default async function RepoPage({ searchParams }: { searchParams: Promise<Params> }) {
+  const { q = '', category = '', sort = '' } = await searchParams;
+  const [list, top] = await Promise.all([getRepos({ q, category, sort }), getRepos({})]);
+  const { items, total, all, categories } = list;
+  const selected = categories.find((c) => c.key === category);
+
+  const menu = <CategoryMenu categories={categories} all={all} current={category} query={{ q, sort }} />;
+
+  return (
+    <main id="main" className="pb-20">
+      <header className="relative overflow-hidden bg-stage text-white">
+        <div className="max-w-7xl mx-auto grid items-center gap-10 px-4 py-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <div className="relative z-10">
+            <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight text-balance">
+              Kho repo GitHub cho dân IT
+            </h1>
+            <p className="mt-2 max-w-xl text-sm text-white/85">
+              <strong className="text-sun tabular-nums">{stars.format(all)}</strong> dự án mã nguồn mở đáng biết, chia
+              theo việc bạn đang cần làm.
+            </p>
+            <ul aria-label="Gợi ý tìm kiếm" className="mt-3 flex flex-wrap gap-2 text-[13px]">
+              {SUGGESTIONS.map((word) => (
+                <li key={word}>
+                  <Link
+                    href={href({ q: word })}
+                    className="inline-flex min-h-11 sm:min-h-8 items-center rounded-full border border-white/25 px-3 text-white/90 hover:border-sun hover:text-sun"
+                  >
+                    {word}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 flex items-center gap-3 text-[13px] text-white/85">
+              Chia sẻ kho repo này
+              <CopyLinkButton />
+            </div>
+          </div>
+          {/* bức tường ảnh bìa của các repo nhiều sao nhất, chỉ để trang trí */}
+          <div aria-hidden="true" className="relative hidden h-52 lg:block">
+            <div className="absolute -inset-x-6 -top-16 grid -rotate-6 grid-cols-2 gap-4">
+              {[0, 1].map((column) => (
+                <div key={column} className={`space-y-4 ${column ? 'pt-16' : ''}`}>
+                  {top.items
+                    .filter((_, i) => i % 2 === column)
+                    .slice(0, 3)
+                    .map((repo) => (
+                      // eslint-disable-next-line @next/next/no-img-element -- ảnh bìa lấy thẳng từ GitHub
+                      <img
+                        key={repo.name}
+                        src={repo.cover}
+                        alt=""
+                        className="aspect-[2/1] w-full rounded-xl bg-white object-cover shadow-2xl shadow-black/40"
+                      />
+                    ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto grid items-start gap-6 px-4 pt-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside className="hidden lg:block lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pr-2">
+          {menu}
+        </aside>
+        {/* key đóng lại danh sách sau khi chọn nhóm */}
+        <details key={category} className="rounded-2xl border border-line lg:hidden">
+          <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
+            Nhóm: {selected?.label ?? 'Tất cả'}
+          </summary>
+          <div className="max-h-[60vh] overflow-y-auto border-t border-line p-2">{menu}</div>
+        </details>
+
+        <section aria-label="Danh sách repo">
+          <RepoToolbar q={q} category={category} sort={sort} />
+          <p className="mb-3 text-[13px] text-muted">
+            {stars.format(total)} repo{selected && ` trong ${selected.label}`}
+            {q && ` khớp “${q}”`}
+          </p>
+          {items.length === 0 ? (
+            <p className="rounded-2xl border border-line p-8 text-center text-muted">
+              Không có repo nào khớp.{' '}
+              <Link href="/kho-repo" className="text-accent underline">
+                Xem tất cả repo
+              </Link>
+            </p>
+          ) : (
+            <RepoGrid key={`${q}|${category}|${sort}`} filters={{ q, category, sort }} first={list} />
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
