@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { CSSProperties } from 'react';
@@ -31,17 +32,49 @@ const box = (left: number, top: number, width: number, height: number): CSSPrope
   alignItems: 'center',
 });
 
-type Cover = { owner: string; name: string; category: string; summary: string; avatar: string };
+type Cover = { slug: string; owner: string; name: string; category: string; summary: string };
 
-export async function repoCover({ owner, name, category, summary, avatar }: Cover) {
-  // thiếu font thì vẫn phải ra ảnh, dùng font mặc định
-  const fonts = await font()
-    .then((loaded) => [loaded])
-    .catch(() => undefined);
+// vẽ xong thì lưu lại; đổi cách ghép chữ thì tăng số này để vẽ lại hết
+const COVER_VERSION = 1;
+const CACHE_DIR = path.join(process.cwd(), '.og-cache');
+const HEADERS = { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' };
+
+// ảnh đại diện lỗi thì dùng chữ cái đầu, không để hỏng cả ảnh bìa
+async function fetchAvatar(owner: string) {
+  try {
+    const res = await fetch(`https://github.com/${owner}.png?size=200`, {
+      ...CACHE,
+      signal: AbortSignal.timeout(5000),
+    });
+    const type = res.headers.get('content-type') ?? '';
+    if (!res.ok || !/image\/(png|jpeg|gif)/.test(type)) return '';
+    return `data:${type};base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`;
+  } catch {
+    return '';
+  }
+}
+
+export async function repoCover({ slug, owner, name, category, summary }: Cover) {
   const frame = await readFile(path.join(process.cwd(), 'public', 'kho-repo-frame.png'), 'base64');
+  // tên file đổi theo nội dung, nên sửa tóm tắt hay nhóm là có ảnh mới
+  const key = createHash('sha1')
+    .update(JSON.stringify([COVER_VERSION, owner, name, category, summary, frame]))
+    .digest('hex')
+    .slice(0, 12);
+  const file = path.join(CACHE_DIR, `${slug}-${key}.png`);
+  const saved = await readFile(file).catch(() => null);
+  if (saved) return new Response(new Uint8Array(saved), { headers: HEADERS });
+
+  // thiếu font thì vẫn phải ra ảnh, dùng font mặc định
+  const [fonts, avatar] = await Promise.all([
+    font()
+      .then((loaded) => [loaded])
+      .catch(() => undefined),
+    fetchAvatar(owner),
+  ]);
   const short = name.length <= 10;
   const nameSize = short ? 150 : name.length <= 16 ? 108 : name.length <= 24 ? 76 : 52;
-  return new ImageResponse(
+  const image = new ImageResponse(
     <div style={{ display: 'flex', position: 'relative', ...OUTPUT, color: '#f2fbfa', fontFamily: 'Patrick Hand' }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- ảnh được vẽ vào PNG, không phải trang web */}
       <img src={`data:image/png;base64,${frame}`} alt="" {...OUTPUT} />
@@ -88,4 +121,13 @@ export async function repoCover({ owner, name, category, summary, avatar }: Cove
     </div>,
     { ...OUTPUT, fonts },
   );
+  const png = Buffer.from(await image.arrayBuffer());
+  // thiếu font hay ảnh đại diện thì không lưu, lần sau vẽ lại cho đủ
+  if (fonts && avatar) {
+    await mkdir(CACHE_DIR, { recursive: true })
+      .then(() => writeFile(`${file}.tmp`, png))
+      .then(() => rename(`${file}.tmp`, file))
+      .catch((error: Error) => console.error('[og] không lưu được ảnh bìa', error.message));
+  }
+  return new Response(new Uint8Array(png), { headers: HEADERS });
 }
