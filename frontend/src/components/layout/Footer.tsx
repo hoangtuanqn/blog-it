@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import Script from 'next/script';
-import { DMCA_ID } from '@/config/site';
+import { DMCA_ID, SITE_DOMAIN } from '@/config/site';
 import { categoryHref } from '@/lib/format';
 import { SocialLinks } from '@/components/ui/SocialLinks';
 import { Logo } from './Logo';
@@ -93,11 +92,11 @@ function FooterLegalBar() {
           Điều khoản
         </Link>
         <a
-          href={`https://www.dmca.com/Protection/Status.aspx?ID=${DMCA_ID}`}
+          href={`https://www.dmca.com/site-report/${SITE_DOMAIN}`}
           title="DMCA.com Protection Status"
           target="_blank"
           rel="noopener noreferrer"
-          className="dmca-badge inline-flex min-h-11 items-center"
+          className="inline-flex min-h-11 items-center"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- badge must be served by dmca.com */}
           <img
@@ -108,7 +107,6 @@ function FooterLegalBar() {
             loading="lazy"
           />
         </a>
-        <Script src="https://images.dmca.com/Badges/DMCABadgeHelper.min.js" strategy="lazyOnload" />
       </div>
     </div>
   );
