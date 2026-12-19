@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2';
 import { env } from '~/config/env';
+import { REPO_REFRESH_MS } from '~/config/repoCategories';
 import db from '~/db';
 import { readmeBadges } from '~/services/repoBadges';
 
@@ -94,9 +95,7 @@ export async function saveRepos(list: [string, string][], token: string) {
   return saved;
 }
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
-/** Cập nhật số sao lúc khởi động và mỗi tuần; không đặt GITHUB_TOKEN thì thôi. */
+/** Cập nhật số liệu lúc khởi động và theo chu kỳ REPO_REFRESH_MS; không đặt GITHUB_TOKEN thì thôi. */
 export function scheduleRepoRefresh() {
   const token = env.githubToken;
   if (!token) return;
@@ -110,5 +109,5 @@ export function scheduleRepoRefresh() {
   };
   const safe = () => void run().catch((e) => console.error('[repos] cập nhật lỗi', e.message));
   safe();
-  setInterval(safe, WEEK_MS).unref();
+  setInterval(safe, REPO_REFRESH_MS).unref();
 }
