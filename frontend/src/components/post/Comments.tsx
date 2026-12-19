@@ -19,14 +19,32 @@ export function Comments({ slug }: { slug: string }) {
     <section id="binh-luan" className="mt-12" onClick={handleCopyClick}>
       <h2 className="text-xl font-bold">Bình luận{total ? ` (${total})` : ''}</h2>
       <div className="mt-4">
-        {me ? <CommentForm slug={slug} max={max} /> : me === null ? <CommentLoginGate /> : null}
+        {me ? <CommentForm slug={slug} max={max} /> : me === null ? <CommentLoginGate slug={slug} max={max} /> : null}
       </div>
       <ul className="mt-4 divide-y divide-line">
         {items.map((comment) => (
           <CommentRow key={comment.id} comment={comment} slug={slug} isSignedIn={!!me} canReply max={max} />
         ))}
       </ul>
-      {!items.length && <p className="mt-4 text-sm text-muted">Hãy là người đầu tiên bình luận trong bài.</p>}
+      {!items.length && (
+        <div className="mt-6 flex items-center justify-center gap-4 text-muted">
+          <svg
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="shrink-0 opacity-50"
+            aria-hidden="true"
+          >
+            <path d="M8 6V3h14v11h-2v3l-3-3M2 7h14v11H9l-4 4v-4H2zM5 11h8M5 14h8" />
+          </svg>
+          <p className="max-w-[16rem]">Hãy là người đầu tiên bình luận trong bài.</p>
+        </div>
+      )}
     </section>
   );
 }
