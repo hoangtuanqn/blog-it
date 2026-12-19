@@ -114,7 +114,7 @@ export default async function QuestionPage({ params }: Props) {
             <ol
               data-outline
               data-nosnippet=""
-              className="relative mt-4 max-h-96 space-y-0.5 overflow-y-auto lg:overscroll-contain pr-1.5 [scrollbar-color:rgb(var(--line))_transparent] [scrollbar-width:thin] lg:max-h-[calc(100vh-19rem)]"
+              className="relative mt-4 max-h-96 space-y-0.5 overflow-y-auto lg:overscroll-contain pr-1.5 lg:max-h-[calc(100vh-19rem)]"
             >
               {question.nearby.map((item) => {
                 const here = item.position === question.position;
