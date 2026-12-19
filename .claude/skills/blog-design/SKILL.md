@@ -25,6 +25,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Nhãn nhóm dùng “&” thay cho “và”.
 
 ## Bố cục và thành phần
+- **Trang chi tiết có khối “Tóm tắt”** (`.callout[data-variant=summary]` như bài viết) ngay đầu nội dung. Trên mobile, nội dung đứng trước bảng số liệu; chỉ nút thao tác ở phía trên.
 - **Mọi menu (desktop, thanh đáy, menu ☰) dùng chung mảng `NAV_ITEMS`** trong `config/constants.ts`; không khai báo danh sách riêng. Thêm trang mới thì thêm một dòng ở đó rồi xem cả mobile lẫn PC.
 - Lưới thẻ tối đa 3 cột trên PC; thẻ repo luôn hiện ảnh bìa tỉ lệ 2:1 (đúng cỡ ảnh GitHub, không cắt).
 - Danh sách cột bên: nhãn ngắn để không xuống dòng, có icon, hàng cách nhau thoáng.
