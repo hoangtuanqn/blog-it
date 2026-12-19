@@ -34,7 +34,10 @@ export function useArticleReadingProgress(minutes: number) {
       links.forEach((link, n) => {
         ACTIVE_LINK_CLASSES.forEach((cls) => link.classList.toggle(cls, n === activeIndex));
       });
-      mobileBar?.classList.toggle('translate-y-full', scrollY < MOBILE_BAR_REVEAL_SCROLL_PX);
+      if (mobileBar) {
+        mobileBar.inert = scrollY < MOBILE_BAR_REVEAL_SCROLL_PX;
+        mobileBar.classList.toggle('translate-y-full', mobileBar.inert);
+      }
     };
 
     addEventListener('scroll', handleScroll, { passive: true });
