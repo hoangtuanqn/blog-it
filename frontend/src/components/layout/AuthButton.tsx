@@ -10,17 +10,19 @@ import { toast } from '@/lib/toast';
 import { track } from '@/lib/track';
 import type { Me } from '@/lib/types';
 import { AccountMenu } from './AccountMenu';
-import { LoginModal } from './LoginModal';
+import { LoginModal, type AuthMode } from './LoginModal';
 
 const MOBILE_MEDIA_QUERY = '(max-width: 767px)';
 
-function useLoginRequestHandler(openModal: () => void) {
+function useLoginRequestHandler(openModal: (mode: AuthMode) => void) {
   const router = useRouter();
 
   useEffect(() => {
-    const onOpenLogin = () => {
-      if (!matchMedia(MOBILE_MEDIA_QUERY).matches) return openModal();
-      router.push(`/dang-nhap?next=${encodeURIComponent(location.pathname + location.search)}`);
+    const onOpenLogin = (event: Event) => {
+      const mode: AuthMode = (event as CustomEvent).detail === 'register' ? 'register' : 'login';
+      if (!matchMedia(MOBILE_MEDIA_QUERY).matches) return openModal(mode);
+      const next = encodeURIComponent(location.pathname + location.search);
+      router.push(`/dang-nhap?next=${next}${mode === 'register' ? '&mode=register' : ''}`);
     };
     window.addEventListener(EVENTS.openLogin, onOpenLogin);
     return () => window.removeEventListener(EVENTS.openLogin, onOpenLogin);
@@ -89,9 +91,9 @@ function LoginTrigger() {
 export function AuthButton({ headless }: { headless?: boolean }) {
   const me = useMe();
   const path = usePathname();
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [loginMode, setLoginMode] = useState<AuthMode | null>(null);
 
-  useLoginRequestHandler(() => setIsLoginOpen(true));
+  useLoginRequestHandler(setLoginMode);
   useToastOnLoginError();
   useSyncSessionState(me);
 
@@ -100,7 +102,7 @@ export function AuthButton({ headless }: { headless?: boolean }) {
   return (
     <>
       {!headless && <LoginTrigger />}
-      {isLoginOpen && <LoginModal next={path} onClose={() => setIsLoginOpen(false)} />}
+      {loginMode && <LoginModal next={path} initialMode={loginMode} onClose={() => setLoginMode(null)} />}
     </>
   );
 }
