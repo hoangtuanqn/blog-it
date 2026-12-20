@@ -59,3 +59,4 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 ## Thư viện nội dung (skill, công cụ)
 - **Bảng xếp hạng chữ trơn bị chê xấu và vô dụng (20/12/2026).** Mục kiểu thư viện phải có: ô tìm, nhóm, lưới thẻ có mô tả tiếng Việt, và **trang chi tiết** với prompt mẫu, cách cài theo công cụ, nội dung gốc, lưu ý an toàn. Xem trang mẫu chủ gửi trước khi thiết kế.
 - **Mục mới phải dùng đúng khung của mục tương tự (chủ chê 20/12/2026):** thư viện nội dung dựng theo Kho repo (đầu trang `bg-stage`, menu nhóm trái, `RepoToolbar`, thẻ có bìa; chi tiết theo trang repo). Trong thẻ tối đa một nhãn một hàng, không để chữ trong ô nhãn bị bẻ dòng. Trước khi đưa duyệt: cho một agent khác soát ảnh chụp ở 320, 768, 1280px và sáng/tối.
+- **Bìa thẻ thư viện lấy ảnh GitHub của repo, không tự tô màu theo nhóm (chủ chê “màu mè” 20/12/2026).**
