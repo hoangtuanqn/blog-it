@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { getPost, getPosts, getTags } from '@/lib/api';
+import { findPosts, getPost, getPosts, getTags } from '@/lib/api';
 import type { Post } from '@/lib/types';
 import { MCP } from '@/config/constants';
 import { absUrl } from '@/lib/seo';
@@ -36,6 +36,28 @@ export function createMcpServer(saved?: Post[]) {
         url: absUrl(`/${p.slug}`),
       }));
       return asText({ total, posts });
+    },
+  );
+
+  server.registerTool(
+    'find_posts_for_problem',
+    {
+      description:
+        'Find blog posts that help with a problem or need described in Vietnamese or English, without knowing the right keywords. Returns candidates ranked by relevance; judge yourself whether they fit.',
+      inputSchema: { problem: z.string().min(3).max(200) },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ problem }) => {
+      const found = await findPosts(problem).catch(() => null);
+      if (!found) return { ...asText('Search by problem is unavailable, use search_posts'), isError: true };
+      return asText(
+        found.items.map((p) => ({
+          slug: p.slug,
+          title: p.title,
+          summary: p.meta_description,
+          url: absUrl(`/${p.slug}`),
+        })),
+      );
     },
   );
 

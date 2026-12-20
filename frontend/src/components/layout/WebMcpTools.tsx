@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { fetchPost, fetchTags, searchPosts } from '@/api-requests/posts';
+import { fetchPost, fetchTags, findPosts, searchPosts } from '@/api-requests/posts';
 import { MCP } from '@/config/constants';
 import { absUrl } from '@/lib/seo';
 
@@ -46,6 +46,17 @@ const TOOLS: Tool[] = [
           url: absUrl(`/${p.slug}`),
         })),
       });
+    },
+  },
+  {
+    name: 'find_posts_for_problem',
+    description: 'Find blog posts that help with a problem or need described in Vietnamese or English.',
+    inputSchema: { type: 'object', properties: { problem: { type: 'string' } }, required: ['problem'] },
+    execute: async ({ problem }) => {
+      const { items } = await findPosts(String(problem), 'retrieve');
+      return text(
+        items.map((p) => ({ slug: p.slug, title: p.title, summary: p.meta_description, url: absUrl(`/${p.slug}`) })),
+      );
     },
   },
   {
