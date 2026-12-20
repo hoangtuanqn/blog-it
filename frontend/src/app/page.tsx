@@ -36,7 +36,7 @@ const RECENT_POSTS_COUNT = 3;
 const MOBILE_SIDE_POSTS = 3;
 
 export default async function HomePage() {
-  const [{ items }, tags, categories] = await Promise.all([
+  const [{ items, total }, tags, categories] = await Promise.all([
     getPosts({ limit: PAGE_SIZE.home }),
     getTags(),
     getCategories(),
@@ -73,7 +73,13 @@ export default async function HomePage() {
         <ContinueReading />
         <ForYou />
         {(latest.length > 0 || side.length > MOBILE_SIDE_POSTS) && (
-          <LatestSection posts={latest} mobileExtra={side.slice(MOBILE_SIDE_POSTS)} categories={categories} />
+          <LatestSection
+            posts={latest}
+            mobileExtra={side.slice(MOBILE_SIDE_POSTS)}
+            categories={categories}
+            shown={all.map((p) => p.href)}
+            total={total}
+          />
         )}
 
         <InterviewSets />
