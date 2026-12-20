@@ -299,3 +299,21 @@ CREATE TABLE IF NOT EXISTS repos (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_repos_category (category, stars)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS skills (
+  source VARCHAR(140) NOT NULL,
+  name VARCHAR(140) NOT NULL,
+  installs INT NOT NULL DEFAULT 0,
+  weekly VARCHAR(200) NOT NULL DEFAULT '',
+  official BOOLEAN NOT NULL DEFAULT FALSE,
+  seen_on DATE NOT NULL,
+  PRIMARY KEY (source, name)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS repo_stars (
+  full_name VARCHAR(140) NOT NULL,
+  day DATE NOT NULL,
+  stars INT NOT NULL,
+  PRIMARY KEY (full_name, day),
+  KEY idx_repo_stars_day (day)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
