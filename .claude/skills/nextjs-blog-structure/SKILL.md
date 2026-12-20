@@ -24,7 +24,7 @@ src/
     category/[slug]/page.tsx
     topics/page.tsx  series/page.tsx  saved/page.tsx  about/page.tsx
     not-found.tsx           404
-    sitemap.ts  robots.ts  feed.xml/route.ts
+    sitemap.xml/  sitemaps/[name]/  robots.txt/  feed.xml/route.ts
   components/
     layout/                 Header, Footer, MobileNav, ThemeToggle
     post/                   PostCard, PostBody, Toc, ShareBar ...
