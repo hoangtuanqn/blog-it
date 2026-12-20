@@ -186,3 +186,17 @@ export type RepoList = {
   all: number;
   categories: { key: string; label: string; group: string; count: number }[];
 };
+
+/** Dòng của bảng skill; bảng “repo tăng sao” chỉ có các trường chung. */
+export type Skill = {
+  source: string;
+  repoSlug: string | null;
+  summary: string | null;
+  gain: number;
+  name?: string;
+  installs?: number;
+  weekly?: number;
+  official?: boolean;
+  stars?: number;
+  days?: number;
+};

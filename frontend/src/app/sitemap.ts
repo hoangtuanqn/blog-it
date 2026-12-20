@@ -44,11 +44,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.4,
     })),
-    ...['/topics', '/series', '/phong-van', '/kho-repo'].map((p) => ({
-      url: absUrl(p),
-      changeFrequency: 'weekly' as const,
-      priority: 0.5,
-    })),
+    ...['/topics', '/series', '/phong-van', '/kho-repo', '/skills', '/skills/dang-tang', '/skills/repo-tang-sao'].map(
+      (p) => ({
+        url: absUrl(p),
+        changeFrequency: 'weekly' as const,
+        priority: 0.5,
+      }),
+    ),
     ...repos.map((slug) => ({ url: absUrl(`/kho-repo/${slug}`), changeFrequency: 'weekly' as const, priority: 0.4 })),
     { url: absUrl('/about'), changeFrequency: 'yearly', priority: 0.4 },
     ...['/chinh-sach-bao-mat', '/dieu-khoan', '/tro-nang'].map((p) => ({

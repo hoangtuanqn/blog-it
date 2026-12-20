@@ -23,6 +23,7 @@ const EXPLORE_LINKS: FooterLink[] = [
   { href: '/series', label: 'Series' },
   { href: '/topics', label: 'Tất cả chủ đề' },
   { href: '/kho-repo', label: 'Kho repo GitHub' },
+  { href: '/skills', label: 'Agent Skills' },
   { href: '/about', label: 'Về mình' },
 ];
 
