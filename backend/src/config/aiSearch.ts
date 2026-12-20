@@ -17,6 +17,8 @@ export const AI_SEARCH = {
   queryMax: 200,
   candidates: 20,
   picks: 5,
+  // thẻ chiếm phần lớn token mỗi lượt: chỉ gửi dòng đối tượng và vài vấn đề đầu
+  rerankCardLines: 5,
   rrfK: 60,
   cacheMax: 1000,
   // shortcut: đếm lượt trong RAM (mất khi restart), khoảng 1 USD/ngày; chặn cứng bằng spend limit trên Console
