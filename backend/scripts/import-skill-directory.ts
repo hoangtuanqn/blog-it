@@ -12,6 +12,21 @@ const SITE = 'https://www.getclaudeskills.com/skills/';
 const DELAY_MS = 10 * 1000;
 const TIMEOUT_MS = 60 * 1000;
 const MAX_FILES = 200;
+const PARALLEL = 16;
+// repo lớn: vét trước một lượt, không phải tải trang nào
+const SEEDS = [
+  'github/awesome-copilot',
+  'mukul975/anthropic-cybersecurity-skills',
+  'sickn33/antigravity-awesome-skills',
+  'alirezarezvani/claude-skills',
+  'nexu-io/open-design',
+  'jeremylongshore/claude-code-plugins-plus-skills',
+  'nousresearch/hermes-agent',
+  'k-dense-ai/scientific-agent-skills',
+  'calesthio/openmontage',
+  'anthropics/financial-services',
+  'microsoft/vscode',
+];
 // chỉ các giấy phép này mới chép nội dung về, còn lại chỉ dẫn link
 const COPYABLE = [
   'MIT',
@@ -25,7 +40,7 @@ const COPYABLE = [
   'Unlicense',
 ];
 
-type Repo = { copy: boolean; files: string[] };
+type Repo = { branch: string; copy: boolean; files: string[] };
 
 const [listFile, stateFile] = process.argv.slice(2);
 const state: Record<string, string> = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
@@ -116,17 +131,21 @@ async function save(slug: string, repo: string, branch: string, dir: string, inf
   await db.query("DELETE FROM library WHERE type = 'skills' AND source_url = ?", [SITE + slug]);
 }
 
-async function loadRepo(repo: string, branch: string) {
+async function loadRepo(repo: string, wanted?: string) {
   const known = repos.get(repo);
   if (known) return { info: known, fresh: false };
   const meta = await api(repo);
   if (!meta.ok) throw new Error(`GitHub ${meta.status}: ${repo}`);
-  const { license } = (await meta.json()) as { license: { spdx_id: string } | null };
+  const { license, default_branch } = (await meta.json()) as {
+    license: { spdx_id: string } | null;
+    default_branch: string;
+  };
+  const branch = wanted ?? default_branch;
   const res = await api(`${repo}/git/trees/${branch}?recursive=1`);
   if (!res.ok) throw new Error(`GitHub ${res.status}: cây ${repo}`);
   const { tree } = (await res.json()) as { tree: { path: string; type: string; mode: string }[] };
   const files = tree.filter((entry) => entry.type === 'blob' && entry.mode !== '120000').map((entry) => entry.path);
-  const info = { copy: COPYABLE.includes(license?.spdx_id ?? ''), files };
+  const info = { branch, copy: COPYABLE.includes(license?.spdx_id ?? ''), files };
   repos.set(repo, info);
   return { info, fresh: true };
 }
@@ -134,6 +153,35 @@ async function loadRepo(repo: string, branch: string) {
 function done(slug: string, result: string) {
   state[slug] = result;
   missing.delete(slug);
+}
+
+// nhập mọi skill trong repo khớp tên còn thiếu
+async function sweep(repo: string, info: Repo) {
+  const owner = repo.split('/')[0];
+  const jobs = info.files.flatMap((file) => {
+    const dir = file.match(/^(.+)\/SKILL\.md$/)?.[1];
+    if (!dir) return [];
+    return matchSlugs(dir.split('/').pop()!, owner, missing).map((slug) => {
+      // giữ chỗ ngay để thư mục trùng tên không nhập cùng slug hai lần
+      missing.delete(slug);
+      return { slug, dir };
+    });
+  });
+  for (let i = 0; i < jobs.length; i += PARALLEL) {
+    await Promise.all(
+      jobs.slice(i, i + PARALLEL).map(({ slug, dir }) =>
+        save(slug, repo, info.branch, dir, info).then(
+          () => done(slug, 'ok'),
+          (e) => {
+            missing.add(slug);
+            log(`${slug}: ${(e as Error).message}`);
+          },
+        ),
+      ),
+    );
+    writeFileSync(stateFile, JSON.stringify(state));
+  }
+  log(`${repo}: khớp ${jobs.length}, còn ${missing.size}`);
 }
 
 async function main() {
@@ -145,7 +193,14 @@ async function main() {
     return ['skills', `${group}/${slug}`.slice(0, 190), slug.slice(0, 190), group, '', SITE + slug];
   });
   if (names.length) {
-    await db.query('INSERT IGNORE INTO library (type, slug, name, category, description, source_url) VALUES ?', [names]);
+    await db.query('INSERT IGNORE INTO library (type, slug, name, category, description, source_url) VALUES ?', [
+      names,
+    ]);
+  }
+  for (const repo of SEEDS) {
+    await loadRepo(repo)
+      .then(({ info }) => sweep(repo, info))
+      .catch((e) => log(`${repo}: ${(e as Error).message}`));
   }
   let pages = 0;
   for (const slug of missing) {
@@ -162,19 +217,8 @@ async function main() {
       const { info, fresh } = await loadRepo(page.repo, page.branch);
       await save(slug, page.repo, page.branch, page.dir, info);
       done(slug, 'ok');
-      // repo mới gặp: nhập luôn các skill cùng repo mà khớp tên, đỡ phải tải trang từng cái
-      if (fresh) {
-        for (const file of info.files) {
-          const dir = file.match(/^(.+)\/SKILL\.md$/)?.[1];
-          if (!dir || dir === page.dir) continue;
-          for (const other of matchSlugs(dir.split('/').pop()!, page.repo.split('/')[0], missing)) {
-            await save(other, page.repo, page.branch, dir, info).then(
-              () => done(other, 'ok'),
-              (e) => log(`${other}: ${(e as Error).message}`),
-            );
-          }
-        }
-      }
+      // repo mới gặp: vét luôn, đỡ phải tải trang từng skill của nó
+      if (fresh) await sweep(page.repo, info);
     } catch (e) {
       log(`${slug}: ${(e as Error).message}`);
       state[slug] = 'error';

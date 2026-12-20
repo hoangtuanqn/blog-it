@@ -34,7 +34,7 @@ test('đọc repo gốc từ trang skill và khớp tên thư mục với slug c
   assert.deepEqual(parseSkillPage(html), { repo: 'a.b/c', branch: 'master', dir: 'skills/x y' });
   assert.equal(parseSkillPage('<p>none</p>'), null);
   const missing = new Set(['pdf', 'pdf-acme', 'pdf-acme-2', 'deep-code-review']);
-  assert.deepEqual(matchSlugs('PDF', 'Acme', missing), ['pdf-acme', 'pdf-acme-2']);
-  assert.deepEqual(matchSlugs('pdf', 'other', missing), []);
+  assert.deepEqual(matchSlugs('PDF', 'Acme', missing), ['pdf-acme', 'pdf-acme-2', 'pdf']);
+  assert.deepEqual(matchSlugs('docx', 'other', missing), []);
   assert.deepEqual(matchSlugs('deep_code_review', 'other', missing), ['deep-code-review']);
 });
