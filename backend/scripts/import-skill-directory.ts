@@ -81,7 +81,7 @@ async function save(slug: string, repo: string, branch: string, dir: string, inf
   await db.query(
     `INSERT INTO library (type, slug, name, category, description, author, install, source_url, content, files)
      VALUES ('skills',?,?,?,?,?,?,?,?,?)
-     ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description), install = VALUES(install),
+     ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description), author = VALUES(author), install = VALUES(install),
      source_url = VALUES(source_url), content = VALUES(content), files = VALUES(files)`,
     [
       `${group}/${slug}`,
@@ -95,6 +95,8 @@ async function save(slug: string, repo: string, branch: string, dir: string, inf
       JSON.stringify(inside.map((file) => file.slice(dir.length + 1))),
     ],
   );
+  // bỏ dòng giữ chỗ chỉ có tên, nếu nó nằm ở nhóm khác
+  await db.query("DELETE FROM library WHERE type = 'skills' AND source_url = ?", [SITE + slug]);
 }
 
 async function loadRepo(repo: string, branch: string) {
@@ -125,6 +127,14 @@ function done(slug: string, result: string) {
 async function main() {
   if (!env.githubToken) throw new Error('Thiếu GITHUB_TOKEN trong .env');
   log(`cần nhập ${missing.size}`);
+  // đưa tên vào trước để thấy ngay trong thư viện, nội dung điền dần khi tìm ra repo gốc
+  const names = [...missing].map((slug) => {
+    const group = skillGroup('copilot', slug);
+    return ['skills', `${group}/${slug}`.slice(0, 190), slug.slice(0, 190), group, '', SITE + slug];
+  });
+  if (names.length) {
+    await db.query('INSERT IGNORE INTO library (type, slug, name, category, description, source_url) VALUES ?', [names]);
+  }
   let pages = 0;
   for (const slug of missing) {
     try {
