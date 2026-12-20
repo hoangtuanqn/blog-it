@@ -2,12 +2,19 @@ import Link from 'next/link';
 import { PostCard } from '@/components/post/PostCard';
 import { categoryHref, categoryLabel } from '@/lib/format';
 import type { CardPost, Category } from '@/lib/types';
+import { LatestGrid } from './LatestGrid';
 
 const WIDE_LAYOUT_MIN_POSTS = 3;
 
-type Props = { posts: CardPost[]; mobileExtra: CardPost[]; categories: Category[] };
+type Props = {
+  posts: CardPost[];
+  mobileExtra: CardPost[];
+  categories: Category[];
+  shown: string[];
+  total: number;
+};
 
-export function LatestSection({ posts, mobileExtra, categories }: Props) {
+export function LatestSection({ posts, mobileExtra, categories, shown, total }: Props) {
   return (
     <section aria-label="Bài mới nhất" className={posts.length ? undefined : 'sm:hidden'}>
       <div>
@@ -34,7 +41,7 @@ export function LatestSection({ posts, mobileExtra, categories }: Props) {
           ))}
         </nav>
       )}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 mt-8">
+      <LatestGrid shown={shown} total={total}>
         {mobileExtra.map((p) => (
           <div key={p.href} className="sm:hidden">
             <PostCard post={p} />
@@ -47,7 +54,7 @@ export function LatestSection({ posts, mobileExtra, categories }: Props) {
             variant={i === 0 && posts.length >= WIDE_LAYOUT_MIN_POSTS ? 'wide' : 'default'}
           />
         ))}
-      </div>
+      </LatestGrid>
     </section>
   );
 }
