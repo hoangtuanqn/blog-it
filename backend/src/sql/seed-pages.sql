@@ -42,6 +42,7 @@ Khi bạn dùng tính năng luyện phỏng vấn (gói VIP), dữ liệu đư�
 
 - **Câu trả lời**: câu bạn gõ hoặc đã chép từ lời nói, điểm và nhận xét được lưu vào tài khoản để bạn xem lại và ôn tập.
 - **AI chấm và phỏng vấn thử**: nội dung câu trả lời được gửi tới Anthropic (Claude) để chấm điểm và tạo lời đáp của người phỏng vấn. Mình không gửi kèm tên hay email của bạn.
+- **Tìm theo vấn đề**: khi bạn dùng tính năng này, câu bạn gõ được gửi tới OpenAI và Anthropic (Claude) để tìm bài phù hợp. Câu không ra kết quả được lưu 90 ngày để mình biết nên viết thêm gì, không gắn với tài khoản hay địa chỉ IP.
 - **Ghi âm**: trình duyệt chỉ bật micro khi bạn cho phép. Đoạn ghi âm được gửi qua máy chủ của mình tới ElevenLabs để chép thành chữ. Mình không lưu file ghi âm; việc ElevenLabs xử lý dữ liệu theo chính sách của họ.
 - **Giọng đọc**: giọng người phỏng vấn do AI tạo ra.
 - **Giọng của trình duyệt**: một số trình duyệt tự gửi âm thanh tới nhà cung cấp của họ khi nhận dạng giọng nói.

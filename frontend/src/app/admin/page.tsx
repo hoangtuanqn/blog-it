@@ -8,7 +8,7 @@ import { AUTHOR, SITE_NAME } from '@/config/site';
 import { useAdminAction, useAdminData } from '@/hooks/useAdmin';
 import { fmtDateTime } from '@/lib/format';
 import { slugify } from '@/lib/markdown';
-import type { AdminPost, AdminStats, Paged } from '@/lib/types';
+import type { AdminPost, AdminStats, AiUsage, Paged } from '@/lib/types';
 import { Box, button, DataState, input, PageTitle, Icon } from './_components/ui';
 
 const WELCOME = [
@@ -88,6 +88,36 @@ function QuickDraft() {
   );
 }
 
+const PERIODS = [
+  ['today', 'Hôm nay'],
+  ['month', 'Tháng này'],
+] as const;
+
+function AiCost() {
+  const usage = useAdminData<AiUsage>(API_ROUTES.admin.aiUsage);
+  return (
+    <DataState query={usage} empty="">
+      {(data) => (
+        <>
+          <ul className="space-y-1">
+            {PERIODS.map(([key, label]) => (
+              <li key={key} className="flex flex-wrap justify-between gap-3">
+                <span>{label}</span>
+                <span>
+                  {data[key].searches} lượt, ${data[key].searchUsd.toFixed(4)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-muted">
+            Trần mỗi ngày ${data.dailyBudgetUsd}. Lập chỉ mục tháng này ${data.month.indexUsd.toFixed(4)}.
+          </p>
+        </>
+      )}
+    </DataState>
+  );
+}
+
 export default function DashboardPage() {
   const stats = useAdminData<AdminStats>(API_ROUTES.admin.stats);
   const posts = useAdminData<Paged<AdminPost>>(API_ROUTES.admin.posts, { status: 'published', perPage: 5 });
@@ -162,9 +192,14 @@ export default function DashboardPage() {
             )}
           </Box>
         </div>
-        <Box title="Bản nháp nhanh">
-          <QuickDraft />
-        </Box>
+        <div className="space-y-5">
+          <Box title="Bản nháp nhanh">
+            <QuickDraft />
+          </Box>
+          <Box title="Chi phí tìm kiếm AI">
+            <AiCost />
+          </Box>
+        </div>
       </div>
     </>
   );
