@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { skillInputErrors, skillLicense } from '../src/services/skillPage';
+import { guessCategory, skillDescription, skillInputErrors, skillLicense } from '../src/services/skillPage';
 import { parseSkills } from '../src/services/skillsSh';
 
 const page = (skills: object[]) =>
@@ -29,3 +29,14 @@ test('chỉ cho đăng nguyên văn khi giấy phép rõ ràng', () => {
 });
 
 test('trang skill thiếu nội dung thì báo lỗi', () => assert.ok(skillInputErrors({ name: 'x' }).length >= 5));
+
+test('đọc mô tả nhiều dòng và đoán nhóm', () => {
+  assert.equal(
+    skillDescription('---\nname: a\ndescription: >\n  Dòng một\n  dòng hai\nlicense: MIT\n---'),
+    'Dòng một dòng hai',
+  );
+  assert.equal(skillDescription('---\ndescription: "Một: hai"\n---'), 'Một: hai');
+  assert.equal(skillDescription('không có frontmatter'), '');
+  assert.equal(guessCategory('playwright-cli'), 'browser');
+  assert.equal(guessCategory('weather'), 'other');
+});

@@ -9,6 +9,9 @@ const LIMIT = 100;
 // cùng quy tắc với slugOf trong routes/repos
 const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
 
+const PAGE_SIZE = 48;
+const MAX_ITEMS = 5000;
+
 const lastWeeks = (weekly: unknown) =>
   String(weekly ?? '')
     .split('|')
@@ -18,7 +21,7 @@ const lastWeeks = (weekly: unknown) =>
 /** Trang skill kèm số liệu; skill chưa có số liệu vẫn hiện, lượt cài bằng 0. */
 async function cards() {
   const [rows] = await db.query<RowDataPacket[]>(
-    `SELECT p.source, p.name, p.category, p.summary, p.updated_at AS updatedAt, s.installs, s.weekly, s.official
+    `SELECT p.source, p.name, p.category, p.summary, p.detail IS NOT NULL AS vi, p.updated_at AS updatedAt, s.installs, s.weekly, s.official
      FROM skill_pages p LEFT JOIN skills s ON s.source = p.source AND s.name = p.name`,
   );
   return rows.map(({ weekly, ...row }) => {
@@ -29,6 +32,7 @@ async function cards() {
       name: row.name as string,
       category: row.category as string,
       summary: row.summary as string,
+      vi: Boolean(row.vi),
       categoryLabel: SKILL_CATEGORIES[row.category as string] ?? row.category,
       installs: Number(row.installs ?? 0),
       weekly: recent,
@@ -45,8 +49,8 @@ const SORTS: Record<string, (a: Card, b: Card) => number> = {
   growing: (a, b) => b.gain - a.gain,
 };
 
-async function list(q: string, category: string, sort: string) {
-  const all = await cards();
+async function list(q: string, category: string, sort: string, limit: number, vi: boolean) {
+  const all = (await cards()).filter((card) => !vi || card.vi);
   let found = category ? all.filter((card) => card.category === category) : all;
   if (q) {
     const key = (card: Card) => `${card.source}/${card.name}`;
@@ -58,11 +62,12 @@ async function list(q: string, category: string, sort: string) {
   }
   // đang tìm mà không chọn kiểu sắp xếp thì giữ thứ tự theo độ liên quan
   const order = SORTS[sort] ?? (q ? undefined : SORTS.installs);
-  if (order) found = [...found].sort(order);
+  // bài đã viết tiếng Việt đứng trước
+  if (order) found = [...found].sort((a, b) => Number(b.vi) - Number(a.vi) || order(a, b));
   const categories = Object.entries(SKILL_CATEGORIES)
     .map(([key, label]) => ({ key, label, count: all.filter((card) => card.category === key).length }))
     .filter((item) => item.count);
-  return { items: found, all: all.length, categories };
+  return { items: found.slice(0, limit), total: found.length, all: all.length, categories };
 }
 
 /** Số sao tăng so với mốc cũ nhất trong 7 ngày gần đây; cần ít nhất hai ngày dữ liệu. */
@@ -87,7 +92,8 @@ router.get('/', async (req, res, next) => {
   try {
     const text = (name: string) => (typeof req.query[name] === 'string' ? (req.query[name] as string).trim() : '');
     if (text('tab') === 'repos') return res.json({ items: await repos() });
-    res.json(await list(text('q'), text('category'), text('sort')));
+    const limit = Math.min(Number(text('limit')) || PAGE_SIZE, MAX_ITEMS);
+    res.json(await list(text('q'), text('category'), text('sort'), limit, text('vi') === '1'));
   } catch (e) {
     next(e);
   }
@@ -113,7 +119,7 @@ router.get('/:owner/:name', async (req, res, next) => {
     );
     res.json({
       ...card,
-      detail: JSON.parse(row.detail),
+      detail: row.detail ? JSON.parse(row.detail) : null,
       markdown: row.markdown,
       files: JSON.parse(row.files),
       license: row.license,
@@ -121,7 +127,10 @@ router.get('/:owner/:name', async (req, res, next) => {
       weeks: lastWeeks(row.weekly),
       stars: stars?.stars ?? null,
       repoSlug: row.repo ? slugOf(row.repo as string) : null,
-      related: all.filter((item) => item !== card && item.category === card.category).slice(0, 3),
+      related: all
+        .filter((item) => item !== card && item.category === card.category)
+        .sort((a, b) => Number(b.vi) - Number(a.vi) || b.installs - a.installs)
+        .slice(0, 3),
     });
   } catch (e) {
     next(e);

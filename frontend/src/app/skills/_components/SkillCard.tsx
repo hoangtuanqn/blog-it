@@ -10,6 +10,7 @@ export function SkillCard({ skill }: { skill: Skill }) {
     <li className="relative flex flex-col rounded-2xl border border-line bg-card p-4 hover:border-accent focus-within:border-accent">
       <p className="flex items-center justify-between gap-2 text-xs font-semibold text-accent">
         {skill.categoryLabel}
+        {skill.vi && <span className="ml-auto rounded-full bg-accent/10 px-2 py-0.5">Tiếng Việt</span>}
         {skill.official && <span className="rounded-full border border-line px-2 py-0.5 text-muted">Chính thức</span>}
       </p>
       <h2 className="mt-2 break-words text-base font-bold">
@@ -18,13 +19,17 @@ export function SkillCard({ skill }: { skill: Skill }) {
           {skill.name}
         </Link>
       </h2>
-      <p className="mt-1 line-clamp-3 text-[13px] text-muted">{skill.summary}</p>
+      <p className="mt-1 line-clamp-3 text-[13px] text-muted" lang={skill.vi ? undefined : 'en'}>
+        {skill.summary}
+      </p>
       <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-3 text-xs text-muted">
         <span className="break-all">{skill.source}</span>
-        <span className="tabular-nums">
-          <strong className="text-fg">{number.format(skill.installs)}</strong> lượt cài
-          {skill.gain > 0 && <span className="text-accent"> ▲ {number.format(skill.gain)}</span>}
-        </span>
+        {skill.installs > 0 && (
+          <span className="tabular-nums">
+            <strong className="text-fg">{number.format(skill.installs)}</strong> lượt cài
+            {skill.gain > 0 && <span className="text-accent"> ▲ {number.format(skill.gain)}</span>}
+          </span>
+        )}
       </p>
     </li>
   );

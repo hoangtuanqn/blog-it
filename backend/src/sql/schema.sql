@@ -324,7 +324,8 @@ CREATE TABLE IF NOT EXISTS skill_pages (
   name VARCHAR(140) NOT NULL,
   category VARCHAR(20) NOT NULL,
   summary VARCHAR(300) NOT NULL,
-  detail TEXT NOT NULL,
+  -- NULL = mới lấy từ GitHub, chưa viết tiếng Việt
+  detail MEDIUMTEXT NULL,
   skill_md MEDIUMTEXT NULL,
   files TEXT NOT NULL,
   license VARCHAR(40) NOT NULL DEFAULT '',

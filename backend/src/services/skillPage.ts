@@ -1,4 +1,4 @@
-import { SKILL_CATEGORIES } from '~/config/skillCategories';
+import { CATEGORY_KEYWORDS, SKILL_CATEGORIES } from '~/config/skillCategories';
 
 export type SkillInput = {
   source: string;
@@ -6,7 +6,16 @@ export type SkillInput = {
   path: string;
   category: string;
   summary: string;
-  detail: { intro: string; useWhen: string[]; notWhen: string[]; prompts: string[]; steps: string[]; note?: string };
+  detail: {
+    intro: string;
+    useWhen: string[];
+    notWhen: string[];
+    prompts: string[];
+    steps: string[];
+    note?: string;
+    guide?: string;
+    translation?: string;
+  };
 };
 
 /** Lỗi của một trang skill mới; mảng rỗng là đạt. */
@@ -37,3 +46,17 @@ export function skillLicense(folderLicense: string | null, markdown: string, rep
   const license = declared ?? repoLicense;
   return OPEN.test(license) ? license : '';
 }
+
+/** `description` trong frontmatter, kể cả dạng nhiều dòng `>` và `|`. */
+export function skillDescription(markdown: string): string {
+  const front = markdown.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+  const value = front.match(/^description:[ \t]*(.*(?:\n[ \t]+.*)*)/m)?.[1] ?? '';
+  return value
+    .replace(/^[>|][+-]?/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(["'])(.*)\1$/, '$2');
+}
+
+export const guessCategory = (text: string) =>
+  CATEGORY_KEYWORDS.find(([, pattern]) => pattern.test(text.toLowerCase()))?.[0] ?? 'other';

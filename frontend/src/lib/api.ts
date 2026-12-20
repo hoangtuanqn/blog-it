@@ -77,7 +77,12 @@ export const getRepoSlugs = async () =>
   (await list<{ items: string[] }>(API_ROUTES.repoSlugs, { items: [] }, REVALIDATE_SECONDS)).items;
 
 export const getSkills = (query: Record<string, string>) =>
-  list<SkillList>(`${API_ROUTES.skills}?${new URLSearchParams(query)}`, { items: [], all: 0, categories: [] });
+  list<SkillList>(`${API_ROUTES.skills}?${new URLSearchParams(query)}`, {
+    items: [],
+    total: 0,
+    all: 0,
+    categories: [],
+  });
 
 export const getSkill = (owner: string, name: string) =>
   get<SkillDetail>(API_ROUTES.skill(owner, name), REVALIDATE_SECONDS);

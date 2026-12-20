@@ -3,9 +3,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CopyLinkButton } from '@/components/post/CopyLinkButton';
 import { getSkill } from '@/lib/api';
+import { renderMarkdown } from '@/lib/markdown';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
 import { InstallTabs } from '../../_components/InstallTabs';
-import { CopyButton, PromptList } from '../../_components/PromptList';
+import { SkillSource } from '../../_components/SkillSource';
+import { PromptList } from '../../_components/PromptList';
 import { number, SkillCard } from '../../_components/SkillCard';
 
 type Props = { params: Promise<{ owner: string; name: string }> };
@@ -19,12 +21,17 @@ async function load(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { skill, path } = await load(params);
-  return pageMetadata({
+  const meta = pageMetadata({
     title: `${skill.name}: skill làm gì, prompt mẫu và cách cài`,
     description: skill.summary,
     path,
   });
+  // trang chỉ có chữ của người khác thì không cho lên Google
+  return skill.detail ? meta : { ...meta, robots: { index: false, follow: true } };
 }
+
+const prose = 'article text-muted [&_h2]:text-fg [&_h3]:text-fg [&_strong]:text-fg [&>h2:first-child]:!mt-0';
+const html = (markdown: string) => ({ __html: renderMarkdown(markdown).sections.join('') });
 
 const SCRIPT = /\.(py|sh|js|mjs|cjs|ts|ps1)$/;
 
@@ -90,15 +97,19 @@ export default async function SkillPage({ params }: Props) {
       </nav>
 
       <h1 className="font-display text-3xl font-extrabold tracking-tight break-words md:text-4xl">{skill.name}</h1>
-      <p className="mt-2 max-w-3xl text-lg text-muted">{skill.summary}</p>
+      <p className="mt-2 max-w-3xl text-lg text-muted" lang={detail ? undefined : 'en'}>
+        {skill.summary}
+      </p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
         <span>
           {skill.source}
           {skill.official && ' · chính thức'}
         </span>
-        <span>
-          <strong className="text-fg tabular-nums">{number.format(skill.installs)}</strong> lượt cài
-        </span>
+        {skill.installs > 0 && (
+          <span>
+            <strong className="text-fg tabular-nums">{number.format(skill.installs)}</strong> lượt cài
+          </span>
+        )}
         {skill.stars !== null && (
           <span>
             <strong className="text-fg tabular-nums">{number.format(skill.stars)}</strong> sao
@@ -109,60 +120,71 @@ export default async function SkillPage({ params }: Props) {
 
       <div className="mt-6 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0">
-          <div className="article">
-            <div className="callout" data-variant="summary">
-              <p className="callout-label">Tóm tắt</p>
-              <p>{detail.intro}</p>
-            </div>
-          </div>
-
-          <h2 className={heading}>Prompt mẫu để dùng thử</h2>
-          <p className="mt-1 text-[13px] text-muted">Gợi ý theo nội dung skill, hãy đổi theo việc của bạn.</p>
-          <PromptList prompts={detail.prompts} />
+          {detail ? (
+            <>
+              <div className="article">
+                <div className="callout" data-variant="summary">
+                  <p className="callout-label">Tóm tắt</p>
+                  <p>{detail.intro}</p>
+                </div>
+              </div>
+              <h2 className={heading}>Prompt mẫu để dùng thử</h2>
+              <p className="mt-1 text-[13px] text-muted">Gợi ý theo nội dung skill, hãy đổi theo việc của bạn.</p>
+              <PromptList prompts={detail.prompts} />
+            </>
+          ) : (
+            <p className="rounded-xl border border-line p-4 text-sm text-muted">
+              Skill này chưa có bản tiếng Việt. Bên dưới là lệnh cài và nội dung gốc.
+            </p>
+          )}
 
           <h2 className={heading}>Cài đặt</h2>
           <InstallTabs source={skill.source} name={skill.name} />
 
-          <div className="grid gap-x-8 sm:grid-cols-2">
-            <section>
-              <h2 className={heading}>Nên dùng khi</h2>
-              <Bullets items={detail.useWhen} />
-            </section>
-            <section>
-              <h2 className={heading}>Không nên dùng khi</h2>
-              <Bullets items={detail.notWhen} />
-            </section>
-          </div>
-
-          <h2 className={heading}>Cách hoạt động</h2>
-          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm">
-            {detail.steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
+          {detail && (
+            <>
+              <div className="grid gap-x-8 sm:grid-cols-2">
+                <section>
+                  <h2 className={heading}>Nên dùng khi</h2>
+                  <Bullets items={detail.useWhen} />
+                </section>
+                <section>
+                  <h2 className={heading}>Không nên dùng khi</h2>
+                  <Bullets items={detail.notWhen} />
+                </section>
+              </div>
+              {detail.guide ? (
+                <div className={`mt-10 ${prose}`} dangerouslySetInnerHTML={html(detail.guide)} />
+              ) : (
+                <>
+                  <h2 className={heading}>Cách hoạt động</h2>
+                  <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm">
+                    {detail.steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                </>
+              )}
+            </>
+          )}
 
           <h2 className={heading}>Nội dung SKILL.md</h2>
           {skill.markdown ? (
-            <>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
-                <p>
-                  Bản gốc tiếng Anh của {skill.source.split('/')[0]}, giấy phép {skill.license}.{' '}
+            <SkillSource
+              markdown={skill.markdown}
+              translation={
+                detail?.translation && <div className={prose} dangerouslySetInnerHTML={html(detail.translation)} />
+              }
+              note={
+                <>
+                  Bản gốc tiếng Anh từ {skill.source}, giấy phép {skill.license}
+                  {detail?.translation && '; bản tiếng Việt do tuanitz.com dịch'}.{' '}
                   <a href={github} target="_blank" rel="noopener noreferrer" className="text-accent underline">
                     Xem trên GitHub
                   </a>
-                </p>
-                <CopyButton text={skill.markdown} label="Chép toàn bộ SKILL.md" />
-              </div>
-              {/* file của người khác: chỉ hiện dạng chữ, không dựng HTML */}
-              <pre
-                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- vùng cuộn phải tới được bằng bàn phím
-                tabIndex={0}
-                aria-label="Nội dung SKILL.md"
-                className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-line bg-card p-4 font-mono text-xs leading-relaxed"
-              >
-                {skill.markdown}
-              </pre>
-            </>
+                </>
+              }
+            />
           ) : (
             <p className="mt-2 text-sm text-muted">
               Repo không ghi giấy phép cho đăng lại.{' '}
@@ -176,7 +198,7 @@ export default async function SkillPage({ params }: Props) {
         <aside aria-label="Thông tin skill" className="space-y-4">
           <div className="rounded-2xl border border-line p-4">
             <h2 className="text-sm font-bold">Trước khi cài</h2>
-            {detail.note && <p className="mt-2 text-[13px]">{detail.note}</p>}
+            {detail?.note && <p className="mt-2 text-[13px]">{detail.note}</p>}
             <p className="mt-2 text-[13px] text-muted">
               {scripts.length
                 ? `Thư mục skill có ${scripts.length} file script mà AI có thể chạy.`

@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getCategories(REVALIDATE_SECONDS),
     getTags(),
     getRepoSlugs(),
-    getSkills({}),
+    getSkills({ vi: '1', limit: '5000' }),
   ]);
   const latest = items.reduce((m, p) => Math.max(m, +new Date(p.updated_at)), 0);
   return [

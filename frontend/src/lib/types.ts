@@ -207,16 +207,28 @@ export type SkillCard = {
   weekly: number;
   gain: number;
   official: boolean;
+  vi: boolean;
 };
 
 export type SkillList = {
   items: SkillCard[];
+  total: number;
   all: number;
   categories: { key: string; label: string; count: number }[];
 };
 
 export type SkillDetail = SkillCard & {
-  detail: { intro: string; useWhen: string[]; notWhen: string[]; prompts: string[]; steps: string[]; note?: string };
+  /** Null khi chưa viết tiếng Việt */
+  detail: {
+    intro: string;
+    useWhen: string[];
+    notWhen: string[];
+    prompts: string[];
+    steps: string[];
+    note?: string;
+    guide?: string;
+    translation?: string;
+  } | null;
   markdown: string | null;
   files: string[];
   license: string;
