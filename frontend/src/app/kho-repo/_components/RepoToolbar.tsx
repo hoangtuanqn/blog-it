@@ -15,17 +15,25 @@ type Props = {
   sorts?: string[][];
   /** Tham số URL phải giữ lại khi tìm và sắp xếp */
   extra?: Record<string, string>;
+  /** Có thì hiện thêm ô chọn danh mục cạnh ô tìm */
+  categories?: string[][];
 };
 
 const icon = 'size-4 shrink-0 fill-none stroke-current stroke-2';
 
-export function RepoToolbar({ q, category, sort, path = '/kho-repo', label = 'Tìm repo', sorts, extra }: Props) {
+export function RepoToolbar({
+  q,
+  category,
+  sort,
+  path = '/kho-repo',
+  label = 'Tìm repo',
+  sorts,
+  extra,
+  categories,
+}: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [open, setOpen] = useState(false);
-  const menu = useRef<HTMLDivElement>(null);
-  useDismissOnOutsideOrEscape(open, menu, () => setOpen(false));
 
   // bấm gợi ý hay nhóm khác thì ô tìm theo URL; đang gõ thì không ghi đè
   useEffect(() => {
@@ -47,7 +55,6 @@ export function RepoToolbar({ q, category, sort, path = '/kho-repo', label = 'T�
     ['created', 'Repo mới nhất'],
     ['name', 'Tên A–Z'],
   ];
-  const current = options.find(([value]) => value === sort)?.[1] ?? options[0][1];
 
   return (
     <div className="sticky top-12 z-10 mb-2 bg-bg py-2">
@@ -94,56 +101,90 @@ export function RepoToolbar({ q, category, sort, path = '/kho-repo', label = 'T�
           )}
         </form>
 
+        {categories && (
+          <>
+            <span aria-hidden="true" className="h-6 w-px bg-line" />
+            <Dropdown
+              name="Danh mục"
+              path="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4"
+              options={categories}
+              value={category}
+              onSelect={(value) => go({ category: value })}
+            />
+          </>
+        )}
         <span aria-hidden="true" className="h-6 w-px bg-line" />
-        <div ref={menu} className="relative">
-          <button
-            type="button"
-            aria-haspopup="true"
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-            className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-r-xl px-3 text-sm font-semibold hover:text-accent sm:min-w-48 sm:px-4"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className={`${icon} text-muted`}>
-              <path d="M3 6h14M3 12h10M3 18h6M18 10v10M15 17l3 3 3-3" />
-            </svg>
-            <span className="sr-only flex-1 text-left sm:not-sr-only">
-              <span className="sr-only">Sắp xếp: </span>
-              {current}
-            </span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className={`${icon} hidden sm:block ${open ? 'rotate-180' : ''}`}
-            >
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </button>
-          {open && (
-            <ul className="absolute right-0 top-full z-20 mt-2 w-56 rounded-xl border border-line bg-bg p-1.5 shadow-xl">
-              {options.map(([value, label]) => (
-                <li key={value}>
-                  <button
-                    type="button"
-                    aria-pressed={sort === value}
-                    onClick={() => {
-                      setOpen(false);
-                      go({ sort: value });
-                    }}
-                    className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm hover:bg-card aria-pressed:font-semibold aria-pressed:text-accent"
-                  >
-                    {label}
-                    {sort === value && (
-                      <svg aria-hidden="true" viewBox="0 0 24 24" className={icon}>
-                        <path d="M5 12l5 5 9-10" />
-                      </svg>
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <Dropdown
+          name="Sắp xếp"
+          path="M3 6h14M3 12h10M3 18h6M18 10v10M15 17l3 3 3-3"
+          options={options}
+          value={sort}
+          onSelect={(value) => go({ sort: value })}
+        />
       </div>
+    </div>
+  );
+}
+
+type DropdownProps = {
+  name: string;
+  /** Nét vẽ icon trên nút */
+  path: string;
+  options: string[][];
+  value: string;
+  onSelect: (value: string) => void;
+};
+
+function Dropdown({ name, path, options, value, onSelect }: DropdownProps) {
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  useDismissOnOutsideOrEscape(open, menu, () => setOpen(false));
+  const current = options.find(([key]) => key === value)?.[1] ?? options[0][1];
+
+  return (
+    <div ref={menu} className="relative">
+      <button
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 text-sm font-semibold hover:text-accent sm:min-w-44 sm:px-4"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className={`${icon} text-muted`}>
+          <path d={path} />
+        </svg>
+        <span className="sr-only flex-1 text-left sm:not-sr-only">
+          <span className="sr-only">{name}: </span>
+          {current}
+        </span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className={`${icon} hidden sm:block ${open ? 'rotate-180' : ''}`}>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <ul className="absolute right-0 top-full z-20 mt-2 max-h-[60vh] w-56 overflow-y-auto rounded-xl border border-line bg-bg p-1.5 shadow-xl">
+          {options.map(([key, label]) => (
+            <li key={key}>
+              <button
+                type="button"
+                aria-pressed={value === key}
+                onClick={() => {
+                  setOpen(false);
+                  onSelect(key);
+                }}
+                className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm hover:bg-card aria-pressed:font-semibold aria-pressed:text-accent"
+              >
+                {label}
+                {value === key && (
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className={icon}>
+                    <path d="M5 12l5 5 9-10" />
+                  </svg>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -90,56 +90,64 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
   const total = data.types.reduce((sum, item) => sum + item.count, 0);
 
   // chủ đề lồng dưới loại đang chọn để thấy nó thuộc loại nào; bấm lại tên loại là xem tất cả
+  // sidebar chỉ chọn loại; danh mục là ô chọn cạnh ô tìm
   const menu = (
-    <CategoryMenu
-      categories={data.types}
-      current={data.type}
-      path="/ai-templates"
-      param="type"
-      label="Thư viện"
-      under={
-        data.categories.length > 0 && (
-          <div className="my-1 ml-5 border-l border-line pl-2">
-            <CategoryMenu
-              categories={data.categories}
-              current={category}
-              query={{ type, q, sort }}
-              path="/ai-templates"
-              label={`Chủ đề của ${current?.label}`}
-            />
-          </div>
-        )
-      }
-    />
+    <div className="space-y-5">
+      <CategoryMenu categories={data.types} current={data.type} path="/ai-templates" param="type" label="Loại" />
+      <div className="border-t border-line pt-4">
+        <h2 className="px-3 pb-1 font-display text-[13px] font-bold">Khám phá</h2>
+        <Link
+          href={href({ type: data.type, sort: 'trending' })}
+          aria-current={sort === 'trending' ? 'page' : undefined}
+          className="flex min-h-11 items-center rounded-lg px-3 text-[13px] text-muted hover:bg-card aria-[current]:font-semibold aria-[current]:text-accent lg:min-h-8"
+        >
+          Đang thịnh hành
+        </Link>
+      </div>
+    </div>
   );
+  const stats = [
+    [number.format(total), 'Templates'],
+    [number.format(data.types.length), 'Loại công cụ'],
+    ['Mã nguồn mở', 'Miễn phí'],
+  ];
 
   return (
     <main id="main" className="pb-20">
-      <header className="bg-stage text-white">
-        <div className="max-w-7xl mx-auto px-4 py-5 lg:py-8">
-          <h1 className="font-display text-2xl md:text-4xl font-extrabold tracking-tight text-balance">
-            Skill, agent và công cụ cho trợ lý lập trình AI
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/90">
-            Những phần cài thêm giúp AI làm đúng việc bạn cần. Lệnh cài dành cho Claude Code; skill dùng được cả ở
-            Codex, Antigravity, Cursor, Copilot.
-          </p>
-          <p className="mt-1.5 text-[13px] text-white/85">
-            <strong className="text-sun tabular-nums">{number.format(total)}</strong> mục mã nguồn mở, miễn phí.
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-white/85">
-            <GuideButton label="Đây là gì? Cách dùng" title="Hướng dẫn dùng AI Templates" sections={GUIDE} />
-            <span>Chia sẻ thư viện này</span>
-            <CopyLinkButton />
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-7xl mx-auto grid items-start gap-x-6 px-4 pt-2 lg:pt-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="hidden lg:block lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pr-2">
+      <div className="max-w-7xl mx-auto grid items-start gap-x-6 px-4 pt-4 lg:pt-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <aside className="hidden lg:block lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:border-r lg:border-line lg:pr-3">
           {menu}
         </aside>
         <section aria-label="Danh sách" className="min-w-0">
+          <header className="rounded-2xl bg-stage p-5 text-white lg:p-8">
+            <h1 className="font-display text-2xl md:text-4xl font-extrabold tracking-tight text-balance">
+              Skill, agent và công cụ cho trợ lý lập trình AI
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/90">
+              Những phần cài thêm giúp AI làm đúng việc bạn cần. Lệnh cài dành cho Claude Code; skill dùng được cả ở
+              Codex, Antigravity, Cursor, Copilot.
+            </p>
+            <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/15 pt-4">
+              {stats.map(([value, name]) => (
+                <div key={name} className="flex flex-row-reverse items-baseline gap-2">
+                  <dt className="text-[13px] text-white/85">{name}</dt>
+                  <dd className="font-display text-xl font-extrabold tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-white/85">
+              <GuideButton label="Đây là gì? Cách dùng" title="Hướng dẫn dùng AI Templates" sections={GUIDE} />
+              <span>Chia sẻ thư viện này</span>
+              <CopyLinkButton />
+            </div>
+          </header>
+          <details key={`${type}|${category}`} className="mt-3 rounded-xl border border-line lg:hidden">
+            <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
+              Loại: {current?.label}
+            </summary>
+            <div className="max-h-[60vh] overflow-y-auto border-t border-line p-2">{menu}</div>
+          </details>
+          <h2 className="mt-6 font-display text-2xl font-extrabold tracking-tight">{current?.label}</h2>
           <RepoToolbar
             q={q}
             category={category}
@@ -148,13 +156,12 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             label={`Tìm trong ${current?.label ?? 'thư viện'}`}
             sorts={sorts}
             extra={{ type }}
+            categories={
+              data.categories.length > 0
+                ? [['', 'Tất cả danh mục'], ...data.categories.map((c) => [c.key, `${c.label} (${c.count})`])]
+                : undefined
+            }
           />
-          <details key={`${type}|${category}`} className="mb-2 rounded-xl border border-line lg:hidden">
-            <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
-              {current?.label}: {selected?.label ?? 'Tất cả'}
-            </summary>
-            <div className="max-h-[60vh] overflow-y-auto border-t border-line p-2">{menu}</div>
-          </details>
           <p className="mb-2 text-sm leading-relaxed">{TYPE_HINTS[data.type]}</p>
           <p className="mb-3 text-[13px] text-muted">
             {number.format(data.total)} {current?.label}
