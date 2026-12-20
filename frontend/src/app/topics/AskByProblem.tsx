@@ -44,6 +44,7 @@ export function AskByProblem({ query }: { query: string }) {
         )}
         {data && data.items.length > 0 && (
           <ul className="mt-3 space-y-3">
+            {!data.ai && <li className="text-sm">AI đang bận, đây là các bài có thể liên quan.</li>}
             {data.items.map((post) => (
               <li key={post.id}>
                 <Link href={`/${post.slug}`} className="font-semibold hover:text-accent">

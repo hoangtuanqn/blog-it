@@ -12,6 +12,6 @@ export const searchPosts = async (params: PostSearch) =>
 export type FoundPost = Post & { reason: string; heading: string };
 
 export const findPosts = async (q: string, mode?: 'retrieve') =>
-  (await http.get<{ items: FoundPost[] }>(API_ROUTES.posts.find, { params: { q, mode } })).data;
+  (await http.get<{ items: FoundPost[]; ai: boolean }>(API_ROUTES.posts.find, { params: { q, mode } })).data;
 
 export const fetchPost = async (slug: string) => (await http.get<Post>(API_ROUTES.posts.detail(slug))).data;
