@@ -55,3 +55,6 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Chụp trang thật và **đọc ảnh**: PC và 375px, sáng và tối, không tràn ngang.
 - Component đặt trong `.article` bị CSS của thân bài đè (từng làm khối lệnh thành chữ trắng nền trắng): đặt ngoài `.article` hoặc kiểm bằng ảnh.
 - Trên mobile, hành động chính (mở GitHub, chia sẻ) không được nằm tận cuối trang.
+
+## Thư viện nội dung (skill, công cụ)
+- **Bảng xếp hạng chữ trơn bị chê xấu và vô dụng (20/12/2026).** Mục kiểu thư viện phải có: ô tìm, nhóm, lưới thẻ có mô tả tiếng Việt, và **trang chi tiết** với prompt mẫu, cách cài theo công cụ, nội dung gốc, lưu ý an toàn. Xem trang mẫu chủ gửi trước khi thiết kế.
