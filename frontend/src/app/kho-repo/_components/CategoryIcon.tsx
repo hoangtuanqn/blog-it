@@ -36,6 +36,17 @@ const PATHS: Record<string, string> = {
   other: 'M5 12h.01M12 12h.01M19 12h.01',
 };
 
+// nhóm của Agent Skills dùng lại nét vẽ có sẵn
+Object.assign(PATHS, {
+  design: PATHS.ui,
+  browser: PATHS.scrape,
+  data: PATHS.llm,
+  security: PATHS.sec,
+  docs: PATHS.doc,
+  science: PATHS.learnai,
+  meta: PATHS.skills,
+});
+
 export function CategoryIcon({ name }: { name: string }) {
   return (
     <svg

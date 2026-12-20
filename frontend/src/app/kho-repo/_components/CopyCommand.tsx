@@ -13,7 +13,7 @@ export function CopyCommand({ command }: { command: string }) {
   }
   return (
     <div className="mt-3 flex items-center gap-3 rounded-xl bg-stage p-2 pl-4 text-white">
-      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-sm">{command}</code>
+      <code className="min-w-0 flex-1 py-1 font-mono text-sm break-words">{command}</code>
       <button
         type="button"
         onClick={copy}

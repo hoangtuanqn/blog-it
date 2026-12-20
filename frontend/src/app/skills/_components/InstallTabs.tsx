@@ -20,7 +20,7 @@ export function InstallTabs({ source, name }: { source: string; name: string }) 
             type="button"
             aria-pressed={item.id === agent.id}
             onClick={() => setAgent(item)}
-            className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold hover:border-accent aria-pressed:border-accent aria-pressed:text-accent"
+            className="min-h-11 whitespace-nowrap rounded-full border border-line px-3 sm:px-4 text-sm font-semibold hover:border-accent aria-pressed:border-accent aria-pressed:text-accent"
           >
             {item.label}
           </button>

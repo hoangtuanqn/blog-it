@@ -23,11 +23,11 @@ export function SkillSource({ markdown, translation, note }: Props) {
             </button>
           </div>
         ) : (
-          <span />
+          <p className="min-w-0 flex-1 text-[13px] text-muted">{note}</p>
         )}
         <CopyButton text={markdown} label="Chép toàn bộ SKILL.md bản gốc" />
       </div>
-      <p className="mt-2 text-[13px] text-muted">{note}</p>
+      {translation && <p className="mt-2 text-[13px] text-muted">{note}</p>}
       {original ? (
         // file của người khác: chỉ hiện dạng chữ, không dựng HTML
         <pre

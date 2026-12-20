@@ -1,36 +1,57 @@
 import Link from 'next/link';
+import { FaDownload, FaGithub } from 'react-icons/fa6';
 import type { SkillCard as Skill } from '@/lib/types';
+import { SkillCover } from './SkillCover';
 
 export const number = new Intl.NumberFormat('vi-VN');
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 
 export const skillHref = (skill: Skill) => `/skills/${skill.source.split('/')[0]}/${skill.name}`;
 
+// cùng khung với RepoCard của Kho repo
 export function SkillCard({ skill }: { skill: Skill }) {
   return (
-    <li className="relative flex flex-col rounded-2xl border border-line bg-card p-4 hover:border-accent focus-within:border-accent">
-      <p className="flex items-center justify-between gap-2 text-xs font-semibold text-accent">
-        {skill.categoryLabel}
-        {skill.vi && <span className="ml-auto rounded-full bg-accent/10 px-2 py-0.5">Tiếng Việt</span>}
-        {skill.official && <span className="rounded-full border border-line px-2 py-0.5 text-muted">Chính thức</span>}
-      </p>
-      <h2 className="mt-2 break-words text-base font-bold">
-        {/* cả thẻ bấm được */}
-        <Link href={skillHref(skill)} className="after:absolute after:inset-0">
-          {skill.name}
-        </Link>
-      </h2>
-      <p className="mt-1 line-clamp-3 text-[13px] text-muted" lang={skill.vi ? undefined : 'en'}>
-        {skill.summary}
-      </p>
-      <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-3 text-xs text-muted">
-        <span className="break-all">{skill.source}</span>
-        {skill.installs > 0 && (
-          <span className="tabular-nums">
-            <strong className="text-fg">{number.format(skill.installs)}</strong> lượt cài
-            {skill.gain > 0 && <span className="text-accent"> ▲ {number.format(skill.gain)}</span>}
+    <li className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-bg transition-colors hover:border-accent hover:shadow-lg hover:shadow-accent/10">
+      <SkillCover skill={skill} />
+      {skill.installs > 0 && (
+        <span className="absolute top-2 right-2 flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-1 text-xs font-semibold text-white tabular-nums">
+          <FaDownload aria-hidden="true" className="size-3" />
+          {compact.format(skill.installs)}
+          <span className="sr-only"> lượt cài</span>
+        </span>
+      )}
+      <div className="flex flex-1 flex-col p-3.5">
+        <h2 className="min-w-0 font-display text-[15px] font-bold leading-tight break-words">
+          <Link
+            href={skillHref(skill)}
+            className="after:absolute after:inset-0 after:rounded-xl group-hover:text-accent"
+          >
+            <span className="text-muted">{skill.source.split('/')[0]}/</span>
+            {skill.name}
+          </Link>
+        </h2>
+        <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-muted" lang={skill.vi ? 'vi' : 'en'}>
+          {skill.summary}
+        </p>
+        <p className="mt-2 text-xs">
+          <span className="rounded-full bg-accent/8 px-2.5 py-1 text-muted">{skill.categoryLabel}</span>
+        </p>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-3 text-xs text-muted">
+          <span className={`min-w-0 truncate ${skill.vi ? 'font-semibold text-accent' : ''}`}>
+            {skill.vi ? 'Có tiếng Việt' : skill.official ? 'Chính thức' : ''}
           </span>
-        )}
-      </p>
+          <a
+            href={`https://github.com/${skill.source}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Mở ${skill.source} trên GitHub`}
+            className="relative z-[1] inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-field px-3 font-semibold text-fg hover:border-accent hover:text-accent"
+          >
+            <FaGithub aria-hidden="true" className="size-4" />
+            GitHub
+          </a>
+        </div>
+      </div>
     </li>
   );
 }

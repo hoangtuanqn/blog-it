@@ -5,11 +5,19 @@ import { useEffect, useRef, useState } from 'react';
 import { SEARCH_DEBOUNCE_MS } from '@/config/constants';
 import { useDismissOnOutsideOrEscape } from '@/hooks/useDismissOnOutsideOrEscape';
 
-type Props = { q: string; category: string; sort: string };
+type Props = {
+  q: string;
+  category: string;
+  sort: string;
+  path?: string;
+  label?: string;
+  /** Thay danh sách sắp xếp của Kho repo */
+  sorts?: string[][];
+};
 
 const icon = 'size-4 shrink-0 fill-none stroke-current stroke-2';
 
-export function RepoToolbar({ q, category, sort }: Props) {
+export function RepoToolbar({ q, category, sort, path = '/kho-repo', label = 'Tìm repo', sorts }: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -23,14 +31,14 @@ export function RepoToolbar({ q, category, sort }: Props) {
   }, [q]);
   useEffect(() => () => clearTimeout(timer.current), [category]);
 
-  function go(next: Partial<Props>) {
+  function go(next: Partial<Pick<Props, 'q' | 'category' | 'sort'>>) {
     clearTimeout(timer.current);
     const params = { q: input.current?.value.trim() ?? '', category, sort, ...next };
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
-    router.replace(qs ? `/kho-repo?${qs}` : '/kho-repo', { scroll: false });
+    router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
   }
 
-  const options = [
+  const options = sorts ?? [
     ['', q ? 'Liên quan nhất' : 'Nhiều sao nhất'],
     ...(q ? [['stars', 'Nhiều sao nhất']] : []),
     ['updated', 'Mới commit'],
@@ -58,7 +66,7 @@ export function RepoToolbar({ q, category, sort }: Props) {
             ref={input}
             type="search"
             defaultValue={q}
-            aria-label="Tìm repo"
+            aria-label={label}
             placeholder="Bạn cần làm gì?"
             className="min-h-11 min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
             onChange={() => {

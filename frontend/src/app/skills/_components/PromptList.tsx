@@ -28,8 +28,11 @@ export function PromptList({ prompts }: { prompts: string[] }) {
   return (
     <ul className="mt-3 space-y-2">
       {prompts.map((prompt) => (
-        <li key={prompt} className="flex items-start gap-3 rounded-xl border border-line bg-card p-3">
-          <p className="min-w-0 flex-1 self-center text-sm">{prompt}</p>
+        <li
+          key={prompt}
+          className="flex flex-col items-start gap-2 rounded-xl sm:flex-row sm:gap-3 border border-line bg-card p-3"
+        >
+          <p className="min-w-0 flex-1 text-sm sm:self-center">{prompt}</p>
           <CopyButton text={prompt} label={`Chép prompt: ${prompt}`} />
         </li>
       ))}
