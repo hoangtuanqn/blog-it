@@ -66,6 +66,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 
 ## Nội dung hàng loạt
 - **Làm mẫu một nhóm, chủ duyệt rồi mới làm toàn bộ.** Đọc README thật khi viết, không suy từ tên repo.
+- **Thư viện AI Templates:** mục rỗng (script khung, báo thành công mà không làm gì) và file lẻ trùng nhau thì ẩn qua `backend/src/config/libraryHidden.ts`. Skill nằm ở kho ngoài (chỉ có `source.json`) thì link nguồn trỏ thẳng tới kho của tác giả.
 
 ## Trước khi báo xong
 - Chụp trang thật và **đọc ảnh**: PC và 375px, sáng và tối, không tràn ngang.
