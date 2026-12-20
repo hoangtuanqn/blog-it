@@ -40,8 +40,8 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
         Agent Skills: dạy AI làm đúng việc bạn cần
       </h1>
       <p className="mt-2 max-w-2xl text-muted">
-        Skill là gói hướng dẫn cài vào Claude Code, Codex hay Cursor bằng một lệnh. Skill gắn nhãn “Tiếng Việt” đã
-        được giải thích, dịch và kèm prompt mẫu.
+        Skill là gói hướng dẫn cài vào Claude Code, Codex hay Cursor bằng một lệnh. Skill gắn nhãn “Tiếng Việt” đã được
+        giải thích, dịch và kèm prompt mẫu.
       </p>
 
       <form role="search" action="/skills" className="mt-4 flex max-w-2xl gap-2">
@@ -72,7 +72,10 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
       </ul>
 
       <div className="mt-4 grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <nav aria-label="Nhóm skill" className="min-w-0 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
+        <nav
+          aria-label="Nhóm skill"
+          className="min-w-0 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto"
+        >
           <ul className="flex gap-2 overflow-x-auto [scrollbar-width:none] lg:flex-col">
             {groups.map((group) => (
               <li key={group.key} className="shrink-0">
