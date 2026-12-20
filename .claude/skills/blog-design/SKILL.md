@@ -80,3 +80,5 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - **Trang AI Templates (`/ai-templates`) (chủ chốt 20/12/2026):** làm đúng tính năng như phandonggiang.com/ai-templates (nhiều loại, danh mục, tên loại, danh mục và nội dung file giữ tiếng Anh, không dịch README; **mô tả (description) viết tiếng Việt** để người Việt tìm được, làm từng loại, chủ duyệt rồi mới làm tiếp (`_workspace/library-vi/*.json` + `backend/scripts/import-library-vi.ts`); dữ liệu từ kho MIT `davila7/claude-code-templates`, `backend/scripts/import-library.ts`). Không tô màu theo nhóm.
 - Trang chi tiết mục là thư mục có ô “File trong thư mục (n)” (dropdown tự dựng) để xem từng file, lấy thẳng từ GitHub (chủ yêu cầu 20/12/2026).
 - **Trang AI Templates (`/ai-templates`) không dùng ảnh bìa (chủ chốt 20/12/2026):** thẻ chữ gọn (nhãn danh mục, lượt tải, tên, mô tả), đầu trang không có tường bìa; dùng “Tải thêm”, không phân trang.
+
+- **Trang kết quả tìm kiếm** (chủ chê bản đầu chưa đẹp): khung AI đứng trên kết quả từ khóa, mỗi bài là một hàng có ảnh bìa và lý do; tiêu đề chứa câu tìm dùng cỡ nhỏ; không chen danh sách chủ đề rỗng vào.
