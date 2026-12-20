@@ -24,6 +24,18 @@ async function raw(path: string) {
   return (await res.text()).replace(/\r\n/g, '\n');
 }
 
+// mục nằm ở kho ngoài chỉ có source.json trỏ đường
+async function externalSource(type: string, path: string, tree: Set<string>) {
+  const pointer = `cli-tool/components/${type}/${path}/source.json`;
+  if (tree.has(pointer)) {
+    const { repo, commit, path: folder } = JSON.parse(await raw(pointer)) as Record<string, string | undefined>;
+    if (/^[\w.-]+\/[\w.-]+$/.test(repo ?? '')) {
+      return encodeURI(`https://github.com/${repo}/tree/${commit ?? 'HEAD'}/${folder ?? ''}`);
+    }
+  }
+  return `https://github.com/${REPO}/tree/HEAD/cli-tool`;
+}
+
 async function main() {
   const res = await fetch(`https://api.github.com/repos/${REPO}/git/trees/HEAD?recursive=1`, {
     headers: { Authorization: `Bearer ${env.githubToken}`, 'User-Agent': 'repo-import' },
@@ -57,9 +69,7 @@ async function main() {
       const hidden = [...restricted].some((folder) => file?.startsWith(`${folder}/`));
       const content = file && !hidden ? await raw(file) : null;
       const files = file && !hidden ? folderFiles(type, slug, file, tree) : [];
-      const source = file
-        ? `https://github.com/${REPO}/blob/HEAD/${file}`
-        : `https://github.com/${REPO}/tree/HEAD/cli-tool`;
+      const source = file ? `https://github.com/${REPO}/blob/HEAD/${file}` : await externalSource(type, path, tree);
       await db.query(
         `INSERT INTO library (type, slug, name, category, description, author, downloads, weekly, install, source_url, content, files)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
