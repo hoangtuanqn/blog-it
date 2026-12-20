@@ -34,11 +34,13 @@ export function AskByProblem({ query }: { query: string }) {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2">
               <h2 id="ask-title" className="font-display text-base font-bold">
-                Hỏi theo vấn đề
+                Tìm kiếm thông minh
               </h2>
               <NewBadge />
             </div>
-            <p className="text-sm text-muted max-sm:hidden">AI chọn bài giúp được và nói vì sao.</p>
+            <p className="text-sm text-muted max-sm:hidden">
+              Tìm bài theo vấn đề bạn đang gặp hoặc theo từ khóa, có AI hỗ trợ.
+            </p>
           </div>
           {!data && (
             <button
@@ -53,7 +55,7 @@ export function AskByProblem({ query }: { query: string }) {
                   className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
                 />
               )}
-              {isFetching ? 'Đang đọc…' : 'Hỏi AI'}
+              {isFetching ? 'Đang tìm…' : 'Tìm với AI'}
             </button>
           )}
         </div>

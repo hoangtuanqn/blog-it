@@ -198,7 +198,7 @@ function SearchListbox({ id, query, results, activeIndex, optionId, onSelect }: 
       >
         <span className="flex items-center gap-2">
           <SparkleIcon className="size-4 shrink-0" />
-          <span className="min-w-0 truncate">Xem kết quả và hỏi AI: “{query}”</span>
+          <span className="min-w-0 truncate">Tìm thông minh: “{query}”</span>
           <NewBadge />
         </span>
       </Link>
