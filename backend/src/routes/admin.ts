@@ -11,11 +11,18 @@ import { imageExtension, listMedia, mediaPath, safeBaseName } from '~/services/m
 import { parsePageInput, parsePostInput, tagName } from '~/services/postInput';
 import { listInput, sqlFilter } from '~/services/listQuery';
 import { activateOrder } from '~/services/orders';
+import { newRepos } from '~/services/newRepos';
 import { PAYMENT, ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
 
 router.use(loadUser, requireUser, requireAdmin);
+
+router.get('/new-repos', (req, res, next) =>
+  newRepos()
+    .then((items) => res.json({ items }))
+    .catch(next),
+);
 
 type Handler = (req: Request, res: Response) => Promise<unknown>;
 
