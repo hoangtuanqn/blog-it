@@ -7,6 +7,7 @@ import { ShareLinks } from '@/components/post/ShareLinks';
 import { getSkill } from '@/lib/api';
 import { renderMarkdown } from '@/lib/markdown';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
+import { SkillCover } from '../../_components/SkillCover';
 import { InstallTabs } from '../../_components/InstallTabs';
 import { SkillSource } from '../../_components/SkillSource';
 import { PromptList } from '../../_components/PromptList';
@@ -207,6 +208,8 @@ export default async function SkillPage({ params }: Props) {
                 Skill này chưa có bản tiếng Việt. Bên dưới là lệnh cài và nội dung gốc.
               </p>
             )}
+            <SkillCover skill={skill} className="mt-8 rounded-2xl ring-1 ring-line" />
+
             <h2 className={heading}>Cài đặt</h2>
             <InstallTabs source={skill.source} name={skill.name} />
 

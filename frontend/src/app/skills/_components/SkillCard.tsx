@@ -12,7 +12,7 @@ export const skillHref = (skill: Skill) => `/skills/${skill.source.split('/')[0]
 export function SkillCard({ skill }: { skill: Skill }) {
   return (
     <li className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-bg transition-colors hover:border-accent hover:shadow-lg hover:shadow-accent/10">
-      <SkillCover skill={skill} />
+      <SkillCover skill={skill} className="border-b border-line dark:brightness-90" />
       {skill.installs > 0 && (
         <span className="absolute top-2 right-2 flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-1 text-xs font-semibold text-white tabular-nums">
           <FaDownload aria-hidden="true" className="size-3" />

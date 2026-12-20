@@ -28,7 +28,7 @@ function href(params: Params) {
 // cùng khung với trang Kho repo
 export default async function SkillsPage({ searchParams }: { searchParams: Promise<Params> }) {
   const { q = '', category = '', sort = '', limit = '' } = await searchParams;
-  const [list, top] = await Promise.all([getSkills({ q, category, sort, limit }), getSkills({ limit: '6' })]);
+  const [list, top] = await Promise.all([getSkills({ q, category, sort, limit }), getSkills({ limit: '48' })]);
   const { items, total, all, categories } = list;
   const selected = categories.find((c) => c.key === category);
   const sorts = [
@@ -36,6 +36,9 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
     ...(q ? [['installs', 'Cài nhiều nhất']] : []),
     ['growing', 'Đang tăng'],
   ];
+
+  // nhiều skill chung một repo: tường ảnh chỉ lấy mỗi repo một lần
+  const wall = [...new Map(top.items.map((skill) => [skill.source, skill])).values()].slice(0, 6);
 
   const menu = (
     <CategoryMenu
@@ -83,13 +86,13 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             <div className="absolute -inset-x-6 -top-16 grid -rotate-6 grid-cols-2 gap-4">
               {[0, 1].map((column) => (
                 <div key={column} className={`space-y-4 ${column ? 'pt-16' : ''}`}>
-                  {top.items
+                  {wall
                     .filter((_, i) => i % 2 === column)
                     .map((skill) => (
                       <SkillCover
                         key={`${skill.source}/${skill.name}`}
                         skill={skill}
-                        className="rounded-xl border border-white/20 shadow-2xl shadow-black/40"
+                        className="rounded-xl shadow-2xl shadow-black/40"
                       />
                     ))}
                 </div>
