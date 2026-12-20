@@ -52,7 +52,7 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - **Thumbnail (ảnh bìa) phải:** (1) nêu rõ bài giới thiệu gì (tiêu đề + một hình quen thuộc của chủ đề, ví dụ màn hình “Đăng nhập bằng …” cho bài OAuth); (2) thu hút khi lướt feed (một câu hỏi/hook ngắn, tương phản mạnh, chữ lớn, ít chữ nhỏ); (3) không dùng logo thương hiệu thật khi chưa có giấy phép rõ (Google cấm G đơn sắc ngoài nút chính thức, Simple Icons vẫn giữ nhãn hiệu): dùng ô chữ cái thay thế. Nếu dùng ảnh có sẵn từ web thì theo mục giấy phép của `blog-writer`. Hình trơ trọi hai ô chữ hoặc sơ đồ nhiều chữ nhỏ không đạt.
 - **Đẩy bài vào DB thì `content_md` chỉ chứa thân bài.** Tiêu đề `# ...` và dòng `**Meta description:** ...` là trường riêng (`title`, `meta_description`), không được lọt vào nội dung. File nháp trên Windows hay có `\r\n` (nhất là sau khi sửa bằng Python): chuẩn hóa `replace(/\r\n/g,'\n')` TRƯỚC khi dùng regex bỏ H1/meta. Sau khi ghi DB kiểm tra: `curl localhost:3000/<slug> | grep -c "Meta description"` phải bằng 0, và mở trang xem đầu bài.
 - **Title có hai vế: thuật ngữ rồi quyền lợi, vì người ta gõ thuật ngữ hoặc một câu hỏi thường.** Dạng: `<Thuật ngữ chính> là gì? Cách <việc người đọc muốn làm> của bạn có được ...` (ví dụ “Agent Readiness là gì? Cách kiểm tra website của bạn có được AI agent đọc”). **Không đưa tên miền hay tên công cụ ít người biết vào title** (người đọc chưa biết thì không gõ); tên công cụ để ở meta, `lede` và thân bài. Title dài tới khoảng 75 ký tự được, miễn thuật ngữ và ý chính nằm trong 65 ký tự đầu (Google cắt ở khoảng 60 ký tự, phần sau thành “...”); trên trang bài tiêu đề xuống dòng bình thường (`text-pretty`, không `text-balance`); `meta_description` 140-155 ký tự, không quá 160 (ví dụ title ngắn: “OAuth là gì? OAuth 2.0, 2.1 và OIDC khác nhau thế nào”). Sau khi deploy kiểm tra trên tuanitz.com: độ dài title/meta, `og:image`, canonical, một h1, ảnh nội dung đều có alt (ảnh trang trí `alt=""` là bình thường), JSON-LD BlogPosting, thẻ `robots`/`googlebot`/`publisher`/`keywords` và header `X-Robots-Tag`; sitemap và llms.txt cache 1 giờ nên bài mới có thể chưa hiện ngay. Hook KHÔNG đặt ở title mà ở `lede`.
-- **`lede` và `meta_description` là cùng một câu:** viết theo mục lede trong `blog-writer` (đưa luôn kết luận).
+- **`lede` và `meta_description` là cùng 2 câu ngắn, dễ đọc** (mục “Câu dưới tiêu đề” của `blog-writer`).
 - **Mục “Đọc thêm” chỉ hiện khi có bài thật sự liên quan** trong blog (kiểm tra danh sách bài đã đăng); không có thì xóa hẳn mục, không để placeholder. Link ngoài không thay cho link bài nội bộ nhưng có thể có nếu thật sự hữu ích.
 - **Khẳng định kỹ thuật không kiểm chứng được thì đối chiếu tài liệu gốc rồi dẫn nguồn**, không viết “theo trí nhớ của mình” hay “chưa kiểm chứng” vào bài.
 - Đánh số ảnh “Hình n.” theo thứ tự xuất hiện; thêm hoặc đổi chỗ ảnh thì đánh số lại và sửa mọi câu dẫn “Hình n” trong bài.
@@ -141,7 +141,23 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 
 - 19/12/2026 (vòng 62, Kho repo): tóm tắt viết hàng loạt chưa đạt. Phải làm mẫu một nhóm cho chủ duyệt trước; quy ước nội dung ở `blog-design`.
 
-## Checklist trước khi báo "xong"
+- 20/12/2026 (vòng 64, bài Race condition): câu dưới tiêu đề “giẫm lên nhau… kiểm tra và ghi trong một bước” khó hiểu do rút ngắn ý. Viết đủ ý bằng lời thường, có ví dụ.
+
+- 20/12/2026 (vòng 65, bài Race condition): “làm kho âm hay lớp học quá chỗ” không rõ ngữ cảnh. Ví dụ phải nói rõ hệ thống nào và sai ra sao.
+
+- 20/12/2026 (vòng 66, bài Race condition): câu dưới tiêu đề khoảng 280 ký tự “dài quá”. Hai câu, tối đa 160 ký tự, bỏ bớt ý thay vì nén. Thay cho ghi chú “không nén cho vừa 160” trước đó.
+
+- 20/12/2026 (vòng 67, bài Race condition): case study flash sale tự dựng bị chê “chỉ giả lập”. Case study phải là sự cố có thật, có bài gốc (mục “Case study phải là chuyện có thật” của `blog-writer`).
+
+- 20/12/2026 (vòng 68, bài Race condition): ví dụ dùng channel phức tạp khó hiểu; nêu vấn đề mà không đưa code giải. Quy tắc ở mục “Phong cách giải thích đã duyệt” của `blog-writer`.
+
+- 20/12/2026 (vòng 69, bài Race condition): chỉ nêu khái niệm và giải pháp, không cho thấy cách làm thường gặp nên người đọc không thấy khác nhau ở đâu. Mỗi giải pháp phải đặt cạnh cách làm cũ (mục “Phong cách giải thích đã duyệt” của `blog-writer`).
+
+- 20/12/2026 (vòng 71, bài Race condition): sơ đồ so sánh ghi chung chung, không hiểu. Quy tắc ở mục “sơ đồ luồng” của blog-visuals.
+
+- 20/12/2026 (vòng 72, bài Race condition): bảng theo thời gian mất nhiều thời gian mới hiểu, bài gọn thì chưa đủ chi tiết. Cần sơ đồ luồng cho cách cũ, giải thích kỹ, văn nói.
+
+
 
 1. Đã mở trang thật bằng trình duyệt (playwright-cli), chụp và xem ảnh, ở sáng và tối, desktop và mobile khi liên quan.
 2. Bấm thử mọi nút mới: hover/focus/disabled/đang gửi/lỗi/rỗng; thao tác phá hủy có popup.
