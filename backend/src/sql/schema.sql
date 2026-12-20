@@ -327,6 +327,8 @@ CREATE TABLE IF NOT EXISTS library (
   description TEXT NOT NULL,
   -- mô tả tiếng Việt viết tay; import-library không ghi đè
   description_vi VARCHAR(300) NULL,
+  -- JSON {use, when[], need, ask, note}
+  detail_vi TEXT NULL,
   author VARCHAR(120) NOT NULL DEFAULT '',
   downloads INT UNSIGNED NOT NULL DEFAULT 0,
   weekly INT UNSIGNED NOT NULL DEFAULT 0,

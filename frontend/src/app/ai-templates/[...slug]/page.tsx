@@ -95,6 +95,35 @@ export default async function ItemPage({ params }: Props) {
           <ShareLinks url={absUrl(itemHref(item))} />
         </div>
 
+        {item.detailVi && (
+          <section className="mt-10 space-y-6 text-[15px] leading-relaxed">
+            <div>
+              <h2 className="font-display text-2xl font-bold tracking-tight">Giúp được gì?</h2>
+              <p className="mt-2">{item.detailVi.use}</p>
+            </div>
+            <div>
+              <h3 className="font-bold">Nên dùng khi</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                {item.detailVi.when.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-bold">Cần chuẩn bị</h3>
+              <p className="mt-2">{item.detailVi.need}</p>
+            </div>
+            <div>
+              <h3 className="font-bold">Cài xong, thử nói với AI</h3>
+              <p className="mt-2 border-l-4 border-accent pl-4">“{item.detailVi.ask}”</p>
+            </div>
+            <div className="rounded-xl border border-line bg-card p-4">
+              <p>
+                <strong>Lưu ý:</strong> {item.detailVi.note}
+              </p>
+            </div>
+          </section>
+        )}
         {item.install && (
           <>
             <h2 className="mt-10 font-display text-2xl font-bold tracking-tight">Lệnh cài đặt</h2>

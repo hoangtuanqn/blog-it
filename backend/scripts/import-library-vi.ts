@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import type { ResultSetHeader } from 'mysql2';
 import db from '~/db';
 
-type Row = { type: string; slug: string; description: string };
+type Row = { type: string; slug: string; description: string; detail?: unknown };
 
 async function main() {
   const rows = JSON.parse(await fs.readFile(process.argv[2], 'utf8')) as Row[];
@@ -11,10 +11,10 @@ async function main() {
   if (bad.length)
     throw new Error(`Chưa ghi gì: ${bad.map((row) => row.slug).join(', ')} thiếu trường hoặc quá 300 ký tự`);
   const missing: string[] = [];
-  for (const { type, slug, description } of rows) {
+  for (const { type, slug, description, detail } of rows) {
     const [result] = await db.execute<ResultSetHeader>(
-      'UPDATE library SET description_vi = ? WHERE type = ? AND slug = ?',
-      [description, type, slug],
+      'UPDATE library SET description_vi = ?, detail_vi = ? WHERE type = ? AND slug = ?',
+      [description, detail ? JSON.stringify(detail) : null, type, slug],
     );
     if (!result.affectedRows) missing.push(`${type}/${slug}`);
   }

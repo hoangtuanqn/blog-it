@@ -27,6 +27,8 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 
 - Trang chi tiết AI Templates **được index** và có trong sitemap (chủ chốt 20/12/2026, đã báo rủi ro nội dung còn là của kho nguồn).
 
+- Mô tả mục AI Templates viết theo lợi ích (“giúp bạn làm gì”), trang chi tiết có “Giúp được gì? / Nên dùng khi / Cần chuẩn bị / Thử nói với AI / Lưu ý”. Đọc nội dung và script thật trước khi viết; mục rỗng hay sơ sài thì nói thẳng ở mô tả và lưu ý (20/12/2026).
+
 ## Chữ
 - Cỡ chữ trên PC vừa phải (thẻ: mô tả 13px, chữ thường). Không tự tăng cỡ khi chưa được yêu cầu.
 - **Mô tả chữ xám (`text-muted`)**, tên và tiêu đề đậm màu, để phân biệt.

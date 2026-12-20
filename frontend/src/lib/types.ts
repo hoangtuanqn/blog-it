@@ -229,5 +229,7 @@ export type LibraryDetail = LibraryCard & {
   install: string;
   content: string | null;
   files: string[];
+  /** Phần giải thích viết tay bằng tiếng Việt, chưa phải mục nào cũng có */
+  detailVi: { use: string; when: string[]; need: string; ask: string; note: string } | null;
   related: LibraryCard[];
 };
