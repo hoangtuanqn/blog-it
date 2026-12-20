@@ -33,7 +33,11 @@ const box = (left: number, top: number, width: number, height: number): CSSPrope
   alignItems: 'center',
 });
 
-type Cover = { slug: string; owner: string; name: string; category: string; summary: string };
+// icon: các nét vẽ trong khung 100x100, dùng thay ảnh đại diện cho mục không có tác giả GitHub
+type Cover = { slug: string; owner: string; name: string; category: string; summary: string; icon?: string[] };
+
+export const coverSummary = (text: string) =>
+  text.length > 130 ? `${text.slice(0, text.lastIndexOf(' ', 130))}…` : text;
 
 // vẽ xong thì lưu lại; đổi cách ghép chữ thì tăng số này để vẽ lại hết
 const COVER_VERSION = 1;
@@ -55,7 +59,7 @@ async function fetchAvatar(owner: string) {
   }
 }
 
-export async function repoCover({ slug, owner, name, category, summary }: Cover) {
+export async function repoCover({ slug, owner, name, category, summary, icon }: Cover) {
   const frame = await readFile(path.join(process.cwd(), 'public', 'kho-repo-frame.png'), 'base64');
   // tên file đổi theo nội dung, nên sửa tóm tắt hay nhóm là có ảnh mới
   const key = createHash('sha1')
@@ -71,7 +75,7 @@ export async function repoCover({ slug, owner, name, category, summary }: Cover)
     font()
       .then((loaded) => [loaded])
       .catch(() => undefined),
-    fetchAvatar(owner),
+    icon ? '' : fetchAvatar(owner),
   ]);
   const short = name.length <= 10;
   const nameSize = short ? 150 : name.length <= 16 ? 108 : name.length <= 24 ? 76 : 52;
@@ -113,8 +117,27 @@ export async function repoCover({ slug, owner, name, category, summary }: Cover)
           fontSize: size(140),
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- ảnh được vẽ vào PNG, không phải trang web */}
-        {avatar ? <img src={avatar} alt="" width={size(230)} height={size(230)} /> : owner[0].toUpperCase()}
+        {icon ? (
+          <svg
+            width={size(170)}
+            height={size(170)}
+            viewBox="0 0 100 100"
+            fill="none"
+            stroke="#063a4a"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {icon.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </svg>
+        ) : avatar ? (
+          // eslint-disable-next-line @next/next/no-img-element -- ảnh được vẽ vào PNG, không phải trang web
+          <img src={avatar} alt="" width={size(230)} height={size(230)} />
+        ) : (
+          owner[0].toUpperCase()
+        )}
       </div>
       <div style={{ ...box(110, 468, 1060, 140), justifyContent: 'center' }}>
         <div style={{ fontSize: size(40), lineHeight: 1.35, textAlign: 'center' }}>{summary}</div>
@@ -127,7 +150,7 @@ export async function repoCover({ slug, owner, name, category, summary }: Cover)
     .webp({ quality: 85 })
     .toBuffer();
   // thiếu font hay ảnh đại diện thì không lưu, lần sau vẽ lại cho đủ
-  if (fonts && avatar) {
+  if (fonts && (icon || avatar)) {
     await mkdir(CACHE_DIR, { recursive: true })
       .then(() => writeFile(`${file}.tmp`, webp))
       .then(() => rename(`${file}.tmp`, file))

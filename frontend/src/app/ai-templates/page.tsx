@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     'Thư viện skill, agent, MCP cho trợ lý lập trình AI: skill cài được cho Claude Code, Codex, Cursor, Antigravity.',
   path: '/ai-templates',
+  image: '/ai-templates-cover.webp',
 });
 
 type Params = { type?: string; q?: string; category?: string; sort?: string };
