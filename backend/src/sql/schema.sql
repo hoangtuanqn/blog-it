@@ -368,3 +368,15 @@ CREATE TABLE IF NOT EXISTS search_log (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (created_at)
 );
+
+-- tiền đã tiêu cho AI tìm kiếm, mỗi lần gọi một dòng; không lưu câu tìm hay IP
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  kind VARCHAR(10) NOT NULL,
+  model VARCHAR(60) NOT NULL,
+  input_tokens INT NOT NULL,
+  output_tokens INT NOT NULL,
+  cost_usd DECIMAL(12, 8) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (created_at)
+);

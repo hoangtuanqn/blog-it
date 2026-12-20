@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { AI_SEARCH } from '~/config/aiSearch';
 import { env } from '~/config/env';
+import { recordUsage } from '~/services/aiUsage';
 
 export interface Candidate {
   title: string;
@@ -55,6 +56,8 @@ export async function rerank(query: string, candidates: Candidate[], client = de
     output_config: { effort: AI_SEARCH.rerankEffort, format: { type: 'json_schema', schema: SCHEMA } },
     messages: [{ role: 'user', content: `${list}\n\n<cau_hoi>\n${query}\n</cau_hoi>` }],
   });
+  const { usage } = response;
+  if (usage) await recordUsage('search', AI_SEARCH.rerankModel, usage.input_tokens, usage.output_tokens);
   if (response.stop_reason !== 'end_turn') throw new Error(`Rerank stopped: ${response.stop_reason}`);
   const text = response.content.find((block) => block.type === 'text')?.text ?? '';
   const seen = new Set<number>();

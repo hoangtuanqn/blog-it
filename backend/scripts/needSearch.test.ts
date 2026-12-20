@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chunkPost, normalize } from '~/services/aiIndex';
+import { costOf } from '~/services/aiUsage';
 import { rerank } from '~/services/needRerank';
 import { fuse, normalizeQuery } from '~/services/needSearch';
 
@@ -48,4 +49,8 @@ test('rerank drops invented and repeated picks', async () => {
   };
   const candidate = { title: 't', card: '', excludes: '', heading: '' };
   assert.deepEqual(await rerank('q', [candidate], client as never), [{ index: 0, reason: 'a' }]);
+});
+
+test('cost follows the price table', () => {
+  assert.equal(costOf('claude-haiku-5-5', 1_000_000, 1_000_000).toFixed(2), '0.60');
 });

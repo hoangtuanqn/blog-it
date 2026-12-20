@@ -90,6 +90,10 @@ export const find = async (req: Request, res: Response, next: NextFunction) => {
       return res.status(429).json({ error: 'Bạn tìm hơi nhanh, thử lại sau ít phút nhé' });
     }
 
+    if (useAi && isRateLimited(`find-day:${clientIp(req)}`, AI_SEARCH.ipDailyLimit)) {
+      return res.status(429).json({ error: 'Hôm nay bạn đã dùng hết lượt tìm với AI, mai quay lại nhé' });
+    }
+
     const result = await findByNeed(q, useAi);
     if (useAi) void logQuery(q, result);
     if (!result.items.length) return res.json({ items: [], ai: result.ai });

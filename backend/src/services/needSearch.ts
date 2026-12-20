@@ -1,9 +1,9 @@
 import type { RowDataPacket } from 'mysql2';
 import { AI_SEARCH } from '~/config/aiSearch';
-import { SECONDS_PER_DAY } from '~/config/constants';
 import { env } from '~/config/env';
 import pool from '~/db';
 import { embed } from '~/services/aiIndex';
+import { spentToday } from '~/services/aiUsage';
 import { rerank, type Candidate } from '~/services/needRerank';
 import { rankPosts } from '~/services/postSearch';
 import { searchDocs } from '~/services/searchIndex';
@@ -77,18 +77,11 @@ async function currentIndex() {
   return cache.posts;
 }
 
-let spent = { day: 0, calls: 0 };
-function withinBudget() {
-  const day = Math.floor(Date.now() / (SECONDS_PER_DAY * 1000));
-  if (spent.day !== day) spent = { day, calls: 0 };
-  return spent.calls++ < AI_SEARCH.dailyRerankMax;
-}
-
 export const normalizeQuery = (query: string) => query.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
 
 export async function retrieve(query: string) {
   const posts = await currentIndex();
-  const [[vector], docs] = await Promise.all([embed([query]), searchDocs()]);
+  const [[vector], docs] = await Promise.all([embed([query], 'search'), searchDocs()]);
   const scored = [...posts.values()].map((post) => {
     let best = { heading: '', score: -1 };
     for (const chunk of post.chunks) {
@@ -119,7 +112,8 @@ export async function findByNeed(query: string, useAi = true): Promise<Result> {
     items: candidates.slice(0, AI_SEARCH.picks).map(({ id, heading }) => ({ id, heading, reason: '' })),
     ai: false,
   });
-  if (!useAi || !candidates.length || !env.anthropicApiKey || !withinBudget()) return plain();
+  if (!useAi || !candidates.length || !env.anthropicApiKey) return plain();
+  if ((await spentToday()) >= AI_SEARCH.dailyBudgetUsd) return plain();
 
   try {
     const picks = await rerank(q, candidates);

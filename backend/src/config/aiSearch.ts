@@ -21,10 +21,17 @@ export const AI_SEARCH = {
   rerankCardLines: 5,
   rrfK: 60,
   cacheMax: 1000,
-  // shortcut: đếm lượt trong RAM (mất khi restart), khoảng 1 USD/ngày; chặn cứng bằng spend limit trên Console
-  dailyRerankMax: 1400,
-  ipLimit: { max: 20, windowMs: HOUR_MS / 6 },
+  // chạm mức này thì ngừng gọi LLM tới hết ngày (giờ máy chủ), vẫn trả kết quả lọc; khoảng 600 lượt
+  dailyBudgetUsd: 0.5,
+  ipLimit: { max: 10, windowMs: HOUR_MS / 6 },
+  ipDailyLimit: { max: 30, windowMs: 24 * HOUR_MS },
   // tool MCP gọi từ server Next nên mọi agent chung một địa chỉ; lượt chỉ lọc gần như không tốn tiền
   retrieveLimit: { max: 300, windowMs: HOUR_MS / 6 },
   logDays: 90,
+};
+
+// USD cho mỗi triệu token; đổi model thì thêm giá ở đây, thiếu giá thì trần chi tiêu không còn tác dụng
+export const AI_PRICES: Record<string, { input: number; output: number }> = {
+  'claude-haiku-5-5': { input: 0.1, output: 0.5 },
+  'text-embedding-3-small': { input: 0.02, output: 0 },
 };

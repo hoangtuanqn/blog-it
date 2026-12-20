@@ -11,12 +11,20 @@ import { imageExtension, listMedia, mediaPath, safeBaseName } from '~/services/m
 import { parsePageInput, parsePostInput, tagName } from '~/services/postInput';
 import { listInput, sqlFilter } from '~/services/listQuery';
 import { activateOrder } from '~/services/orders';
+import { usageSummary } from '~/services/aiUsage';
+import { AI_SEARCH } from '~/config/aiSearch';
 import { newRepos } from '~/services/newRepos';
 import { PAYMENT, ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
 
 router.use(loadUser, requireUser, requireAdmin);
+
+router.get('/ai-usage', (_req, res, next) =>
+  usageSummary()
+    .then((summary) => res.json({ ...summary, dailyBudgetUsd: AI_SEARCH.dailyBudgetUsd }))
+    .catch(next),
+);
 
 router.get('/new-repos', (req, res, next) =>
   newRepos()

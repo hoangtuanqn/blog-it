@@ -4,6 +4,7 @@ import type { RowDataPacket } from 'mysql2';
 import { AI_SEARCH } from '~/config/aiSearch';
 import { env } from '~/config/env';
 import pool from '~/db';
+import { recordUsage, type UsageKind } from '~/services/aiUsage';
 
 export interface Chunk {
   heading: string;
@@ -33,7 +34,11 @@ export function normalize(values: ArrayLike<number>) {
   return vector.map((value) => value / length);
 }
 
-export async function embed(texts: string[], timeoutMs = AI_SEARCH.timeoutMs): Promise<Float32Array[]> {
+export async function embed(
+  texts: string[],
+  kind: UsageKind,
+  timeoutMs = AI_SEARCH.timeoutMs,
+): Promise<Float32Array[]> {
   const vectors: Float32Array[] = [];
   for (let start = 0; start < texts.length; start += AI_SEARCH.embedBatch) {
     const response = await fetch('https://api.openai.com/v1/embeddings', {
@@ -47,7 +52,11 @@ export async function embed(texts: string[], timeoutMs = AI_SEARCH.timeoutMs): P
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) throw new Error(`Embedding failed: ${response.status}`);
-    const { data } = (await response.json()) as { data: { embedding: number[] }[] };
+    const { data, usage } = (await response.json()) as {
+      data: { embedding: number[] }[];
+      usage?: { prompt_tokens: number };
+    };
+    if (usage) await recordUsage(kind, AI_SEARCH.embedModel, usage.prompt_tokens);
     vectors.push(...data.map((item) => normalize(item.embedding)));
   }
   return vectors;
@@ -85,6 +94,8 @@ async function makeCard(client: Anthropic, title: string, markdown: string): Pro
       { role: 'user', content: `<bai_viet>\n# ${title}\n${markdown.slice(0, AI_SEARCH.cardSourceMax)}\n</bai_viet>` },
     ],
   });
+  // lượt bị từ chối hay cụt vẫn bị tính tiền nên ghi trước khi kiểm tra
+  await recordUsage('index', AI_SEARCH.cardModel, response.usage.input_tokens, response.usage.output_tokens);
   if (response.stop_reason !== 'end_turn') throw new Error(`Card stopped: ${response.stop_reason}`);
   const text = response.content.find((block) => block.type === 'text')?.text ?? '';
   const { audience, problems, excludes } = JSON.parse(text) as {
@@ -107,6 +118,7 @@ async function indexPost(client: Anthropic, id: string, title: string, markdown:
   const chunks = [{ heading: '', text: `${title}\n${card}` }, ...chunkPost(title, markdown)];
   const vectors = await embed(
     chunks.map((chunk) => chunk.text),
+    'index',
     AI_SEARCH.indexTimeoutMs,
   );
   const rows = chunks.map((chunk, i) => [id, i, chunk.heading.slice(0, 255), Buffer.from(vectors[i].buffer)]);
