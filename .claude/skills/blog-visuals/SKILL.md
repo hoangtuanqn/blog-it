@@ -126,6 +126,10 @@ AVIF nhỏ hơn PNG khoảng 3-4 lần với ảnh vẽ phẳng (đo trên 59 �
 - **Xem trên điện thoại (đo 17/12/2026):** ảnh rộng 1280px hiển thị khoảng 343px trên màn 390px (thu 0,27 lần), chữ 26px chỉ còn khoảng 7px. Người đọc phải bấm vào ảnh để phóng to. Vì vậy: ảnh nào nhiều chữ (bảng, sơ đồ tuần tự) thì giảm số chữ, rút nhãn còn 1-3 từ và đưa phần giải thích xuống chú thích Markdown; ảnh quan trọng dùng chữ 34-40px thay vì 26px; bìa phải đọc được ở chiều rộng 320px.
 - **Chế độ tối:** ảnh vẽ nền trắng hiện thành khung trắng giữa trang tối. Chấp nhận vì không làm bản nền tối riêng; frontend đã làm ảnh trong bài tối nhẹ (`.dark .article img` trong `globals.css`). Không vẽ chữ trắng hay nền trong suốt vì sẽ mất chữ ở chế độ sáng.
 
+## Sơ đồ cách cũ, cách mới là sơ đồ luồng (chủ blog chốt 20/12/2026)
+
+Hộp ghi chung chung bị chê “ghi không hiểu”, bảng theo thời gian hai cột bị chê “mất nhiều thời gian mới hiểu”. Đúng kiểu: **flow đi từ trên xuống**, mỗi ô một việc bằng lời thường, có nhánh Có/Không; cách cũ có ô cam ghi **“KẼ HỞ”** đúng chỗ lỗi và người thứ hai mũi tên chen vào; kết quả ở ô cuối. Cách mới là hình riêng cùng kiểu, ô kẽ hở biến mất. Không dùng bảng cho thứ tự thao tác.
+
 ## Quy tắc nội dung
 
 0. **Bìa phải phủ hết phạm vi title bài (kiểm trước khi vẽ).** Viết ra: "title bài nói về ___; người xem nhìn bìa phải thấy ngay ___". Chủ thể của bìa là chủ thể của title, không phải một kết luận con trong bài. Ví dụ sai: bài "UUID là gì? Khác nhau giữa các version" mà bìa chỉ vẽ "v4 hay v7?". Ví dụ đúng: bìa vẽ chính chuỗi UUID có tô ô version, kèm hàng các version v1 đến v8. Nếu title có hai vế (khái niệm + so sánh), bìa phải có cả hai.
