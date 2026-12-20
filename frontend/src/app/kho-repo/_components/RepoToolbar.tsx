@@ -13,11 +13,13 @@ type Props = {
   label?: string;
   /** Thay danh sách sắp xếp của Kho repo */
   sorts?: string[][];
+  /** Tham số URL phải giữ lại khi tìm và sắp xếp */
+  extra?: Record<string, string>;
 };
 
 const icon = 'size-4 shrink-0 fill-none stroke-current stroke-2';
 
-export function RepoToolbar({ q, category, sort, path = '/kho-repo', label = 'Tìm repo', sorts }: Props) {
+export function RepoToolbar({ q, category, sort, path = '/kho-repo', label = 'Tìm repo', sorts, extra }: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -33,7 +35,7 @@ export function RepoToolbar({ q, category, sort, path = '/kho-repo', label = 'T�
 
   function go(next: Partial<Pick<Props, 'q' | 'category' | 'sort'>>) {
     clearTimeout(timer.current);
-    const params = { q: input.current?.value.trim() ?? '', category, sort, ...next };
+    const params = { ...extra, q: input.current?.value.trim() ?? '', category, sort, ...next };
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
     router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
   }

@@ -1,0 +1,84 @@
+import { Router } from 'express';
+import type { RowDataPacket } from 'mysql2';
+import db from '~/db';
+import { label, LIBRARY_TYPES } from '~/services/library';
+import { buildDoc, rankPosts } from '~/services/postSearch';
+
+const router = Router();
+const PER_PAGE = 24;
+const CARD = 'type, slug, name, category, description, author, downloads, weekly';
+
+const SORTS: Record<string, string> = {
+  popular: 'downloads DESC, name',
+  trending: 'weekly DESC, downloads DESC',
+  name: 'name',
+};
+
+const card = (row: RowDataPacket) => ({ ...row, categoryLabel: label(row.category as string) });
+
+router.get('/', async (req, res, next) => {
+  try {
+    const text = (name: string) => (typeof req.query[name] === 'string' ? (req.query[name] as string).trim() : '');
+    const type = text('type') in LIBRARY_TYPES ? text('type') : 'skills';
+    const q = text('q');
+    const category = text('category');
+    const sort = SORTS[text('sort')];
+    const [rows] = await db.query<RowDataPacket[]>(
+      `SELECT ${CARD} FROM library WHERE type = ? ORDER BY ${sort ?? SORTS.popular}`,
+      [type],
+    );
+    let found = category ? rows.filter((row) => row.category === category) : rows;
+    if (q) {
+      const docs = found.map((row) =>
+        buildDoc(row.slug, { title: row.name, summary: row.category, body: row.description }),
+      );
+      const rank = new Map(rankPosts(docs, q).map((slug, i) => [slug, i]));
+      found = found.filter((row) => rank.has(row.slug));
+      // đang tìm mà không chọn kiểu sắp xếp thì xếp theo độ liên quan
+      if (!sort) found.sort((a, b) => rank.get(a.slug)! - rank.get(b.slug)!);
+    }
+    const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
+    const page = Math.min(Math.max(1, Number(text('page')) || 1), pages);
+    const [counts] = await db.query<RowDataPacket[]>('SELECT type, COUNT(*) AS count FROM library GROUP BY type');
+    const byType = new Map(counts.map((row) => [row.type as string, Number(row.count)]));
+    const byCategory = new Map<string, number>();
+    for (const row of rows) if (row.category) byCategory.set(row.category, (byCategory.get(row.category) ?? 0) + 1);
+    res.json({
+      type,
+      items: found.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(card),
+      total: found.length,
+      all: rows.length,
+      page,
+      pages,
+      types: Object.entries(LIBRARY_TYPES)
+        .filter(([key]) => byType.has(key))
+        .map(([key, value]) => ({ key, label: value.label, count: byType.get(key)! })),
+      categories: [...byCategory]
+        .map(([key, count]) => ({ key, label: label(key), count }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.get('/item', async (req, res, next) => {
+  try {
+    const { type, slug } = req.query;
+    if (typeof type !== 'string' || typeof slug !== 'string') return res.status(400).json({ error: 'Thiếu tham số' });
+    const [[row]] = await db.execute<RowDataPacket[]>(
+      `SELECT ${CARD}, install, source_url AS sourceUrl, content FROM library WHERE type = ? AND slug = ?`,
+      [type, slug],
+    );
+    if (!row) return res.status(404).json({ error: 'Không tìm thấy' });
+    const [related] = await db.execute<RowDataPacket[]>(
+      `SELECT ${CARD} FROM library WHERE type = ? AND category = ? AND slug <> ? ORDER BY downloads DESC LIMIT 3`,
+      [type, row.category, slug],
+    );
+    res.json({ ...card(row), typeLabel: LIBRARY_TYPES[type]?.label ?? type, related: related.map(card) });
+  } catch (e) {
+    next(e);
+  }
+});
+
+export default router;

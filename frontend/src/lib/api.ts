@@ -7,8 +7,8 @@ import type {
   StaticPageData,
   Tag,
   RepoList,
-  SkillList,
-  SkillDetail,
+  LibraryList,
+  LibraryDetail,
   StarRepo,
   RepoDetail,
 } from './types';
@@ -76,15 +76,19 @@ export const getRepo = (slug: string) => get<RepoDetail>(API_ROUTES.repo(slug), 
 export const getRepoSlugs = async () =>
   (await list<{ items: string[] }>(API_ROUTES.repoSlugs, { items: [] }, REVALIDATE_SECONDS)).items;
 
-export const getSkills = (query: Record<string, string>) =>
-  list<SkillList>(`${API_ROUTES.skills}?${new URLSearchParams(query)}`, {
+export const getLibrary = (query: Record<string, string>) =>
+  list<LibraryList>(`${API_ROUTES.library}?${new URLSearchParams(query)}`, {
+    type: 'skills',
     items: [],
     total: 0,
     all: 0,
+    page: 1,
+    pages: 1,
+    types: [],
     categories: [],
   });
 
-export const getSkill = (owner: string, name: string) =>
-  get<SkillDetail>(API_ROUTES.skill(owner, name), REVALIDATE_SECONDS);
+export const getLibraryItem = (type: string, slug: string) =>
+  get<LibraryDetail>(API_ROUTES.libraryItem(type, slug), REVALIDATE_SECONDS);
 
 export const getStarRepos = () => list<{ items: StarRepo[] }>(API_ROUTES.starRepos, { items: [] });

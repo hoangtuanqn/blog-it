@@ -196,45 +196,35 @@ export type StarRepo = {
   days: number;
 };
 
-export type SkillCard = {
-  source: string;
+export type LibraryCard = {
+  type: string;
+  slug: string;
   name: string;
   category: string;
   categoryLabel: string;
-  summary: string;
-  updatedAt: string;
-  installs: number;
+  description: string;
+  author: string;
+  downloads: number;
   weekly: number;
-  gain: number;
-  official: boolean;
-  vi: boolean;
 };
 
-export type SkillList = {
-  items: SkillCard[];
+type Facet = { key: string; label: string; count: number };
+
+export type LibraryList = {
+  type: string;
+  items: LibraryCard[];
   total: number;
   all: number;
-  categories: { key: string; label: string; count: number }[];
+  page: number;
+  pages: number;
+  types: Facet[];
+  categories: Facet[];
 };
 
-export type SkillDetail = SkillCard & {
-  /** Null khi chưa viết tiếng Việt */
-  detail: {
-    intro: string;
-    useWhen: string[];
-    notWhen: string[];
-    prompts: string[];
-    steps: string[];
-    note?: string;
-    guide?: string;
-    translation?: string;
-  } | null;
-  markdown: string | null;
-  files: string[];
-  license: string;
-  path: string;
-  weeks: number[];
-  stars: number | null;
-  repoSlug: string | null;
-  related: SkillCard[];
+export type LibraryDetail = LibraryCard & {
+  typeLabel: string;
+  install: string;
+  sourceUrl: string;
+  content: string | null;
+  related: LibraryCard[];
 };

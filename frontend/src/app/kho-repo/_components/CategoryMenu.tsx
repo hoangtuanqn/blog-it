@@ -4,11 +4,13 @@ import { CategoryIcon } from './CategoryIcon';
 
 type Props = {
   categories: (Omit<RepoList['categories'][number], 'group'> & { group?: string })[];
-  all: number;
+  /** Bỏ trống thì không có dòng “Tất cả” */
+  all?: number;
   current: string | null;
-  query?: { q?: string; sort?: string };
+  query?: Record<string, string>;
   path?: string;
   label?: string;
+  param?: string;
 };
 
 const number = new Intl.NumberFormat('vi-VN');
@@ -20,10 +22,11 @@ export function CategoryMenu({
   query = {},
   path = '/kho-repo',
   label: menuLabel = 'Nhóm repo',
+  param = 'category',
 }: Props) {
   const item = (key: string, label: string, count: number) => {
     const qs = new URLSearchParams(
-      Object.entries({ ...query, category: key }).filter(([, v]) => v) as [string, string][],
+      Object.entries({ ...query, [param]: key }).filter(([, v]) => v) as [string, string][],
     ).toString();
     return (
       <li key={key}>
@@ -43,7 +46,7 @@ export function CategoryMenu({
   };
   return (
     <nav aria-label={menuLabel} className="space-y-4">
-      <ul>{item('', 'Tất cả', all)}</ul>
+      {all !== undefined && <ul>{item('', 'Tất cả', all)}</ul>}
       {[...new Set(categories.map((c) => c.group))].map((group) => (
         <div key={group ?? ''}>
           {group && <h3 className="px-3 pb-1 font-display text-[13px] font-bold">{group}</h3>}
