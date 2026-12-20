@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import type { RowDataPacket } from 'mysql2';
+import { LIBRARY_HIDDEN } from '~/config/libraryHidden';
 import db from '~/db';
 import { label, LIBRARY_TYPES } from '~/services/library';
 import { buildDoc, rankPosts } from '~/services/postSearch';
 
 const router = Router();
 const PER_PAGE = 24;
+const VISIBLE = "CONCAT(type, '/', slug) NOT IN (?)";
 const CARD =
   'type, slug, name, category, COALESCE(description_vi, description) AS description, description_vi IS NOT NULL AS vi, author, downloads, weekly, source_url AS sourceUrl';
 
@@ -29,8 +31,8 @@ router.get('/', async (req, res, next) => {
     const category = text('category');
     const sort = SORTS[text('sort')];
     const [rows] = await db.query<RowDataPacket[]>(
-      `SELECT ${CARD}, description AS original FROM library WHERE type = ? ORDER BY ${sort ?? SORTS.popular}`,
-      [type],
+      `SELECT ${CARD}, description AS original FROM library WHERE type = ? AND ${VISIBLE} ORDER BY ${sort ?? SORTS.popular}`,
+      [type, LIBRARY_HIDDEN],
     );
     let found = category ? rows.filter((row) => row.category === category) : rows;
     if (q) {
@@ -43,7 +45,10 @@ router.get('/', async (req, res, next) => {
       if (!sort) found.sort((a, b) => rank.get(a.slug)! - rank.get(b.slug)!);
     }
     const page = Math.max(1, Number(text('page')) || 1);
-    const [counts] = await db.query<RowDataPacket[]>('SELECT type, COUNT(*) AS count FROM library GROUP BY type');
+    const [counts] = await db.query<RowDataPacket[]>(
+      `SELECT type, COUNT(*) AS count FROM library WHERE ${VISIBLE} GROUP BY type`,
+      [LIBRARY_HIDDEN],
+    );
     const byType = new Map(counts.map((row) => [row.type as string, Number(row.count)]));
     const byCategory = new Map<string, number>();
     for (const row of rows) if (row.category) byCategory.set(row.category, (byCategory.get(row.category) ?? 0) + 1);
@@ -69,7 +74,10 @@ router.get('/', async (req, res, next) => {
 // cho sitemap: chỉ cần loại và đường dẫn của mọi mục
 router.get('/slugs', async (_req, res, next) => {
   try {
-    const [items] = await db.query<RowDataPacket[]>('SELECT type, slug FROM library ORDER BY type, slug');
+    const [items] = await db.query<RowDataPacket[]>(
+      `SELECT type, slug FROM library WHERE ${VISIBLE} ORDER BY type, slug`,
+      [LIBRARY_HIDDEN],
+    );
     res.json({ items });
   } catch (e) {
     next(e);
@@ -80,14 +88,15 @@ router.get('/item', async (req, res, next) => {
   try {
     const { type, slug } = req.query;
     if (typeof type !== 'string' || typeof slug !== 'string') return res.status(400).json({ error: 'Thiếu tham số' });
-    const [[row]] = await db.execute<RowDataPacket[]>(
-      `SELECT ${CARD}, install, content, files, detail_vi FROM library WHERE type = ? AND slug = ?`,
-      [type, slug],
+    const [[row]] = await db.query<RowDataPacket[]>(
+      `SELECT ${CARD}, install, content, files, detail_vi FROM library WHERE type = ? AND slug = ? AND ${VISIBLE}`,
+      [type, slug, LIBRARY_HIDDEN],
     );
     if (!row) return res.status(404).json({ error: 'Không tìm thấy' });
-    const [related] = await db.execute<RowDataPacket[]>(
-      `SELECT ${CARD} FROM library WHERE type = ? AND category = ? AND slug <> ? ORDER BY downloads DESC LIMIT 3`,
-      [type, row.category, slug],
+    const [related] = await db.query<RowDataPacket[]>(
+      `SELECT ${CARD} FROM library WHERE type = ? AND category = ? AND slug <> ? AND ${VISIBLE}
+       ORDER BY downloads DESC LIMIT 3`,
+      [type, row.category, slug, LIBRARY_HIDDEN],
     );
     res.json({
       ...card(row),
