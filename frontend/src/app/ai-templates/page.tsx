@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CategoryMenu } from '@/app/kho-repo/_components/CategoryMenu';
 import { RepoToolbar } from '@/app/kho-repo/_components/RepoToolbar';
+import { GuideButton, type GuideSection } from '@/components/ui/GuideButton';
 import { CopyLinkButton } from '@/components/post/CopyLinkButton';
 import { getLibrary } from '@/lib/api';
 import { pageMetadata } from '@/lib/seo';
@@ -9,8 +10,9 @@ import { number } from './_components/ItemCard';
 import { LibraryGrid } from './_components/LibraryGrid';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Skill, agent, command và MCP cho Claude Code',
-  description: 'Thư viện skill, agent, command, MCP, hook cho Claude Code: tìm theo danh mục, chép lệnh cài.',
+  title: 'Skill, agent, MCP cho Claude Code, Codex, Cursor',
+  description:
+    'Thư viện skill, agent, MCP cho trợ lý lập trình AI: cài bằng một lệnh cho Claude Code, skill dùng được cả ở Codex, Cursor, Antigravity.',
   path: '/ai-templates',
 });
 
@@ -23,10 +25,10 @@ function href(params: Params) {
 
 // mỗi loại là một thứ khác nhau: nói cho người mới biết nó giúp được gì
 const TYPE_HINTS: Record<string, string> = {
-  skills: 'Skill là bản hướng dẫn để Claude làm tốt một loại việc, ví dụ thiết kế giao diện hay review code.',
+  skills: 'Skill là bản hướng dẫn để AI làm tốt một loại việc, ví dụ thiết kế giao diện hay review code.',
   agents: 'Agent là một “trợ lý chuyên môn” Claude có thể giao việc, ví dụ chuyên bảo mật hay chuyên database.',
   commands: 'Command là lệnh gõ tắt bắt đầu bằng dấu / để khỏi viết lại yêu cầu dài, ví dụ sinh file test.',
-  mcps: 'MCP nối Claude với công cụ và dữ liệu bên ngoài, ví dụ GitHub, database hay trình duyệt.',
+  mcps: 'MCP nối AI với công cụ và dữ liệu bên ngoài, ví dụ GitHub, database hay trình duyệt.',
   plugins: 'Plugin là một bộ gồm nhiều skill, agent và command, cài một lần là có đủ.',
   hooks: 'Hook là việc tự chạy khi có sự kiện, ví dụ báo lên màn hình khi Claude làm xong.',
   settings: 'Setting chỉnh cách Claude Code hoạt động, ví dụ thanh trạng thái theo dõi ngữ cảnh và chi phí.',
@@ -35,6 +37,41 @@ const TYPE_HINTS: Record<string, string> = {
   sandbox: 'Sandbox cho Claude viết và chạy code ở môi trường tách riêng, không đụng thẳng vào máy bạn.',
   templates: 'Template là cấu hình khởi đầu cho một loại dự án, ví dụ ứng dụng Angular.',
 };
+
+const GUIDE: GuideSection[] = [
+  {
+    heading: 'Công cụ và model khác nhau thế nào?',
+    list: [
+      'Model là “bộ não” viết ra câu trả lời, ví dụ Claude, GPT, Gemini.',
+      'Công cụ là nơi bạn ra lệnh cho model đọc và sửa mã: Claude Code, Codex, Antigravity, Cursor, GitHub Copilot, Gemini CLI.',
+      'IDE là trình soạn mã, ví dụ VS Code. Công cụ có thể là IDE, tiện ích trong IDE hoặc chạy trong terminal.',
+    ],
+  },
+  {
+    heading: 'Các mục ở đây dùng được ở đâu?',
+    text: 'Kho nguồn viết cho Claude Code nên lệnh cài là của Claude Code. Công cụ khác thì tùy loại:',
+    list: [
+      'Skills: theo chuẩn mở Agent Skills, Codex, Antigravity, Cursor, Copilot và Gemini CLI đều đọc được.',
+      'MCPs: các công cụ trên đều hỗ trợ MCP, nhưng mỗi công cụ khai báo ở một file cấu hình riêng.',
+      'Agents, Hooks: Cursor đọc được một phần; công cụ khác dùng định dạng riêng, phải viết lại.',
+      'Các loại còn lại: coi như dành cho Claude Code.',
+    ],
+  },
+  {
+    heading: 'Cài một mục',
+    steps: true,
+    list: [
+      'Cần có Node.js và công cụ bạn dùng.',
+      'Tìm mục hợp việc của bạn rồi bấm vào xem.',
+      'Claude Code: chép lệnh cài, chạy trong thư mục dự án.',
+      'Skill cho công cụ khác: sau khi chạy lệnh, chuyển thư mục skill từ .claude/skills sang .agents/skills (Cursor và Copilot đọc được cả hai).',
+    ],
+  },
+  {
+    heading: 'Trước khi cài',
+    text: 'Đây là nội dung do người khác viết, có skill nhắc tới tính năng chỉ Claude Code mới có. Đọc qua nội dung trước, nhất là Hooks, Settings và MCPs vì chúng có thể chạy lệnh hoặc truy cập dữ liệu trên máy bạn.',
+  },
+];
 
 export default async function SkillsPage({ searchParams }: { searchParams: Promise<Params> }) {
   const { type = '', q = '', category = '', sort = '' } = await searchParams;
@@ -76,16 +113,17 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
       <header className="bg-stage text-white">
         <div className="max-w-7xl mx-auto px-4 py-5 lg:py-8">
           <h1 className="font-display text-2xl md:text-4xl font-extrabold tracking-tight text-balance">
-            Skill, agent và công cụ cho Claude Code
+            Skill, agent và công cụ cho trợ lý lập trình AI
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/90">
-            Claude Code là trợ lý lập trình AI chạy trong terminal. Ở đây là những “đồ cài thêm” giúp nó làm đúng việc
-            bạn cần mà không phải dặn lại từ đầu: chọn một mục, chép lệnh, dán vào terminal trong thư mục dự án.
+            Những phần cài thêm giúp AI làm đúng việc bạn cần. Lệnh cài dành cho Claude Code; skill dùng được cả ở
+            Codex, Antigravity, Cursor, Copilot.
           </p>
           <p className="mt-1.5 text-[13px] text-white/85">
             <strong className="text-sun tabular-nums">{number.format(total)}</strong> mục mã nguồn mở, miễn phí.
           </p>
-          <div className="mt-3 flex items-center gap-3 text-[13px] text-white/85">
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-white/85">
+            <GuideButton label="Đây là gì? Cách dùng" title="Hướng dẫn dùng AI Templates" sections={GUIDE} />
             <span>Chia sẻ thư viện này</span>
             <CopyLinkButton />
           </div>

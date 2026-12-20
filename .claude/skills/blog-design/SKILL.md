@@ -17,6 +17,10 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 
 - **Trang kho/thư viện phải nói ngay đầu trang nó là gì và giúp người đọc được gì** bằng lời cho người mới, mỗi loại mục có một câu giải thích kèm ví dụ (chủ chốt 20/12/2026).
 
+- Đầu trang kho/thư viện: một câu giới thiệu ngắn và nút “Đây là gì? Cách dùng” mở popup hướng dẫn (`GuideButton`): là gì, giúp gì, các bước dùng, lưu ý an toàn (theo mẫu chủ gửi 20/12/2026).
+
+- AI Templates không viết như chỉ dành cho Claude Code; tách rõ **model** (Claude, GPT, Gemini), **công cụ** (Claude Code, Codex, Antigravity, Cursor, Copilot, Gemini CLI) và **IDE**; chỉ nói “dùng được” khi đã đối chiếu tài liệu chính thức. Nút đóng popup dùng icon to, có viền (chủ chốt 20/12/2026).
+
 ## Chữ
 - Cỡ chữ trên PC vừa phải (thẻ: mô tả 13px, chữ thường). Không tự tăng cỡ khi chưa được yêu cầu.
 - **Mô tả chữ xám (`text-muted`)**, tên và tiêu đề đậm màu, để phân biệt.

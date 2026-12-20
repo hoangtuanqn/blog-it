@@ -101,6 +101,12 @@ export default async function ItemPage({ params }: Props) {
           <>
             <h2 className="mt-10 font-display text-2xl font-bold tracking-tight">Lệnh cài đặt</h2>
             <CopyCommand command={item.install} />
+            {item.type === 'skills' && (
+              <p className="mt-2 text-[13px] leading-relaxed text-muted">
+                Lệnh này cài cho Claude Code (Cursor và Copilot cũng đọc được). Dùng Codex, Antigravity hay Gemini CLI
+                thì chuyển thư mục skill vừa tải từ <code>.claude/skills</code> sang <code>.agents/skills</code>.
+              </p>
+            )}
           </>
         )}
         <a
