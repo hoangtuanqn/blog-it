@@ -1,11 +1,12 @@
-import type { RowDataPacket } from 'mysql2';
-import { env } from '~/config/env';
-import { REPO_REFRESH_MS } from '~/config/repoCategories';
 import db from '~/db';
 import { readmeBadges } from '~/services/repoBadges';
 
 // đếm commit tốn tài nguyên, lô lớn hơn dễ bị GitHub cắt
 const BATCH = 25;
+const ATTEMPTS = 3;
+const RETRY_MS = 60 * 1000;
+// fetch treo sẽ giữ khóa flock, các lượt cron sau đều bị bỏ
+const TIMEOUT_MS = 60 * 1000;
 
 type Meta = {
   nameWithOwner: string;
@@ -37,9 +38,41 @@ const FIELDS =
   'upper: object(expression: "HEAD:README.md") { ... on Blob { text } } ' +
   'lower: object(expression: "HEAD:readme.md") { ... on Blob { text } }';
 
-/** `list` là [owner/name, nhóm]; repo đã bị xóa trên GitHub thì giữ nguyên dòng cũ. Không đụng tới summary và tags. */
-export async function saveRepos(list: [string, string][], token: string) {
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Thử lại khi GitHub chặn tạm hoặc lỗi mạng; 401 thì dừng ngay vì token hỏng. */
+async function fetchBatch(query: string, token: string, wait: typeof sleep) {
+  for (let attempt = 1; ; attempt++) {
+    let error: string;
+    let retryAfter = 0;
+    try {
+      const res = await fetch('https://api.github.com/graphql', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'repo-import' },
+        body: JSON.stringify({ query }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      const text = await res.text();
+      retryAfter = Number(res.headers.get('retry-after')) * 1000;
+      error = `GitHub GraphQL lỗi ${res.status}: ${text.slice(0, 300)}`;
+      if (res.status === 401) return { error, fatal: true };
+      const data = res.ok ? (JSON.parse(text) as { data?: Record<string, Meta> }).data : undefined;
+      if (data) return { data };
+    } catch (e) {
+      error = `GitHub GraphQL lỗi: ${(e as Error).message}`;
+    }
+    if (attempt === ATTEMPTS) return { error };
+    await wait(retryAfter || RETRY_MS * attempt);
+  }
+}
+
+/**
+ * `list` là [owner/name, nhóm]; repo đã bị xóa trên GitHub thì giữ nguyên dòng cũ. Không đụng tới summary và tags. Lô
+ * lỗi được ghi vào `errors`, các lô còn lại vẫn chạy.
+ */
+export async function saveRepos(list: [string, string][], token: string, wait = sleep) {
   let saved = 0;
+  const errors: string[] = [];
   for (let i = 0; i < list.length; i += BATCH) {
     const batch = list.slice(i, i + BATCH);
     const query = batch
@@ -48,13 +81,12 @@ export async function saveRepos(list: [string, string][], token: string) {
         return `r${j}: repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { ${FIELDS} }`;
       })
       .join('\n');
-    const res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'repo-import' },
-      body: JSON.stringify({ query: `{ ${query} }` }),
-    });
-    const { data } = (await res.json()) as { data?: Record<string, Meta> };
-    if (!data) throw new Error(`GitHub GraphQL lỗi ${res.status}`);
+    const { data, error, fatal } = await fetchBatch(`{ ${query} }`, token, wait);
+    if (!data) {
+      errors.push(`lô ${i / BATCH + 1}: ${error}`);
+      if (fatal) break;
+      continue;
+    }
     for (const [j, [, category]] of batch.entries()) {
       const repo = data[`r${j}`];
       if (!repo) continue;
@@ -92,22 +124,5 @@ export async function saveRepos(list: [string, string][], token: string) {
       saved++;
     }
   }
-  return saved;
-}
-
-/** Cập nhật số liệu lúc khởi động và theo chu kỳ REPO_REFRESH_MS; không đặt GITHUB_TOKEN thì thôi. */
-export function scheduleRepoRefresh() {
-  const token = env.githubToken;
-  if (!token) return;
-  const run = async () => {
-    const [rows] = await db.query<RowDataPacket[]>('SELECT full_name, category FROM repos');
-    const saved = await saveRepos(
-      rows.map((row) => [row.full_name, row.category]),
-      token,
-    );
-    console.info(`[repos] cập nhật ${saved}/${rows.length} repo`);
-  };
-  const safe = () => void run().catch((e) => console.error('[repos] cập nhật lỗi', e.message));
-  safe();
-  setInterval(safe, REPO_REFRESH_MS).unref();
+  return { saved, errors };
 }
