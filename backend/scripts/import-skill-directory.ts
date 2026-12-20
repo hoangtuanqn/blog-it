@@ -1,7 +1,7 @@
 // Nhập skill có trên getclaudeskills.com mà thư viện chưa có, lấy thẳng từ repo GitHub gốc.
 // Chạy lâu (robots.txt yêu cầu cách 10 giây mỗi trang), ngắt rồi chạy lại là làm tiếp:
 //   npx tsx scripts/import-skill-directory.ts <missing.tsv> <state.json>
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { env } from '~/config/env';
 import db from '~/db';
@@ -25,7 +25,7 @@ const COPYABLE = [
   'Unlicense',
 ];
 
-type Repo = { copy: boolean; files: string[]; restricted: string[] };
+type Repo = { copy: boolean; files: string[] };
 
 const [listFile, stateFile] = process.argv.slice(2);
 const state: Record<string, string> = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
@@ -37,8 +37,13 @@ const missing = new Set(
     .filter((slug) => slug && (!state[slug] || state[slug] === 'error')),
 );
 const repos = new Map<string, Repo>();
+const licenses = new Map<string, boolean>();
 
-const log = (message: string) => console.log(`${new Date().toISOString()} ${message}`);
+function log(message: string) {
+  const line = `${new Date().toISOString()} ${message}`;
+  console.log(line);
+  appendFileSync(stateFile.replace(/\.json$/, '.log'), `${line}\n`);
+}
 
 async function get(url: string, headers: Record<string, string> = {}) {
   const res = await fetch(url, {
@@ -64,12 +69,24 @@ async function raw(repo: string, branch: string, path: string) {
   return (await res.text()).replace(/\r\n/g, '\n');
 }
 
+// chỉ đọc LICENSE của thư mục skill và thư mục cha; repo lớn có hàng nghìn file LICENSE
+async function restricted(repo: string, branch: string, path: string, files: string[]) {
+  for (const file of files) {
+    const folder = file.match(/^(.+)\/LICENSE[^/]*$/)?.[1];
+    if (!folder || !path.startsWith(`${folder}/`)) continue;
+    const key = `${repo}/${file}`;
+    if (!licenses.has(key)) licenses.set(key, isRestricted(await raw(repo, branch, file)));
+    if (licenses.get(key)) return true;
+  }
+  return false;
+}
+
 async function save(slug: string, repo: string, branch: string, dir: string, info: Repo) {
   const path = dir ? `${dir}/SKILL.md` : 'SKILL.md';
   const markdown = await raw(repo, branch, path);
   const meta = frontmatter(markdown);
   const name = (meta.name || dir.split('/').pop() || slug).slice(0, 190);
-  const hidden = !info.copy || info.restricted.some((prefix) => path.startsWith(prefix));
+  const hidden = !info.copy || (await restricted(repo, branch, path, info.files));
   const inside =
     hidden || !dir
       ? []
@@ -109,12 +126,7 @@ async function loadRepo(repo: string, branch: string) {
   if (!res.ok) throw new Error(`GitHub ${res.status}: cây ${repo}`);
   const { tree } = (await res.json()) as { tree: { path: string; type: string; mode: string }[] };
   const files = tree.filter((entry) => entry.type === 'blob' && entry.mode !== '120000').map((entry) => entry.path);
-  const restricted: string[] = [];
-  for (const file of files) {
-    const folder = file.match(/^(.+)\/LICENSE[^/]*$/)?.[1];
-    if (folder && isRestricted(await raw(repo, branch, file))) restricted.push(`${folder}/`);
-  }
-  const info = { copy: COPYABLE.includes(license?.spdx_id ?? ''), files, restricted };
+  const info = { copy: COPYABLE.includes(license?.spdx_id ?? ''), files };
   repos.set(repo, info);
   return { info, fresh: true };
 }
@@ -139,6 +151,7 @@ async function main() {
   for (const slug of missing) {
     try {
       await sleep(DELAY_MS);
+      log(`tải ${slug}`);
       const res = await get(SITE + slug);
       if (res.status === 429 || res.status >= 500) throw new Error(`trang ${res.status}`);
       const page = res.ok ? parseSkillPage(await res.text()) : null;
