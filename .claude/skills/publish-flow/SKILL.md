@@ -32,7 +32,7 @@ Mặc định (không cần người dùng nói gì thêm) khi một thay đổi
 2. `git push -u origin HEAD`, mở PR (`gh pr create`), **merge luôn** (`gh pr merge --merge`), rồi `git checkout main && git pull`.
 3. **Deploy theo phần đã đổi**, đúng các lệnh trong `_workspace/vps-tuanitz.md`:
    - Đổi `backend/`: `git archive main backend | ssh ... tar -x -C ~/blog-it`, `npm ci --omit=dev`, `pm2 restart blog-it-api`.
-   - Đổi `frontend/`: build ở local qua tunnel tới backend VPS, tar sang `~/blog-it/web`, `npm ci --omit=dev`, `pm2 restart blog-it-web`.
+   - Đổi `frontend/`: build ở local qua tunnel tới backend VPS, tar sang `~/blog-it/web`, `npm ci --omit=dev`, **sửa liên kết thư viện ngoài** `for l in .next/node_modules/sharp-*; do ln -sfn ../../node_modules/sharp "$l"; done` (bản build trên Windows ghi đường dẫn của máy local, không sửa thì ảnh bìa Kho repo trả 500), rồi `pm2 restart blog-it-web`. Sau deploy phải gọi một `/kho-repo/<slug>/og` và thấy 200.
    - Chỉ đổi docs/skills/ghi chú: không cần deploy.
 4. Kiểm tra sau deploy (`pm2 ls`, curl trang chủ và một trang bài trả 200), rồi báo kết quả ngắn.
 
