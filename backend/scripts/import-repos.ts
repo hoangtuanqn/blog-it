@@ -16,7 +16,7 @@ async function main() {
   const errors = repos.flatMap((repo) => repoInputErrors(repo).map((error) => `${repo.name}: ${error}`));
   if (errors.length) throw new Error(`Chưa ghi gì vào DB:\n${errors.join('\n')}`);
 
-  const saved = await saveRepos(
+  const { saved, errors: failed } = await saveRepos(
     repos.map((repo) => [repo.name, repo.category]),
     token!,
   );
@@ -28,6 +28,10 @@ async function main() {
       JSON.stringify(repo.detail),
       repo.name,
     ]);
+  }
+  if (failed.length) {
+    console.error(failed.join('\n'));
+    process.exitCode = 1;
   }
   console.log(`Đã lưu ${saved}/${repos.length} repo (repo không có trên GitHub bị bỏ qua)`);
 }
