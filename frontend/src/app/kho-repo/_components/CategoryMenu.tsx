@@ -11,6 +11,8 @@ type Props = {
   path?: string;
   label?: string;
   param?: string;
+  /** Menu con, hiện ngay dưới mục đang chọn */
+  under?: React.ReactNode;
 };
 
 const number = new Intl.NumberFormat('vi-VN');
@@ -23,6 +25,7 @@ export function CategoryMenu({
   path = '/kho-repo',
   label: menuLabel = 'Nhóm repo',
   param = 'category',
+  under,
 }: Props) {
   const item = (key: string, label: string, count: number) => {
     const qs = new URLSearchParams(
@@ -41,6 +44,7 @@ export function CategoryMenu({
           </span>
           <span className="tabular-nums opacity-80">{number.format(count)}</span>
         </Link>
+        {current === key && under}
       </li>
     );
   };

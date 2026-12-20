@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CategoryIcon } from '@/app/kho-repo/_components/CategoryIcon';
 import { CategoryMenu } from '@/app/kho-repo/_components/CategoryMenu';
 import { RepoToolbar } from '@/app/kho-repo/_components/RepoToolbar';
 import { GuideButton, type GuideSection } from '@/components/ui/GuideButton';
@@ -90,14 +89,27 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
   ];
   const total = data.types.reduce((sum, item) => sum + item.count, 0);
 
+  // chủ đề lồng dưới loại đang chọn để thấy nó thuộc loại nào; bấm lại tên loại là xem tất cả
   const menu = (
     <CategoryMenu
-      categories={data.categories}
-      all={data.all}
-      current={category}
-      query={{ type, q, sort }}
+      categories={data.types}
+      current={data.type}
       path="/ai-templates"
-      label="Chủ đề"
+      param="type"
+      label="Thư viện"
+      under={
+        data.categories.length > 0 && (
+          <div className="my-1 ml-5 border-l border-line pl-2">
+            <CategoryMenu
+              categories={data.categories}
+              current={category}
+              query={{ type, q, sort }}
+              path="/ai-templates"
+              label={`Chủ đề của ${current?.label}`}
+            />
+          </div>
+        )
+      }
     />
   );
 
@@ -125,32 +137,9 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
 
       <div className="max-w-7xl mx-auto grid items-start gap-x-6 px-4 pt-2 lg:pt-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="hidden lg:block lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pr-2">
-          {data.categories.length > 0 && (
-            <>
-              <h2 className="px-3 pb-1 font-display text-[13px] font-bold">Chủ đề</h2>
-              {menu}
-            </>
-          )}
+          {menu}
         </aside>
         <section aria-label="Danh sách" className="min-w-0">
-          {/* loại công cụ là tab riêng, menu trái chỉ còn chủ đề; điện thoại cuộn ngang một hàng */}
-          <nav aria-label="Loại công cụ" className="mb-3">
-            <ul className="flex gap-2 overflow-x-auto p-1 lg:flex-wrap">
-              {data.types.map((item) => (
-                <li key={item.key} className="shrink-0">
-                  <Link
-                    href={href({ type: item.key })}
-                    aria-current={item.key === data.type ? 'page' : undefined}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-3.5 text-[13px] font-semibold hover:border-accent aria-[current]:border-accent aria-[current]:bg-accent aria-[current]:text-onacc lg:min-h-9"
-                  >
-                    <CategoryIcon name={item.key} />
-                    {item.label}
-                    <span className="font-normal tabular-nums">{number.format(item.count)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
           <RepoToolbar
             q={q}
             category={category}
@@ -160,14 +149,12 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             sorts={sorts}
             extra={{ type }}
           />
-          {data.categories.length > 0 && (
-            <details key={`${type}|${category}`} className="mb-2 rounded-xl border border-line lg:hidden">
-              <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
-                Chủ đề: {selected?.label ?? 'Tất cả'}
-              </summary>
-              <div className="max-h-[60vh] overflow-y-auto border-t border-line p-2">{menu}</div>
-            </details>
-          )}
+          <details key={`${type}|${category}`} className="mb-2 rounded-xl border border-line lg:hidden">
+            <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
+              {current?.label}: {selected?.label ?? 'Tất cả'}
+            </summary>
+            <div className="max-h-[60vh] overflow-y-auto border-t border-line p-2">{menu}</div>
+          </details>
           <p className="mb-2 text-sm leading-relaxed">{TYPE_HINTS[data.type]}</p>
           <p className="mb-3 text-[13px] text-muted">
             {number.format(data.total)} {current?.label}
