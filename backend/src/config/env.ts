@@ -41,6 +41,7 @@ export const env = {
   githubToken: process.env.GITHUB_TOKEN,
   anthropicApiKey: process.env.ANTHROPIC_API_KEY,
   geminiApiKey: process.env.GEMINI_API_KEY,
+  openaiApiKey: process.env.OPENAI_API_KEY,
   vieneuUrl: process.env.VIENEU_URL,
   elevenApiKey: process.env.ELEVENLABS_API_KEY,
   elevenVoiceId: process.env.ELEVENLABS_VOICE_ID,
