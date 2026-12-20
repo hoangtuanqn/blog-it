@@ -164,6 +164,8 @@ Nhiều bài giải thích bảo mật và hạ tầng tiếng Việt (ví dụ 
 
 ## Ví dụ code đa ngôn ngữ
 
+**Hai khối code đặt liền nhau bị trang gộp thành tab**, khối sau bị giấu. Lệnh và kết quả chạy phải cách nhau bằng một dòng chữ (“Kết quả:”).
+
 **Chỉ đưa code khi người đọc sẽ chép hoặc làm theo nó** (chủ blog chốt 19/12/2026). Code chỉ để tính hoặc chứng minh một con số (công thức tương phản, script đo) thì thay bằng công cụ dán giá trị vào là ra, kèm hình kết quả; quy tắc đa ngôn ngữ dưới đây không áp dụng cho loại đó.
 
 Khái niệm không gắn với một ngôn ngữ (UUID, hashing, phân trang, idempotency, rate limit, JWT...) thì cho người đọc thấy cùng một ý bằng nhiều ngôn ngữ, để ai cũng tìm được đoạn mình dùng. Bài về một công cụ hoặc framework riêng của một ngôn ngữ thì chỉ dùng ngôn ngữ đó.
@@ -324,6 +326,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | Xác thực, đăng nhập | `oauth-la-gi` (bài gốc), `sso-la-gi`, `replay-attack-la-gi` |
 | Kiểm tra website bằng công cụ miễn phí | `agent-readiness-la-gi`, `chrome-ngung-tin-cay-chung-chi-p-256` |
 | Sự nghiệp | `freelance-lap-trinh-bao-gia` |
+| AI tìm kiếm, GEO | `geo-la-gi` (bài gốc), `agent-readiness-la-gi` |
 | AI và kiểm chứng code | `rattle-la-gi` |
 | AI agent và MCP | `cloudflare-code-mode-mcp` (bài gốc), `agent-readiness-la-gi` |
 | Frontend, trợ năng | `web-accessibility-la-gi` (bài gốc), `agent-readiness-la-gi` |
@@ -388,7 +391,7 @@ Kiểm tự động theo quy tắc của blog này (không phải luật của G
 - **Chi tiết ngay từ bản đầu**, ngang các bài nguồn chủ blog gửi: hướng dẫn chia từng bước có ảnh chụp, nêu chỗ dán mã theo từng nền tảng, mẫu nội dung cần gửi. Đừng nén thành bài tóm tắt rồi đợi bị yêu cầu viết thêm.
 - **Ý chính nói ngay câu đầu**, các H2 bám theo nó. Phần chủ blog gọi là phụ thì gộp một mục “Gợi ý thêm” ngắn, không chia heading riêng.
 - **Title chủ blog không chê thì giữ nguyên** khi viết lại thân bài.
-- **Nguồn chủ blog gửi mà không đọc được** (403, tường đăng nhập) thì báo ngay từ đầu và xin họ dán nội dung.
+- **Nguồn chủ blog gửi mà không đọc được** (403, tường đăng nhập) thì mở bằng Chrome của chủ blog (`claude-in-chrome`) để đọc; Chrome cũng không đọc được mới báo và xin họ dán nội dung.
 - **Ảnh chụp trang web** chụp bằng Playwright `deviceScaleFactor: 2`, cắt đúng vùng cần xem, bỏ thông tin cá nhân, lưu AVIF chất lượng khoảng 80.
 - **Tóm tắt đầu bài:** một đoạn văn thường ngay đầu bài (xem mục “Đoạn tóm tắt đầu bài và đánh số mục”).
 - **Lede và meta description:** cùng một câu, viết theo mục “Câu dưới tiêu đề” (bắt buộc đọc).
