@@ -233,3 +233,6 @@ export type LibraryDetail = LibraryCard & {
   detailVi: { use: string; when: string[]; need: string; ask: string; note: string } | null;
   related: LibraryCard[];
 };
+
+export type AiPeriod = { searches: number; searchUsd: number; indexUsd: number };
+export type AiUsage = { today: AiPeriod; month: AiPeriod; dailyBudgetUsd: number };

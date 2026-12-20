@@ -64,6 +64,7 @@ export const API_ROUTES = {
   },
   admin: {
     stats: '/admin/stats',
+    aiUsage: '/admin/ai-usage',
     categories: '/admin/categories',
     postsBulk: '/admin/posts-bulk',
     pagesBulk: '/admin/pages-bulk',
