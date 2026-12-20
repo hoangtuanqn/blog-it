@@ -203,6 +203,8 @@ export type LibraryCard = {
   category: string;
   categoryLabel: string;
   description: string;
+  /** Mô tả đã viết tiếng Việt */
+  vi: boolean;
   author: string;
   downloads: number;
   weekly: number;

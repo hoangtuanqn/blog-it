@@ -325,6 +325,8 @@ CREATE TABLE IF NOT EXISTS library (
   name VARCHAR(190) NOT NULL,
   category VARCHAR(80) NOT NULL,
   description TEXT NOT NULL,
+  -- mô tả tiếng Việt viết tay; import-library không ghi đè
+  description_vi VARCHAR(300) NULL,
   author VARCHAR(120) NOT NULL DEFAULT '',
   downloads INT UNSIGNED NOT NULL DEFAULT 0,
   weekly INT UNSIGNED NOT NULL DEFAULT 0,

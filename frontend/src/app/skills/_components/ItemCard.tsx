@@ -25,7 +25,7 @@ export function ItemCard({ item }: { item: LibraryCard }) {
           {item.name}
         </Link>
       </h2>
-      <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-muted" lang="en">
+      <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-muted" lang={item.vi ? 'vi' : 'en'}>
         {item.description}
       </p>
       {item.author && <p className="mt-auto truncate pt-3 text-xs text-muted">{item.author}</p>}

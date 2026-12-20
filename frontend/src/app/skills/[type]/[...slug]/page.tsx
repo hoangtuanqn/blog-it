@@ -64,7 +64,7 @@ export default async function ItemPage({ params }: Props) {
         <h1 className="mt-2 font-display text-3xl md:text-[2.6rem] font-extrabold leading-[1.2] tracking-tight break-words">
           {item.name}
         </h1>
-        <p className="mt-4 text-lg text-muted" lang="en">
+        <p className="mt-4 text-lg text-muted" lang={item.vi ? 'vi' : 'en'}>
           {item.description}
         </p>
         <ul aria-label="Thông tin" className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">

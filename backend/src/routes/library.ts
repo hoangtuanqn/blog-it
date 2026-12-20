@@ -6,7 +6,8 @@ import { buildDoc, rankPosts } from '~/services/postSearch';
 
 const router = Router();
 const PER_PAGE = 24;
-const CARD = 'type, slug, name, category, description, author, downloads, weekly, source_url AS sourceUrl';
+const CARD =
+  'type, slug, name, category, COALESCE(description_vi, description) AS description, description_vi IS NOT NULL AS vi, author, downloads, weekly, source_url AS sourceUrl';
 
 const SORTS: Record<string, string> = {
   popular: 'downloads DESC, name',
@@ -14,7 +15,11 @@ const SORTS: Record<string, string> = {
   name: 'name',
 };
 
-const card = (row: RowDataPacket) => ({ ...row, categoryLabel: label(row.category as string) });
+const card = ({ original, ...row }: RowDataPacket) => ({
+  ...row,
+  vi: Boolean(row.vi),
+  categoryLabel: label(row.category as string),
+});
 
 router.get('/', async (req, res, next) => {
   try {
@@ -24,13 +29,13 @@ router.get('/', async (req, res, next) => {
     const category = text('category');
     const sort = SORTS[text('sort')];
     const [rows] = await db.query<RowDataPacket[]>(
-      `SELECT ${CARD} FROM library WHERE type = ? ORDER BY ${sort ?? SORTS.popular}`,
+      `SELECT ${CARD}, description AS original FROM library WHERE type = ? ORDER BY ${sort ?? SORTS.popular}`,
       [type],
     );
     let found = category ? rows.filter((row) => row.category === category) : rows;
     if (q) {
       const docs = found.map((row) =>
-        buildDoc(row.slug, { title: row.name, summary: row.category, body: row.description }),
+        buildDoc(row.slug, { title: row.name, summary: `${row.description} ${row.category}`, body: row.original }),
       );
       const rank = new Map(rankPosts(docs, q).map((slug, i) => [slug, i]));
       found = found.filter((row) => rank.has(row.slug));
