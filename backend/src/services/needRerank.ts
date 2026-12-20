@@ -43,7 +43,10 @@ const defaultClient = () =>
 
 export async function rerank(query: string, candidates: Candidate[], client = defaultClient()): Promise<Pick[]> {
   const list = candidates
-    .map((c, i) => `[${i}] ${c.title}\n${c.card.split('\n').slice(0, AI_SEARCH.rerankCardLines).join('\n')}\nKhông nói về: ${c.excludes}\nMục khớp nhất: ${c.heading || '-'}`)
+    .map(
+      (c, i) =>
+        `[${i}] ${c.title}\n${c.card.split('\n').slice(0, AI_SEARCH.rerankCardLines).join('\n')}\nKhông nói về: ${c.excludes}\nMục khớp nhất: ${c.heading || '-'}`,
+    )
     .join('\n\n');
   const response = await client.messages.create({
     model: AI_SEARCH.rerankModel,
