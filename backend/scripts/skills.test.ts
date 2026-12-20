@@ -39,7 +39,12 @@ test('chọn file nội dung và ẩn skill có giấy phép riêng', () => {
 });
 
 test('danh sách file chỉ có ở mục là thư mục và bỏ file nhị phân', () => {
-  const tree = ['cli-tool/components/skills/a/SKILL.md', 'cli-tool/components/skills/a/img.png', 'cli-tool/components/skills/a/ref/x.md', 'cli-tool/components/skills/ab/SKILL.md'];
+  const tree = [
+    'cli-tool/components/skills/a/SKILL.md',
+    'cli-tool/components/skills/a/img.png',
+    'cli-tool/components/skills/a/ref/x.md',
+    'cli-tool/components/skills/ab/SKILL.md',
+  ];
   assert.deepEqual(folderFiles('skills', 'a', tree[0], tree), ['SKILL.md', 'ref/x.md']);
   assert.deepEqual(folderFiles('agents', 'x/y', 'cli-tool/components/agents/x/y.md', tree), []);
 });
