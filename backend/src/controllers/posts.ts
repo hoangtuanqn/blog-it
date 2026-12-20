@@ -1,9 +1,12 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { RowDataPacket } from 'mysql2';
 import pool from '~/db';
+import { AI_SEARCH } from '~/config/aiSearch';
 import { PAGINATION } from '~/config/constants';
 import { adCount, pickAds, type Ad } from '~/services/ads';
+import { findByNeed, logQuery, needSearchEnabled } from '~/services/needSearch';
 import { rankPosts } from '~/services/postSearch';
+import { clientIp, isRateLimited } from '~/services/rateLimit';
 import { searchDocs } from '~/services/searchIndex';
 
 export const BRIEF =
@@ -69,6 +72,36 @@ export const list = async (req: Request, res: Response, next: NextFunction) => {
       [...params, limit, offset],
     );
     res.json({ items: await withTags(rows), total });
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const find = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    if (!needSearchEnabled()) return res.status(503).json({ error: 'Tìm theo vấn đề chưa bật' });
+    const q = String(req.query.q ?? '').trim();
+    if (q.length < AI_SEARCH.queryMin || q.length > AI_SEARCH.queryMax) {
+      return res.status(400).json({ error: `Câu tìm dài ${AI_SEARCH.queryMin} đến ${AI_SEARCH.queryMax} ký tự` });
+    }
+    const useAi = req.query.mode !== 'retrieve';
+    const limit = useAi ? AI_SEARCH.ipLimit : AI_SEARCH.retrieveLimit;
+    if (isRateLimited(`find:${useAi}:${clientIp(req)}`, limit)) {
+      return res.status(429).json({ error: 'Bạn tìm hơi nhanh, thử lại sau ít phút nhé' });
+    }
+
+    const result = await findByNeed(q, useAi);
+    if (useAi) void logQuery(q, result);
+    if (!result.items.length) return res.json({ items: [], ai: result.ai });
+
+    const ids = result.items.map((item) => item.id);
+    const [rows] = await pool.query<RowDataPacket[]>(`SELECT ${BRIEF} FROM posts p WHERE p.id IN (?)`, [ids]);
+    const byId = new Map((await withTags(rows)).map((row) => [row.id, row]));
+    const items = result.items.flatMap(({ id, reason, heading }) => {
+      const post = byId.get(id);
+      return post ? [{ ...post, reason, heading }] : [];
+    });
+    res.json({ items, ai: result.ai });
   } catch (e) {
     next(e);
   }

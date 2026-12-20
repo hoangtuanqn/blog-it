@@ -6,12 +6,12 @@ import { buildDoc, type SearchDoc } from '~/services/postSearch';
 async function loadPosts() {
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT p.id, p.title, p.lede, p.meta_description, p.category, p.content_md,
-       (SELECT GROUP_CONCAT(t.tag SEPARATOR ' ') FROM post_tags t WHERE t.post_id = p.id) AS tags
-     FROM posts p WHERE p.status = 'published'`,
+       (SELECT GROUP_CONCAT(t.tag SEPARATOR ' ') FROM post_tags t WHERE t.post_id = p.id) AS tags, a.card
+     FROM posts p LEFT JOIN post_ai a ON a.post_id = p.id WHERE p.status = 'published'`,
   );
   return new Map(
     rows.map((row) => {
-      const summary = [row.lede, row.meta_description, row.category, row.tags].filter(Boolean).join(' ');
+      const summary = [row.lede, row.meta_description, row.category, row.tags, row.card].filter(Boolean).join(' ');
       return [row.id, buildDoc(row.id, { title: row.title, summary, body: row.content_md ?? '' })];
     }),
   );
