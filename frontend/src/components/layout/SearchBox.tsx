@@ -107,7 +107,7 @@ export function SearchBox({ formClassName = '', inputClassName, shortcut, data }
         onChange={handleChange}
         onFocus={() => setIsOpen(true)}
         onKeyDown={handleKeyDown}
-        placeholder="Tìm bài viết, chủ đề…"
+        placeholder="Tìm bài hoặc vấn đề…"
         aria-label="Tìm kiếm"
         autoComplete="off"
         role="combobox"

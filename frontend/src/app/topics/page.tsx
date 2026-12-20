@@ -5,6 +5,7 @@ import { PostCard } from '@/components/post/PostCard';
 import { getPosts, getTags } from '@/lib/api';
 import { postToCard } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
+import { AskByProblem } from './AskByProblem';
 import { TopicList } from './TopicList';
 
 export const metadata: Metadata = pageMetadata({
@@ -44,6 +45,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
           ) : (
             <p className="mt-3 text-muted">Chưa có bài nào khớp. Thử một chủ đề trong danh sách bên dưới.</p>
           )}
+          <AskByProblem key={q} query={q.trim()} />
         </section>
       )}
       <TopicList key={q} topics={topics} initialQ={q} />
