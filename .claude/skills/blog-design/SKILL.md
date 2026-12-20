@@ -82,3 +82,4 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - **Trang AI Templates (`/ai-templates`) không dùng ảnh bìa (chủ chốt 20/12/2026):** thẻ chữ gọn (nhãn danh mục, lượt tải, tên, mô tả), đầu trang không có tường bìa; dùng “Tải thêm”, không phân trang.
 
 - **Trang kết quả tìm kiếm** (chủ chê bản đầu chưa đẹp): khung AI đứng trên kết quả từ khóa, mỗi bài là một hàng có ảnh bìa và lý do; tiêu đề chứa câu tìm dùng cỡ nhỏ; không chen danh sách chủ đề rỗng vào.
+- Khung tính năng AI phải **gọn** (một thanh, không phải khối to) và tính năng mới có nhãn “Mới” (`NewBadge`) ở cả chỗ dùng lẫn lối vào trong ô tìm.
