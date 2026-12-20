@@ -32,6 +32,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - **Trang chi tiết có khối “Tóm tắt”** (`.callout[data-variant=summary]` như bài viết) ngay đầu nội dung. Trên mobile, nội dung đứng trước bảng số liệu; chỉ nút thao tác ở phía trên.
 - **Mọi menu (desktop, thanh đáy, menu ☰) dùng chung mảng `NAV_ITEMS`** trong `config/constants.ts`; không khai báo danh sách riêng. Thêm trang mới thì thêm một dòng ở đó rồi xem cả mobile lẫn PC.
 - Lưới thẻ tối đa 3 cột trên PC; thẻ repo luôn hiện ảnh bìa tỉ lệ 2:1 (đúng cỡ ảnh GitHub, không cắt).
+- **Lưới bài không để hở ô ở hàng cuối trên PC** (chủ chê 20/12/2026): trang chủ lấy 13 bài (`PAGE_SIZE.home`; thẻ rộng chiếm 2 ô), mỗi lần tải thêm 12 (`homeMore`, chia hết cho 3).
 - Danh sách cột bên: nhãn ngắn để không xuống dòng, có icon, hàng cách nhau thoáng.
 - Danh sách dài: nút “Tải thêm” (tải sẵn trang sau), không phân trang. Bấm phải **thấy hiệu ứng tải** (khung chờ + vòng xoay, khoảng 0,7 giây), không hiện cái bụp.
 - Danh sách có tìm kiếm trực tiếp và sắp xếp.
