@@ -38,7 +38,8 @@ export function contentFiles(type: string, path: string, tree: Set<string>): str
   );
 }
 
-const BINARY = /\.(png|jpe?g|gif|webp|ico|pdf|zip|gz|tar|ttf|otf|woff2?|mp[34]|wasm|bin|exe|pyc|docx|xlsx|pptx)$/i;
+export const BINARY =
+  /\.(png|jpe?g|gif|webp|ico|pdf|zip|gz|tar|ttf|otf|woff2?|mp[34]|wasm|bin|exe|pyc|docx|xlsx|pptx)$/i;
 
 /** File chữ nằm cùng thư mục với file nội dung; loại chỉ có một file thì không có danh sách. */
 export function folderFiles(type: string, slug: string, main: string, tree: Iterable<string>): string[] {
@@ -48,3 +49,23 @@ export function folderFiles(type: string, slug: string, main: string, tree: Iter
     .filter((file) => file.startsWith(folder) && !BINARY.test(file))
     .map((file) => file.slice(folder.length));
 }
+
+/** Đọc `name`, `description` trong frontmatter của SKILL.md: một dòng, trong ngoặc kép hoặc khối `|`, `>`. */
+export function frontmatter(markdown: string) {
+  const block = markdown.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+  const field = (key: string) => {
+    // dòng thụt đầu là phần viết tiếp của khóa đó
+    const found = block.match(new RegExp(`^${key}:(.*(?:\\n(?:[ \\t].*)?)*)`, 'm'))?.[1] ?? '';
+    const text = found
+      .replace(/^\s*[|>][+-]?/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return text.replace(/^(["'])(.*)\1$/, '$2').replace(/\\"/g, '"');
+  };
+  return { name: field('name'), description: field('description') };
+}
+
+/** Giấy phép cấm chép lại: chỉ được dẫn link. */
+export const isRestricted = (license: string) =>
+  /all rights reserved|proprietary/i.test(license) &&
+  !/Apache License|Permission is hereby granted|Redistribution and use/.test(license);
