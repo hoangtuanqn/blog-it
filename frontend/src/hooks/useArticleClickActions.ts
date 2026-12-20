@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { COPY_FEEDBACK_MS } from '@/config/constants';
+import { CHECK_ICON, COPY_ICON } from '@/lib/codeBlock';
 import { toast } from '@/lib/toast';
 
 async function copyCodeBlock(button: HTMLButtonElement) {
   try {
     await navigator.clipboard.writeText(button.closest('figure')!.querySelector('pre')!.innerText);
-    button.textContent = 'Đã chép ✓';
+    button.innerHTML = CHECK_ICON;
     toast('Đã chép code');
-    setTimeout(() => (button.textContent = 'Sao chép'), COPY_FEEDBACK_MS);
+    setTimeout(() => (button.innerHTML = COPY_ICON), COPY_FEEDBACK_MS);
   } catch {
     toast('Không chép được code');
   }

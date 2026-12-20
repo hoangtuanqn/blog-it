@@ -20,20 +20,18 @@ export function InstallTabs({ command, sourceUrl }: { command: string; sourceUrl
 
   return (
     <>
-      <div role="group" aria-label="Chọn công cụ bạn dùng" className="mt-3 flex flex-wrap gap-2">
-        {TOOLS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === tool}
-            onClick={() => setTool(id)}
-            className="min-h-11 rounded-full border border-field px-4 text-[13px] font-semibold hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-onacc"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <CopyCommand command={tool === TOOLS[0].id ? command : `npx skills add ${folder} -a ${tool}`} />
+      <CopyCommand
+        command={tool === TOOLS[0].id ? command : `npx skills add ${folder} -a ${tool}`}
+        tabs={
+          <div role="group" aria-label="Chọn công cụ bạn dùng" className="code-tabs flex min-w-0">
+            {TOOLS.map(({ id, label }) => (
+              <button key={id} type="button" aria-pressed={id === tool} onClick={() => setTool(id)} className="tab-btn">
+                {label}
+              </button>
+            ))}
+          </div>
+        }
+      />
       <p className="mt-2 text-[13px] text-muted">
         Chạy trong thư mục dự án (cần Node.js). Một số skill nhắc tới tính năng chỉ Claude Code có.
       </p>

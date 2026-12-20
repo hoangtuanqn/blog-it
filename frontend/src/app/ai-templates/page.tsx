@@ -63,13 +63,15 @@ const GUIDE: GuideSection[] = [
     list: [
       'Cần có Node.js và công cụ bạn dùng.',
       'Tìm mục hợp việc của bạn rồi bấm vào xem.',
-      'Claude Code: chép lệnh cài, chạy trong thư mục dự án.',
-      'Với Skills, chọn công cụ bạn dùng ngay trên trang để lấy đúng lệnh.',
+      'Ở khối “Lệnh cài đặt”, với Skills thì bấm tab tên công cụ bạn dùng: Claude Code, Codex, Antigravity, Cursor, GitHub Copilot hoặc Gemini CLI. Các loại khác chỉ có lệnh của Claude Code.',
+      'Bấm biểu tượng sao chép ở góc khối lệnh.',
+      'Dán vào terminal đang đứng ở thư mục dự án và chạy.',
+      'Mở lại công cụ rồi nhờ nó làm việc như bình thường.',
     ],
   },
   {
     heading: 'Trước khi cài',
-    text: 'Đây là nội dung do người khác viết, có skill nhắc tới tính năng chỉ Claude Code mới có. Đọc qua nội dung trước, nhất là Hooks, Settings và MCPs vì chúng có thể chạy lệnh hoặc truy cập dữ liệu trên máy bạn.',
+    text: 'Đây là nội dung do người khác viết, có skill nhắc tới tính năng chỉ Claude Code mới có. Đọc khối “Nội dung template” trên trang trước (mục có nhiều file thì chọn ở “File trong thư mục”), nhất là Hooks, Settings và MCPs vì chúng có thể chạy lệnh hoặc truy cập dữ liệu trên máy bạn.',
   },
 ];
 

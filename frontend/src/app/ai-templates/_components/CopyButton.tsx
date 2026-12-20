@@ -13,14 +13,8 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
     }
   }
   return (
-    <button
-      type="button"
-      onClick={copy}
-      aria-label={label}
-      title={label}
-      className="grid size-11 shrink-0 place-items-center rounded-lg border border-line hover:border-accent hover:text-accent"
-    >
-      <FaRegCopy aria-hidden="true" className="size-5" />
+    <button type="button" onClick={copy} aria-label={label} title={label} className="code-copy">
+      <FaRegCopy aria-hidden="true" className="size-[18px]" />
     </button>
   );
 }

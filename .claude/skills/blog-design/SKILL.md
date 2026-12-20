@@ -23,6 +23,8 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 
 - Trang chi tiết skill có nút chọn công cụ, mỗi công cụ một lệnh cài (`InstallTabs`; công cụ ngoài Claude Code dùng `npx skills add <thư mục GitHub> -a <tên>`) (chủ yêu cầu 20/12/2026).
 
+- **Mọi lệnh và code dùng một kiểu khối như trang docs** (`.code` + `.code-head`): tab gạch chân hoặc nhãn ở hàng đầu, nút chép là icon ở cuối hàng; không dùng nút viên tròn to, khối nền đậm riêng. Sửa một chỗ thì rà và sửa mọi chỗ cùng loại (chủ chốt 20/12/2026).
+
 ## Chữ
 - Cỡ chữ trên PC vừa phải (thẻ: mô tả 13px, chữ thường). Không tự tăng cỡ khi chưa được yêu cầu.
 - **Mô tả chữ xám (`text-muted`)**, tên và tiêu đề đậm màu, để phân biệt.

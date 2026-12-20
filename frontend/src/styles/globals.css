@@ -412,27 +412,80 @@ button[aria-busy='true'] {
 .code .c {
   color: rgb(var(--muted));
 }
-.tab-btn {
-  border: 1px solid rgb(var(--line));
-  border-radius: 9999px;
-  padding: 0.3rem 0.9rem;
+.code-head {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid rgb(var(--line));
+  background: rgb(var(--bg));
+  padding: 0 0.25rem;
+}
+.code-label {
+  padding-left: 0.75rem;
   font:
-    600 0.8rem var(--font-jetbrains),
+    600 0.75rem var(--font-jetbrains),
     monospace;
   color: rgb(var(--muted));
-  background: rgb(var(--bg));
-  transition:
-    border-color 0.2s,
-    color 0.2s;
+}
+.code-copy {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 0.5rem;
+  color: rgb(var(--muted));
+}
+.code-copy:hover {
+  background: rgb(var(--line));
+  color: rgb(var(--fg));
+}
+/* tab gạch chân; màn hẹp thì xuống hàng để không tab nào bị khuất */
+.code-tabs {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0;
+}
+.tab-btn {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  border-bottom: 2px solid transparent;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgb(var(--muted));
 }
 .tab-btn:hover {
-  border-color: rgb(var(--accent));
-  color: rgb(var(--accent));
+  color: rgb(var(--fg));
 }
 .tab-btn[aria-pressed='true'] {
-  background: rgb(var(--accent));
-  border-color: transparent;
-  color: rgb(var(--onacc));
+  border-color: rgb(var(--accent));
+  color: rgb(var(--fg));
+}
+/* khối nhiều tab: tab thay cho nhãn, nút chép nằm cuối hàng tab */
+[data-tabs].code {
+  position: relative;
+}
+[data-tabs] > .code-tabs {
+  padding-right: 3rem;
+}
+[data-tabs] figure.code {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+}
+[data-tabs] figure .code-head {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 0;
+  min-height: 0;
+}
+[data-tabs] figure .code-label {
+  display: none;
 }
 #toc {
   max-height: calc(100vh - 17rem);

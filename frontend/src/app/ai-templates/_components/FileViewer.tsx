@@ -73,19 +73,22 @@ export function FileViewer({ content, files, sourceUrl }: Props) {
         </div>
       )}
 
-      <div className="mt-6 flex items-center justify-between gap-3">
-        <h2 className="font-display text-2xl font-bold tracking-tight">Nội dung template</h2>
-        {text !== undefined && <CopyButton text={text} label={`Chép ${file}`} />}
-      </div>
-      {/* file của người khác: chỉ hiện dạng chữ, không dựng HTML */}
-      <pre
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- vùng cuộn phải tới được bằng bàn phím
-        tabIndex={0}
-        aria-label={`Nội dung ${file}`}
-        className="mt-3 max-h-[36rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-line bg-card p-4 font-mono text-xs leading-relaxed"
-      >
-        {text ?? (other.isError ? 'Không tải được file, hãy thử lại hoặc mở trên GitHub.' : 'Đang tải…')}
-      </pre>
+      <h2 className="mt-8 font-display text-2xl font-bold tracking-tight">Nội dung template</h2>
+      <figure className="code mt-3">
+        <figcaption className="code-head">
+          <span className="code-label min-w-0 truncate">{file}</span>
+          {text !== undefined && <CopyButton text={text} label={`Sao chép ${file}`} />}
+        </figcaption>
+        {/* file của người khác: chỉ hiện dạng chữ, không dựng HTML */}
+        <pre
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- vùng cuộn phải tới được bằng bàn phím
+          tabIndex={0}
+          aria-label={`Nội dung ${file}`}
+          className="max-h-[36rem] overflow-auto whitespace-pre-wrap break-words"
+        >
+          {text ?? (other.isError ? 'Không tải được file, hãy thử lại hoặc mở trên GitHub.' : 'Đang tải…')}
+        </pre>
+      </figure>
     </>
   );
 }
