@@ -15,6 +15,8 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Có web mẫu thì mở xem và so ảnh chụp, không được thua mẫu.
 - Trang để chia sẻ cho cộng đồng phải đẹp ngay từ bản đầu: ảnh bìa thật, `og:image`, nút chia sẻ.
 
+- **Trang kho/thư viện phải nói ngay đầu trang nó là gì và giúp người đọc được gì** bằng lời cho người mới, mỗi loại mục có một câu giải thích kèm ví dụ (chủ chốt 20/12/2026).
+
 ## Chữ
 - Cỡ chữ trên PC vừa phải (thẻ: mô tả 13px, chữ thường). Không tự tăng cỡ khi chưa được yêu cầu.
 - **Mô tả chữ xám (`text-muted`)**, tên và tiêu đề đậm màu, để phân biệt.

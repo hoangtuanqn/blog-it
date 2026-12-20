@@ -42,9 +42,12 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
             <h1 className="pr-14 font-display text-2xl md:text-4xl font-extrabold tracking-tight text-balance lg:pr-0">
               Kho repo GitHub cho dân IT
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-white/85">
-              <strong className="text-sun tabular-nums">{stars.format(all)}</strong> dự án mã nguồn mở đáng biết, chia
-              theo việc bạn đang cần làm.
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/90">
+              Repo là dự án mã nguồn mở trên GitHub, phần lớn dùng được miễn phí. Kho này giúp bạn tìm công cụ có sẵn
+              cho việc đang làm, đọc tóm tắt tiếng Việt để biết nó làm được gì trước khi tải về.
+            </p>
+            <p className="mt-1.5 text-[13px] text-white/85">
+              <strong className="text-sun tabular-nums">{stars.format(all)}</strong> dự án, chia theo việc bạn cần làm.
             </p>
             <ul
               aria-label="Gợi ý tìm kiếm"
