@@ -19,11 +19,7 @@ async function allPosts() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [items, categories, repos] = await Promise.all([
-    allPosts(),
-    getCategories(REVALIDATE_SECONDS),
-    getRepoSlugs(),
-  ]);
+  const [items, categories, repos] = await Promise.all([allPosts(), getCategories(REVALIDATE_SECONDS), getRepoSlugs()]);
   const latest = items.reduce((m, p) => Math.max(m, +new Date(p.updated_at)), 0);
   return [
     { url: absUrl('/'), lastModified: latest ? new Date(latest) : undefined, changeFrequency: 'daily', priority: 1 },
