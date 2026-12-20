@@ -45,6 +45,8 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Ngôi sao: hình đặc, bo góc, **màu vàng** (`StarIcon`), không dùng ký tự “★”.
 - **Không dùng nền be/nâu/ô liu ở bất kỳ đâu (chủ chê 20/12/2026):** nền sáng toàn site là trắng, thẻ xám xanh rất nhạt (`--bg`, `--card` trong `globals.css`); không phủ quầng vàng lên nền xanh (ra màu nâu).
 
+- **Nút sao chép luôn là icon, không ghi chữ “Chép” (chủ chốt 20/12/2026):** icon hai tờ giấy, có `aria-label`, `title`, vùng bấm 44px; chép xong báo bằng toast.
+
 ## Không thêm thứ không cần
 - Không thêm dòng ghi nguồn danh sách ở Kho repo (chủ đã chốt, đã báo rủi ro).
 
