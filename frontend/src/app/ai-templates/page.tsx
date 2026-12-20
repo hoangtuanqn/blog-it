@@ -110,7 +110,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-white/85">
             <GuideButton label="Đây là gì? Cách dùng" title="Hướng dẫn dùng AI Templates" sections={GUIDE} />
-            <span>Chia sẻ thư viện này</span>
+            <span className="sr-only sm:not-sr-only">Chia sẻ thư viện này</span>
             <CopyLinkButton />
           </div>
         </div>
