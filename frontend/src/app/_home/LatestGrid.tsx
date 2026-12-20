@@ -15,10 +15,10 @@ export function LatestGrid({ shown, total, children }: Props) {
   const [waiting, setWaiting] = useState(false);
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isError } = useInfiniteQuery({
     queryKey: ['posts', 'home'],
-    queryFn: ({ pageParam }) => searchPosts({ limit: PAGE_SIZE.home, offset: pageParam }),
+    queryFn: ({ pageParam }) => searchPosts({ limit: PAGE_SIZE.homeMore, offset: pageParam }),
     initialPageParam: shown.length,
     getNextPageParam: (last, all) => {
-      const offset = shown.length + all.length * PAGE_SIZE.home;
+      const offset = shown.length + all.length * PAGE_SIZE.homeMore;
       return offset < last.total ? offset : undefined;
     },
     // trang đầu đã render ở server, chỉ gọi API khi người đọc bấm
