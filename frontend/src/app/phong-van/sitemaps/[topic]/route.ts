@@ -7,7 +7,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ top
   const { topic } = await params;
   const entries =
     topic === 'pages'
-      ? ['/phong-van', '/phong-van/bang-gia'].map((path) => ({ url: absUrl(path), lastModified: '' }))
+      ? ['/phong-van', '/phong-van/bang-gia', '/phong-van/phong-van-thu'].map((path) => ({
+          url: absUrl(path),
+          lastModified: '',
+        }))
       : topicEntries((await sitemapItems()).filter((item) => topicOf(item) === topic));
   if (!entries.length) return new Response(null, { status: 404 });
   const urls = entries.map(
