@@ -36,15 +36,12 @@ async function load(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = await load(params);
-  return {
-    ...pageMetadata({
-      title: `${item.name}: ${item.typeLabel} cho Claude Code`,
-      description: item.description.slice(0, 155),
-      path: itemHref(item),
-    }),
-    // nội dung là của thư viện nguồn: không cho lên Google để khỏi bị coi là trang chép
-    robots: { index: false, follow: true },
-  };
+  // tên trùng nhau nhiều (README, package…) nên title kèm danh mục cho khỏi giống nhau
+  return pageMetadata({
+    title: `${item.name}: ${item.typeLabel} ${item.categoryLabel} cho Claude Code`,
+    description: item.description.slice(0, 155),
+    path: itemHref(item),
+  });
 }
 
 export default async function ItemPage({ params }: Props) {

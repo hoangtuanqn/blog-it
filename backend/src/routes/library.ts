@@ -66,6 +66,16 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// cho sitemap: chỉ cần loại và đường dẫn của mọi mục
+router.get('/slugs', async (_req, res, next) => {
+  try {
+    const [items] = await db.query<RowDataPacket[]>('SELECT type, slug FROM library ORDER BY type, slug');
+    res.json({ items });
+  } catch (e) {
+    next(e);
+  }
+});
+
 router.get('/item', async (req, res, next) => {
   try {
     const { type, slug } = req.query;

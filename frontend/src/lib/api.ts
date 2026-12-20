@@ -8,6 +8,7 @@ import type {
   Tag,
   RepoList,
   LibraryList,
+  LibraryCard,
   LibraryDetail,
   StarRepo,
   RepoDetail,
@@ -90,5 +91,8 @@ export const getLibrary = (query: Record<string, string>) =>
 
 export const getLibraryItem = (type: string, slug: string) =>
   get<LibraryDetail>(API_ROUTES.libraryItem(type, slug), REVALIDATE_SECONDS);
+
+export const getLibrarySlugs = () =>
+  list<{ items: Pick<LibraryCard, 'type' | 'slug'>[] }>(API_ROUTES.librarySlugs, { items: [] }, REVALIDATE_SECONDS);
 
 export const getStarRepos = () => list<{ items: StarRepo[] }>(API_ROUTES.starRepos, { items: [] });

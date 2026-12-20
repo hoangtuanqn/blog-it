@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { getCategories, getPosts, getRepoSlugs, getTags } from '@/lib/api';
+import { getCategories, getLibrarySlugs, getPosts, getRepoSlugs, getTags } from '@/lib/api';
+import { itemHref } from '@/app/ai-templates/_components/ItemCard';
 import { categoryHref } from '@/lib/format';
 import { PAGE_SIZE, REVALIDATE_SECONDS } from '@/config/constants';
 import { absUrl } from '@/lib/seo';
@@ -19,11 +20,12 @@ async function allPosts() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [items, categories, tags, repos] = await Promise.all([
+  const [items, categories, tags, repos, library] = await Promise.all([
     allPosts(),
     getCategories(REVALIDATE_SECONDS),
     getTags(),
     getRepoSlugs(),
+    getLibrarySlugs(),
   ]);
   const latest = items.reduce((m, p) => Math.max(m, +new Date(p.updated_at)), 0);
   return [
@@ -50,6 +52,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     })),
     ...repos.map((slug) => ({ url: absUrl(`/kho-repo/${slug}`), changeFrequency: 'weekly' as const, priority: 0.4 })),
+    ...library.items.map((item) => ({
+      url: absUrl(itemHref(item)),
+      changeFrequency: 'monthly' as const,
+      priority: 0.3,
+    })),
     { url: absUrl('/about'), changeFrequency: 'yearly', priority: 0.4 },
     ...['/chinh-sach-bao-mat', '/dieu-khoan', '/tro-nang'].map((p) => ({
       url: absUrl(p),

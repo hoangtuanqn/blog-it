@@ -28,6 +28,7 @@ export const API_ROUTES = {
   repo: (slug: string) => `/repos/${encodeURIComponent(slug)}`,
   repoSlugs: '/repos/slugs',
   library: '/library',
+  librarySlugs: '/library/slugs',
   libraryItem: (type: string, slug: string) => `/library/item?type=${type}&slug=${encodeURIComponent(slug)}`,
   starRepos: '/skills',
   interview: {
