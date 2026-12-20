@@ -916,3 +916,7 @@
     content: none;
   }
 }
+
+.dashicons-star-filled::before {
+  content: '\f155';
+}
