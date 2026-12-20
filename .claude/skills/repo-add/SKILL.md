@@ -25,8 +25,8 @@ Chủ đưa link hoặc `owner/name` thì tự làm từ đầu đến bước 4
 - Repo dễ bị lạm dụng (đổi mặt, nhái giọng, vượt chống bot): hỏi chủ trước.
 
 3. **Nhập vào DB local:** `cd backend && npx tsx scripts/import-repos.ts <đường dẫn repos.json>`. Script kiểm định dạng, lỗi thì không ghi gì; lấy số liệu và badge từ GitHub.
-4. **Cho chủ duyệt:** đưa link `localhost:3000/kho-repo/<slug>` (slug là `owner-name` viết thường, ký tự khác chữ số thành `-`). Chưa đụng VPS.
-5. **Chủ OK thì đưa lên VPS** (thông tin ở `_workspace/vps-tuanitz.md`): copy `repos.json` vào `~/blog-it/backend/`, chạy `node dist/scripts/import-repos.js repos.json`, xóa file; gọi `/kho-repo/<slug>/og` một lần để ảnh bìa được vẽ và lưu sẵn (`web/.og-cache/`), kiểm trang và ảnh trả 200.
+4. **Cho chủ duyệt:** đưa link `localhost:3000/kho-repo/<slug>` (slug là `owner-name` viết thường, ký tự khác chữ, số, `_`, `-` thành `-`). Chưa đụng VPS.
+5. **Chủ OK thì đưa lên VPS** (thông tin ở `_workspace/vps-tuanitz.md`): copy `repos.json` vào `~/blog-it/backend/`, chạy `node dist/scripts/import-repos.js repos.json`, xóa file; gọi `/kho-repo/<slug>/og` một lần để ảnh bìa được vẽ và lưu sẵn (`web/.og-cache/`), kiểm trang và ảnh trả 200. Nhập xong phải `pm2 restart blog-it-api`, xóa `web/.next/cache/fetch-cache` và `pm2 restart blog-it-web`; không thì repo mới trả 404 vì API giữ danh sách trong bộ nhớ.
 
 Tự có sẵn, không phải làm tay: trang chi tiết, SEO, sitemap, **ảnh bìa chia sẻ** (vẽ tay: `owner/name`, ảnh tác giả, nhóm, tóm tắt; không ghi số sao. Nền ở `frontend/public/kho-repo-frame.png`, ghép chữ ở `kho-repo/_components/cover.tsx`; vẽ lại nền bằng `covers/repo.js` với `blog-visuals/scripts/sketch/build.py --w 1280 --h 672 --theme ocean --height 672`), số liệu cập nhật định kỳ. Trang đã cache có thể hiện chậm tối đa một giờ.
 

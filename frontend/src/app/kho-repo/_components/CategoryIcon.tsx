@@ -36,6 +36,20 @@ const PATHS: Record<string, string> = {
   other: 'M5 12h.01M12 12h.01M19 12h.01',
 };
 
+// các loại trong trang Skills dùng lại nét vẽ có sẵn
+Object.assign(PATHS, {
+  agents: PATHS.agent,
+  commands: PATHS.tools,
+  mcps: PATHS.api,
+  plugins: PATHS.platform,
+  hooks: PATHS.monitor,
+  settings: PATHS.sys,
+  loops: PATHS.lang,
+  mods: PATHS.ui,
+  sandbox: PATHS.viz,
+  templates: PATHS.doc,
+});
+
 export function CategoryIcon({ name }: { name: string }) {
   return (
     <svg

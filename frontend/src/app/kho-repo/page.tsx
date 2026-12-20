@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GuideButton, type GuideSection } from '@/components/ui/GuideButton';
 import { CopyLinkButton } from '@/components/post/CopyLinkButton';
 import { getRepos } from '@/lib/api';
 import { pageMetadata } from '@/lib/seo';
@@ -26,6 +27,30 @@ function href(params: Params) {
   return qs ? `/kho-repo?${qs}` : '/kho-repo';
 }
 
+const GUIDE: GuideSection[] = [
+  {
+    heading: 'Repo là gì?',
+    text: 'Repo là nơi chứa mã nguồn và tài liệu của một dự án trên GitHub, tên viết dạng tác-giả/tên-dự-án. Số sao cho biết bao nhiêu người đánh dấu quan tâm.',
+  },
+  {
+    heading: 'Kho này giúp gì?',
+    text: 'Bạn có việc cần làm mà chưa biết đã có công cụ nào: tìm theo việc đó, đọc tóm tắt tiếng Việt rồi mới quyết định tải về.',
+  },
+  {
+    heading: 'Cách dùng',
+    steps: true,
+    list: [
+      'Gõ việc bạn cần vào ô tìm kiếm, hoặc chọn một nhóm.',
+      'Mở một repo để xem nó làm được gì, dành cho ai và lưu ý gì.',
+      'Bấm sang GitHub và làm theo hướng dẫn cài đặt của dự án.',
+    ],
+  },
+  {
+    heading: 'Trước khi cài',
+    text: 'Xem giấy phép, ngày commit lần cuối và lưu ý trên trang repo. Chạy mã của người khác thì nên đọc hướng dẫn kỹ, nhiều sao chưa chắc là an toàn.',
+  },
+];
+
 export default async function RepoPage({ searchParams }: { searchParams: Promise<Params> }) {
   const { q = '', category = '', sort = '' } = await searchParams;
   const [list, top] = await Promise.all([getRepos({ q, category, sort }), getRepos({})]);
@@ -42,9 +67,11 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
             <h1 className="pr-14 font-display text-2xl md:text-4xl font-extrabold tracking-tight text-balance lg:pr-0">
               Kho repo GitHub cho dân IT
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-white/85">
-              <strong className="text-sun tabular-nums">{stars.format(all)}</strong> dự án mã nguồn mở đáng biết, chia
-              theo việc bạn đang cần làm.
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/90">
+              Tìm công cụ mã nguồn mở có sẵn cho việc bạn đang làm, có tóm tắt tiếng Việt để hiểu trước khi tải.
+            </p>
+            <p className="mt-1.5 text-[13px] text-white/85">
+              <strong className="text-sun tabular-nums">{stars.format(all)}</strong> dự án, chia theo việc bạn cần làm.
             </p>
             <ul
               aria-label="Gợi ý tìm kiếm"
@@ -60,9 +87,15 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
                 </li>
               ))}
             </ul>
+            <div className="mt-2">
+              <GuideButton label="Đây là gì? Cách dùng" title="Hướng dẫn dùng Kho repo" sections={GUIDE} />
+            </div>
             <div className="absolute top-0 right-0 flex items-center gap-3 text-[13px] text-white/85 lg:static lg:mt-3">
               <span className="sr-only lg:not-sr-only">Chia sẻ kho repo này</span>
               <CopyLinkButton />
+              <Link href="/kho-repo/tang-sao" className="inline-flex min-h-11 items-center underline hover:text-sun">
+                Đang tăng sao
+              </Link>
             </div>
           </div>
           {/* bức tường ảnh bìa của các repo nhiều sao nhất, chỉ để trang trí */}

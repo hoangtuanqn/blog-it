@@ -186,3 +186,50 @@ export type RepoList = {
   all: number;
   categories: { key: string; label: string; group: string; count: number }[];
 };
+
+export type StarRepo = {
+  source: string;
+  repoSlug: string | null;
+  summary: string | null;
+  gain: number;
+  stars: number;
+  days: number;
+};
+
+export type LibraryCard = {
+  type: string;
+  slug: string;
+  name: string;
+  category: string;
+  categoryLabel: string;
+  description: string;
+  /** Mô tả đã viết tiếng Việt */
+  vi: boolean;
+  author: string;
+  downloads: number;
+  weekly: number;
+  sourceUrl: string;
+};
+
+type Facet = { key: string; label: string; count: number };
+
+export type LibraryList = {
+  type: string;
+  items: LibraryCard[];
+  total: number;
+  all: number;
+  page: number;
+  perPage: number;
+  types: Facet[];
+  categories: Facet[];
+};
+
+export type LibraryDetail = LibraryCard & {
+  typeLabel: string;
+  install: string;
+  content: string | null;
+  files: string[];
+  /** Phần giải thích viết tay bằng tiếng Việt, chưa phải mục nào cũng có */
+  detailVi: { use: string; when: string[]; need: string; ask: string; note: string } | null;
+  related: LibraryCard[];
+};

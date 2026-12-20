@@ -1,3 +1,4 @@
+import { codeHead } from './codeBlock';
 import { Marked, Renderer, type Token, type Tokens } from 'marked';
 import { publicPath } from './format';
 import { esc, highlight, LANG } from './highlight';
@@ -54,8 +55,7 @@ function codeFig(t: Tokens.Code, hidden = false, idx?: number) {
   const lang = (t.lang ?? '').trim();
   return (
     `<figure class="code"${idx !== undefined ? ` data-panel="${idx}"` : ''}${hidden ? ' hidden' : ''}>` +
-    `<div class="flex items-center justify-between border-b border-line px-4 py-2 text-xs font-mono text-muted"><span>${esc(LANG[lang] ?? (lang || 'code'))}</span>` +
-    `<button type="button" data-copy class="rounded px-2 py-1 pointer-coarse:py-2.5 hover:bg-line hover:text-fg transition">Sao chép</button></div>` +
+    codeHead(esc(LANG[lang] ?? (lang || 'code'))) +
     `<pre tabindex="0"><code>${highlight(lang, t.text)}</code></pre></figure>`
   );
 }
@@ -67,7 +67,7 @@ function codeGroup(blocks: Tokens.Code[]) {
     .map((b, i) => `<button type="button" class="tab-btn" aria-pressed="${i === 0}">${name(b)}</button>`)
     .join('');
   const panels = blocks.map((b, i) => codeFig(b, i > 0, i)).join('');
-  return `<div data-tabs class="not-prose"><div class="mb-2 flex flex-wrap gap-2" role="group" aria-label="Ngôn ngữ">${tabs}</div>${panels}</div>`;
+  return `<div data-tabs class="not-prose code"><div class="code-head code-tabs" role="group" aria-label="Ngôn ngữ">${tabs}</div>${panels}</div>`;
 }
 
 /** Sections: HTML cắt ngay trước mỗi H2, để trang bài chèn quảng cáo giữa các mục. */

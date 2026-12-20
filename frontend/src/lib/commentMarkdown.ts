@@ -1,3 +1,5 @@
+import { CHECK_ICON, codeHead, COPY_ICON } from './codeBlock';
+import { toast } from './toast';
 import { Marked } from 'marked';
 import { COPY_FEEDBACK_MS } from '@/config/constants';
 import { esc, highlight, LANG } from './highlight';
@@ -59,8 +61,7 @@ const md = new Marked({
       const rawLang = (lang ?? '').trim().split(/\s/)[0].toLowerCase();
       const l = ALIAS[rawLang] ?? rawLang;
       return (
-        `<figure class="code my-3"><div class="flex items-center justify-between border-b border-line px-3 py-1.5 text-xs font-mono text-muted"><span>${esc(LANG[l] ?? (l || 'code'))}</span>` +
-        `<button type="button" data-copy class="rounded px-2 py-1 hover:bg-line hover:text-fg transition">Sao chép</button></div>` +
+        `<figure class="code my-3">${codeHead(esc(LANG[l] ?? (l || 'code')))}` +
         `<pre><code>${highlight(l, text)}</code></pre></figure>`
       );
     },
@@ -88,10 +89,10 @@ export async function handleCopyClick(e: { target: EventTarget }): Promise<boole
   if (!button) return false;
   try {
     await navigator.clipboard.writeText(button.closest('figure')!.querySelector('pre')!.innerText);
-    button.textContent = 'Đã chép ✓';
+    button.innerHTML = CHECK_ICON;
   } catch {
-    button.textContent = 'Không chép được';
+    toast('Không chép được code');
   }
-  setTimeout(() => (button.textContent = 'Sao chép'), COPY_FEEDBACK_MS);
+  setTimeout(() => (button.innerHTML = COPY_ICON), COPY_FEEDBACK_MS);
   return true;
 }

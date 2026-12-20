@@ -1,6 +1,18 @@
 import { API_ROUTES, REVALIDATE_SECONDS } from '@/config/constants';
 import { serverHttp } from './http';
-import type { Category, Post, PostList, StaticPageData, Tag, RepoList, RepoDetail } from './types';
+import type {
+  Category,
+  Post,
+  PostList,
+  StaticPageData,
+  Tag,
+  RepoList,
+  LibraryList,
+  LibraryCard,
+  LibraryDetail,
+  StarRepo,
+  RepoDetail,
+} from './types';
 
 type NextFetchOptions = RequestInit & { next?: { revalidate: number } };
 
@@ -64,3 +76,23 @@ export const getRepo = (slug: string) => get<RepoDetail>(API_ROUTES.repo(slug), 
 
 export const getRepoSlugs = async () =>
   (await list<{ items: string[] }>(API_ROUTES.repoSlugs, { items: [] }, REVALIDATE_SECONDS)).items;
+
+export const getLibrary = (query: Record<string, string>) =>
+  list<LibraryList>(`${API_ROUTES.library}?${new URLSearchParams(query)}`, {
+    type: 'skills',
+    items: [],
+    total: 0,
+    all: 0,
+    page: 1,
+    perPage: 24,
+    types: [],
+    categories: [],
+  });
+
+export const getLibraryItem = (type: string, slug: string) =>
+  get<LibraryDetail>(API_ROUTES.libraryItem(type, slug), REVALIDATE_SECONDS);
+
+export const getLibrarySlugs = () =>
+  list<{ items: Pick<LibraryCard, 'type' | 'slug'>[] }>(API_ROUTES.librarySlugs, { items: [] }, REVALIDATE_SECONDS);
+
+export const getStarRepos = () => list<{ items: StarRepo[] }>(API_ROUTES.starRepos, { items: [] });

@@ -15,6 +15,20 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Có web mẫu thì mở xem và so ảnh chụp, không được thua mẫu.
 - Trang để chia sẻ cho cộng đồng phải đẹp ngay từ bản đầu: ảnh bìa thật, `og:image`, nút chia sẻ.
 
+- **Trang kho/thư viện phải nói ngay đầu trang nó là gì và giúp người đọc được gì** bằng lời cho người mới, mỗi loại mục có một câu giải thích kèm ví dụ (chủ chốt 20/12/2026).
+
+- Đầu trang kho/thư viện: một câu giới thiệu ngắn và nút “Đây là gì? Cách dùng” mở popup hướng dẫn (`GuideButton`): là gì, giúp gì, các bước dùng, lưu ý an toàn (theo mẫu chủ gửi 20/12/2026).
+
+- AI Templates không viết như chỉ dành cho Claude Code; tách rõ **model** (Claude, GPT, Gemini), **công cụ** (Claude Code, Codex, Antigravity, Cursor, Copilot, Gemini CLI) và **IDE**; chỉ nói “dùng được” khi đã đối chiếu tài liệu chính thức. Nút đóng popup dùng icon to, có viền (chủ chốt 20/12/2026).
+
+- Trang chi tiết skill có nút chọn công cụ, mỗi công cụ một lệnh cài (`InstallTabs`; công cụ ngoài Claude Code dùng `npx skills add <thư mục GitHub> -a <tên>`) (chủ yêu cầu 20/12/2026).
+
+- **Mọi lệnh và code dùng một kiểu khối như trang docs** (`.code` + `.code-head`): tab gạch chân hoặc nhãn ở hàng đầu, nút chép là icon ở cuối hàng; không dùng nút viên tròn to, khối nền đậm riêng. Sửa một chỗ thì rà và sửa mọi chỗ cùng loại (chủ chốt 20/12/2026).
+
+- Trang chi tiết AI Templates **được index** và có trong sitemap (chủ chốt 20/12/2026, đã báo rủi ro nội dung còn là của kho nguồn).
+
+- Mô tả mục AI Templates viết theo lợi ích (“giúp bạn làm gì”), trang chi tiết có “Giúp được gì? / Nên dùng khi / Cần chuẩn bị / Thử nói với AI / Lưu ý”. Đọc nội dung và script thật trước khi viết; mục rỗng hay sơ sài thì nói thẳng ở mô tả và lưu ý (20/12/2026).
+
 ## Chữ
 - Cỡ chữ trên PC vừa phải (thẻ: mô tả 13px, chữ thường). Không tự tăng cỡ khi chưa được yêu cầu.
 - **Mô tả chữ xám (`text-muted`)**, tên và tiêu đề đậm màu, để phân biệt.
@@ -44,15 +58,25 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Link ra ngoài (GitHub) phải **có icon và viền như nút** để người ta biết bấm được, không để chữ trơn.
 - Số sao trên thẻ repo nằm ở **góc trên bên phải ảnh bìa**.
 - Ngôi sao: hình đặc, bo góc, **màu vàng** (`StarIcon`), không dùng ký tự “★”.
-- **Không dùng nền be/nâu** cho ô và khối trong trang chi tiết; không phủ quầng vàng lên nền xanh (ra màu nâu).
+- **Không dùng nền be/nâu/ô liu ở bất kỳ đâu (chủ chê 20/12/2026):** nền sáng toàn site là trắng, thẻ xám xanh rất nhạt (`--bg`, `--card` trong `globals.css`); không phủ quầng vàng lên nền xanh (ra màu nâu).
+
+- **Nút sao chép luôn là icon, không ghi chữ “Chép” (chủ chốt 20/12/2026):** icon hai tờ giấy, có `aria-label`, `title`, vùng bấm 44px; chép xong báo bằng toast.
 
 ## Không thêm thứ không cần
 - Không thêm dòng ghi nguồn danh sách ở Kho repo (chủ đã chốt, đã báo rủi ro).
 
 ## Nội dung hàng loạt
 - **Làm mẫu một nhóm, chủ duyệt rồi mới làm toàn bộ.** Đọc README thật khi viết, không suy từ tên repo.
+- **Thư viện AI Templates:** mục rỗng (script khung, báo thành công mà không làm gì) và file lẻ trùng nhau thì ẩn qua `backend/src/config/libraryHidden.ts`. Skill nằm ở kho ngoài (chỉ có `source.json`) thì link nguồn trỏ thẳng tới kho của tác giả.
 
 ## Trước khi báo xong
 - Chụp trang thật và **đọc ảnh**: PC và 375px, sáng và tối, không tràn ngang.
 - Component đặt trong `.article` bị CSS của thân bài đè (từng làm khối lệnh thành chữ trắng nền trắng): đặt ngoài `.article` hoặc kiểm bằng ảnh.
 - Trên mobile, hành động chính (mở GitHub, chia sẻ) không được nằm tận cuối trang.
+
+## Thư viện nội dung (skill, công cụ)
+- **Bảng xếp hạng chữ trơn bị chê xấu và vô dụng (20/12/2026).** Mục kiểu thư viện phải có: ô tìm, nhóm, lưới thẻ có mô tả tiếng Việt, và **trang chi tiết** với prompt mẫu, cách cài theo công cụ, nội dung gốc, lưu ý an toàn. Xem trang mẫu chủ gửi trước khi thiết kế.
+- **Mục mới phải dùng đúng khung của mục tương tự (chủ chê 20/12/2026):** thư viện nội dung dựng theo Kho repo (đầu trang `bg-stage`, menu nhóm trái, `RepoToolbar`, thẻ có bìa; chi tiết theo trang repo). Trong thẻ tối đa một nhãn một hàng, không để chữ trong ô nhãn bị bẻ dòng. Trước khi đưa duyệt: cho một agent khác soát ảnh chụp ở 320, 768, 1280px và sáng/tối.
+- **Trang AI Templates (`/ai-templates`) (chủ chốt 20/12/2026):** làm đúng tính năng như phandonggiang.com/ai-templates (nhiều loại, danh mục, tên loại, danh mục và nội dung file giữ tiếng Anh, không dịch README; **mô tả (description) viết tiếng Việt** để người Việt tìm được, làm từng loại, chủ duyệt rồi mới làm tiếp (`_workspace/library-vi/*.json` + `backend/scripts/import-library-vi.ts`); dữ liệu từ kho MIT `davila7/claude-code-templates`, `backend/scripts/import-library.ts`). Không tô màu theo nhóm.
+- Trang chi tiết mục là thư mục có ô “File trong thư mục (n)” (dropdown tự dựng) để xem từng file, lấy thẳng từ GitHub (chủ yêu cầu 20/12/2026).
+- **Trang AI Templates (`/ai-templates`) không dùng ảnh bìa (chủ chốt 20/12/2026):** thẻ chữ gọn (nhãn danh mục, lượt tải, tên, mô tả), đầu trang không có tường bìa; dùng “Tải thêm”, không phân trang.

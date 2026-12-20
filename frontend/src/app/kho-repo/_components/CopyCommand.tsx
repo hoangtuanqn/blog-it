@@ -1,8 +1,9 @@
 'use client';
 
 import { toast } from '@/lib/toast';
+import { COPY_ICON } from '@/lib/codeBlock';
 
-export function CopyCommand({ command }: { command: string }) {
+export function CopyCommand({ command, tabs }: { command: string; tabs?: React.ReactNode }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(command);
@@ -12,23 +13,21 @@ export function CopyCommand({ command }: { command: string }) {
     }
   }
   return (
-    <div className="mt-3 flex items-center gap-3 rounded-xl bg-stage p-2 pl-4 text-white">
-      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-sm">{command}</code>
-      <button
-        type="button"
-        onClick={copy}
-        aria-label="Sao chép lệnh"
-        title="Sao chép"
-        className="grid size-11 shrink-0 place-items-center rounded-lg border border-white/30 hover:border-sun hover:text-sun"
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
-        >
-          <path d="M9 9h11v11H9zM5 15H4V4h11v1" />
-        </svg>
-      </button>
-    </div>
+    <figure className="code mt-3">
+      <figcaption className="code-head">
+        {tabs ?? <span className="code-label">Terminal</span>}
+        <button
+          type="button"
+          onClick={copy}
+          aria-label="Sao chép lệnh"
+          title="Sao chép"
+          className="code-copy"
+          dangerouslySetInnerHTML={{ __html: COPY_ICON }}
+        />
+      </figcaption>
+      <pre className="whitespace-pre-wrap break-words">
+        <code>{command}</code>
+      </pre>
+    </figure>
   );
 }

@@ -299,3 +299,43 @@ CREATE TABLE IF NOT EXISTS repos (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_repos_category (category, stars)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS skills (
+  source VARCHAR(140) NOT NULL,
+  name VARCHAR(140) NOT NULL,
+  installs INT NOT NULL DEFAULT 0,
+  weekly VARCHAR(200) NOT NULL DEFAULT '',
+  official BOOLEAN NOT NULL DEFAULT FALSE,
+  seen_on DATE NOT NULL,
+  PRIMARY KEY (source, name)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS repo_stars (
+  full_name VARCHAR(140) NOT NULL,
+  day DATE NOT NULL,
+  stars INT NOT NULL,
+  PRIMARY KEY (full_name, day),
+  KEY idx_repo_stars_day (day)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- thư viện skill/agent/command… lấy từ davila7/claude-code-templates (MIT)
+CREATE TABLE IF NOT EXISTS library (
+  type VARCHAR(12) NOT NULL,
+  slug VARCHAR(190) NOT NULL,
+  name VARCHAR(190) NOT NULL,
+  category VARCHAR(80) NOT NULL,
+  description TEXT NOT NULL,
+  -- mô tả tiếng Việt viết tay; import-library không ghi đè
+  description_vi VARCHAR(300) NULL,
+  -- JSON {use, when[], need, ask, note}
+  detail_vi TEXT NULL,
+  author VARCHAR(120) NOT NULL DEFAULT '',
+  downloads INT UNSIGNED NOT NULL DEFAULT 0,
+  weekly INT UNSIGNED NOT NULL DEFAULT 0,
+  install VARCHAR(300) NOT NULL DEFAULT '',
+  source_url VARCHAR(300) NOT NULL,
+  content MEDIUMTEXT NULL,
+  -- JSON đường dẫn các file chữ trong thư mục của mục đó
+  files MEDIUMTEXT NULL,
+  PRIMARY KEY (type, slug)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

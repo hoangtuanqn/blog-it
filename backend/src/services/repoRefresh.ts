@@ -41,7 +41,7 @@ const FIELDS =
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Thử lại khi GitHub chặn tạm hoặc lỗi mạng; 401 thì dừng ngay vì token hỏng. */
-async function fetchBatch(query: string, token: string, wait: typeof sleep) {
+export async function fetchBatch<T = Meta>(query: string, token: string, wait: typeof sleep = sleep) {
   for (let attempt = 1; ; attempt++) {
     let error: string;
     let retryAfter = 0;
@@ -56,7 +56,7 @@ async function fetchBatch(query: string, token: string, wait: typeof sleep) {
       retryAfter = Number(res.headers.get('retry-after')) * 1000;
       error = `GitHub GraphQL lỗi ${res.status}: ${text.slice(0, 300)}`;
       if (res.status === 401) return { error, fatal: true };
-      const data = res.ok ? (JSON.parse(text) as { data?: Record<string, Meta> }).data : undefined;
+      const data = res.ok ? (JSON.parse(text) as { data?: Record<string, T> }).data : undefined;
       if (data) return { data };
     } catch (e) {
       error = `GitHub GraphQL lỗi: ${(e as Error).message}`;

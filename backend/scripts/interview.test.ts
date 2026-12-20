@@ -184,5 +184,8 @@ test('liên quan: chung thuật ngữ hiếm xếp trước, không chung thì k
   const titles = ['Apollo Server cache ra sao?', 'Context trong Apollo Server là gì?', 'Kể về dự án của bạn'];
   const found = related('Đưa user vào context của Apollo Server', titles, (title) => title, 5);
   assert.deepStrictEqual(found, [titles[1], titles[0]]);
-  assert.deepStrictEqual(related('GraphQL API', ['Gateway SMS có API'], (title) => title, 5), []);
+  assert.deepStrictEqual(
+    related('GraphQL API', ['Gateway SMS có API'], (title) => title, 5),
+    [],
+  );
 });
