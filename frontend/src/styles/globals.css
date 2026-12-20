@@ -3,13 +3,13 @@
 
 /* Màu theo biến (rgb triplet) để dark mode chỉ đổi biến; bg-accent/40 vẫn dùng được */
 :root {
-  --bg: 252 252 249;
-  --card: 244 244 238;
-  --line: 223 224 214;
-  --fg: 20 30 24;
-  --muted: 95 105 98;
+  --bg: 255 255 255;
+  --card: 246 248 251;
+  --line: 226 232 240;
+  --fg: 17 24 39;
+  --muted: 87 99 115;
   /* viền ô nhập cần tương phản tối thiểu 3:1, đậm hơn đường kẻ trang trí */
-  --field: 130 138 132;
+  --field: 122 133 148;
   --accent: 14 116 144;
   --onacc: 255 255 255;
   --code: 244 246 244;

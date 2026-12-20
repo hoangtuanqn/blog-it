@@ -43,7 +43,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Link ra ngoài (GitHub) phải **có icon và viền như nút** để người ta biết bấm được, không để chữ trơn.
 - Số sao trên thẻ repo nằm ở **góc trên bên phải ảnh bìa**.
 - Ngôi sao: hình đặc, bo góc, **màu vàng** (`StarIcon`), không dùng ký tự “★”.
-- **Không dùng nền be/nâu** cho ô và khối trong trang chi tiết; không phủ quầng vàng lên nền xanh (ra màu nâu).
+- **Không dùng nền be/nâu/ô liu ở bất kỳ đâu (chủ chê 20/12/2026):** nền sáng toàn site là trắng, thẻ xám xanh rất nhạt (`--bg`, `--card` trong `globals.css`); không phủ quầng vàng lên nền xanh (ra màu nâu).
 
 ## Không thêm thứ không cần
 - Không thêm dòng ghi nguồn danh sách ở Kho repo (chủ đã chốt, đã báo rủi ro).
