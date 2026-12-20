@@ -11,14 +11,14 @@ import { LibraryGrid } from './_components/LibraryGrid';
 export const metadata: Metadata = pageMetadata({
   title: 'Skill, agent, command và MCP cho Claude Code',
   description: 'Thư viện skill, agent, command, MCP, hook cho Claude Code: tìm theo danh mục, chép lệnh cài.',
-  path: '/skills',
+  path: '/ai-templates',
 });
 
 type Params = { type?: string; q?: string; category?: string; sort?: string };
 
 function href(params: Params) {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
-  return qs ? `/skills?${qs}` : '/skills';
+  return qs ? `/ai-templates?${qs}` : '/ai-templates';
 }
 
 export default async function SkillsPage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -38,7 +38,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
     <div className="space-y-4">
       <div>
         <h3 className="px-3 pb-1 font-display text-[13px] font-bold">Thư viện</h3>
-        <CategoryMenu categories={data.types} current={data.type} path="/skills" param="type" label="Loại" />
+        <CategoryMenu categories={data.types} current={data.type} path="/ai-templates" param="type" label="Loại" />
       </div>
       {data.categories.length > 0 && (
         <div>
@@ -48,7 +48,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             all={data.all}
             current={category}
             query={{ type, q, sort }}
-            path="/skills"
+            path="/ai-templates"
             label="Danh mục"
           />
         </div>
@@ -83,7 +83,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             q={q}
             category={category}
             sort={sort}
-            path="/skills"
+            path="/ai-templates"
             label={`Tìm trong ${current?.label ?? 'thư viện'}`}
             sorts={sorts}
             extra={{ type }}

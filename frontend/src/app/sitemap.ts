@@ -44,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.4,
     })),
-    ...['/topics', '/series', '/phong-van', '/kho-repo', '/skills', '/kho-repo/tang-sao'].map((p) => ({
+    ...['/topics', '/series', '/phong-van', '/kho-repo', '/ai-templates', '/kho-repo/tang-sao'].map((p) => ({
       url: absUrl(p),
       changeFrequency: 'weekly' as const,
       priority: 0.5,

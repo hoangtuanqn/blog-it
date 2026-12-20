@@ -56,7 +56,7 @@ export default async function ItemPage({ params }: Props) {
           <ol className="flex flex-wrap items-center gap-2">
             <li>
               <Link
-                href={`/skills?type=${item.type}`}
+                href={`/ai-templates?type=${item.type}`}
                 className="inline-flex min-h-11 items-center text-muted hover:text-fg"
               >
                 {item.typeLabel}
@@ -67,7 +67,7 @@ export default async function ItemPage({ params }: Props) {
             </li>
             <li>
               <Link
-                href={`/skills?type=${item.type}&category=${item.category}`}
+                href={`/ai-templates?type=${item.type}&category=${item.category}`}
                 className="inline-flex min-h-11 items-center text-accent hover:underline"
               >
                 {item.categoryLabel}
