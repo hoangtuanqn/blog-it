@@ -41,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${item.name}: ${item.typeLabel} ${item.categoryLabel} cho Claude Code`,
     description: item.description.slice(0, 155),
     path: itemHref(item),
+    image: itemHref(item).replace('/ai-templates/', '/ai-templates/og/'),
   });
 }
 
