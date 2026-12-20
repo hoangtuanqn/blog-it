@@ -4,8 +4,9 @@ import type { LibraryCard } from '@/lib/types';
 
 export const number = new Intl.NumberFormat('vi-VN');
 
+// loại Skills không lặp chữ “skills” trong đường dẫn: /skills/<danh mục>/<tên>
 export const itemHref = (item: Pick<LibraryCard, 'type' | 'slug'>) =>
-  `/skills/${item.type}/${item.slug.split('/').map(encodeURIComponent).join('/')}`;
+  `/skills/${item.type === 'skills' ? '' : `${item.type}/`}${item.slug.split('/').map(encodeURIComponent).join('/')}`;
 
 export function ItemCard({ item }: { item: LibraryCard }) {
   return (

@@ -6,14 +6,29 @@ import { CopyCommand } from '@/app/kho-repo/_components/CopyCommand';
 import { ShareLinks } from '@/components/post/ShareLinks';
 import { getLibraryItem } from '@/lib/api';
 import { absUrl, pageMetadata } from '@/lib/seo';
-import { FileViewer } from '../../_components/FileViewer';
-import { ItemCard, itemHref, number } from '../../_components/ItemCard';
+import { FileViewer } from '../_components/FileViewer';
+import { ItemCard, itemHref, number } from '../_components/ItemCard';
 
-type Props = { params: Promise<{ type: string; slug: string[] }> };
+type Props = { params: Promise<{ slug: string[] }> };
+
+// đoạn đầu trùng tên loại thì là loại đó, còn lại là danh mục của Skills
+const OTHER_TYPES = [
+  'agents',
+  'commands',
+  'mcps',
+  'plugins',
+  'hooks',
+  'settings',
+  'loops',
+  'mods',
+  'sandbox',
+  'templates',
+];
 
 async function load(params: Props['params']) {
-  const { type, slug } = await params;
-  const item = await getLibraryItem(type, slug.map(decodeURIComponent).join('/'));
+  const parts = (await params).slug.map(decodeURIComponent);
+  const type = OTHER_TYPES.includes(parts[0]) ? parts.shift()! : 'skills';
+  const item = await getLibraryItem(type, parts.join('/'));
   if (!item) notFound();
   return item;
 }
