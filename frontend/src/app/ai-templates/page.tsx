@@ -12,7 +12,7 @@ import { LibraryGrid } from './_components/LibraryGrid';
 export const metadata: Metadata = pageMetadata({
   title: 'Skill, agent, MCP cho Claude Code, Codex, Cursor',
   description:
-    'Thư viện skill, agent, MCP cho trợ lý lập trình AI: cài bằng một lệnh cho Claude Code, skill dùng được cả ở Codex, Cursor, Antigravity.',
+    'Thư viện skill, agent, MCP cho trợ lý lập trình AI: skill cài được cho Claude Code, Codex, Cursor, Antigravity.',
   path: '/ai-templates',
 });
 
@@ -49,7 +49,7 @@ const GUIDE: GuideSection[] = [
   },
   {
     heading: 'Các mục ở đây dùng được ở đâu?',
-    text: 'Kho nguồn viết cho Claude Code nên lệnh cài là của Claude Code. Công cụ khác thì tùy loại:',
+    text: 'Kho nguồn viết cho Claude Code. Công cụ khác thì tùy loại:',
     list: [
       'Skills: theo chuẩn mở Agent Skills, Codex, Antigravity, Cursor, Copilot và Gemini CLI đều đọc được.',
       'MCPs: các công cụ trên đều hỗ trợ MCP, nhưng mỗi công cụ khai báo ở một file cấu hình riêng.',
@@ -64,7 +64,7 @@ const GUIDE: GuideSection[] = [
       'Cần có Node.js và công cụ bạn dùng.',
       'Tìm mục hợp việc của bạn rồi bấm vào xem.',
       'Claude Code: chép lệnh cài, chạy trong thư mục dự án.',
-      'Skill cho công cụ khác: sau khi chạy lệnh, chuyển thư mục skill từ .claude/skills sang .agents/skills (Cursor và Copilot đọc được cả hai).',
+      'Với Skills, chọn công cụ bạn dùng ngay trên trang để lấy đúng lệnh.',
     ],
   },
   {

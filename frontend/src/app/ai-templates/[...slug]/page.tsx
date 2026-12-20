@@ -6,6 +6,7 @@ import { CopyCommand } from '@/app/kho-repo/_components/CopyCommand';
 import { ShareLinks } from '@/components/post/ShareLinks';
 import { getLibraryItem } from '@/lib/api';
 import { absUrl, pageMetadata } from '@/lib/seo';
+import { InstallTabs } from '../_components/InstallTabs';
 import { FileViewer } from '../_components/FileViewer';
 import { ItemCard, itemHref, number } from '../_components/ItemCard';
 
@@ -100,12 +101,10 @@ export default async function ItemPage({ params }: Props) {
         {item.install && (
           <>
             <h2 className="mt-10 font-display text-2xl font-bold tracking-tight">Lệnh cài đặt</h2>
-            <CopyCommand command={item.install} />
-            {item.type === 'skills' && (
-              <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                Lệnh này cài cho Claude Code (Cursor và Copilot cũng đọc được). Dùng Codex, Antigravity hay Gemini CLI
-                thì chuyển thư mục skill vừa tải từ <code>.claude/skills</code> sang <code>.agents/skills</code>.
-              </p>
+            {item.type === 'skills' && item.sourceUrl.endsWith('/SKILL.md') ? (
+              <InstallTabs command={item.install} sourceUrl={item.sourceUrl} />
+            ) : (
+              <CopyCommand command={item.install} />
             )}
           </>
         )}
