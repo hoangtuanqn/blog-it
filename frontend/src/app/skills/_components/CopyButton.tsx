@@ -1,5 +1,6 @@
 'use client';
 
+import { FaRegCopy } from 'react-icons/fa6';
 import { toast } from '@/lib/toast';
 
 export function CopyButton({ text, label }: { text: string; label: string }) {
@@ -16,9 +17,10 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
       type="button"
       onClick={copy}
       aria-label={label}
-      className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-line px-3 text-sm font-semibold hover:border-accent hover:text-accent"
+      title={label}
+      className="grid size-11 shrink-0 place-items-center rounded-lg border border-line hover:border-accent hover:text-accent"
     >
-      Chép
+      <FaRegCopy aria-hidden="true" className="size-5" />
     </button>
   );
 }
