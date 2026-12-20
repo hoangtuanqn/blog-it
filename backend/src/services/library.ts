@@ -1,3 +1,4 @@
+import { SKILL_GROUPS, SKILL_NAME_RULES, SOURCE_CATEGORIES } from '~/config/skillGroups';
 /** Thứ tự và tên các loại như thư viện nguồn. */
 export const LIBRARY_TYPES: Record<string, { label: string; flag: string }> = {
   skills: { label: 'Skills', flag: 'skill' },
@@ -16,6 +17,7 @@ export const LIBRARY_TYPES: Record<string, { label: string; flag: string }> = {
 const ACRONYMS: Record<string, string> = { ai: 'AI', mcp: 'MCP', api: 'API', ui: 'UI', sap: 'SAP', ocr: 'OCR' };
 
 export const label = (key: string) =>
+  SKILL_GROUPS[key]?.label ??
   key
     .split('-')
     .map((word) => ACRONYMS[word] ?? word.charAt(0).toUpperCase() + word.slice(1))
@@ -69,3 +71,13 @@ export function frontmatter(markdown: string) {
 export const isRestricted = (license: string) =>
   /all rights reserved|proprietary/i.test(license) &&
   !/Apache License|Permission is hereby granted|Redistribution and use/.test(license);
+
+/** Nhóm hiển thị của một skill; danh mục lạ (nguồn mới thêm) thì giữ nguyên để không bị mất. */
+export function skillGroup(category: string, name = '') {
+  if (SOURCE_CATEGORIES.includes(category)) {
+    const words = name.toLowerCase().replace(/_/g, '-');
+    return SKILL_NAME_RULES.find(([, rule]) => rule.test(words))?.[0] ?? 'lap-trinh';
+  }
+  const found = Object.entries(SKILL_GROUPS).find(([, group]) => group.categories.includes(category));
+  return found?.[0] ?? category;
+}

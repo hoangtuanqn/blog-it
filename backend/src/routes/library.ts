@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { RowDataPacket } from 'mysql2';
 import { LIBRARY_HIDDEN } from '~/config/libraryHidden';
 import db from '~/db';
-import { label, LIBRARY_TYPES } from '~/services/library';
+import { label, LIBRARY_TYPES, skillGroup } from '~/services/library';
 import { buildDoc, rankPosts } from '~/services/postSearch';
 
 const router = Router();
@@ -17,27 +17,34 @@ const SORTS: Record<string, string> = {
   name: 'name',
 };
 
-const card = ({ original, ...row }: RowDataPacket) => ({
-  ...row,
-  vi: Boolean(row.vi),
-  categoryLabel: label(row.category as string),
-});
+const card = ({ original, ...row }: RowDataPacket): Record<string, any> => {
+  const category = row.type === 'skills' ? skillGroup(row.category as string, row.name as string) : row.category;
+  return { ...row, category: category as string, vi: Boolean(row.vi), categoryLabel: label(category as string) };
+};
 
 router.get('/', async (req, res, next) => {
   try {
     const text = (name: string) => (typeof req.query[name] === 'string' ? (req.query[name] as string).trim() : '');
     const type = text('type') in LIBRARY_TYPES ? text('type') : 'skills';
     const q = text('q');
-    const category = text('category');
+    // link cũ còn mang tên danh mục gốc thì đưa về nhóm
+    const category = type === 'skills' ? skillGroup(text('category')) : text('category');
     const sort = SORTS[text('sort')];
     const [rows] = await db.query<RowDataPacket[]>(
       `SELECT ${CARD}, description AS original FROM library WHERE type = ? AND ${VISIBLE} ORDER BY ${sort ?? SORTS.popular}`,
       [type, LIBRARY_HIDDEN],
     );
-    let found = category ? rows.filter((row) => row.category === category) : rows;
+    const cards: RowDataPacket[] = rows.map((row) =>
+      Object.assign(row, card(row), { original: row.original as string }),
+    );
+    let found = category ? cards.filter((row) => row.category === category) : cards;
     if (q) {
       const docs = found.map((row) =>
-        buildDoc(row.slug, { title: row.name, summary: `${row.description} ${row.category}`, body: row.original }),
+        buildDoc(row.slug, {
+          title: row.name,
+          summary: `${row.description} ${row.categoryLabel}`,
+          body: row.original,
+        }),
       );
       const rank = new Map(rankPosts(docs, q).map((slug, i) => [slug, i]));
       found = found.filter((row) => rank.has(row.slug));
@@ -51,10 +58,10 @@ router.get('/', async (req, res, next) => {
     );
     const byType = new Map(counts.map((row) => [row.type as string, Number(row.count)]));
     const byCategory = new Map<string, number>();
-    for (const row of rows) if (row.category) byCategory.set(row.category, (byCategory.get(row.category) ?? 0) + 1);
+    for (const row of cards) if (row.category) byCategory.set(row.category, (byCategory.get(row.category) ?? 0) + 1);
     res.json({
       type,
-      items: found.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(card),
+      items: found.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(({ original, ...row }) => row),
       total: found.length,
       all: rows.length,
       page,
