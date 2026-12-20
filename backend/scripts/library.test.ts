@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { frontmatter, isRestricted } from '~/services/library';
+
+test('đọc frontmatter: một dòng, ngoặc kép, khối nhiều dòng', () => {
+  assert.deepEqual(frontmatter('---\nname: a\ndescription: "Say \\"hi\\""\n---\nbody'), {
+    name: 'a',
+    description: 'Say "hi"',
+  });
+  assert.equal(frontmatter('---\ndescription: >-\n  one\n  two\n\n  three\nname: b\n---').description, 'one two three');
+  assert.equal(frontmatter("---\ndescription: 'x: y'\n  z\n---").description, "'x: y' z");
+  assert.deepEqual(frontmatter('no frontmatter'), { name: '', description: '' });
+});
+
+test('chỉ giấy phép riêng mới bị chặn chép', () => {
+  assert.equal(isRestricted('© 2025 Acme. All rights reserved.'), true);
+  assert.equal(isRestricted('Apache License\nVersion 2.0 ... proprietary'), false);
+});
