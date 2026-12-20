@@ -123,25 +123,39 @@ Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho ngư
 - **Kết:** mục `## Kết luận` theo mục "Mục Kết luận" bên dưới; phần cuối là đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B", lặp lại con số then chốt từ demo hoặc nguồn.
 - **Meta description:** xem mục “Câu dưới tiêu đề”.
 
-## Câu dưới tiêu đề (lede = meta description)
+## Câu dưới tiêu đề (sapo = `lede`) và meta description
 
-Chủ blog đã chê nhiều vòng ở đúng chỗ này (19/12/2026). Viết cho người **chưa đọc bài và chưa biết khái niệm**.
+Người đọc dùng nó để quyết định “chuyện này có liên quan tới mình không?”. Viết cho người **chưa đọc bài và chưa biết khái niệm**. `lede` và `meta_description` giống hệt nhau.
 
-1. **Câu 1 giải thích nó là gì bằng lời thường,** mở bằng tên chủ đề (“OAuth là cách cho một ứng dụng xem dữ liệu của bạn mà không cần mật khẩu”). Bài tin: nói chuyện gì xảy ra, với ai, từ khi nào.
-2. **Câu 2 nói người đọc được gì hoặc nên nhớ gì,** đúng với Kết luận của bài.
-3. **120-160 ký tự,** 1-2 câu; `lede` và `meta_description` giống hệt nhau.
+**Khuôn (2 câu, hoặc 1 câu có dấu hai chấm; 120-160 ký tự):**
 
-**Cấm:**
-- Từ chuyên ngành hay viết tắt chưa giải thích (PKCE, OIDC, SLA, idempotency, nonce, certbot, token).
-- Tiếng lóng chỉ người đã đọc mới hiểu (“cứ để đỏ”).
-- “Bài này giúp bạn…”, “Đọc xong, bạn…”, kể cảnh dẫn dắt (“Hai server, hai khách…”).
-- Lặp một khuôn mở giữa các bài; nhồi danh sách tên phiên bản (v1, v4, v5, v7).
+1. **Thuật ngữ + nghĩa bằng lời thường.** Mở bằng tên chủ đề.
+2. **Một hậu quả hoặc lợi ích cụ thể, nói rõ hệ thống nào,** có con số nếu bài có số thật.
+3. **Tùy chọn: một chi tiết người đọc không ngờ** (“log không báo gì”). Cách giải để trong thân bài. Quá 160 ký tự thì bỏ ý này trước, ý 1 và 2 luôn giữ.
 
-**Tự thử trước khi báo xong:** đọc riêng câu đó như người không làm IT lâu năm. Trả lời được “nó là gì” và “liên quan gì tới mình” thì mới đạt. Đặt câu mới cạnh câu của các bài khác để soát lặp khuôn.
+Mẫu chủ blog đã chốt (bài Race condition, 127 ký tự): “Race condition là lỗi chỉ lộ ra khi đông người cùng thao tác: kho còn 10 chiếc tai nghe mà shop nhận 100 đơn, log không báo gì.”
 
-| Chưa đạt | Đạt |
+- Ý 1 và 2 nằm trong **120 ký tự đầu** (màn hình nhỏ cắt sớm hơn); ý 3 rơi sau mốc đó được.
+- Thừa chữ thì **bỏ bớt ý**, không nén, không viết tắt. Đã bị chê: nén (“giẫm lên nhau… kiểm tra và ghi trong một bước”), thiếu ngữ cảnh (“kho âm hay lớp học quá chỗ”), khoảng 280 ký tự (“dài quá”).
+- Title, sapo, ảnh bìa chia việc: title đã nói cách làm thì sapo nói triệu chứng, không nói lại. Title đã gói luôn định nghĩa thì ý 1 viết thật ngắn bằng từ khác, dành chỗ cho ý 2.
+- Bài tin: chuyện gì xảy ra, với ai, từ khi nào. Title dạng câu hỏi giật tít thì sapo không lộ đáp án.
+
+**Không viết:** từ chuyên ngành chưa giải thích (PKCE, OIDC, idempotency, nonce, token, index; còn database, log, request, app thì dùng được); tiếng lóng chỉ người đã đọc mới hiểu; “Bài này giúp bạn…”, “Đọc xong, bạn…”; cảnh dẫn dắt đứng trước thuật ngữ; danh sách tên phiên bản; khuôn mở giống hệt bài khác; con số hay hậu quả bài không chứng minh.
+
+**Vì sao viết vậy** (bằng chứng, nghiên cứu ngày 20/12/2026):
+
+| Người đọc | Bằng chứng và giới hạn của nó |
 |---|---|
-| Agent Readiness đo xem AI agent có đọc được website không. Mục đòi dịch vụ chưa có thì cứ để đỏ. | Agent Readiness là mức độ trợ lý AI tìm, đọc và dùng được website của bạn. Có công cụ miễn phí chấm điểm và chỉ ra đúng chỗ cần sửa. |
+| Lướt, ít đọc kỹ, nên ý chính lên đầu | [NN/g](https://www.nngroup.com/articles/how-users-read-on-the-web/): 79% người thử nghiệm lướt (1997); [kim tự tháp ngược](https://www.nngroup.com/articles/inverted-pyramid/) |
+| Tò mò khi còn thiếu một mảnh, nhưng cần đủ cụ thể | [8.977 thử nghiệm tiêu đề](https://pmc.ncbi.nlm.nih.gov/articles/PMC11704130/): mơ hồ quá thì thêm cụ thể làm tăng bấm, cụ thể quá thì làm giảm |
+| Chú ý chuyện xấu | [Dữ liệu Upworthy](https://pmc.ncbi.nlm.nih.gov/articles/PMC10202797/): mỗi từ tiêu cực tăng khoảng 2,3% tỷ lệ bấm (tương đối) |
+| Nhận ra “chuyện của mình” khi thấy đúng hệ thống đang làm | Suy luận của mình và góp ý của chủ blog, chưa có nguồn |
+
+Hai nghiên cứu lượt bấm đo tiêu đề tiếng Anh trên một trang Mỹ, không đo sapo tiếng Việt: coi là gợi ý. Độ dài 120-160 là lựa chọn của blog: [GOV.UK](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/summaries/) giới hạn tóm tắt 160 ký tự, còn [Google](https://developers.google.com/search/docs/appearance/snippet) nói không có giới hạn, chỉ cắt khi hiển thị.
+
+**Tự thử:** đọc riêng sapo, trả lời được (a) nó là gì, (b) hỏng ở hệ thống nào và hỏng ra sao, hoặc được lợi gì, (c) muốn biết thêm điều gì. Đặt cạnh sapo các bài khác để soát lặp khuôn. Chủ blog chưa chắc ưng thì đưa 3 phương án: nêu triệu chứng, nói thẳng với người đọc, đặt câu hỏi.
+
+Khuôn này (chốt 20/12/2026) **chỉ áp dụng cho bài viết mới**; chủ blog không cần sửa sapo các bài đã đăng.
 
 ## Đoạn tóm tắt đầu bài và đánh số mục (chủ blog chốt 19/12/2026)
 
@@ -266,7 +280,7 @@ Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều ngư
 
 1. **Một bài, một câu hỏi tìm kiếm.** Title và H2 dùng đúng cách người đọc gõ ("uuid là gì", "v4 v7 khác nhau gì"), không dùng từ văn vẻ.
 2. **Đáp án trong 3-5 dòng đầu**, kèm câu định nghĩa "**X là** ...".
-3. **Meta description là lời hứa ngắn và đúng sự thật** về điều người đọc nhận được. Không liệt kê từ khóa hay tên ngôn ngữ.
+3. **Meta description** viết theo mục “Câu dưới tiêu đề”. Không liệt kê từ khóa hay tên ngôn ngữ.
 4. **Có thứ bài khác không có:** số đo tự chạy, hình tự vẽ, trải nghiệm thật. Đây là phần tạo chất lượng.
 5. **Không lan man:** đoạn nào không giúp hiểu hoặc làm được gì thì xóa. Không nhồi từ khóa, không kéo dài cho đủ chữ.
 6. Phần kỹ thuật do frontend lo, bài chỉ cần cung cấp dữ liệu đúng: sitemap, canonical, JSON-LD, và các thẻ `robots` (kèm `googlebot` với `max-image-preview:large`), `publisher`, `author`, `creator`, `keywords`, và header HTTP `X-Robots-Tag` (public: `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`; trang riêng tư như `/dang-nhap`, `/saved`, `/admin`, `/api`: `noindex, nofollow`, cấu hình ở `frontend/next.config.ts`) (frontend sinh từ trường tag của bài; từ 2026-12-17). Vì `keywords` lấy từ tag nên mỗi bài phải có 3-6 tag đúng chủ đề, viết thường, gạch nối (`replay-attack`, `oauth`), không tag chung chung. Google không dùng thẻ `keywords` để xếp hạng (có thẻ chỉ để công cụ chấm SEO không báo thiếu). Trang riêng tư giữ `noindex`. Bài chỉ cần có title, meta description và slug rõ nghĩa.
@@ -311,6 +325,45 @@ Nguồn: bảng câu hỏi đánh giá nội dung hữu ích mà chủ blog dán
 Không bịa trải nghiệm: bài nào chưa có thứ gì thật để kể thì chạy demo trước khi viết, hoặc chưa đăng. Bài chỉ tổng hợp tài liệu mà không có dấu vết nào thì chưa đạt câu 18, dù đúng và đủ nguồn. Đặt dấu vết sớm (mở bài hoặc đoạn demo), không dồn xuống cuối.
 
 **Uy tín (câu 14).** Uy tín của site tích lũy theo thời gian và bài viết không tự tạo ra bằng lời khen. Ở mức bài, làm được những điều sau: dẫn nguồn gốc (RFC, tài liệu chính thức) với ngày và version; nói thẳng giới hạn của bằng chứng; link qua lại với bài cùng cụm chủ đề để site thể hiện chiều sâu ở một mảng; không khẳng định tuyệt đối thiếu dữ liệu. Phần ở ngoài bài (trang Giới thiệu, hồ sơ tác giả, liên kết mạng xã hội trong dữ liệu có cấu trúc) do chủ blog và frontend lo, không nhét vào thân bài; gặp thì báo chủ blog.
+
+## Case study phải là chuyện có thật (chủ blog chốt 20/12/2026)
+
+Khi đề bài đòi case study, hoặc bài giải thích một loại lỗi hay kiến trúc, demo tự dựng **không thay được** sự cố thật (bị chê “chỉ giả lập”). Làm ngay từ bản đầu:
+
+- Tìm bài mổ xẻ từ chính đơn vị gặp sự cố (engineering blog, security advisory); đọc được bản gốc mới dùng, không kể theo trí nhớ.
+- Kể: chuyện gì xảy ra, khi nào, phạm vi, cơ chế, cách sửa, bài học. Rút gọn hay đặt tên nhân vật thì nói rõ.
+- Dựng lại phần lõi bằng code chạy được. Demo tự dựng giữ lại làm phần “tự dựng lại”, không gọi là case study.
+
+## Phong cách giải thích đã duyệt: cách cũ rồi mới tới giải pháp (chủ blog chốt 20/12/2026)
+
+Bài mẫu: `race-condition-la-gi` (chủ blog khen “hay rồi” sau nhiều vòng). Dùng cho mọi bài có đưa giải pháp.
+
+**Trục bài**
+- **Một ví dụ xuyên suốt** từ mở bài tới kết (10 chiếc tai nghe, 100 người mua), nhân vật có tên (An, Bình). Tình huống khác chỉ thêm một mục ngắn “cùng lỗi này ở ...”.
+- **Chủ đề phụ thì bỏ hoặc để bài khác.** Đề bài liệt kê nhiều thứ mà gom hết sẽ mất trọng tâm: nói trước cho chủ blog chọn.
+
+**Mỗi giải pháp đi đúng thứ tự, không nhảy thẳng vào giải pháp**
+1. Tình huống đời thường.
+2. **Sơ đồ luồng của cách cũ**, có ô chỉ đúng chỗ hỏng (“KẼ HỞ”).
+3. **Code cách cũ**, viết tử tế như người ta hay viết, không dựng cho dở.
+4. Nó hỏng ở đâu, vì sao test một mình không thấy, kết quả chạy thật.
+5. Cách sửa nửa vời mà người đọc dễ nghĩ tới (ví dụ mutex khi có hai server) và vì sao chưa đủ, nếu có.
+6. **Sơ đồ luồng của cách mới** cùng kiểu, rồi code đầy đủ thành hàm có tên.
+7. Giải thích từng khúc code, chỉ đúng dòng khác với cách cũ, kết quả chạy.
+
+**Chi tiết và giọng văn**
+- Văn nói, như đang kể cho đồng nghiệp: câu hỏi ngắn (“đúng không?”, “vậy lúc đó thì sao?”), ví dụ đời thường. Vẫn chính xác.
+- Đủ chi tiết: “gọn” là bỏ chủ đề phụ, **không** phải bỏ lời giải thích.
+- Code ví dụ chỉ giữ thứ cần để thấy lỗi, không dùng kỹ thuật làm người đọc phải giải mã. Đoạn test phải gọi đúng hàm đang bị kiểm và đưa dữ liệu về ban đầu trước mỗi lượt.
+- Mỗi vấn đề nêu ra phải kèm cách giải.
+
+**Sơ đồ:** theo mục “sơ đồ luồng” của `blog-visuals`; không dùng bảng theo thời gian hay hai cột chữ.
+
+## Demo chạy đồng thời (rút từ bài race condition, 20/12/2026)
+
+- **Giải thích vì sao một bản sửa có tác dụng thì phải thử đúng kịch bản đó.** Đã viết “request xếp hàng ở dòng của lớp” trong khi phép thử dùng mã lớp không tồn tại, nên sai nguyên nhân.
+- **`go run -race` trên Windows máy này hay lỗi** `ThreadSanitizer failed to allocate`: chạy trong WSL Ubuntu (tải Go vào `/tmp`).
+- **Demo database** dùng instance MySQL tạm (mysqld của Laragon, datadir trong scratchpad, cổng riêng), không đụng DB của blog; xong thì tắt.
 
 ## Liên kết nội bộ hai chiều và bản đồ cụm chủ đề (từ 17/12/2026)
 
@@ -394,7 +447,7 @@ Kiểm tự động theo quy tắc của blog này (không phải luật của G
 - **Nguồn chủ blog gửi mà không đọc được** (403, tường đăng nhập) thì mở bằng Chrome của chủ blog (`claude-in-chrome`) để đọc; Chrome cũng không đọc được mới báo và xin họ dán nội dung.
 - **Ảnh chụp trang web** chụp bằng Playwright `deviceScaleFactor: 2`, cắt đúng vùng cần xem, bỏ thông tin cá nhân, lưu AVIF chất lượng khoảng 80.
 - **Tóm tắt đầu bài:** một đoạn văn thường ngay đầu bài (xem mục “Đoạn tóm tắt đầu bài và đánh số mục”).
-- **Lede và meta description:** cùng một câu, viết theo mục “Câu dưới tiêu đề” (bắt buộc đọc).
+- **Lede và meta description:** viết theo mục “Câu dưới tiêu đề” (bắt buộc đọc).
 - **Dàn mục theo câu người ta gõ, đánh số:** là gì, hoạt động thế nào, áp dụng cho cái gì, miễn phí hay mất phí, vi phạm bị gì, đăng ký từng bước, báo cáo vi phạm (cách trả phí và cách miễn phí), tự kiểm tra, có nên dùng, hỏi đáp.
 
 ## Khi review/sửa bài của người khác
@@ -407,6 +460,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Đáp án hoặc vấn đề xuất hiện trong 5 dòng đầu; mỗi section chỉ một khái niệm và mở bằng kết luận; khối "Đào sâu" (nếu có) có nhãn và không lấn át thân bài.
 - [ ] Đã xóa qualifier và câu báo trước; không đoạn nào tồn tại "cho đủ"; mỗi khái niệm một tên.
 - [ ] Title có từ khóa chính và một câu hỏi/đánh đổi.
+- [ ] Mỗi giải pháp đi theo “Phong cách giải thích đã duyệt”: sơ đồ và code cách cũ, chỗ nó hỏng, sơ đồ và code cách mới, dòng nào đổi.
 - [ ] Đoạn 1 là tình huống cụ thể, đoạn 2 có "X là ...", đoạn 3 nói phạm vi bài.
 - [ ] Mỗi H2 là câu hỏi con; câu đầu dưới H2 trả lời nó.
 - [ ] Mọi con số có nguồn hoặc điều kiện đo; dùng dấu phẩy/chấm kiểu Việt.
