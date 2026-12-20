@@ -1,35 +1,68 @@
 import { Router } from 'express';
 import type { RowDataPacket } from 'mysql2';
 import db from '~/db';
-import { foldBundles } from '~/services/skillsSh';
+import { SKILL_CATEGORIES } from '~/config/skillCategories';
+import { buildDoc, rankPosts } from '~/services/postSearch';
 
 const LIMIT = 100;
-// skill rơi khỏi bảng skills.sh quá số ngày này thì thôi hiện
-const FRESH_DAYS = 3;
 
 // cùng quy tắc với slugOf trong routes/repos
 const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
 
-async function skills(growing: boolean) {
+const lastWeeks = (weekly: unknown) =>
+  String(weekly ?? '')
+    .split('|')
+    .filter(Boolean)
+    .map(Number);
+
+/** Trang skill kèm số liệu; skill chưa có số liệu vẫn hiện, lượt cài bằng 0. */
+async function cards() {
   const [rows] = await db.query<RowDataPacket[]>(
-    `SELECT s.source, s.name, s.installs, s.weekly, s.official, r.full_name AS repo, r.summary
-     FROM skills s LEFT JOIN repos r ON r.full_name = s.source
-     WHERE s.seen_on >= DATE_SUB(CURDATE(), INTERVAL ? DAY) ORDER BY s.installs DESC`,
-    [FRESH_DAYS],
+    `SELECT p.source, p.name, p.category, p.summary, p.updated_at AS updatedAt, s.installs, s.weekly, s.official
+     FROM skill_pages p LEFT JOIN skills s ON s.source = p.source AND s.name = p.name`,
   );
-  const items = rows.map(({ weekly, repo, ...row }) => {
-    const [previous = 0, recent = 0] = String(weekly).split('|').slice(-2).map(Number);
+  return rows.map(({ weekly, ...row }) => {
+    const [previous = 0, recent = 0] = lastWeeks(weekly).slice(-2);
     return {
       ...row,
-      official: Boolean(row.official),
+      source: row.source as string,
+      name: row.name as string,
+      category: row.category as string,
+      summary: row.summary as string,
+      categoryLabel: SKILL_CATEGORIES[row.category as string] ?? row.category,
+      installs: Number(row.installs ?? 0),
       weekly: recent,
-      // tuần đầu ra mắt chưa có gì để so
       gain: previous ? recent - previous : 0,
-      repoSlug: repo ? slugOf(repo as string) : null,
+      official: Boolean(row.official),
     };
   });
-  const sorted = growing ? items.filter((s) => s.gain > 0).sort((a, b) => b.gain - a.gain) : items;
-  return foldBundles(sorted as ((typeof sorted)[number] & { source: string })[]).slice(0, LIMIT);
+}
+
+type Card = Awaited<ReturnType<typeof cards>>[number];
+
+const SORTS: Record<string, (a: Card, b: Card) => number> = {
+  installs: (a, b) => b.installs - a.installs,
+  growing: (a, b) => b.gain - a.gain,
+};
+
+async function list(q: string, category: string, sort: string) {
+  const all = await cards();
+  let found = category ? all.filter((card) => card.category === category) : all;
+  if (q) {
+    const key = (card: Card) => `${card.source}/${card.name}`;
+    const docs = found.map((card) =>
+      buildDoc(key(card), { title: card.name, summary: `${card.summary} ${card.categoryLabel}`, body: card.source }),
+    );
+    const byKey = new Map(found.map((card) => [key(card), card]));
+    found = rankPosts(docs, q).map((id) => byKey.get(id)!);
+  }
+  // đang tìm mà không chọn kiểu sắp xếp thì giữ thứ tự theo độ liên quan
+  const order = SORTS[sort] ?? (q ? undefined : SORTS.installs);
+  if (order) found = [...found].sort(order);
+  const categories = Object.entries(SKILL_CATEGORIES)
+    .map(([key, label]) => ({ key, label, count: all.filter((card) => card.category === key).length }))
+    .filter((item) => item.count);
+  return { items: found, all: all.length, categories };
 }
 
 /** Số sao tăng so với mốc cũ nhất trong 7 ngày gần đây; cần ít nhất hai ngày dữ liệu. */
@@ -52,8 +85,44 @@ const router = Router();
 
 router.get('/', async (req, res, next) => {
   try {
-    const { tab } = req.query;
-    res.json({ items: tab === 'repos' ? await repos() : await skills(tab === 'growing') });
+    const text = (name: string) => (typeof req.query[name] === 'string' ? (req.query[name] as string).trim() : '');
+    if (text('tab') === 'repos') return res.json({ items: await repos() });
+    res.json(await list(text('q'), text('category'), text('sort')));
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.get('/:owner/:name', async (req, res, next) => {
+  try {
+    const { owner, name } = req.params;
+    const [[row]] = await db.execute<RowDataPacket[]>(
+      `SELECT p.source, p.detail, p.skill_md AS markdown, p.files, p.license, p.path, s.weekly, r.full_name AS repo
+       FROM skill_pages p
+       LEFT JOIN skills s ON s.source = p.source AND s.name = p.name
+       LEFT JOIN repos r ON r.full_name = p.source
+       WHERE p.name = ? AND p.source LIKE CONCAT(?, '/%') LIMIT 1`,
+      [name, owner.replace(/[%_\\]/g, '\\$&')],
+    );
+    if (!row) return res.status(404).json({ error: 'Không tìm thấy skill' });
+    const all = await cards();
+    const card = all.find((item) => item.source === row.source && item.name === name)!;
+    const [[stars]] = await db.execute<RowDataPacket[]>(
+      'SELECT stars FROM repo_stars WHERE full_name = ? ORDER BY day DESC LIMIT 1',
+      [row.source],
+    );
+    res.json({
+      ...card,
+      detail: JSON.parse(row.detail),
+      markdown: row.markdown,
+      files: JSON.parse(row.files),
+      license: row.license,
+      path: row.path,
+      weeks: lastWeeks(row.weekly),
+      stars: stars?.stars ?? null,
+      repoSlug: row.repo ? slugOf(row.repo as string) : null,
+      related: all.filter((item) => item !== card && item.category === card.category).slice(0, 3),
+    });
   } catch (e) {
     next(e);
   }

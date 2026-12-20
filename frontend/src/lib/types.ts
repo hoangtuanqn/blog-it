@@ -187,16 +187,42 @@ export type RepoList = {
   categories: { key: string; label: string; group: string; count: number }[];
 };
 
-/** Dòng của bảng skill; bảng “repo tăng sao” chỉ có các trường chung. */
-export type Skill = {
+export type StarRepo = {
   source: string;
   repoSlug: string | null;
   summary: string | null;
   gain: number;
-  name?: string;
-  installs?: number;
-  weekly?: number;
-  official?: boolean;
-  stars?: number;
-  days?: number;
+  stars: number;
+  days: number;
+};
+
+export type SkillCard = {
+  source: string;
+  name: string;
+  category: string;
+  categoryLabel: string;
+  summary: string;
+  updatedAt: string;
+  installs: number;
+  weekly: number;
+  gain: number;
+  official: boolean;
+};
+
+export type SkillList = {
+  items: SkillCard[];
+  all: number;
+  categories: { key: string; label: string; count: number }[];
+};
+
+export type SkillDetail = SkillCard & {
+  detail: { intro: string; useWhen: string[]; notWhen: string[]; prompts: string[]; steps: string[]; note?: string };
+  markdown: string | null;
+  files: string[];
+  license: string;
+  path: string;
+  weeks: number[];
+  stars: number | null;
+  repoSlug: string | null;
+  related: SkillCard[];
 };

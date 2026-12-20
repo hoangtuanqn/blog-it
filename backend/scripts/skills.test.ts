@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { foldBundles, parseSkills } from '../src/services/skillsSh';
+import { skillInputErrors, skillLicense } from '../src/services/skillPage';
+import { parseSkills } from '../src/services/skillsSh';
 
 const page = (skills: object[]) =>
   `<script>self.__next_f.push([1,${JSON.stringify(`x:{"initialSkills":${JSON.stringify(skills)},"a":[1]}`)}])</script>`;
@@ -19,12 +20,12 @@ test('đọc skill và bỏ nguồn không phải repo GitHub', () => {
 
 test('trang đổi cấu trúc thì báo lỗi', () => assert.throws(() => parseSkills('<html></html>'), /cấu trúc/));
 
-test('skill cùng bộ chỉ giữ một dòng', () => {
-  const rows = [
-    { source: 'a/b', weekly: 100 },
-    { source: 'a/b', weekly: 95 },
-    { source: 'a/b', weekly: 10 },
-    { source: 'c/d', weekly: 100 },
-  ];
-  assert.deepEqual(foldBundles(rows), [rows[0], rows[2], rows[3]]);
+test('chỉ cho đăng nguyên văn khi giấy phép rõ ràng', () => {
+  const declared = '---\nname: x\nlicense: MIT\n---\nbody';
+  assert.equal(skillLicense(null, declared, ''), 'MIT');
+  assert.equal(skillLicense(null, 'body', 'Apache-2.0'), 'Apache-2.0');
+  assert.equal(skillLicense(null, 'body', 'NOASSERTION'), '');
+  assert.equal(skillLicense('All rights reserved', declared, 'MIT'), '');
 });
+
+test('trang skill thiếu nội dung thì báo lỗi', () => assert.ok(skillInputErrors({ name: 'x' }).length >= 5));

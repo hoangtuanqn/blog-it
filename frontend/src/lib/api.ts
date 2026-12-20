@@ -1,6 +1,17 @@
 import { API_ROUTES, REVALIDATE_SECONDS } from '@/config/constants';
 import { serverHttp } from './http';
-import type { Category, Post, PostList, StaticPageData, Tag, RepoList, Skill, RepoDetail } from './types';
+import type {
+  Category,
+  Post,
+  PostList,
+  StaticPageData,
+  Tag,
+  RepoList,
+  SkillList,
+  SkillDetail,
+  StarRepo,
+  RepoDetail,
+} from './types';
 
 type NextFetchOptions = RequestInit & { next?: { revalidate: number } };
 
@@ -65,4 +76,10 @@ export const getRepo = (slug: string) => get<RepoDetail>(API_ROUTES.repo(slug), 
 export const getRepoSlugs = async () =>
   (await list<{ items: string[] }>(API_ROUTES.repoSlugs, { items: [] }, REVALIDATE_SECONDS)).items;
 
-export const getSkills = (tab: string) => list<{ items: Skill[] }>(API_ROUTES.skills(tab), { items: [] });
+export const getSkills = (query: Record<string, string>) =>
+  list<SkillList>(`${API_ROUTES.skills}?${new URLSearchParams(query)}`, { items: [], all: 0, categories: [] });
+
+export const getSkill = (owner: string, name: string) =>
+  get<SkillDetail>(API_ROUTES.skill(owner, name), REVALIDATE_SECONDS);
+
+export const getStarRepos = () => list<{ items: StarRepo[] }>(API_ROUTES.starRepos, { items: [] });

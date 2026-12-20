@@ -63,6 +63,9 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
             <div className="absolute top-0 right-0 flex items-center gap-3 text-[13px] text-white/85 lg:static lg:mt-3">
               <span className="sr-only lg:not-sr-only">Chia sẻ kho repo này</span>
               <CopyLinkButton />
+              <Link href="/kho-repo/tang-sao" className="inline-flex min-h-11 items-center underline hover:text-sun">
+                Đang tăng sao
+              </Link>
             </div>
           </div>
           {/* bức tường ảnh bìa của các repo nhiều sao nhất, chỉ để trang trí */}

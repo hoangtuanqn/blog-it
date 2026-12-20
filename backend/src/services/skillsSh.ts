@@ -23,18 +23,3 @@ export function parseSkills(html: string): Skill[] {
       official: skill.isOfficial ?? false,
     }));
 }
-
-/**
- * Skills.sh đếm lượt cài theo cả repo nên skill cùng bộ có số gần y hệt: cùng repo mà lượt tuần lệch trong 10% thì chỉ
- * giữ dòng đứng trước.
- */
-export function foldBundles<T extends { source: string; weekly: number }>(rows: T[]): T[] {
-  const kept: T[] = [];
-  for (const row of rows) {
-    const same = kept.some(
-      (k) => k.source === row.source && Math.abs(k.weekly - row.weekly) <= 0.1 * Math.max(k.weekly, row.weekly),
-    );
-    if (!same) kept.push(row);
-  }
-  return kept;
-}

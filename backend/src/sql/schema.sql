@@ -317,3 +317,18 @@ CREATE TABLE IF NOT EXISTS repo_stars (
   PRIMARY KEY (full_name, day),
   KEY idx_repo_stars_day (day)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- nội dung tiếng Việt của trang skill; số liệu nằm ở bảng skills
+CREATE TABLE IF NOT EXISTS skill_pages (
+  source VARCHAR(140) NOT NULL,
+  name VARCHAR(140) NOT NULL,
+  category VARCHAR(20) NOT NULL,
+  summary VARCHAR(300) NOT NULL,
+  detail TEXT NOT NULL,
+  skill_md MEDIUMTEXT NULL,
+  files TEXT NOT NULL,
+  license VARCHAR(40) NOT NULL DEFAULT '',
+  path VARCHAR(200) NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (source, name)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

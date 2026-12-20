@@ -27,7 +27,9 @@ export const API_ROUTES = {
   repos: '/repos',
   repo: (slug: string) => `/repos/${encodeURIComponent(slug)}`,
   repoSlugs: '/repos/slugs',
-  skills: (tab: string) => `/skills?tab=${tab}`,
+  skills: '/skills',
+  skill: (owner: string, name: string) => `/skills/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`,
+  starRepos: '/skills?tab=repos',
   interview: {
     topics: '/interview/topics',
     plans: '/interview/plans',
