@@ -1,0 +1,63 @@
+import { itemHref } from '@/app/ai-templates/_components/ItemCard';
+import { PAGE_SIZE, REVALIDATE_SECONDS } from '@/config/constants';
+import { getCategories, getLibrarySlugs, getPosts, getRepoSlugs } from './api';
+import { categoryHref } from './format';
+import { absUrl } from './seo';
+import type { Post } from './types';
+
+type Entry = { path: string; lastModified?: string };
+
+// máy chủ trả tối đa 100 bài mỗi lần, nên phải lấy theo từng trang cho đủ
+async function allPosts() {
+  const first = await getPosts({ limit: PAGE_SIZE.sitemap }, REVALIDATE_SECONDS);
+  const items = [...first.items];
+  while (items.length < first.total) {
+    const next = await getPosts({ limit: PAGE_SIZE.sitemap, offset: items.length }, REVALIDATE_SECONDS);
+    if (!next.items.length) break;
+    items.push(...next.items);
+  }
+  return items;
+}
+
+const latest = (posts: Post[]) =>
+  posts.length ? new Date(Math.max(...posts.map((p) => +new Date(p.updated_at)))).toISOString() : undefined;
+
+async function pageEntries(): Promise<Entry[]> {
+  const [posts, categories] = await Promise.all([allPosts(), getCategories(REVALIDATE_SECONDS)]);
+  return [
+    { path: '/', lastModified: latest(posts) },
+    ...categories.map((c) => ({
+      path: categoryHref(c.name),
+      lastModified: latest(posts.filter((p) => p.category.toLowerCase() === c.name.toLowerCase())),
+    })),
+    ...[
+      '/topics',
+      '/series',
+      '/phong-van',
+      '/kho-repo',
+      '/kho-repo/tang-sao',
+      '/ai-templates',
+      '/about',
+      '/chinh-sach-bao-mat',
+      '/dieu-khoan',
+      '/tro-nang',
+    ].map((path) => ({ path })),
+  ];
+}
+
+// Tách theo loại để Search Console cho biết nhóm nào ít được lập chỉ mục.
+// Repo và template không có lastmod: DB chưa lưu ngày nội dung trang thật sự đổi.
+export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
+  'bai-viet': async () => (await allPosts()).map((p) => ({ path: `/${p.slug}`, lastModified: latest([p]) })),
+  trang: pageEntries,
+  'kho-repo': async () => (await getRepoSlugs()).map((slug) => ({ path: `/kho-repo/${slug}` })),
+  'ai-templates': async () => (await getLibrarySlugs()).items.map((item) => ({ path: itemHref(item) })),
+};
+
+export function urlset(entries: Entry[]) {
+  const urls = entries.map(({ path, lastModified }) => {
+    const loc = absUrl(path).replace(/&/g, '&amp;');
+    return `<url><loc>${loc}</loc>${lastModified ? `<lastmod>${lastModified}</lastmod>` : ''}</url>`;
+  });
+  return `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`;
+}
