@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { LoadMoreButton } from '@/components/ui/LoadMoreButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LOAD_MORE_MS } from '@/config/constants';
 import { fetchRepos, type RepoFilters } from '@/api-requests/repos';
@@ -69,26 +70,13 @@ export function RepoGrid({ filters, first }: { filters: RepoFilters; first: Repo
           ))}
       </ul>
       {hasNextPage && (
-        <div className="mt-8 text-center">
-          <button
-            ref={button}
-            type="button"
-            disabled={loading}
-            onClick={() => void loadMore()}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-field px-6 text-sm font-semibold hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-60"
-          >
-            {loading && (
-              <span
-                aria-hidden="true"
-                className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
-              />
-            )}
-            {loading ? 'Đang tải…' : `Tải thêm (còn ${left.toLocaleString('vi-VN')})`}
-          </button>
-          <p role="status" className="mt-2 text-sm text-muted">
-            {isFetchNextPageError && 'Không tải được, bấm lại để thử.'}
-          </p>
-        </div>
+        <LoadMoreButton
+          ref={button}
+          left={left}
+          loading={loading}
+          failed={isFetchNextPageError}
+          onClick={() => void loadMore()}
+        />
       )}
     </>
   );

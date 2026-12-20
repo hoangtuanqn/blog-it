@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getCategories, getLibrarySlugs, getPosts, getRepoSlugs, getTags } from '@/lib/api';
+import { getCategories, getLibrarySlugs, getPosts, getRepoSlugs } from '@/lib/api';
 import { itemHref } from '@/app/ai-templates/_components/ItemCard';
 import { categoryHref } from '@/lib/format';
 import { PAGE_SIZE, REVALIDATE_SECONDS } from '@/config/constants';
@@ -20,10 +20,9 @@ async function allPosts() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [items, categories, tags, repos, library] = await Promise.all([
+  const [items, categories, repos, library] = await Promise.all([
     allPosts(),
     getCategories(REVALIDATE_SECONDS),
-    getTags(),
     getRepoSlugs(),
     getLibrarySlugs(),
   ]);
@@ -40,11 +39,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absUrl(categoryHref(c.name)),
       changeFrequency: 'weekly' as const,
       priority: 0.6,
-    })),
-    ...tags.map((t) => ({
-      url: absUrl(`/tag/${encodeURIComponent(t.name)}`),
-      changeFrequency: 'weekly' as const,
-      priority: 0.4,
     })),
     ...['/topics', '/series', '/phong-van', '/kho-repo', '/ai-templates', '/kho-repo/tang-sao'].map((p) => ({
       url: absUrl(p),

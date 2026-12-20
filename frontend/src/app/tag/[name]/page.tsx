@@ -12,11 +12,13 @@ const nameOf = async (p: Props['params']) => decodeURIComponent((await p).name);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = await nameOf(params);
-  return pageMetadata({
+  const metadata = pageMetadata({
     title: `Chủ đề: ${name}`,
     description: `Các bài viết về ${name} trên ${SITE_NAME}.`,
     path: `/tag/${encodeURIComponent(name)}`,
   });
+  // thin listing pages: keep them out of the index, let crawlers follow the post links
+  return { ...metadata, robots: { index: false, follow: true } };
 }
 
 export default async function TagPage({ params }: Props) {

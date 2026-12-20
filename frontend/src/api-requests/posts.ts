@@ -4,7 +4,7 @@ import type { Post, Tag } from '@/lib/types';
 
 export const fetchTags = async () => (await http.get<{ items: Tag[] }>(API_ROUTES.tags)).data.items;
 
-export type PostSearch = { q?: string; category?: string; tag?: string; limit?: number };
+export type PostSearch = { q?: string; category?: string; tag?: string; limit?: number; offset?: number };
 
 export const searchPosts = async (params: PostSearch) =>
   (await http.get<{ items: Post[]; total: number }>(API_ROUTES.posts.list, { params })).data;

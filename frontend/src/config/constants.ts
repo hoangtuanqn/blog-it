@@ -145,7 +145,8 @@ export const EVENTS = {
 export const REVALIDATE_SECONDS = 3600;
 
 export const PAGE_SIZE = {
-  home: 12,
+  home: 13,
+  homeMore: 12,
   header: 100,
   notFound: 6,
   feed: 20,
