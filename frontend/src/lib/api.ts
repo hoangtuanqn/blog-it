@@ -83,7 +83,7 @@ export const getLibrary = (query: Record<string, string>) =>
     total: 0,
     all: 0,
     page: 1,
-    pages: 1,
+    perPage: 24,
     types: [],
     categories: [],
   });

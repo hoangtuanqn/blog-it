@@ -206,6 +206,7 @@ export type LibraryCard = {
   author: string;
   downloads: number;
   weekly: number;
+  sourceUrl: string;
 };
 
 type Facet = { key: string; label: string; count: number };
@@ -216,7 +217,7 @@ export type LibraryList = {
   total: number;
   all: number;
   page: number;
-  pages: number;
+  perPage: number;
   types: Facet[];
   categories: Facet[];
 };
@@ -224,7 +225,6 @@ export type LibraryList = {
 export type LibraryDetail = LibraryCard & {
   typeLabel: string;
   install: string;
-  sourceUrl: string;
   content: string | null;
   related: LibraryCard[];
 };

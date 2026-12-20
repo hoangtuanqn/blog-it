@@ -6,7 +6,7 @@ import { buildDoc, rankPosts } from '~/services/postSearch';
 
 const router = Router();
 const PER_PAGE = 24;
-const CARD = 'type, slug, name, category, description, author, downloads, weekly';
+const CARD = 'type, slug, name, category, description, author, downloads, weekly, source_url AS sourceUrl';
 
 const SORTS: Record<string, string> = {
   popular: 'downloads DESC, name',
@@ -37,8 +37,7 @@ router.get('/', async (req, res, next) => {
       // đang tìm mà không chọn kiểu sắp xếp thì xếp theo độ liên quan
       if (!sort) found.sort((a, b) => rank.get(a.slug)! - rank.get(b.slug)!);
     }
-    const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
-    const page = Math.min(Math.max(1, Number(text('page')) || 1), pages);
+    const page = Math.max(1, Number(text('page')) || 1);
     const [counts] = await db.query<RowDataPacket[]>('SELECT type, COUNT(*) AS count FROM library GROUP BY type');
     const byType = new Map(counts.map((row) => [row.type as string, Number(row.count)]));
     const byCategory = new Map<string, number>();
@@ -49,7 +48,7 @@ router.get('/', async (req, res, next) => {
       total: found.length,
       all: rows.length,
       page,
-      pages,
+      perPage: PER_PAGE,
       types: Object.entries(LIBRARY_TYPES)
         .filter(([key]) => byType.has(key))
         .map(([key, value]) => ({ key, label: value.label, count: byType.get(key)! })),
@@ -67,7 +66,7 @@ router.get('/item', async (req, res, next) => {
     const { type, slug } = req.query;
     if (typeof type !== 'string' || typeof slug !== 'string') return res.status(400).json({ error: 'Thiếu tham số' });
     const [[row]] = await db.execute<RowDataPacket[]>(
-      `SELECT ${CARD}, install, source_url AS sourceUrl, content FROM library WHERE type = ? AND slug = ?`,
+      `SELECT ${CARD}, install, content FROM library WHERE type = ? AND slug = ?`,
       [type, slug],
     );
     if (!row) return res.status(404).json({ error: 'Không tìm thấy' });
