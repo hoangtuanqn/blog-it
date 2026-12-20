@@ -333,5 +333,7 @@ CREATE TABLE IF NOT EXISTS library (
   install VARCHAR(300) NOT NULL DEFAULT '',
   source_url VARCHAR(300) NOT NULL,
   content MEDIUMTEXT NULL,
+  -- JSON đường dẫn các file chữ trong thư mục của mục đó
+  files MEDIUMTEXT NULL,
   PRIMARY KEY (type, slug)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

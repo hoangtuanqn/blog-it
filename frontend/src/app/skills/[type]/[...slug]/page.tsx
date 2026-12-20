@@ -6,7 +6,7 @@ import { CopyCommand } from '@/app/kho-repo/_components/CopyCommand';
 import { ShareLinks } from '@/components/post/ShareLinks';
 import { getLibraryItem } from '@/lib/api';
 import { absUrl, pageMetadata } from '@/lib/seo';
-import { CopyButton } from '../../_components/CopyButton';
+import { FileViewer } from '../../_components/FileViewer';
 import { ItemCard, itemHref, number } from '../../_components/ItemCard';
 
 type Props = { params: Promise<{ type: string; slug: string[] }> };
@@ -99,21 +99,7 @@ export default async function ItemPage({ params }: Props) {
         </a>
 
         {item.content && (
-          <>
-            <div className="mt-10 flex items-center justify-between gap-3">
-              <h2 className="font-display text-2xl font-bold tracking-tight">Nội dung template</h2>
-              <CopyButton text={item.content} label="Chép nội dung" />
-            </div>
-            {/* file của người khác: chỉ hiện dạng chữ, không dựng HTML */}
-            <pre
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- vùng cuộn phải tới được bằng bàn phím
-              tabIndex={0}
-              aria-label="Nội dung template"
-              className="mt-3 max-h-[36rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-line bg-card p-4 font-mono text-xs leading-relaxed"
-            >
-              {item.content}
-            </pre>
-          </>
+          <FileViewer key={item.slug} content={item.content} files={item.files} sourceUrl={item.sourceUrl} />
         )}
       </article>
 

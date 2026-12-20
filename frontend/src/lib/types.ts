@@ -228,5 +228,6 @@ export type LibraryDetail = LibraryCard & {
   typeLabel: string;
   install: string;
   content: string | null;
+  files: string[];
   related: LibraryCard[];
 };

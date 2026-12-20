@@ -2,7 +2,7 @@
 //   npx tsx scripts/import-library.ts
 import { env } from '~/config/env';
 import db from '~/db';
-import { contentFiles, installCommand, LIBRARY_TYPES, slugOf } from '~/services/library';
+import { contentFiles, folderFiles, installCommand, LIBRARY_TYPES, slugOf } from '~/services/library';
 
 const REPO = 'davila7/claude-code-templates';
 const PARALLEL = 16;
@@ -56,15 +56,16 @@ async function main() {
       const file = contentFiles(type, path, tree);
       const hidden = [...restricted].some((folder) => file?.startsWith(`${folder}/`));
       const content = file && !hidden ? await raw(file) : null;
+      const files = file && !hidden ? folderFiles(type, slug, file, tree) : [];
       const source = file
         ? `https://github.com/${REPO}/blob/HEAD/${file}`
         : `https://github.com/${REPO}/tree/HEAD/cli-tool`;
       await db.query(
-        `INSERT INTO library (type, slug, name, category, description, author, downloads, weekly, install, source_url, content)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?)
+        `INSERT INTO library (type, slug, name, category, description, author, downloads, weekly, install, source_url, content, files)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
          ON DUPLICATE KEY UPDATE name = VALUES(name), category = VALUES(category), description = VALUES(description),
          author = VALUES(author), downloads = VALUES(downloads), weekly = VALUES(weekly), install = VALUES(install),
-         source_url = VALUES(source_url), content = VALUES(content)`,
+         source_url = VALUES(source_url), content = VALUES(content), files = VALUES(files)`,
         [
           type,
           slug,
@@ -77,6 +78,7 @@ async function main() {
           installCommand(type, slug, item.installCommand),
           source,
           content,
+          JSON.stringify(files),
         ],
       );
     });

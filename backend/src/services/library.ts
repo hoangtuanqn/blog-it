@@ -37,3 +37,14 @@ export function contentFiles(type: string, path: string, tree: Set<string>): str
     tree.has(file),
   );
 }
+
+const BINARY = /\.(png|jpe?g|gif|webp|ico|pdf|zip|gz|tar|ttf|otf|woff2?|mp[34]|wasm|bin|exe|pyc|docx|xlsx|pptx)$/i;
+
+/** File chữ nằm cùng thư mục với file nội dung; loại chỉ có một file thì không có danh sách. */
+export function folderFiles(type: string, slug: string, main: string, tree: Iterable<string>): string[] {
+  const folder = `cli-tool/components/${type}/${slug}/`;
+  if (!main.startsWith(folder)) return [];
+  return [...tree]
+    .filter((file) => file.startsWith(folder) && !BINARY.test(file))
+    .map((file) => file.slice(folder.length));
+}

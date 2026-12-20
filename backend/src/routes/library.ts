@@ -71,7 +71,7 @@ router.get('/item', async (req, res, next) => {
     const { type, slug } = req.query;
     if (typeof type !== 'string' || typeof slug !== 'string') return res.status(400).json({ error: 'Thiếu tham số' });
     const [[row]] = await db.execute<RowDataPacket[]>(
-      `SELECT ${CARD}, install, content FROM library WHERE type = ? AND slug = ?`,
+      `SELECT ${CARD}, install, content, files FROM library WHERE type = ? AND slug = ?`,
       [type, slug],
     );
     if (!row) return res.status(404).json({ error: 'Không tìm thấy' });
@@ -79,7 +79,12 @@ router.get('/item', async (req, res, next) => {
       `SELECT ${CARD} FROM library WHERE type = ? AND category = ? AND slug <> ? ORDER BY downloads DESC LIMIT 3`,
       [type, row.category, slug],
     );
-    res.json({ ...card(row), typeLabel: LIBRARY_TYPES[type]?.label ?? type, related: related.map(card) });
+    res.json({
+      ...card(row),
+      files: JSON.parse((row.files as string | null) ?? '[]') as string[],
+      typeLabel: LIBRARY_TYPES[type]?.label ?? type,
+      related: related.map(card),
+    });
   } catch (e) {
     next(e);
   }

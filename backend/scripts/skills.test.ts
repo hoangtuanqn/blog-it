@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { contentFiles, installCommand, label, slugOf } from '../src/services/library';
+import { contentFiles, folderFiles, installCommand, label, slugOf } from '../src/services/library';
 import { parseSkills } from '../src/services/skillsSh';
 
 const page = (skills: object[]) =>
@@ -36,4 +36,10 @@ test('chọn file nội dung và ẩn skill có giấy phép riêng', () => {
   assert.equal(contentFiles('plugins', 'a', tree), 'cli-tool/components/plugins/a/.claude-plugin/plugin.json');
   assert.equal(contentFiles('templates', 'common', tree), undefined);
   assert.equal(label('ai-research'), 'AI Research');
+});
+
+test('danh sách file chỉ có ở mục là thư mục và bỏ file nhị phân', () => {
+  const tree = ['cli-tool/components/skills/a/SKILL.md', 'cli-tool/components/skills/a/img.png', 'cli-tool/components/skills/a/ref/x.md', 'cli-tool/components/skills/ab/SKILL.md'];
+  assert.deepEqual(folderFiles('skills', 'a', tree[0], tree), ['SKILL.md', 'ref/x.md']);
+  assert.deepEqual(folderFiles('agents', 'x/y', 'cli-tool/components/agents/x/y.md', tree), []);
 });
