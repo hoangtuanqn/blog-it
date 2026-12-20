@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { matchSlugs, parseSkillPage } from '~/services/skillDirectory';
 import { test } from 'node:test';
 import { frontmatter, isRestricted, skillGroup } from '~/services/library';
 
@@ -24,4 +25,16 @@ test('gộp danh mục: theo danh mục gốc, theo tên khi danh mục là ngu�
   assert.equal(skillGroup('new-source'), 'new-source');
   assert.equal(skillGroup(''), '');
   assert.equal(skillGroup('bao-mat'), 'bao-mat');
+});
+
+test('đọc repo gốc từ trang skill và khớp tên thư mục với slug còn thiếu', () => {
+  const html =
+    '"codeRepository":"https://github.com/a.b/c" <a href="https://github.com/a.b/c/blob/main/LICENSE">' +
+    '<a href="https://github.com/a.b/c/blob/master/skills/x%20y/SKILL.md">';
+  assert.deepEqual(parseSkillPage(html), { repo: 'a.b/c', branch: 'master', dir: 'skills/x y' });
+  assert.equal(parseSkillPage('<p>none</p>'), null);
+  const missing = new Set(['pdf', 'pdf-acme', 'pdf-acme-2', 'deep-code-review']);
+  assert.deepEqual(matchSlugs('PDF', 'Acme', missing), ['pdf-acme', 'pdf-acme-2']);
+  assert.deepEqual(matchSlugs('pdf', 'other', missing), []);
+  assert.deepEqual(matchSlugs('deep_code_review', 'other', missing), ['deep-code-review']);
 });
