@@ -19,12 +19,15 @@ Chủ đưa link hoặc `owner/name` thì tự làm từ đầu đến bước 4
 - `summary`: 90-115 ký tự, mở bằng việc làm được, chứa từ khóa người ta tìm.
 - `tags`: 3 cụm người đọc gõ khi tìm.
 - `detail`: tiếng Việt, `intro` là khối Tóm tắt; in đậm `**...**` đúng thông tin cần thiết; `note` là giới hạn hoặc rủi ro, không có thì bỏ. Không bịa số liệu.
+- Trong trang phải chi tiết: `intro` 3 câu (là gì, làm được gì, chạy ở đâu), `audience` 3-4 ý, `when` 3-4 tình huống cụ thể, `points` 4-6 ý, chỉ viết điều README có.
+- `detail.guide` (Markdown, bắt buộc): phân tích kỹ từ **toàn bộ README**, khoảng 600-900 từ, viết lại bằng lời mình, không dịch nguyên văn. Các mục `##`: cách hoạt động, chức năng chính (bảng hoặc danh sách), cài đặt và dùng thử (lệnh chép đúng README, giữa hai khối mã phải có chữ), hạn chế, câu hỏi thường gặp (`###` mỗi câu). Mục nào README không có thì bỏ, không bịa. `summary` giữ nguyên khi chỉ bổ sung chi tiết (đổi summary là phải vẽ lại ảnh bìa).
+- Repo nội dung người lớn: một tag phải chứa `18+` (trang đó tự gắn `rating: adult`), `note` ghi rõ 18+ và rủi ro; không đặt quảng cáo trên trang repo đó.
 - Repo dễ bị lạm dụng (đổi mặt, nhái giọng, vượt chống bot): hỏi chủ trước.
 
 3. **Nhập vào DB local:** `cd backend && npx tsx scripts/import-repos.ts <đường dẫn repos.json>`. Script kiểm định dạng, lỗi thì không ghi gì; lấy số liệu và badge từ GitHub.
 4. **Cho chủ duyệt:** đưa link `localhost:3000/kho-repo/<slug>` (slug là `owner-name` viết thường, ký tự khác chữ số thành `-`). Chưa đụng VPS.
-5. **Chủ OK thì đưa lên VPS** (thông tin ở `_workspace/vps-tuanitz.md`): copy `repos.json` vào `~/blog-it/backend/`, chạy `node dist/scripts/import-repos.js repos.json`, xóa file; kiểm trang và ảnh bìa trả 200.
+5. **Chủ OK thì đưa lên VPS** (thông tin ở `_workspace/vps-tuanitz.md`): copy `repos.json` vào `~/blog-it/backend/`, chạy `node dist/scripts/import-repos.js repos.json`, xóa file; gọi `/kho-repo/<slug>/og` một lần để ảnh bìa được vẽ và lưu sẵn (`web/.og-cache/`), kiểm trang và ảnh trả 200.
 
-Tự có sẵn, không phải làm tay: trang chi tiết, SEO, sitemap, **ảnh bìa chia sẻ** (`kho-repo/_components/cover.tsx`: logo góc trái, ảnh tác giả, `owner/name`, nhóm; không ghi số sao), số liệu cập nhật định kỳ. Trang đã cache có thể hiện chậm tối đa một giờ.
+Tự có sẵn, không phải làm tay: trang chi tiết, SEO, sitemap, **ảnh bìa chia sẻ** (vẽ tay: `owner/name`, ảnh tác giả, nhóm, tóm tắt; không ghi số sao. Nền ở `frontend/public/kho-repo-frame.png`, ghép chữ ở `kho-repo/_components/cover.tsx`; vẽ lại nền bằng `covers/repo.js` với `blog-visuals/scripts/sketch/build.py --w 1280 --h 672 --theme ocean --height 672`), số liệu cập nhật định kỳ. Trang đã cache có thể hiện chậm tối đa một giờ.
 
 Sửa giao diện hay ảnh bìa: theo skill `blog-design`.
