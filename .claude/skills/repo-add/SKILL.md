@@ -30,4 +30,6 @@ Chủ đưa link hoặc `owner/name` thì tự làm từ đầu đến bước 4
 
 Tự có sẵn, không phải làm tay: trang chi tiết, SEO, sitemap, **ảnh bìa chia sẻ** (vẽ tay: `owner/name`, ảnh tác giả, nhóm, tóm tắt; không ghi số sao. Nền ở `frontend/public/kho-repo-frame.png`, ghép chữ ở `kho-repo/_components/cover.tsx`; vẽ lại nền bằng `covers/repo.js` với `blog-visuals/scripts/sketch/build.py --w 1280 --h 672 --theme ocean --height 672`), số liệu cập nhật định kỳ. Trang đã cache có thể hiện chậm tối đa một giờ.
 
+**Mọi ảnh bìa chia sẻ của Kho repo là WebP (chất lượng 85)**, chủ blog chốt ngày 20/12/2026: ảnh từng repo do `cover.tsx` tự xuất, lưu `.og-cache/*.webp`; ảnh trang danh sách là `frontend/public/kho-repo-cover.webp` (vẽ lại bằng `covers/list.js` ra PNG rồi đổi bằng `sharp`). Chỉ nền `kho-repo-frame.png` giữ PNG vì trình ghép ảnh của `next/og` cần. Quy ước này riêng cho Kho repo, bìa bài viết vẫn theo `blog-visuals`.
+
 Sửa giao diện hay ảnh bìa: theo skill `blog-design`.

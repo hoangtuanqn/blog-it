@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     'Repo GitHub chọn lọc theo chủ đề, có tóm tắt tiếng Việt, số sao và ngôn ngữ. Tìm nhanh công cụ bạn cần.',
   path: '/kho-repo',
-  image: '/kho-repo-cover.png',
+  image: '/kho-repo-cover.webp',
 });
 
 type Params = { q?: string; category?: string; sort?: string };

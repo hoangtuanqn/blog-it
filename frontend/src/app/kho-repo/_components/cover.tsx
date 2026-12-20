@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { CSSProperties } from 'react';
+import sharp from 'sharp';
 
 // Nền vẽ tay (logo, khung, gạch chân, tia sáng) xuất sẵn từ .claude/skills/repo-add/covers/repo.js ở khổ 1280x672.
 // Công cụ vẽ thu bản vẽ còn 90% và chừa lề, nên chữ và ảnh ghép thêm phải đổi theo cùng công thức.
@@ -37,7 +38,7 @@ type Cover = { slug: string; owner: string; name: string; category: string; summ
 // vẽ xong thì lưu lại; đổi cách ghép chữ thì tăng số này để vẽ lại hết
 const COVER_VERSION = 1;
 const CACHE_DIR = path.join(process.cwd(), '.og-cache');
-const HEADERS = { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' };
+const HEADERS = { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400' };
 
 // ảnh đại diện lỗi thì dùng chữ cái đầu, không để hỏng cả ảnh bìa
 async function fetchAvatar(owner: string) {
@@ -61,7 +62,7 @@ export async function repoCover({ slug, owner, name, category, summary }: Cover)
     .update(JSON.stringify([COVER_VERSION, owner, name, category, summary, frame]))
     .digest('hex')
     .slice(0, 12);
-  const file = path.join(CACHE_DIR, `${slug}-${key}.png`);
+  const file = path.join(CACHE_DIR, `${slug}-${key}.webp`);
   const saved = await readFile(file).catch(() => null);
   if (saved) return new Response(new Uint8Array(saved), { headers: HEADERS });
 
@@ -121,13 +122,16 @@ export async function repoCover({ slug, owner, name, category, summary }: Cover)
     </div>,
     { ...OUTPUT, fonts },
   );
-  const png = Buffer.from(await image.arrayBuffer());
+  // ImageResponse chỉ xuất được PNG
+  const webp = await sharp(await image.arrayBuffer())
+    .webp({ quality: 85 })
+    .toBuffer();
   // thiếu font hay ảnh đại diện thì không lưu, lần sau vẽ lại cho đủ
   if (fonts && avatar) {
     await mkdir(CACHE_DIR, { recursive: true })
-      .then(() => writeFile(`${file}.tmp`, png))
+      .then(() => writeFile(`${file}.tmp`, webp))
       .then(() => rename(`${file}.tmp`, file))
       .catch((error: Error) => console.error('[og] không lưu được ảnh bìa', error.message));
   }
-  return new Response(new Uint8Array(png), { headers: HEADERS });
+  return new Response(new Uint8Array(webp), { headers: HEADERS });
 }
