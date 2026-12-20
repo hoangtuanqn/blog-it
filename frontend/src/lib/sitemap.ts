@@ -1,5 +1,5 @@
 import { itemHref } from '@/app/ai-templates/_components/ItemCard';
-import { PAGE_SIZE, REVALIDATE_SECONDS } from '@/config/constants';
+import { PAGE_SIZE } from '@/config/constants';
 import { getCategories, getLibrarySlugs, getPosts, getRepoSlugs } from './api';
 import { categoryHref } from './format';
 import { absUrl } from './seo';
@@ -8,11 +8,12 @@ import type { Post } from './types';
 type Entry = { path: string; lastModified?: string };
 
 // máy chủ trả tối đa 100 bài mỗi lần, nên phải lấy theo từng trang cho đủ
+// không cache: bài vừa đăng phải có ngay, cache 1 giờ thì bot vẫn nhận bản cũ ở lượt đầu sau khi hết hạn
 async function allPosts() {
-  const first = await getPosts({ limit: PAGE_SIZE.sitemap }, REVALIDATE_SECONDS);
+  const first = await getPosts({ limit: PAGE_SIZE.sitemap });
   const items = [...first.items];
   while (items.length < first.total) {
-    const next = await getPosts({ limit: PAGE_SIZE.sitemap, offset: items.length }, REVALIDATE_SECONDS);
+    const next = await getPosts({ limit: PAGE_SIZE.sitemap, offset: items.length });
     if (!next.items.length) break;
     items.push(...next.items);
   }
@@ -23,7 +24,7 @@ const latest = (posts: Post[]) =>
   posts.length ? new Date(Math.max(...posts.map((p) => +new Date(p.updated_at)))).toISOString() : undefined;
 
 async function pageEntries(): Promise<Entry[]> {
-  const [posts, categories] = await Promise.all([allPosts(), getCategories(REVALIDATE_SECONDS)]);
+  const [posts, categories] = await Promise.all([allPosts(), getCategories()]);
   return [
     { path: '/', lastModified: latest(posts) },
     ...categories.map((c) => ({
