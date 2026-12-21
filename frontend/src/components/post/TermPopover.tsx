@@ -76,8 +76,12 @@ export function TermPopover() {
   useLayoutEffect(() => {
     if (!open || !popoverRef.current) return;
     setStyle(placeBelow(open.anchor, popoverRef.current));
-    popoverRef.current.focus({ preventScroll: true });
   }, [open]);
+
+  // phần tử đang visibility:hidden không nhận focus được, nên chờ tới khi đã đặt vị trí
+  useEffect(() => {
+    if (style !== HIDDEN) popoverRef.current?.focus({ preventScroll: true });
+  }, [style]);
 
   if (!open) return null;
 
