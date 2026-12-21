@@ -54,7 +54,7 @@ export default async function QuestionPage({ params }: Props) {
       name: question.title,
       url: absUrl(`${base}/${slug}`),
       inLanguage: 'vi',
-      author: { '@type': 'Person', name: AUTHOR.fullName, url: absUrl('/about') },
+      author: { '@type': 'Person', name: AUTHOR.name, url: absUrl('/about') },
       educationalLevel: question.level,
       isAccessibleForFree: !question.premium,
       ...(question.premium && {
@@ -158,7 +158,7 @@ export default async function QuestionPage({ params }: Props) {
                 <LevelBadge level={question.level} />
               </span>
               <span>{question.kind}</span>
-             
+
               {!question.premium && <span className="font-semibold text-sun">Miễn phí</span>}
               {!question.locked && (
                 <span className="order-last w-full sm:ml-auto sm:w-auto">

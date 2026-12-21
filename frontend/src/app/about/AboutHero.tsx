@@ -1,3 +1,4 @@
+import { AUTHOR } from '@/config/site';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -31,7 +32,7 @@ export function AboutHero() {
       <div className="order-first md:order-none w-32 md:w-full aspect-square overflow-hidden rounded-3xl border border-line bg-card">
         <Image
           src="/avatar-light.webp"
-          alt="Ảnh đại diện của Tuấn"
+          alt={`Ảnh đại diện của ${AUTHOR.name}`}
           width={800}
           height={800}
           priority
@@ -39,7 +40,7 @@ export function AboutHero() {
         />
         <Image
           src="/avatar-dark.webp"
-          alt="Ảnh đại diện của Tuấn"
+          alt={`Ảnh đại diện của ${AUTHOR.name}`}
           width={800}
           height={800}
           priority

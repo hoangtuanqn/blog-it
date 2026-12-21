@@ -15,14 +15,14 @@ export const GTM_ID = 'GTM-N3QN4WLG';
 export const DMCA_ID = '89f6dc7a-cd7c-4ad5-b565-4263d6961568';
 
 export const AUTHOR = {
-  name: 'Tuấn',
-  fullName: 'Hoàng Tuấn',
+  name: 'Hoàng Tuấn',
   jobTitle: 'Software Engineer',
   org: 'MST Software',
+  bio: 'Software Engineer, Founder MST Software. Sinh viên năm 3 Đại học FPT, tốt nghiệp loại xuất sắc FPT Aptech (2024–2026). Ghi lại những gì học được khi làm thật: backend, kiến trúc hệ thống, DevOps và chuyện làm nghề.',
 } as const;
 
 export const SOCIAL = {
-  github: '',
+  github: 'https://github.com/hoangtuanqn',
   linkedin: '',
   facebook: '',
 } as const;
