@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "user-agent",
+    "term": "User-Agent",
+    "short_desc": "Chuỗi chữ mà trình duyệt hoặc bot gửi kèm mỗi yêu cầu để tự giới thiệu mình là ai.",
+    "body_md": "User-Agent là một dòng chữ nằm trong phần [[header]] của mỗi [[request]]. Nó cho máy chủ biết ai đang hỏi: Chrome trên Windows, Safari trên iPhone hay một con bot.\n\nVí dụ, bot của Google tự xưng là `Googlebot`. Nhờ vậy máy chủ biết nên trả trang web đầy đủ cho nó, và file `robots.txt` có thể đặt luật riêng cho từng loại bot.\n\nChuỗi này do phía gửi tự khai, nên bot xấu hoàn toàn có thể nói dối. Vì vậy đừng dùng nó làm cách duy nhất để chặn truy cập."
+  },
+  {
+    "slug": "request",
+    "term": "Request",
+    "short_desc": "Một lần trình duyệt hoặc chương trình gửi yêu cầu tới máy chủ để xin trang, dữ liệu hay thực hiện một việc.",
+    "body_md": "Request (yêu cầu) là một gói thông tin gửi từ máy khách tới máy chủ. Gói này gồm địa chỉ cần truy cập, phương thức như GET hay POST, các [[header]] đi kèm và đôi khi có thêm dữ liệu.\n\nVí dụ, mỗi lần bạn gõ địa chỉ một trang web rồi nhấn Enter, trình duyệt gửi một request để xin trang đó. Trang có thêm ảnh và file CSS thì mỗi file là một request riêng.\n\nMáy chủ trả lời lại bằng response, kèm mã trạng thái như 200 (thành công) hay 404 (không tìm thấy)."
+  },
+  {
+    "slug": "rfc",
+    "term": "RFC",
+    "short_desc": "Tài liệu kỹ thuật công khai mô tả chính thức cách một giao thức hay chuẩn trên Internet hoạt động.",
+    "body_md": "RFC (Request for Comments) là các tài liệu do tổ chức IETF phát hành để mô tả chuẩn của Internet. HTTP, email, DNS đều có RFC riêng, được đánh số như RFC 9110.\n\nCó thể xem RFC như sách luật giao thông của Internet. Mọi hãng làm trình duyệt hay máy chủ đọc cùng một bản luật, nên phần mềm của họ nói chuyện được với nhau.\n\nKhi tranh cãi một [[header]] hay mã lỗi phải hoạt động thế nào, RFC là nơi để tra câu trả lời chính thức."
+  },
+  {
+    "slug": "crawler",
+    "term": "Crawler",
+    "short_desc": "Chương trình tự động đi từ link này sang link khác để đọc và thu thập nội dung các trang web.",
+    "body_md": "Crawler (còn gọi là bot hay spider) là phần mềm tự động mở trang web, đọc nội dung, rồi đi theo các link trong trang để tới trang tiếp theo.\n\nVí dụ, Googlebot là crawler của Google. Nó đọc blog của bạn để Google biết có bài nào, rồi mới đưa bài vào kết quả tìm kiếm. Các hãng AI cũng có crawler riêng để thu thập dữ liệu.\n\nMỗi crawler tự giới thiệu bằng [[user-agent]] và nên tuân theo `robots.txt` của trang. Crawler quá hăng có thể làm máy chủ chậm đi, nên người ta dùng [[rate-limit]] để giữ nhịp."
+  },
+  {
+    "slug": "header",
+    "term": "Header",
+    "short_desc": "Những dòng thông tin phụ đi kèm mỗi yêu cầu hoặc phản hồi HTTP, như loại dữ liệu hay trình duyệt đang dùng.",
+    "body_md": "Header (tiêu đề HTTP) là các cặp tên và giá trị nằm ở đầu mỗi [[request]] và response. Chúng không phải nội dung chính, mà là thông tin kèm theo để hai bên hiểu nhau.\n\nVí dụ, `Content-Type: application/json` báo dữ liệu là JSON. Mục [[user-agent]] báo ai đang gửi yêu cầu. `Retry-After` báo bao lâu nữa nên thử lại.\n\nHeader giống thông tin ghi ngoài phong bì thư: người đưa thư đọc nó để biết xử lý thế nào mà không cần mở thư."
+  },
+  {
+    "slug": "sitemap",
+    "term": "Sitemap",
+    "short_desc": "File liệt kê các địa chỉ trang trong một website để công cụ tìm kiếm biết nên đọc những trang nào.",
+    "body_md": "Sitemap là một file, thường là `sitemap.xml`, liệt kê địa chỉ các trang mà chủ web muốn công cụ tìm kiếm biết. Mỗi địa chỉ có thể kèm ngày cập nhật gần nhất.\n\nVí dụ, blog có 200 bài thì sitemap là danh sách 200 đường dẫn đó. Khi [[crawler]] ghé qua, nó đọc danh sách này thay vì phải tự dò từng link.\n\nSitemap không đảm bảo trang được lập chỉ mục, nhưng giúp bài mới được phát hiện nhanh hơn."
+  },
+  {
+    "slug": "serverless",
+    "term": "Serverless",
+    "short_desc": "Cách chạy code mà bạn không phải tự quản lý máy chủ; nhà cung cấp cấp tài nguyên và tính tiền theo lượt chạy.",
+    "body_md": "Serverless không có nghĩa là không có máy chủ. Máy chủ vẫn tồn tại, nhưng nhà cung cấp lo việc cài đặt, mở rộng và bảo trì, bạn chỉ viết hàm xử lý.\n\nVí dụ, bạn viết một hàm gửi email xác nhận. Không có ai đăng ký thì hàm không chạy và không tốn tiền; có 1.000 người đăng ký cùng lúc thì nhà cung cấp tự chạy thêm bản sao.\n\nĐổi lại, bạn ít kiểm soát môi trường hơn, và mỗi lần hàm chạy lại sau thời gian nghỉ có thể chậm hơn một chút."
+  },
+  {
+    "slug": "cdn",
+    "term": "CDN",
+    "short_desc": "Mạng lưới máy chủ đặt ở nhiều nơi trên thế giới, giữ bản sao nội dung để người dùng tải từ nơi gần nhất.",
+    "body_md": "CDN (Content Delivery Network) là hệ thống máy chủ phân tán ở nhiều quốc gia. Chúng lưu sẵn bản sao ảnh, CSS, JavaScript hoặc cả trang web của bạn.\n\nVí dụ, máy chủ gốc của bạn đặt ở Singapore. Người ở Hà Nội tải ảnh từ điểm CDN gần nhất thay vì chạy sang Singapore, nên trang mở nhanh hơn và máy chủ gốc đỡ tải.\n\nCDN cũng đứng chắn phía trước như một [[proxy]], nên có thể lọc bớt bot xấu và lưu bộ nhớ đệm để giảm số [[request]] về máy chủ gốc."
+  },
+  {
+    "slug": "proxy",
+    "term": "Proxy",
+    "short_desc": "Máy chủ trung gian đứng giữa người dùng và máy chủ đích, nhận yêu cầu rồi chuyển tiếp thay họ.",
+    "body_md": "Proxy là một máy chủ trung gian. Thay vì nói chuyện thẳng với nhau, hai bên đều nói qua proxy.\n\nCó hai kiểu hay gặp. Forward proxy đứng phía người dùng, ví dụ để ẩn địa chỉ IP thật khi vào web. Reverse proxy đứng phía máy chủ, ví dụ Nginx hoặc [[cdn]], nhận mọi [[request]] trước rồi mới chia cho máy chủ phía sau.\n\nProxy giống lễ tân của công ty: khách không vào thẳng phòng làm việc mà qua lễ tân, nơi có thể kiểm tra, từ chối hoặc chỉ đúng người cần gặp."
+  },
+  {
+    "slug": "redis",
+    "term": "Redis",
+    "short_desc": "Cơ sở dữ liệu lưu trong bộ nhớ RAM nên đọc ghi rất nhanh, hay dùng làm bộ nhớ đệm và bộ đếm.",
+    "body_md": "Redis là phần mềm lưu dữ liệu dạng khóa và giá trị ngay trong RAM. Vì RAM nhanh hơn ổ đĩa nhiều lần, Redis trả kết quả chỉ trong vài phần nghìn giây.\n\nVí dụ, một trang thống kê phải tính mất 2 giây. Bạn tính một lần, lưu kết quả vào Redis, những lần sau lấy ra gần như tức thì. Redis cũng hay dùng để đếm số [[request]] của mỗi người cho [[rate-limit]].\n\nNhược điểm là RAM đắt và dễ mất khi tắt máy, nên Redis hợp với dữ liệu tạm hơn là nơi lưu duy nhất."
+  },
+  {
+    "slug": "rate-limit",
+    "term": "Rate limit",
+    "short_desc": "Giới hạn số yêu cầu một người hoặc một bot được gửi trong một khoảng thời gian.",
+    "body_md": "Rate limit là quy tắc kiểu \"mỗi người chỉ được gửi tối đa 60 [[request]] mỗi phút\". Vượt mức đó, máy chủ từ chối tạm thời và thường trả mã [[http-429]].\n\nMục đích là giữ máy chủ không bị quá tải, dù do bot xấu hay do một chương trình viết lỗi gọi liên tục. Giống như quán ăn chỉ nhận mỗi bàn một lượt gọi món cho mỗi 5 phút để bếp kịp làm.\n\nBộ đếm thường lưu trong [[redis]]. Phản hồi bị chặn nên kèm [[retry-after]] để bên gửi biết khi nào thử lại."
+  },
+  {
+    "slug": "crawl-delay",
+    "term": "Crawl-delay",
+    "short_desc": "Dòng trong robots.txt xin bot chờ vài giây giữa hai lần tải trang để không làm máy chủ quá tải.",
+    "body_md": "Crawl-delay là một dòng trong file `robots.txt`, ví dụ `Crawl-delay: 10`. Nó xin [[crawler]] nghỉ 10 giây giữa hai lần tải trang.\n\nĐây chỉ là lời đề nghị, không phải lệnh bắt buộc. Một số bot như Bing tuân theo, còn Googlebot bỏ qua dòng này.\n\nNếu cần ép thật sự, hãy dùng [[rate-limit]] ở phía máy chủ thay vì chỉ tin vào crawl-delay."
+  },
+  {
+    "slug": "retry-after",
+    "term": "Retry-After",
+    "short_desc": "Header cho biết bao lâu nữa bên gửi nên thử lại sau khi bị từ chối tạm thời.",
+    "body_md": "Retry-After là một [[header]] đi kèm phản hồi lỗi, báo số giây phải chờ trước khi gửi lại [[request]]. Ví dụ `Retry-After: 30` nghĩa là hãy đợi 30 giây.\n\nNó hay xuất hiện cùng lỗi [[http-429]] khi bị [[rate-limit]], hoặc lỗi 503 khi máy chủ đang bảo trì. Giá trị cũng có thể là một mốc thời gian cụ thể.\n\nBot lịch sự đọc header này và chờ đúng thời gian, thay vì gửi dồn dập khiến tình hình tệ hơn."
+  },
+  {
+    "slug": "http-429",
+    "term": "HTTP 429",
+    "short_desc": "Mã lỗi nghĩa là \"bạn gửi quá nhiều yêu cầu\", máy chủ từ chối tạm thời cho tới khi bạn chậm lại.",
+    "body_md": "HTTP 429 (Too Many Requests) là mã trạng thái máy chủ trả về khi một bên gửi quá nhiều [[request]] trong thời gian ngắn. Nó được định nghĩa trong [[rfc]] 6585.\n\nVí dụ, một script gọi API 100 lần trong một giây sẽ nhận 429 sau vài lần đầu. Đây là kết quả của [[rate-limit]].\n\nPhản hồi 429 thường có [[retry-after]] báo khi nào được thử lại. Cách xử lý đúng là chờ rồi gửi lại, không phải gửi dồn dập hơn."
+  }
+]
