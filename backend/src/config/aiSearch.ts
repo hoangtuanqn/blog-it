@@ -13,9 +13,16 @@ export const AI_SEARCH = {
   maxTokens: 3000,
   timeoutMs: 8000,
   indexTimeoutMs: 60_000,
+  // kho repo và thư viện dài hàng nghìn mục, đọc lại mỗi phút là phí
+  corpusTtlMs: 600_000,
+  itemText: 2000,
+  itemSnippet: 260,
+  vectorPool: 50,
   queryMin: 3,
   queryMax: 200,
   candidates: 20,
+  // hàng nghìn mục nên cần rộng hơn bài viết: đo ở bộ câu hỏi, 30 hơn 20 thêm một câu đúng
+  itemCandidates: 30,
   picks: 5,
   // thẻ chiếm phần lớn token mỗi lượt: chỉ gửi dòng đối tượng và vài vấn đề đầu
   rerankCardLines: 5,

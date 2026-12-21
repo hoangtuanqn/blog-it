@@ -34,14 +34,21 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
         </Link>{' '}
         / <span className="text-fg">Chủ đề</span>
       </nav>
-      <h1
-        className={`mt-4 font-display font-extrabold tracking-tight ${query ? 'text-2xl md:text-3xl' : 'text-4xl md:text-5xl'}`}
-      >
-        {query ? `Kết quả cho “${query}”` : 'Tất cả chủ đề'}
-      </h1>
+      {query ? (
+        <AskByProblem
+          key={query}
+          query={query}
+          heading={
+            <h1 className="min-w-0 break-words font-display text-2xl font-extrabold tracking-tight md:text-3xl">
+              Kết quả cho “{query}”
+            </h1>
+          }
+        />
+      ) : (
+        <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight md:text-5xl">Tất cả chủ đề</h1>
+      )}
       {query && (
         <>
-          <AskByProblem key={query} query={query} />
           <section aria-labelledby="keyword-title" className="mt-12">
             <h2 id="keyword-title" className="font-display text-2xl font-bold">
               Bài khớp từ khóa

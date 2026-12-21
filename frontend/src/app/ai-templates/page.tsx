@@ -146,6 +146,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             label={`Tìm trong ${current?.label ?? 'thư viện'}`}
             sorts={sorts}
             extra={{ type }}
+            smart="library"
           />
           <details key={`${type}|${category}`} className="mb-2 rounded-xl border border-line lg:hidden">
             <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">

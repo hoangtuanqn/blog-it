@@ -1,14 +1,17 @@
-// npx tsx scripts/search-eval.ts keyword|retrieve|full|reference [số ứng viên]
+// npx tsx scripts/search-eval.ts keyword|retrieve|full|reference [posts|repo|library] [số ứng viên]
 import { readFileSync } from 'fs';
 import type { RowDataPacket } from 'mysql2';
 import { AI_SEARCH } from '~/config/aiSearch';
 import pool from '~/db';
+import { corpus, type Kind } from '~/services/itemCorpus';
+import { findItems } from '~/services/itemSearch';
 import { findByNeed } from '~/services/needSearch';
 import { rankPosts } from '~/services/postSearch';
 import { searchDocs } from '~/services/searchIndex';
 
 interface Case {
   kind: string;
+  group?: string;
   q: string;
   expect: string[];
 }
@@ -32,28 +35,45 @@ globalThis.fetch = async (url, init) => {
 async function main() {
   const mode = process.argv[2] ?? 'keyword';
   // bản chuẩn để so: mọi cách giảm chi phí không được kém hơn nó
-  if (mode === 'reference') Object.assign(AI_SEARCH, { candidates: 30, rerankEffort: 'medium', timeoutMs: 60_000 });
-  if (process.argv[3]) AI_SEARCH.candidates = Number(process.argv[3]);
+  if (mode === 'reference')
+    Object.assign(AI_SEARCH, { candidates: 30, itemCandidates: 30, rerankEffort: 'medium', timeoutMs: 60_000 });
+  const target = process.argv[3] ?? 'posts';
+  if (process.argv[4])
+    Object.assign(AI_SEARCH, { candidates: Number(process.argv[4]), itemCandidates: Number(process.argv[4]) });
   const times: number[] = [];
+  let fallbacks = 0;
 
-  const cases = JSON.parse(readFileSync('scripts/search-eval.json', 'utf8')) as Case[];
+  const file = target === 'posts' ? 'search-eval.json' : 'search-eval-items.json';
+  const all = JSON.parse(readFileSync(`scripts/${file}`, 'utf8')) as Case[];
+  const cases = target === 'posts' ? all : all.filter((c) => c.kind === target);
   const [rows] = await pool.query<RowDataPacket[]>('SELECT id, slug FROM posts');
   const slugs = new Map(rows.map((row) => [row.id as string, row.slug as string]));
   const stats = new Map<string, { n: number; hit: number; mrr: number }>();
   const misses: string[] = [];
 
-  for (const { kind, q, expect } of cases) {
+  for (const { kind: caseKind, group = '', q, expect } of cases) {
+    // mục thư viện/repo: loại câu suy ra từ đáp án và số chữ
+    const kind = target === 'posts' ? caseKind : !expect.length ? 'none' : q.includes(' ') ? 'need' : 'keyword';
     let ids: string[];
     const started = Date.now();
-    if (mode === 'keyword') ids = rankPosts([...(await searchDocs()).values()], q);
-    else {
-      const result = await findByNeed(q, mode !== 'retrieve');
-      // LLM lỗi thì số đo không còn là của bản đầy đủ
-      if (mode !== 'retrieve' && !result.ai) throw new Error(`No AI answer for "${q}"`);
+    if (mode === 'keyword') {
+      if (target === 'posts') ids = rankPosts([...(await searchDocs()).values()], q);
+      else {
+        const items = (await corpus(target as Kind)).filter((item) => !group || item.group === group);
+        ids = rankPosts(
+          items.map((item) => item.doc),
+          q,
+        );
+      }
+    } else {
+      const useAi = mode !== 'retrieve';
+      const result = target === 'posts' ? await findByNeed(q, useAi) : await findItems(target as Kind, group, q, useAi);
+      // LLM lỗi thì kết quả là bản chỉ lọc, đếm riêng để biết số đo có đại diện không
+      if (useAi && !result.ai) fallbacks++;
       ids = result.items.map((item) => item.id);
     }
     times.push(Date.now() - started);
-    const found = ids.slice(0, 5).map((id) => slugs.get(id) as string);
+    const found = ids.slice(0, 5).map((id) => (target === 'posts' ? (slugs.get(id) as string) : id));
     const rank = found.findIndex((slug) => expect.includes(slug));
     const hit = expect.length ? rank >= 0 && rank < 3 : !found.length;
     const stat = stats.get(kind) ?? { n: 0, hit: 0, mrr: 0 };
@@ -66,6 +86,7 @@ async function main() {
     const rank = kind === 'none' ? '' : ` MRR@5 ${(mrr / n).toFixed(2)}`;
     console.log(`${kind}: ${kind === 'none' ? 'trả rỗng đúng' : 'hit@3'} ${hit}/${n}${rank}`);
   }
+  if (fallbacks) console.log(`lượt AI lỗi, đã rơi về kết quả lọc: ${fallbacks}`);
   console.log(`độ trễ p95 ${times.sort((a, b) => a - b)[Math.floor(times.length * 0.95)]} ms`);
   if (used.calls) {
     const cost = (used.input * PRICE.input + used.output * PRICE.output) / used.calls;

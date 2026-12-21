@@ -4,6 +4,7 @@ import type { RowDataPacket } from 'mysql2';
 import { AI_SEARCH } from '~/config/aiSearch';
 import { env } from '~/config/env';
 import pool from '~/db';
+import { corpus, type Kind } from '~/services/itemCorpus';
 import { recordUsage, type UsageKind } from '~/services/aiUsage';
 
 export interface Chunk {
@@ -164,4 +165,44 @@ export async function syncIndex() {
     }
   }
   return { total: posts.length, indexed, failed };
+}
+
+const itemHash = (text: string) =>
+  createHash('sha256').update([AI_SEARCH.embedModel, AI_SEARCH.dimensions, text].join('\0')).digest('hex');
+
+const ITEM_CHUNK = 256;
+
+/** Lập chỉ mục mục mới hoặc đã đổi chữ, bỏ vector của mục không còn. */
+export async function syncItems(kind: Kind) {
+  const items = await corpus(kind);
+  const [rows] = await pool.query<RowDataPacket[]>('SELECT item_id, content_hash FROM item_vectors WHERE kind = ?', [
+    kind,
+  ]);
+  const known = new Map(rows.map((row) => [row.item_id as string, row.content_hash as string]));
+  const stale = items.filter((item) => known.get(item.id) !== itemHash(item.text));
+
+  for (let start = 0; start < stale.length; start += ITEM_CHUNK) {
+    const chunk = stale.slice(start, start + ITEM_CHUNK);
+    const vectors = await embed(
+      chunk.map((item) => item.text),
+      'index',
+      AI_SEARCH.indexTimeoutMs,
+    );
+    const values = chunk.map((item, i) => [kind, item.id, itemHash(item.text), Buffer.from(vectors[i].buffer)]);
+    await pool.query(
+      `INSERT INTO item_vectors (kind, item_id, content_hash, vec) VALUES ?
+       ON DUPLICATE KEY UPDATE content_hash = VALUES(content_hash), vec = VALUES(vec)`,
+      [values],
+    );
+  }
+
+  const present = new Set(items.map((item) => item.id));
+  const gone = [...known.keys()].filter((id) => !present.has(id));
+  for (let start = 0; start < gone.length; start += ITEM_CHUNK) {
+    await pool.query('DELETE FROM item_vectors WHERE kind = ? AND item_id IN (?)', [
+      kind,
+      gone.slice(start, start + ITEM_CHUNK),
+    ]);
+  }
+  return { kind, total: items.length, indexed: stale.length, removed: gone.length };
 }
