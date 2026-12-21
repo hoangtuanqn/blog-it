@@ -26,10 +26,14 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 3. **Nếu bài thuộc loại demo**: chạy thật, ghi lại môi trường (ngôn ngữ + version, OS/arch), input, output. Số trong bài là số chạy ra, không làm tròn đẹp.
 4. **Dựng khung H2** theo mẫu loại bài, mỗi H2 là một câu hỏi con có thể đứng độc lập.
 5. **Viết** theo "Giọng văn" và "Cấu trúc đoạn" bên dưới.
-5b. **Gọt văn bằng skill `vn-humanize`** (bắt buộc, cho cả bài mới lẫn bài sửa): đọc `.claude/skills/vn-humanize/SKILL.md` rồi làm theo chế độ Sửa trên bản nháp: chạy `python -I .claude/skills/vn-humanize/scripts/quet-dau-vet.py <bản-nháp.md>`, đọc bảng mẫu `references/cac-mau-dau-vet-ai.md`, sửa, chạy `references/bang-tu-kiem.md`, rồi `python -I .claude/skills/vn-humanize/scripts/kiem-tra-so-lieu.py <bản-trước> <bản-sau>` để chắc không thêm bớt số hay tên. Lưu bản trước vào `_workspace/<slug>-draft-vN.md` để so sánh. Quy tắc của blog thắng khi mâu thuẫn với skill: giữ `## Kết luận`, định nghĩa "**X là** ...", hình, bảng và dấu `"` trong chú thích ảnh. Báo `quet-dau-vet.py` bắt nhầm các chỗ đó thì bỏ qua, nhưng phải đọc từng chỗ bị báo. Không được bịa chi tiết, kế hoạch hay trải nghiệm cá nhân để câu nghe "người" hơn (đã từng bịa câu “mình sẽ chạy SSL Checker ngay tuần này”).
+5b. **Gọt văn bằng skill `vn-humanize`** (bắt buộc, cho cả bài mới lẫn bài sửa; **luôn tự chạy ngay sau khi viết xong, không hỏi và không đợi chủ blog nhắc**, chủ blog chốt 21/12/2026; giao bài kèm báo đã chạy): đọc `.claude/skills/vn-humanize/SKILL.md` rồi làm theo chế độ Sửa trên bản nháp: chạy `python -I -X utf8 .claude/skills/vn-humanize/scripts/quet-dau-vet.py <bản-nháp.md>` (trên Windows phải có `-X utf8`, `PYTHONIOENCODING` bị `-I` bỏ qua nên in tiếng Việt báo lỗi mã hóa), đọc bảng mẫu `references/cac-mau-dau-vet-ai.md`, sửa, chạy `references/bang-tu-kiem.md`, rồi `python -I -X utf8 .claude/skills/vn-humanize/scripts/kiem-tra-so-lieu.py <bản-trước> <bản-sau>` để chắc không thêm bớt số hay tên. Lưu bản trước vào `_workspace/<slug>-draft-vN.md` để so sánh. Quy tắc của blog thắng khi mâu thuẫn với skill: giữ `## Kết luận`, định nghĩa "**X là** ...", hình, bảng và dấu `"` trong chú thích ảnh. Báo `quet-dau-vet.py` bắt nhầm các chỗ đó thì bỏ qua, nhưng phải đọc từng chỗ bị báo. Không được bịa chi tiết, kế hoạch hay trải nghiệm cá nhân để câu nghe "người" hơn (đã từng bịa câu “mình sẽ chạy SSL Checker ngay tuần này”).
 6. **Đối chiếu nguồn:** mở lại từng nguồn đã dẫn (WebFetch hoặc agent `web-fetch`, model `haiku`) và xác nhận mỗi con số, ngày, tên version có trong trang đó; không tìm lại được thì sửa theo nguồn hoặc bỏ. Số từ demo thì chạy lại khối code trích trong bài.
 7. **Chạy script kiểm:** `node .claude/skills/blog-writer/scripts/check-post.ts <bản-nháp.md> --keyword "<từ khóa chính>" --slug <slug>` (xem mục "Script kiểm bài"). Sửa mọi FAIL, xem từng WARN, chạy lại đến khi 0 FAIL.
-8. **Tự kiểm** bằng checklist cuối file, rồi **vòng review bằng AI khác** (bắt buộc với bài mới và bài viết lại): một subagent model `sonnet` chỉ đọc, đóng vai người đọc mục tiêu, chấm cấu trúc và độ dễ hiểu (điểm /10, ĐẠT/CHƯA ĐẠT, tối đa 8 lỗi: khái niệm dùng trước khi giải thích, nhảy cóc, lặp, thừa, thiếu ví dụ, khẳng định sai). Không đưa cho nó kết luận của mình. Sửa, gửi lại chính agent đó (`SendMessage`), lặp đến khi **điểm trên 9/10** (chủ blog chốt 19/12/2026; 8,5 là chưa đạt). Đưa ngưỡng này cho người chấm nhưng không xin điểm; sau 4 vòng vẫn chưa trên 9 thì báo điểm thật và lỗi còn lại. Báo điểm từng vòng.
+8. **Tự kiểm** bằng checklist cuối file, rồi **vòng review bằng AI khác** (bắt buộc với bài mới và bài viết lại, **tự chạy ngay sau khi viết xong, không hỏi và không đợi chủ blog cho phép**; chủ blog chốt 21/12/2026, bài JSONL; báo điểm cùng lúc giao bài, không giao bài kèm câu “chưa chấm”): một subagent model `sonnet` chỉ đọc, đóng vai người đọc mục tiêu, chấm cấu trúc và độ dễ hiểu (điểm /10, ĐẠT/CHƯA ĐẠT, tối đa 8 lỗi: khái niệm dùng trước khi giải thích, nhảy cóc, lặp, thừa, thiếu ví dụ, khẳng định sai). Không đưa cho nó kết luận của mình. Sửa, gửi lại chính agent đó (`SendMessage`), lặp đến khi **điểm trên 9/10** (chủ blog chốt 19/12/2026; 8,5 là chưa đạt). Đưa ngưỡng này cho người chấm nhưng không xin điểm; sau 4 vòng vẫn chưa trên 9 thì báo điểm thật và lỗi còn lại. Báo điểm từng vòng.
+
+## Giao bài là giao sản phẩm cuối (chủ blog chốt 21/12/2026)
+
+“Viết bài” nghĩa là làm hết, chủ blog chỉ đọc bản cuối: viết, kiểm nguồn, chạy demo, `vn-humanize`, chấm điểm bằng subagent đến khi trên 9/10, ảnh trong bài, thumbnail và bìa, đẩy vào DB local, mở trang thật xem. Không dừng giữa chừng để hỏi “làm tiếp không”, không giao nháp kèm danh sách việc còn lại. Chỉ dừng hỏi ở việc không hoàn tác được hoặc ra ngoài (deploy lên VPS khi chủ chưa nói đăng/OK, đổi schema, force push) và khi đầu vào thiếu ý chính hoặc nguồn.
 
 ## Trước khi viết: chốt đầu vào, không chắc thì hỏi (chủ blog chốt 19/12/2026)
 
@@ -94,6 +98,10 @@ Mọi loại bài đều kết bằng: `## Kết luận` (tóm lại + bullet C�
 - **Gọi sự việc bằng từ người đọc và khách hàng vẫn nói** (chủ blog chốt 21/12/2026, bài Pay2S): “xác nhận đơn”, không “mở đơn”, “kích hoạt đơn”; “khách chuyển khoản xong”, không “tiền vào”, “đơn được cấp”. Từ mình tự đặt khi làm code (`activateOrder`, “mở”) không được lọt vào sapo, title, hình và thông báo; đặt tên hàm cũng theo từ quen (`confirmOrder`). Viết xong, đọc riêng sapo và hỏi: khách của shop có nói vậy không?
 
 - **Câu nghe thoáng, dùng từ ghép đầy đủ** (chủ blog chốt 21/12/2026): “nhận thông báo chuyển khoản”, không “nhận tin báo”; không cụt hay nén chữ (“tin báo tiền vào”). Gọi sự việc bằng đúng tên nó: thông báo chuyển khoản, xác nhận đơn.
+- **Mã và ký hiệu phải kèm nghĩa bằng lời** (chủ blog chốt 21/12/2026, bài robots.txt): người đọc không biết `200`, `429`, `403` là gì. Lần đầu nhắc một mã trạng thái, tên header hay viết tắt thì nói nghĩa ngay (“mã lỗi 429, nghĩa là gửi quá nhiều request”). Trong bảng, log và hình, ghi kết quả bằng lời (“được đọc”, “bị từ chối”) và để mã trong ngoặc; không viết “1 × 200, 4 × 429” hay “1 được 200” trần trụi. Chữ trên hình còn phải tự đọc hiểu được khi không có bài bên cạnh.
+- **Mở bài nói người đọc nhận được gì, không kể mình đã làm gì** (chủ blog chốt 21/12/2026): “chạy thử trên năm cách viết, kể cả Next.js 16” vô nghĩa với người đọc; viết “code có sẵn cho Node, Python, PHP, Nginx và Next.js, bạn chọn đoạn hợp với server của mình”. Phiên bản, số lần thử để ở chỗ có kết quả.
+- **Ưu tiên ví dụ từ chính blog, ít dựa vào site khác** (chủ blog chốt 21/12/2026): trang ngoài chỉ là chuyện tình cờ gặp thì nhắc một lần, không đặt tên trang vào heading, không dựng cả mục quanh nó. Bài cấu hình/kỹ thuật nên có ví dụ từ chính tuanitz.com (viết dạng “mình chọn”, chỉ nói “đã chạy” khi đã lên production).
+- **Rà cắt trước khi giao** (chủ blog chốt 21/12/2026): bảng có các hàng giống hệt nhau thì thay bằng một câu; đoạn kể quá trình thử lỗi dài thì rút còn lời dặn; chi tiết phụ người đọc không dùng thì bỏ; hai mục nói lại cùng một ý thì giữ một.
 - **Không viết thứ người đọc không cần biết.** Hỏi “người đọc cần gì biết điều này?” trước khi giữ một câu. Đã bị chê: “đây là link giới thiệu của mình và giá bạn trả không đổi” (khách chỉ cần biết khi có giảm giá). Link giới thiệu cứ để link, gắn `rel="sponsored"`, không kèm lời giải thích.
 
 - **Câu phải như đang nói với đồng nghiệp, mà vẫn chính xác** (chủ blog chốt 19/12/2026): không viết câu cụt, khô như văn dịch. Ví dụ: “thì có gì đó sai” → “thì có gì đó sai sai nhỉ?”. Được dùng câu hỏi ngắn (“đúng không?”, “nhỉ?”) ở chỗ người đọc dễ thắc mắc; thuật ngữ dân IT quen thì giữ (layer, query, JSON tag).
@@ -227,6 +235,27 @@ $id = Uuid::uuid4()->toString();
 ```
 
 Dòng khác biệt kèm theo: "PHP không có hàm sinh UUID trong thư viện chuẩn nên cần gói `ramsey/uuid`; ba ngôn ngữ còn lại có sẵn."
+
+## In đậm và trích dẫn trong câu (chủ blog chốt 21/12/2026, bài robots.txt)
+
+Mục tiêu: người lướt chỉ đọc phần đậm vẫn nắm ý. Cách 200lab dùng: số liệu và nhãn đầu mục đậm, không tô nền, không rải đậm.
+
+- **In đậm:** (1) câu trả lời đầu mỗi H2 khi nó là một chữ hay một cụm quyết định (“**Không.** ...”); (2) số liệu then chốt (**8.640 request mỗi ngày**); (3) thuật ngữ ở lần định nghĩa đầu; (4) nhãn đầu mục trong danh sách và các điểm song song (“**Mỗi bot AI có nhóm riêng.**”). Mỗi đoạn tối đa 1-2 cụm đậm, không đậm cả câu, không đậm chỗ đã có `code`.
+- **Tên file, lệnh, header, tên bot, mã** dùng `code` (nền xám sẵn của giao diện); không thêm nền màu khác.
+- **Trích dẫn nguyên văn ngắn từ nguồn** (thường tiếng Anh): *in nghiêng trong ngoặc kép*, kèm nghĩa tiếng Việt trong ngoặc đơn khi người đọc cần (*"These rules are not a form of access authorization"* (các luật này không phải cách cấp quyền truy cập)). Trích dài trên một câu thì dùng blockquote. Không dùng đậm cho trích dẫn.
+- Tiêu đề H2 tự có liên kết neo (`#id`), không cần thêm.
+- Hai quy tắc này không mâu thuẫn với mẫu 20 của `vn-humanize` (đậm trang trí): đậm có lý do ở trên là hợp lệ, đậm rải rác thì bỏ.
+
+## Thuật ngữ: bảng `glossary_terms` và `[[slug]]` (chủ blog chốt 21/12/2026)
+
+Blog chủ yếu về công nghệ, nên thuật ngữ nào người mới có thể chưa biết thì **không giải thích dài trong thân bài**, mà đánh dấu để người đọc bấm vào xem (nghĩa ngắn trong khung nhỏ, nghĩa đầy đủ ở `/thuat-ngu/<slug>`). Thuật ngữ là chủ đề chính của bài thì vẫn định nghĩa trong bài như thường.
+
+- **Cú pháp:** `[[slug]]` hiện chữ của thuật ngữ; `[[slug|chữ hiển thị]]` khi cần giữ đúng chữ trong câu (hoa thường, dạng tiếng Việt, slug có gạch nối như `http-429`). Slug lạ không báo lỗi, chỉ hiện chữ thường.
+- **Kết quả:** lần đầu trong bài là chữ gạch chấm kèm dấu `?` nhỏ, bấm mở khung giải thích; các lần sau tự thành link tới trang thuật ngữ. **Chỉ đánh dấu lần đầu**, các lần sau cứ viết chữ thường.
+- **Không đánh dấu** trong tiêu đề, khối code, `code` inline, khung `> [!SUMMARY]`, chú thích ảnh, và **dòng của bảng** (dấu `|` của `[[slug|chữ]]` làm vỡ ô bảng). Không đánh dấu ở đoạn bài tự định nghĩa thuật ngữ đó. Khoảng tối đa 8 chỗ mỗi bài, ưu tiên từ dễ làm người mới vấp.
+- **Thuật ngữ phải có sẵn trong bảng:** thêm vào `backend/data/glossary.json` (`slug`, `term`, `short_desc` 1-2 câu, `body_md` 3-6 câu kèm một ví dụ đời thường, giọng như bài blog, không hứa quá), rồi `cd backend && npx tsx scripts/import-glossary.ts`. Trước khi deploy bài phải nhập cả trên VPS (đổi schema: hỏi chủ blog). Định nghĩa không chắc thì tra nguồn hoặc bỏ, đừng viết theo trí nhớ.
+- **Với bài mới:** viết xong, quét thuật ngữ rồi đánh dấu, rồi mới chấm điểm và chạy `check-post.ts`. Nghĩa đã được giải thích ngay tại chỗ (“**X là** …”) thì không đánh dấu thêm.
+- Chưa deploy code tính năng này thì bản chạy cũ (cổng 3000 ở máy chủ blog) hiện thô `[[...]]`; kiểm bằng bản có code mới.
 
 ## Khối nhấn: callout và câu chốt (rất tiết chế)
 
@@ -364,12 +393,6 @@ Bài mẫu: `race-condition-la-gi` (chủ blog khen “hay rồi” sau nhiều 
 
 **Sơ đồ:** theo mục “sơ đồ luồng” của `blog-visuals`; không dùng bảng theo thời gian hay hai cột chữ.
 
-## Demo chạy đồng thời (rút từ bài race condition, 20/12/2026)
-
-- **Giải thích vì sao một bản sửa có tác dụng thì phải thử đúng kịch bản đó.** Đã viết “request xếp hàng ở dòng của lớp” trong khi phép thử dùng mã lớp không tồn tại, nên sai nguyên nhân.
-- **`go run -race` trên Windows máy này hay lỗi** `ThreadSanitizer failed to allocate`: chạy trong WSL Ubuntu (tải Go vào `/tmp`).
-- **Demo database** dùng instance MySQL tạm (mysqld của Laragon, datadir trong scratchpad, cổng riêng), không đụng DB của blog; xong thì tắt.
-
 ## Bài hướng dẫn: viết cho người mới học, đi từ dễ tới khó (chủ blog chốt 21/12/2026)
 
 Bản đầu bài Pay2S thiên về dân server (mở tunnel, HMAC, IPN, cron ngay từ đầu), chủ blog nhận xét “khó quá, sợ người mới không nhận ra”. Cách đúng:
@@ -380,6 +403,12 @@ Bản đầu bài Pay2S thiên về dân server (mở tunnel, HMAC, IPN, cron ng
 ## Bài hướng dẫn tích hợp: code phải dựng lại được từ con số không (bài Pay2S, 20/12/2026)
 
 Bản đầu trích từng khúc code bị chấm 7,5: thiếu `express.json()`, hàm cron không ai gọi. Bài hướng dẫn phải có: điều kiện cần, lệnh cài, mẫu `.env`, file đầy đủ (trích nguyên từ file đã chạy đầu cuối, kể cả dòng gọi hàm) và lệnh thử ở máy.
+
+## Demo chạy đồng thời (rút từ bài race condition, 20/12/2026)
+
+- **Giải thích vì sao một bản sửa có tác dụng thì phải thử đúng kịch bản đó.** Đã viết “request xếp hàng ở dòng của lớp” trong khi phép thử dùng mã lớp không tồn tại, nên sai nguyên nhân.
+- **`go run -race` trên Windows máy này hay lỗi** `ThreadSanitizer failed to allocate`: chạy trong WSL Ubuntu (tải Go vào `/tmp`).
+- **Demo database** dùng instance MySQL tạm (mysqld của Laragon, datadir trong scratchpad, cổng riêng), không đụng DB của blog; xong thì tắt.
 
 ## Liên kết nội bộ hai chiều và bản đồ cụm chủ đề (từ 17/12/2026)
 
@@ -395,7 +424,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | Xác thực, đăng nhập | `oauth-la-gi` (bài gốc), `sso-la-gi`, `replay-attack-la-gi` |
 | Kiểm tra website bằng công cụ miễn phí | `agent-readiness-la-gi`, `chrome-ngung-tin-cay-chung-chi-p-256` |
 | Sự nghiệp | `freelance-lap-trinh-bao-gia` |
-| AI tìm kiếm, GEO | `geo-la-gi` (bài gốc), `agent-readiness-la-gi` |
+| AI tìm kiếm, GEO | `geo-la-gi` (bài gốc), `agent-readiness-la-gi`, `robots-txt-cho-ai-crawler` (robots.txt, giới hạn bot AI) |
 | AI và kiểm chứng code | `rattle-la-gi` |
 | AI agent và MCP | `cloudflare-code-mode-mcp` (bài gốc), `agent-readiness-la-gi` |
 | Frontend, trợ năng | `web-accessibility-la-gi` (bài gốc), `agent-readiness-la-gi` |
