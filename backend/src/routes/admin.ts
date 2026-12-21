@@ -14,6 +14,7 @@ import { activateOrder } from '~/services/orders';
 import { usageSummary } from '~/services/aiUsage';
 import { AI_SEARCH } from '~/config/aiSearch';
 import { newRepos } from '~/services/newRepos';
+import { pingIndexNow } from '~/services/indexNow';
 import { PAYMENT, ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
@@ -169,6 +170,7 @@ async function savePost(req: Request, res: Response, id: string | null) {
       await connection.query('INSERT IGNORE INTO post_tags (post_id, tag) VALUES (?, ?)', [postId, tag]);
     }
     await connection.commit();
+    if (post.status === 'published') pingIndexNow([slug]);
     res.status(id ? 200 : 201).json({ id: postId });
   } catch (e) {
     await connection.rollback();
