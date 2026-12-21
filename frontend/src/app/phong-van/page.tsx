@@ -9,12 +9,16 @@ import { SearchButton } from './_components/SearchButton';
 import { TechLogo } from './_components/TechLogo';
 import { TopicTabs } from './_components/TopicTabs';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Luyện phỏng vấn IT: câu hỏi kèm đáp án mẫu',
-  description:
-    'Câu hỏi phỏng vấn IT theo chủ đề và cấp độ Fresher, Junior, Mid, Senior, kèm đáp án mẫu, ý chính và lỗi thường gặp.',
-  path: '/phong-van',
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const metadata = pageMetadata({
+    title: 'Luyện phỏng vấn IT: câu hỏi kèm đáp án mẫu',
+    description:
+      'Câu hỏi phỏng vấn IT theo chủ đề và cấp độ Fresher, Junior, Mid, Senior, kèm đáp án mẫu, ý chính và lỗi thường gặp.',
+    path: '/phong-van',
+  });
+  // chưa có đề nào thì trang chỉ là lời "đang chuẩn bị"
+  return (await getTopics()).length ? metadata : { ...metadata, robots: { index: false, follow: true } };
+}
 
 export default async function InterviewHome() {
   const [topics, { items: plans }, due] = await Promise.all([getTopics(), getPricing(), getReview()]);

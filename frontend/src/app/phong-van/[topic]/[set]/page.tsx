@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { MIN_INDEXABLE } from '@/config/constants';
 import { getSet, getTopics, LEVELS } from '@/lib/interview';
 import { absUrl, breadcrumb, jsonLdString, pageMetadata } from '@/lib/seo';
 import { setSubject, setTitle } from '@/lib/setLabel';
@@ -34,11 +35,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const number = Math.max(Math.floor(Number(page)) || 1, 1);
   const suffix = queryString({ page: number });
   const subject = setSubject(topics, data.topicName, data.name);
-  return pageMetadata({
+  const metadata = pageMetadata({
     title: `${setTitle(subject, data.total)}${number > 1 ? ` - Trang ${number}` : ''}`,
     description: `Luyện phỏng vấn ${subject}: ${data.total} câu hỏi từ Fresher đến Senior kèm đáp án mẫu, ${data.free} câu xem miễn phí.`,
     path: `/phong-van/${topic}/${set}${suffix && `?${suffix}`}`,
   });
+  return data.total < MIN_INDEXABLE.interviewQuestions
+    ? { ...metadata, robots: { index: false, follow: true } }
+    : metadata;
 }
 
 export default async function SetQuestions({ params, searchParams }: Props) {
