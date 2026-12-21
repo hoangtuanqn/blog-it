@@ -126,7 +126,7 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
         <aside className="hidden lg:block lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:pr-2">
           {menu}
         </aside>
-        <section aria-label="Danh sách repo">
+        <section aria-label="Danh sách repo" className="min-w-0">
           <RepoToolbar q={q} category={category} sort={sort} />
           {/* key đóng lại danh sách sau khi chọn nhóm */}
           <details key={category} className="mb-2 rounded-xl border border-line lg:hidden">
