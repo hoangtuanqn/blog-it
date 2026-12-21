@@ -16,7 +16,10 @@ const TOOLS = [
 export function InstallTabs({ command, sourceUrl }: { command: string; sourceUrl: string }) {
   const [tool, setTool] = useState(TOOLS[0].id);
   // công cụ khác cài thẳng từ thư mục skill trên GitHub
-  const folder = sourceUrl.replace('/blob/HEAD/', '/tree/main/').replace(/\/SKILL\.md$/, '');
+  const folder = sourceUrl
+    .replace('/blob/HEAD/', '/tree/main/')
+    .replace('/blob/', '/tree/')
+    .replace(/\/SKILL\.md$/, '');
 
   return (
     <>

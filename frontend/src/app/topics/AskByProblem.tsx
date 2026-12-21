@@ -1,104 +1,62 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { findPosts, type FoundPost } from '@/api-requests/posts';
-import { NewBadge } from '@/components/ui/NewBadge';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { SparkleIcon } from '@/components/ui/SparkleIcon';
+import { ResultsSkeleton } from '@/components/ui/ResultsSkeleton';
+import { SmartFrame, SmartIconButton } from '@/components/ui/SmartSearchUI';
 import { postToCard } from '@/lib/format';
 
-export function AskByProblem({ query }: { query: string }) {
+const MIN_LENGTH = 3;
+
+/** Hàng tiêu đề có nút tìm thông minh; kết quả hiện ngay bên dưới sau khi bấm. */
+export function AskByProblem({ query, heading }: { query: string; heading: ReactNode }) {
   const [asked, setAsked] = useState(false);
+  const ready = query.length >= MIN_LENGTH;
   const { data, error, isFetching, refetch } = useQuery({
     queryKey: ['post-find', query],
     queryFn: () => findPosts(query),
-    enabled: asked,
+    enabled: asked && ready,
     retry: false,
   });
-  const message = isAxiosError<{ error?: string }>(error) ? error.response?.data.error : undefined;
+  const message = error?.message;
 
   return (
-    <section
-      aria-labelledby="ask-title"
-      className="mt-6 rounded-2xl bg-gradient-to-r from-accent via-accent/30 to-line p-px shadow-lg shadow-accent/10"
-    >
-      <div className="overflow-hidden rounded-[0.9375rem] bg-bg">
-        <div className="flex items-center gap-3 bg-gradient-to-r from-accent/10 to-transparent px-4 py-3">
-          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-bg">
-            <SparkleIcon />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2">
-              <h2 id="ask-title" className="font-display text-base font-bold">
-                Tìm kiếm thông minh
-              </h2>
-              <NewBadge />
-            </div>
-            <p className="text-sm text-muted max-sm:hidden">
-              Tìm bài theo vấn đề bạn đang gặp hoặc theo từ khóa, có AI hỗ trợ.
-            </p>
-          </div>
-          {!data && (
-            <button
-              type="button"
-              disabled={isFetching}
-              onClick={() => (asked ? refetch() : setAsked(true))}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-bg transition hover:opacity-90 disabled:cursor-wait disabled:opacity-70 pointer-fine:min-h-9"
-            >
-              {isFetching && (
-                <span
-                  aria-hidden="true"
-                  className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
-                />
-              )}
-              {isFetching ? 'Đang tìm…' : 'Tìm với AI'}
-            </button>
-          )}
-        </div>
-
-        <div role="status">
-          {isFetching && !data && (
-            <div className="space-y-4 border-t border-line p-4">
-              {[0, 1].map((i) => (
-                <div key={i} className="flex gap-4">
-                  <Skeleton className="aspect-video w-32 shrink-0 max-sm:hidden" />
-                  <div className="flex-1 space-y-3">
-                    <Skeleton className="h-5 w-3/4" />
-                    <Skeleton className="h-4 w-full" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          {error && !isFetching && (
-            <p className="border-t border-line p-4 text-sm">{message ?? 'Không tìm được, bấm lại để thử.'}</p>
-          )}
-          {data && !data.items.length && (
-            <p className="border-t border-line p-4 text-sm">
-              Blog chưa có bài giải quyết chuyện này. Bạn thử{' '}
-              <Link href="/topics" className="font-semibold text-accent underline">
-                xem các chủ đề
-              </Link>
-              .
-            </p>
-          )}
-          {data && data.items.length > 0 && (
-            <div className="border-t border-line">
-              {!data.ai && <p className="px-4 pt-3 text-sm">AI đang bận, đây là các bài có thể liên quan.</p>}
-              <ol className="divide-y divide-line">
-                {data.items.map((post, index) => (
-                  <Answer key={post.id} post={post} best={data.ai && index === 0} />
-                ))}
-              </ol>
-            </div>
-          )}
-        </div>
+    <>
+      <div className="mt-4 flex items-start justify-between gap-2">
+        {heading}
+        <SmartIconButton ready={ready} loading={isFetching} onClick={() => (asked ? refetch() : setAsked(true))} />
       </div>
-    </section>
+      {asked && (
+        <div className="mt-4">
+          <SmartFrame onClose={() => setAsked(false)}>
+            {isFetching && !data && <ResultsSkeleton />}
+            {error && !isFetching && <p className="p-4 text-sm">{message ?? 'Không tìm được, bấm lại để thử.'}</p>}
+            {data && !data.items.length && (
+              <p className="p-4 text-sm">
+                Blog chưa có bài giải quyết chuyện này. Bạn thử{' '}
+                <Link href="/topics" className="font-semibold text-accent underline">
+                  xem các chủ đề
+                </Link>
+                .
+              </p>
+            )}
+            {data && data.items.length > 0 && (
+              <>
+                {!data.ai && <p className="px-4 pt-3 text-sm">AI đang bận, đây là các bài có thể liên quan.</p>}
+                <ol className="divide-y divide-line">
+                  {data.items.map((post, index) => (
+                    <Answer key={post.id} post={post} best={data.ai && index === 0} />
+                  ))}
+                </ol>
+              </>
+            )}
+          </SmartFrame>
+        </div>
+      )}
+    </>
   );
 }
 

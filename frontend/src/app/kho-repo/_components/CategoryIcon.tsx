@@ -48,6 +48,16 @@ Object.assign(PATHS, {
   mods: PATHS.ui,
   sandbox: PATHS.viz,
   templates: PATHS.doc,
+  // nhóm danh mục của Skills, khóa theo config/skillGroups ở backend
+  'lap-trinh': PATHS.coding,
+  ai: PATHS.llm,
+  'bao-mat': PATHS.sec,
+  'du-lieu': PATHS.viz,
+  'khoa-hoc': PATHS.learnai,
+  'kinh-doanh': PATHS.biz,
+  'thiet-ke': PATHS.genmedia,
+  'van-phong': PATHS.office,
+  'doi-song': PATHS.selfhost,
 });
 
 export function CategoryIcon({ name }: { name: string }) {
