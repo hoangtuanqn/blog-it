@@ -79,36 +79,52 @@ function FeaturedTopics({ links }: { links: FooterLink[] }) {
   );
 }
 
+const LEGAL_LINKS = [
+  { href: '/chinh-sach-bao-mat', label: 'Chính sách bảo mật' },
+  { href: '/dieu-khoan', label: 'Điều khoản' },
+  { href: '/chinh-sach-gia', label: 'Chính sách giá' },
+  { href: '/chinh-sach-thanh-toan', label: 'Thanh toán' },
+  { href: '/hoan-tien-va-cham-dut-dich-vu', label: 'Hoàn tiền' },
+  { href: '/giai-quyet-khieu-nai', label: 'Khiếu nại' },
+  { href: '/dieu-kien-cung-cap-dich-vu', label: 'Điều kiện dịch vụ' },
+  { href: '/ho-tro', label: 'Hỗ trợ' },
+];
+
 function FooterLegalBar() {
   return (
-    <div className="mt-12 pt-6 border-t border-line flex flex-col items-center text-center gap-3 text-xs text-muted sm:flex-row sm:justify-between sm:text-left">
-      <p>© 2026 tuanitz.com · Bảo lưu mọi quyền.</p>
-      <div className="flex flex-wrap items-center justify-center gap-5">
-        <Link href="/chinh-sach-bao-mat" className="hover:text-fg">
-          Chính sách bảo mật
-        </Link>
-        <Link href="/dieu-khoan" className="hover:text-fg">
-          Điều khoản
-        </Link>
-        <Link href="/tro-nang" className="hover:text-fg">
-          Trợ năng
-        </Link>
-        <a
-          href={`https://www.dmca.com/site-report/${SITE_DOMAIN}`}
-          title="DMCA.com Protection Status"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- badge must be served by dmca.com */}
-          <img
-            src={`https://images.dmca.com/Badges/dmca-badge-w150-5x1-07.png?ID=${DMCA_ID}`}
-            alt="DMCA.com Protection Status"
-            width={130}
-            height={26}
-            loading="lazy"
-          />
-        </a>
+    <div className="mt-12 pt-6 border-t border-line">
+      <p className="mb-4 text-xs text-muted">
+        Công ty TNHH MST Software · MST 4300926254 · Khu dân cư 16, Thôn Thạch Trụ Tây, Xã Lân Phong, Tỉnh Quảng Ngãi ·
+        tuan@mstsoftware.vn · 0812 665 001
+      </p>
+      <div className="flex flex-col items-center text-center gap-3 text-xs text-muted sm:flex-row sm:justify-between sm:text-left">
+        <p>© 2026 tuanitz.com · Bảo lưu mọi quyền.</p>
+        <div className="flex flex-wrap items-center justify-center gap-5">
+          {LEGAL_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className="hover:text-fg">
+              {link.label}
+            </Link>
+          ))}
+          <Link href="/tro-nang" className="hover:text-fg">
+            Trợ năng
+          </Link>
+          <a
+            href={`https://www.dmca.com/site-report/${SITE_DOMAIN}`}
+            title="DMCA.com Protection Status"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- badge must be served by dmca.com */}
+            <img
+              src={`https://images.dmca.com/Badges/dmca-badge-w150-5x1-07.png?ID=${DMCA_ID}`}
+              alt="DMCA.com Protection Status"
+              width={130}
+              height={26}
+              loading="lazy"
+            />
+          </a>
+        </div>
       </div>
     </div>
   );
