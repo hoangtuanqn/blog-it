@@ -2,6 +2,9 @@ import { API_ROUTES, REVALIDATE_SECONDS } from '@/config/constants';
 import { serverHttp } from './http';
 import type {
   Category,
+  GlossaryDetail,
+  GlossaryMap,
+  GlossaryTerm,
   Post,
   PostList,
   StaticPageData,
@@ -55,6 +58,15 @@ export const getTags = async () => (await list<{ items: Tag[] }>(API_ROUTES.tags
 
 export const getCategories = async (revalidate?: number) =>
   (await list<{ items: Category[] }>(API_ROUTES.categories, { items: [] }, revalidate)).items;
+
+export const getGlossary = async () =>
+  (await list<{ items: GlossaryTerm[] }>(API_ROUTES.glossary, { items: [] }, REVALIDATE_SECONDS)).items;
+
+/** Lỗi API thì trả bảng rỗng: bài vẫn hiện, các [[thuật ngữ]] thành chữ thường. */
+export const getGlossaryMap = async (): Promise<GlossaryMap> =>
+  Object.fromEntries((await getGlossary()).map(({ slug, term, short_desc }) => [slug, { term, short_desc }]));
+
+export const getGlossaryTerm = (slug: string) => get<GlossaryDetail>(API_ROUTES.glossaryTerm(slug), REVALIDATE_SECONDS);
 
 export type AgentSaved = { status: number; posts: Post[] };
 

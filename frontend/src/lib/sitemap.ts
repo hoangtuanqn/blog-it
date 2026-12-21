@@ -1,6 +1,6 @@
 import { itemHref } from '@/app/ai-templates/_components/ItemCard';
 import { PAGE_SIZE } from '@/config/constants';
-import { getCategories, getLibrarySlugs, getPosts, getRepoSlugs } from './api';
+import { getCategories, getGlossary, getLibrarySlugs, getPosts, getRepoSlugs } from './api';
 import { categoryHref } from './format';
 import { absUrl } from './seo';
 import type { Post } from './types';
@@ -38,6 +38,7 @@ async function pageEntries(): Promise<Entry[]> {
       '/kho-repo',
       '/kho-repo/tang-sao',
       '/ai-templates',
+      '/thuat-ngu',
       '/about',
       '/chinh-sach-bao-mat',
       '/dieu-khoan',
@@ -51,6 +52,7 @@ async function pageEntries(): Promise<Entry[]> {
 export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
   'bai-viet': async () => (await allPosts()).map((p) => ({ path: `/${p.slug}`, lastModified: latest([p]) })),
   trang: pageEntries,
+  'thuat-ngu': async () => (await getGlossary()).map(({ slug }) => ({ path: `/thuat-ngu/${slug}` })),
   'kho-repo': async () => (await getRepoSlugs()).map((slug) => ({ path: `/kho-repo/${slug}` })),
   'ai-templates': async () => (await getLibrarySlugs()).items.map((item) => ({ path: itemHref(item) })),
 };

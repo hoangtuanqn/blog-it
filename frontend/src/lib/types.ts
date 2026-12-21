@@ -236,3 +236,7 @@ export type LibraryDetail = LibraryCard & {
 
 export type AiPeriod = { searches: number; searchUsd: number; indexUsd: number };
 export type AiUsage = { today: AiPeriod; month: AiPeriod; dailyBudgetUsd: number };
+
+export type GlossaryTerm = { slug: string; term: string; short_desc: string };
+export type GlossaryDetail = GlossaryTerm & { body_md: string };
+export type GlossaryMap = Record<string, Pick<GlossaryTerm, 'term' | 'short_desc'>>;
