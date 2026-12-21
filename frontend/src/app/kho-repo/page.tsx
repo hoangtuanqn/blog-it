@@ -64,7 +64,7 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
       <header className="relative overflow-hidden bg-stage text-white">
         <div className="max-w-7xl mx-auto grid items-center gap-10 px-4 py-5 lg:py-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="relative z-10 min-w-0">
-            <h1 className="pr-14 font-display text-2xl md:text-4xl font-extrabold tracking-tight text-balance lg:pr-0">
+            <h1 className="font-display text-2xl md:text-4xl font-extrabold tracking-tight text-balance">
               Kho repo GitHub cho dân IT
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/90">
@@ -87,15 +87,15 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
                 </li>
               ))}
             </ul>
-            <div className="mt-2">
+            <div className="mt-2 flex flex-wrap items-center gap-3 lg:block">
               <GuideButton label="Đây là gì? Cách dùng" title="Hướng dẫn dùng Kho repo" sections={GUIDE} />
-            </div>
-            <div className="absolute top-0 right-0 flex items-center gap-3 text-[13px] text-white/85 lg:static lg:mt-3">
-              <span className="sr-only lg:not-sr-only">Chia sẻ kho repo này</span>
-              <CopyLinkButton />
-              <Link href="/kho-repo/tang-sao" className="inline-flex min-h-11 items-center underline hover:text-sun">
-                Đang tăng sao
-              </Link>
+              <div className="flex items-center gap-3 text-[13px] text-white/85 lg:mt-3">
+                <span className="sr-only lg:not-sr-only">Chia sẻ kho repo này</span>
+                <CopyLinkButton />
+                <Link href="/kho-repo/tang-sao" className="inline-flex min-h-11 items-center underline hover:text-sun">
+                  Đang tăng sao
+                </Link>
+              </div>
             </div>
           </div>
           {/* bức tường ảnh bìa của các repo nhiều sao nhất, chỉ để trang trí */}

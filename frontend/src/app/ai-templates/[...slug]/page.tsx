@@ -142,7 +142,7 @@ export default async function ItemPage({ params }: Props) {
           className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-field px-5 text-sm font-semibold hover:border-accent hover:text-accent"
         >
           <FaGithub aria-hidden="true" className="size-4" />
-          Xem trên GitHub
+          {item.sourceUrl.startsWith('https://github.com/') ? 'Xem trên GitHub' : 'Xem trang gốc'}
         </a>
 
         {item.content && (
