@@ -21,6 +21,8 @@ const CALLOUTS: Record<string, { variant: string; label: string }> = {
   WARNING: { variant: 'warning', label: 'Cảnh báo' },
   CAUTION: { variant: 'danger', label: 'Nguy hiểm' },
 };
+// link giới thiệu phải gắn sponsored theo hướng dẫn của Google về link liên kết
+const AFFILIATE_URL = /^https?:\/\/[^?#]*\?(?:[^#]*&)?aff=/i;
 const CALLOUT_MARKER = /^\[!(SUMMARY|NOTE|TIP|WARNING|CAUTION)\]\s*/i;
 
 const md = new Marked({
@@ -40,7 +42,8 @@ const md = new Marked({
     link({ href, tokens }) {
       const safe = SAFE_URL.test(href) ? href : '#';
       const ext = /^https?:/i.test(safe);
-      return `<a href="${esc(safe)}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${this.parser.parseInline(tokens)}</a>`;
+      const rel = AFFILIATE_URL.test(safe) ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer';
+      return `<a href="${esc(safe)}"${ext ? ` target="_blank" rel="${rel}"` : ''}>${this.parser.parseInline(tokens)}</a>`;
     },
     // vùng cuộn ngang phải nhận focus để cuộn được bằng bàn phím
     table(token) {
