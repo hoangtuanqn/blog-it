@@ -22,6 +22,10 @@
         "description": "Search published blog posts by keyword, category or tag."
       },
       {
+        "name": "find_posts_for_problem",
+        "description": "Find blog posts that help with a problem or need described in plain words, without knowing the right keywords."
+      },
+      {
         "name": "get_post",
         "description": "Get the full markdown content of one post by slug."
       },
