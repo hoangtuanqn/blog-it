@@ -82,5 +82,209 @@
     "term": "HTTP 429",
     "short_desc": "Mã lỗi nghĩa là \"bạn gửi quá nhiều yêu cầu\", máy chủ từ chối tạm thời cho tới khi bạn chậm lại.",
     "body_md": "HTTP 429 (Too Many Requests) là mã trạng thái máy chủ trả về khi một bên gửi quá nhiều [[request]] trong thời gian ngắn. Nó được định nghĩa trong [[rfc]] 6585.\n\nVí dụ, một script gọi API 100 lần trong một giây sẽ nhận 429 sau vài lần đầu. Đây là kết quả của [[rate-limit|rate limit]].\n\nPhản hồi 429 thường có [[retry-after|Retry-After]] báo khi nào được thử lại. Cách xử lý đúng là chờ rồi gửi lại, không phải gửi dồn dập hơn."
+  },
+  {
+    "slug": "api",
+    "term": "API",
+    "short_desc": "Cách để một chương trình nhờ chương trình khác làm việc hoặc đưa dữ liệu, theo những quy ước đã định sẵn.",
+    "body_md": "API (Application Programming Interface) là \"cửa giao tiếp\" mà một phần mềm mở ra cho phần mềm khác dùng.\n\nVí dụ, app thời tiết trên điện thoại không tự đo nhiệt độ. Nó gọi API của một dịch vụ khí tượng, gửi tên thành phố và nhận lại nhiệt độ hiện tại.\n\nMỗi chức năng của API thường nằm ở một [[endpoint]] riêng. Người dùng thường chỉ thấy kết quả, còn API chạy ngầm phía sau."
+  },
+  {
+    "slug": "endpoint",
+    "term": "Endpoint",
+    "short_desc": "Một địa chỉ cụ thể của API, mỗi địa chỉ đảm nhận một việc như lấy danh sách bài viết hay tạo đơn hàng.",
+    "body_md": "Endpoint là địa chỉ (URL) mà bạn gọi tới để dùng một chức năng của [[api|API]]. Một API thường có nhiều endpoint.\n\nVí dụ, `/posts` để lấy danh sách bài viết, còn `/posts/5` để lấy riêng bài số 5. Cùng là một API nhưng mỗi địa chỉ làm một việc khác nhau.\n\nKhi đọc tài liệu API, danh sách endpoint là phần bạn sẽ tra nhiều nhất."
+  },
+  {
+    "slug": "webhook",
+    "term": "Webhook",
+    "short_desc": "Cách để dịch vụ khác tự gọi tới địa chỉ của bạn ngay khi có sự kiện, thay vì bạn phải hỏi liên tục.",
+    "body_md": "Webhook là một địa chỉ trên máy chủ của bạn mà dịch vụ khác sẽ gọi tới khi có chuyện xảy ra, ví dụ khách vừa chuyển khoản xong.\n\nCó thể hình dung như để lại số điện thoại ở cửa hàng và nhờ họ gọi khi hàng về, thay vì ngày nào bạn cũng ghé hỏi.\n\nVì ai cũng có thể gọi vào địa chỉ đó, webhook thường đi kèm một chữ ký hoặc mã bí mật để bạn biết yêu cầu đúng là từ dịch vụ thật."
+  },
+  {
+    "slug": "token",
+    "term": "Token",
+    "short_desc": "Chuỗi ký tự dùng như tấm vé, chứng minh bạn đã được phép làm một việc mà không cần gửi lại mật khẩu.",
+    "body_md": "Token là một chuỗi ký tự do hệ thống cấp sau khi bạn xác thực xong. Mỗi lần gọi tiếp, bạn đưa token ra thay vì đưa lại mật khẩu.\n\nVí dụ, giống vé gửi xe: bạn đưa vé lấy xe, không cần chứng minh lại xe là của mình. Token thường có thời hạn, và ai lấy được token thì dùng được như chính bạn, nên cần giữ kín.\n\nCác loại hay gặp là [[access-token|access token]] và [[refresh-token|refresh token]]. Token trong AI là một khái niệm khác, xem [[token-ai|token của mô hình AI]]."
+  },
+  {
+    "slug": "token-ai",
+    "term": "Token (mô hình AI)",
+    "short_desc": "Đơn vị nhỏ mà mô hình AI dùng để đọc và viết chữ, cũng là đơn vị tính tiền và giới hạn độ dài.",
+    "body_md": "Mô hình AI không đọc theo từng chữ mà cắt văn bản thành các mảnh nhỏ gọi là token. Một token có thể là vài ký tự, một từ ngắn hoặc một phần của từ dài.\n\nVí dụ, một đoạn văn tiếng Anh 100 từ thường tốn chừng vài chục tới hơn trăm token, còn tiếng Việt có dấu thường tốn nhiều hơn cho cùng độ dài.\n\nSố token quyết định hai thứ: mô hình đọc được tối đa bao nhiêu, và bạn trả bao nhiêu tiền khi dùng qua [[api|API]]. Đừng nhầm với [[token|token xác thực]]."
+  },
+  {
+    "slug": "access-token",
+    "term": "Access token",
+    "short_desc": "Token ngắn hạn mà ứng dụng đưa ra mỗi lần gọi API để chứng minh mình được phép truy cập.",
+    "body_md": "Access token là [[token|token]] dùng trực tiếp để gọi [[api|API]]. Nó chỉ có hiệu lực trong thời gian ngắn, thường từ vài phút đến một giờ.\n\nVí dụ, sau khi bạn cho một app lịch đọc Google Calendar, app giữ access token và đính nó vào mỗi yêu cầu. Hết hạn thì app phải xin cái mới.\n\nHạn ngắn là có chủ ý: nếu token bị lộ thì kẻ xấu chỉ dùng được trong thời gian ngắn."
+  },
+  {
+    "slug": "refresh-token",
+    "term": "Refresh token",
+    "short_desc": "Token dài hạn dùng để đổi lấy access token mới khi cái cũ hết hạn, nhờ đó người dùng không phải đăng nhập lại.",
+    "body_md": "Refresh token là tấm vé sống lâu hơn, chỉ dùng để xin [[access-token|access token]] mới, không dùng để gọi [[api|API]] trực tiếp.\n\nVí dụ, app trên điện thoại giữ refresh token. Mỗi khi access token hết hạn, app lặng lẽ gửi refresh token lên để đổi lấy cái mới, nên bạn không bị bắt đăng nhập lại.\n\nVì sống lâu nên refresh token quan trọng hơn access token và cần lưu cẩn thận."
+  },
+  {
+    "slug": "jwt",
+    "term": "JWT",
+    "short_desc": "Định dạng token gồm ba phần, trong đó có thông tin người dùng và chữ ký để máy chủ kiểm tra token không bị sửa.",
+    "body_md": "JWT (JSON Web Token) là một chuỗi gồm ba phần nối bằng dấu chấm: phần mô tả, phần dữ liệu (như id người dùng, thời hạn) và chữ ký.\n\nChữ ký giúp máy chủ phát hiện nếu ai đó sửa dữ liệu. Nhưng phần dữ liệu chỉ được mã hóa dạng chữ chứ không giấu đi, ai có token đều đọc được, nên đừng bỏ mật khẩu hay thông tin nhạy cảm vào đó.\n\nJWT hay được dùng làm [[token|token]] đăng nhập."
+  },
+  {
+    "slug": "oauth",
+    "term": "OAuth",
+    "short_desc": "Chuẩn cho phép một ứng dụng được truy cập dữ liệu của bạn ở dịch vụ khác mà không cần bạn đưa mật khẩu.",
+    "body_md": "OAuth là giao thức cấp quyền. Thay vì đưa mật khẩu, bạn bấm \"đồng ý\" ở dịch vụ gốc, và dịch vụ đó cấp cho ứng dụng một [[token|token]] có phạm vi giới hạn.\n\nVí dụ, một app lên lịch xin quyền chỉ đọc Google Calendar của bạn. Bạn có thể thu hồi quyền đó bất cứ lúc nào mà không phải đổi mật khẩu.\n\nOAuth lo chuyện \"được phép làm gì\", còn chuyện \"bạn là ai\" do [[oidc|OIDC]] bổ sung."
+  },
+  {
+    "slug": "oidc",
+    "term": "OIDC",
+    "short_desc": "Lớp bổ sung trên OAuth để ứng dụng biết người đăng nhập là ai, chứ không chỉ biết họ đã cho phép gì.",
+    "body_md": "OIDC (OpenID Connect) xây trên [[oauth|OAuth 2.0]]. Ngoài token cấp quyền, nó trả thêm một ID token cho biết danh tính người dùng như tên và email.\n\nNút \"Đăng nhập bằng Google\" trên nhiều website chính là OIDC chạy ở phía sau.\n\nID token thường có dạng [[jwt|JWT]]."
+  },
+  {
+    "slug": "saml",
+    "term": "SAML",
+    "short_desc": "Chuẩn đăng nhập một lần dựa trên XML, thường gặp ở phần mềm doanh nghiệp.",
+    "body_md": "SAML là một giao thức để một hệ thống xác nhận với hệ thống khác rằng \"người này đã đăng nhập hợp lệ\", dựa trên tài liệu XML được ký.\n\nNó ra đời trước [[oidc|OIDC]] và vẫn phổ biến trong công ty lớn, nơi nhân viên đăng nhập một lần rồi dùng nhiều ứng dụng nội bộ.\n\nSAML là một cách để làm [[sso|SSO]]."
+  },
+  {
+    "slug": "sso",
+    "term": "SSO",
+    "short_desc": "Đăng nhập một lần rồi dùng được nhiều ứng dụng mà không phải nhập lại mật khẩu.",
+    "body_md": "SSO (Single Sign-On) cho phép bạn đăng nhập một lần ở một nơi tin cậy, rồi các ứng dụng khác nhận ra bạn mà không hỏi lại.\n\nVí dụ, nhân viên đăng nhập tài khoản công ty vào buổi sáng, rồi mở email, chat, quản lý dự án đều không bị hỏi mật khẩu nữa.\n\nSSO là mục tiêu; còn cách thực hiện thường là [[oidc|OIDC]] hoặc [[saml|SAML]]."
+  },
+  {
+    "slug": "pkce",
+    "term": "PKCE",
+    "short_desc": "Bước bảo vệ thêm cho OAuth, giúp mã cấp quyền bị đánh cắp giữa đường trở nên vô dụng.",
+    "body_md": "PKCE (đọc là \"pixy\") làm việc theo ba bước: ứng dụng tự sinh một chuỗi bí mật, gửi bản băm của nó khi xin mã cấp quyền, rồi gửi chuỗi gốc khi đổi mã lấy [[token|token]].\n\nMáy chủ so hai thứ khớp nhau mới cấp. Kẻ chặn được mã giữa đường thì không có chuỗi bí mật, nên không đổi được.\n\nPKCE đặc biệt cần cho ứng dụng điện thoại và web không có chỗ giấu mã bí mật, và là một phần của [[oauth|OAuth]] hiện đại."
+  },
+  {
+    "slug": "csrf",
+    "term": "CSRF",
+    "short_desc": "Kiểu tấn công lừa trình duyệt đang đăng nhập của bạn gửi một yêu cầu mà bạn không hề định gửi.",
+    "body_md": "CSRF (Cross-Site Request Forgery) lợi dụng việc trình duyệt tự gửi kèm [[cookie|cookie]] đăng nhập. Một trang xấu có thể làm trình duyệt của bạn gọi tới ngân hàng hay mạng xã hội, và máy chủ tưởng bạn tự làm.\n\nVí dụ, bạn mở một trang lạ trong khi vẫn đăng nhập ngân hàng ở tab khác, trang đó âm thầm gửi lệnh chuyển tiền.\n\nCách chống phổ biến là thêm một mã ngẫu nhiên dùng một lần vào mỗi yêu cầu để máy chủ kiểm tra."
+  },
+  {
+    "slug": "xss",
+    "term": "XSS",
+    "short_desc": "Lỗi cho phép kẻ xấu chèn mã JavaScript vào trang web, rồi mã đó chạy trên trình duyệt của người khác.",
+    "body_md": "XSS (Cross-Site Scripting) xảy ra khi website hiển thị dữ liệu người dùng nhập mà không làm sạch. Kẻ xấu nhập một đoạn mã thay vì chữ, và trình duyệt của người xem chạy nó.\n\nVí dụ, một bình luận chứa mã độc có thể đọc [[cookie|cookie]] hay [[token|token]] của bất kỳ ai mở trang đó.\n\nCách phòng chính là luôn mã hóa hoặc lọc dữ liệu trước khi hiển thị."
+  },
+  {
+    "slug": "mfa",
+    "term": "MFA",
+    "short_desc": "Đăng nhập cần từ hai bằng chứng trở lên, ví dụ mật khẩu cộng mã gửi về điện thoại.",
+    "body_md": "MFA (Multi-Factor Authentication, xác thực nhiều yếu tố) yêu cầu bạn chứng minh bằng ít nhất hai loại thông tin khác nhau: thứ bạn biết (mật khẩu), thứ bạn có (điện thoại) hoặc thứ thuộc về bạn (vân tay).\n\nVí dụ, sau khi nhập mật khẩu, bạn còn phải nhập mã 6 số từ ứng dụng xác thực. Lộ mật khẩu thì kẻ xấu vẫn chưa vào được."
+  },
+  {
+    "slug": "tls",
+    "term": "TLS",
+    "short_desc": "Giao thức mã hóa đường truyền giữa trình duyệt và máy chủ, để người ngoài không đọc hay sửa được dữ liệu.",
+    "body_md": "TLS (Transport Layer Security) là giao thức giúp dữ liệu đi qua Internet được mã hóa. SSL là tên cũ của nó và vẫn hay được gọi theo thói quen.\n\nKhi bạn thấy ổ khóa trên thanh địa chỉ, nghĩa là kết nối đang dùng TLS. Trước khi truyền dữ liệu, hai bên \"bắt tay\" để thống nhất khóa mã hóa, và máy chủ chứng minh danh tính bằng chứng chỉ do [[certificate-authority|CA]] cấp.\n\nTLS là phần mã hóa nằm dưới [[https|HTTPS]]."
+  },
+  {
+    "slug": "https",
+    "term": "HTTPS",
+    "short_desc": "HTTP được bọc thêm lớp mã hóa TLS, nên dữ liệu giữa bạn và website không bị người ngoài đọc trộm.",
+    "body_md": "HTTPS là phiên bản an toàn của HTTP, chạy trên [[tls|TLS]]. Địa chỉ website bắt đầu bằng `https://` và trình duyệt hiện ổ khóa.\n\nVí dụ, khi bạn nhập mật khẩu trên một trang HTTPS, người ngồi chung quán cà phê dùng cùng WiFi không đọc được mật khẩu đó. Trên trang HTTP thường thì họ đọc được.\n\nHTTPS bảo vệ đường truyền, không đảm bảo bản thân website đó đáng tin."
+  },
+  {
+    "slug": "certificate-authority",
+    "term": "Certificate Authority (CA)",
+    "short_desc": "Tổ chức được tin cậy để cấp chứng chỉ, xác nhận một website đúng là của chủ sở hữu nó.",
+    "body_md": "Certificate Authority (CA) là bên cấp chứng chỉ số cho website sau khi kiểm tra người xin thực sự điều hành tên miền đó. Let's Encrypt, DigiCert hay Sectigo là ví dụ.\n\nTrình duyệt và hệ điều hành có sẵn danh sách CA mà họ tin. Chứng chỉ của website được CA trong danh sách ký thì trình duyệt mới hiện ổ khóa; nếu CA bị loại khỏi danh sách, chứng chỉ do nó cấp sẽ bị báo lỗi.\n\nChứng chỉ này dùng trong [[tls|TLS]]."
+  },
+  {
+    "slug": "dns",
+    "term": "DNS",
+    "short_desc": "Hệ thống \"danh bạ\" của Internet, đổi tên miền dễ nhớ thành địa chỉ IP mà máy tính cần để kết nối.",
+    "body_md": "DNS (Domain Name System) trả lời câu hỏi \"tên miền này nằm ở địa chỉ IP nào?\". Máy tính kết nối bằng số, còn con người nhớ bằng tên.\n\nVí dụ, khi bạn gõ tên một website, trình duyệt hỏi DNS trước để biết nên kết nối tới máy chủ nào, rồi mới gửi [[request|request]].\n\nĐổi bản ghi DNS xong thường mất từ vài phút tới vài giờ mới có hiệu lực khắp nơi."
+  },
+  {
+    "slug": "goroutine",
+    "term": "Goroutine",
+    "short_desc": "Đơn vị chạy việc rất nhẹ của ngôn ngữ Go, cho phép làm hàng nghìn việc cùng lúc mà tốn rất ít bộ nhớ.",
+    "body_md": "Goroutine là một hàm được Go chạy song song với phần còn lại của chương trình. Chỉ cần thêm từ khóa `go` trước lời gọi hàm là xong.\n\nNó nhẹ hơn [[thread|thread]] của hệ điều hành rất nhiều vì do runtime của Go tự quản lý, nên một chương trình có thể mở hàng chục nghìn goroutine.\n\nVì nhiều goroutine dùng chung dữ liệu, rất dễ gặp [[race-condition|race condition]] nếu không cẩn thận."
+  },
+  {
+    "slug": "thread",
+    "term": "Thread",
+    "short_desc": "Một luồng thực thi trong chương trình, cho phép chương trình làm nhiều việc cùng lúc.",
+    "body_md": "Thread (luồng) là một dòng công việc chạy độc lập bên trong một chương trình. Chương trình có nhiều thread thì có thể làm nhiều việc cùng lúc, ví dụ vừa tải file vừa cập nhật giao diện.\n\nCác thread dùng chung bộ nhớ, nên nếu hai thread cùng sửa một dữ liệu mà không phối hợp thì sinh ra [[race-condition|race condition]].\n\nThread do hệ điều hành quản lý và khá nặng; một số ngôn ngữ có loại luồng nhẹ hơn như [[goroutine|goroutine]]."
+  },
+  {
+    "slug": "race-condition",
+    "term": "Race condition",
+    "short_desc": "Lỗi xảy ra khi kết quả phụ thuộc vào việc hai việc chạy cùng lúc về đích trước hay sau, nên lúc đúng lúc sai.",
+    "body_md": "Race condition (điều kiện tranh đua) xuất hiện khi hai luồng việc cùng đọc và sửa một dữ liệu, và kết quả tùy vào thứ tự chúng chen vào nhau.\n\nVí dụ, tài khoản có 100.000đ, hai yêu cầu trừ 80.000đ cùng đọc thấy \"đủ tiền\" rồi cùng trừ, kết quả là rút được 160.000đ.\n\nLỗi này khó tái hiện vì chạy lại thì có thể không lỗi. Cách chữa thường là khóa dữ liệu hoặc dùng [[transaction|transaction]]."
+  },
+  {
+    "slug": "transaction",
+    "term": "Transaction",
+    "short_desc": "Nhóm thao tác trên cơ sở dữ liệu được coi là một khối: hoặc làm xong tất cả, hoặc hủy hết như chưa từng làm.",
+    "body_md": "Transaction (giao dịch cơ sở dữ liệu) gom nhiều câu lệnh thành một khối. Nếu bước nào lỗi, toàn bộ được hoàn lại, dữ liệu không bị dở dang.\n\nVí dụ, chuyển tiền gồm hai bước: trừ tài khoản A và cộng tài khoản B. Đặt cả hai trong một transaction thì không bao giờ xảy ra chuyện A đã bị trừ mà B chưa nhận.\n\nXong mọi bước thì \"commit\" để lưu, hoặc \"rollback\" để quay lại."
+  },
+  {
+    "slug": "idempotent",
+    "term": "Idempotent",
+    "short_desc": "Thao tác làm một lần hay nhiều lần đều cho cùng một kết quả, nên gửi lặp cũng không gây hại.",
+    "body_md": "Một thao tác idempotent thì làm lặp lại bao nhiêu lần, hệ thống vẫn kết thúc ở cùng một trạng thái.\n\nVí dụ, \"đặt trạng thái đơn là đã thanh toán\" là idempotent, còn \"cộng thêm 100.000đ vào ví\" thì không, vì mỗi lần gọi cộng thêm một lần.\n\nĐiều này quan trọng khi mạng chập chờn khiến yêu cầu bị gửi lại, hoặc khi nhận [[webhook|webhook]] trùng lặp."
+  },
+  {
+    "slug": "nonce",
+    "term": "Nonce",
+    "short_desc": "Số hay chuỗi ngẫu nhiên chỉ dùng đúng một lần, để chặn việc gửi lại cùng một yêu cầu.",
+    "body_md": "Nonce (number used once) là giá trị ngẫu nhiên đi kèm một yêu cầu. Máy chủ nhớ những nonce đã thấy và từ chối nonce lặp lại.\n\nVí dụ, kẻ xấu chặn được một yêu cầu thanh toán hợp lệ rồi gửi lại lần nữa. Nếu yêu cầu có nonce, bản gửi lại bị từ chối vì nonce đó đã dùng.\n\nNonce thường được ký cùng nội dung để không bị sửa."
+  },
+  {
+    "slug": "cache",
+    "term": "Cache",
+    "short_desc": "Bản sao tạm của dữ liệu đặt ở nơi truy cập nhanh hơn, để lần sau không phải lấy lại từ nguồn gốc.",
+    "body_md": "Cache là nơi lưu tạm kết quả đã lấy được để lần sau dùng lại cho nhanh. Trình duyệt cache hình ảnh, máy chủ cache kết quả truy vấn, [[cdn|CDN]] cache cả trang.\n\nNhược điểm là dữ liệu trong cache có thể cũ. Vì vậy mới có chuyện bạn sửa trang xong mà vẫn thấy bản cũ, và phải xóa cache hoặc đợi hết hạn."
+  },
+  {
+    "slug": "sandbox",
+    "term": "Sandbox",
+    "short_desc": "Môi trường tách biệt để chạy thử mà không ảnh hưởng hệ thống thật hay tiền thật.",
+    "body_md": "Sandbox là một \"sân tập\" cách ly. Chương trình chạy trong đó không đụng được tới phần còn lại của hệ thống.\n\nCó hai cách dùng hay gặp. Một là cách ly code lạ hoặc code do AI sinh ra để lỡ có lỗi thì không gây hại. Hai là môi trường thử của dịch vụ như cổng thanh toán, nơi bạn tạo đơn giả mà không mất tiền thật."
+  },
+  {
+    "slug": "mcp",
+    "term": "MCP",
+    "short_desc": "Chuẩn mở giúp ứng dụng AI kết nối với công cụ và dữ liệu bên ngoài theo cùng một cách.",
+    "body_md": "MCP (Model Context Protocol) là giao thức do Anthropic giới thiệu để các ứng dụng AI dùng công cụ ngoài, như đọc file, tra cơ sở dữ liệu hay gọi dịch vụ, theo một chuẩn chung.\n\nCó thể xem như đầu cắm USB cho AI: một công cụ làm theo MCP thì nhiều ứng dụng AI khác nhau đều dùng được, không phải viết riêng cho từng cái.\n\nBên cung cấp công cụ chạy một \"MCP server\" để AI kết nối vào."
+  },
+  {
+    "slug": "ai-agent",
+    "term": "AI agent",
+    "short_desc": "Chương trình dùng mô hình AI để tự lập kế hoạch và gọi công cụ, nhằm hoàn thành một việc thay người dùng.",
+    "body_md": "AI agent không chỉ trả lời câu hỏi mà còn tự làm việc: chia nhỏ yêu cầu, chọn công cụ, gọi [[api|API]], đọc kết quả rồi quyết định bước tiếp theo.\n\nVí dụ, bạn nhờ \"đặt lịch họp với An vào tuần sau\". Agent xem lịch của bạn, tìm giờ trống, gửi lời mời rồi báo lại.\n\nCông cụ thường được nối qua [[mcp|MCP]]. Vì agent tự hành động nên cần giới hạn quyền để tránh làm hỏng việc."
+  },
+  {
+    "slug": "cookie",
+    "term": "Cookie",
+    "short_desc": "Mẩu dữ liệu nhỏ website lưu trong trình duyệt, thường để nhớ bạn đã đăng nhập.",
+    "body_md": "Cookie là một đoạn chữ nhỏ mà máy chủ nhờ trình duyệt lưu lại và tự gửi kèm trong mỗi [[request|request]] sau đó.\n\nVí dụ, sau khi đăng nhập, máy chủ đặt cookie chứa mã phiên. Nhờ đó bạn chuyển sang trang khác mà không bị hỏi lại mật khẩu.\n\nVì cookie đăng nhập có giá trị như chìa khóa, nó là mục tiêu của [[xss|XSS]] và [[csrf|CSRF]]."
+  },
+  {
+    "slug": "regex",
+    "term": "Regex",
+    "short_desc": "Cách viết một mẫu để tìm hoặc kiểm tra chuỗi chữ, ví dụ tìm mọi địa chỉ email trong một đoạn văn.",
+    "body_md": "Regex (biểu thức chính quy) là một dòng ký hiệu mô tả \"hình dáng\" của chuỗi cần tìm. Ví dụ, mẫu `\\d{4}` tìm bất kỳ dãy 4 chữ số nào.\n\nNó được dùng để kiểm tra dữ liệu nhập (email, số điện thoại), tìm và thay thế hàng loạt, hoặc lọc từ khóa.\n\nRegex mạnh nhưng khó đọc, và viết ẩu có thể chạy rất chậm."
+  },
+  {
+    "slug": "sql",
+    "term": "SQL",
+    "short_desc": "Ngôn ngữ dùng để hỏi, thêm và sửa dữ liệu trong cơ sở dữ liệu dạng bảng.",
+    "body_md": "SQL là ngôn ngữ để làm việc với cơ sở dữ liệu quan hệ như MySQL hay PostgreSQL, nơi dữ liệu nằm trong các bảng gồm hàng và cột.\n\nVí dụ, câu lệnh `SELECT title FROM posts` lấy cột tiêu đề của mọi bài viết trong bảng `posts`.\n\nSQL cũng có thể bị lợi dụng nếu ghép thẳng chữ người dùng nhập vào câu lệnh, nên nên dùng tham số hóa."
+  },
+  {
+    "slug": "vps",
+    "term": "VPS",
+    "short_desc": "Máy chủ ảo thuê theo tháng, bạn có toàn quyền cài đặt và chạy website trên đó.",
+    "body_md": "VPS (Virtual Private Server) là một phần máy chủ vật lý được chia ra cho riêng bạn dùng. Bạn thuê từ nhà cung cấp, rồi tự cài hệ điều hành, web server và ứng dụng.\n\nSo với hosting dùng chung, VPS cho nhiều quyền hơn nhưng bạn tự lo cài đặt, cập nhật và bảo mật."
   }
 ]
