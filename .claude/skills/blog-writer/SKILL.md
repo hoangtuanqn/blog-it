@@ -544,3 +544,5 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 | Trộn tutorial với explanation (20 bước cài đặt giữa bài giải thích) | Tách bài hoặc link sang bài khác |
 | Ví dụ giả (Animal/Dog), ẩn dụ dài nhiều đoạn | Dùng code dev thực sự viết; ẩn dụ một ý |
 | Khối "Đào sâu" dài hơn thân bài | Tách thành bài riêng |
+
+- **Bài hướng dẫn thủ tục, đăng ký, dùng dịch vụ: người đọc thường không biết code (chủ blog chốt 21/12/2026, bài đăng ký Bộ Công Thương).** Dùng thao tác bằng chuột và phím tắt quen thuộc (Ctrl+P, menu có sẵn, từng bước đánh số), không đưa dòng lệnh hay code dù mình làm bằng lệnh. Cách bằng lệnh chỉ nhắc một dòng nếu thật sự có ích.
