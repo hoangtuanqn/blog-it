@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Avatar } from '@/components/ui/Avatar';
-import { SOCIAL } from '@/config/site';
+import { AUTHOR, SOCIAL } from '@/config/site';
 
 export function AuthorBox() {
   const icon = { width: 18, height: 18, viewBox: '0 0 24 24', 'aria-hidden': true } as const;
@@ -13,17 +13,11 @@ export function AuthorBox() {
         <Avatar className="w-28 h-28 sm:w-36 sm:h-36 shrink-0" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="font-display text-2xl font-bold">Hoàng Tuấn</p>
+            <p className="font-display text-2xl font-bold">{AUTHOR.name}</p>
             <span className="rounded-full bg-accent/10 px-3 py-1 text-sm font-semibold text-accent">Tác giả</span>
           </div>
           <p className="mt-2 font-semibold">Software Engineer &amp; Founder MST Software</p>
-          <p className="mt-4 text-muted leading-relaxed">
-            Nghiên cứu và phát triển các giải pháp công nghệ trong lĩnh vực MMO, giúp doanh nghiệp bán hàng trực tuyến
-            tự động hóa quy trình vận hành và nâng cao hiệu quả kinh doanh.
-          </p>
-          <p className="mt-2 text-muted leading-relaxed">
-            Sinh viên năm 2 Đại học FPT, tốt nghiệp loại xuất sắc FPT Aptech (2024–2026).
-          </p>
+          <p className="mt-4 text-muted leading-relaxed">{AUTHOR.bio}</p>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold text-accent">
             <Link href="/" className="inline-flex min-h-11 items-center gap-2 hover:underline">
               <svg

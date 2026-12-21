@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { SITE_URL } from '@/config/env';
 import {
   AUTHOR,
+  SOCIAL,
   DEFAULT_OG,
   IMAGES,
   OG_SIZE,
@@ -88,13 +89,17 @@ export const breadcrumb = (items: { name: string; url: string }[]) => ({
   })),
 });
 
+const sameAs = Object.values(SOCIAL).filter(Boolean);
+
 const authorSchema = () => ({
   '@type': 'Person',
   name: AUTHOR.name,
   image: absUrl(IMAGES.avatar),
   url: absUrl('/about'),
   jobTitle: AUTHOR.jobTitle,
+  description: AUTHOR.bio,
   worksFor: { '@type': 'Organization', name: AUTHOR.org },
+  ...(sameAs.length && { sameAs }),
 });
 
 export function postJsonLd(p: Post) {

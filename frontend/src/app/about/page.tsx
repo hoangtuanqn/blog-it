@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
+import { AUTHOR } from '@/config/site';
 import { jsonLdString, pageMetadata, siteJsonLd } from '@/lib/seo';
 import { AboutHero } from './AboutHero';
 import { ContactSection } from './ContactSection';
 import { JourneyCard } from './JourneyCard';
 import { WritingCard } from './WritingCard';
 
-const DESC =
-  'Tuấn – Software Engineer, Founder MST Software. Sinh viên năm 2 Đại học FPT, tốt nghiệp loại xuất sắc FPT Aptech (2024–2026).';
-
-export const metadata: Metadata = pageMetadata({ title: 'Về mình', description: DESC, path: '/about' });
+export const metadata: Metadata = pageMetadata({ title: 'Về mình', description: AUTHOR.bio, path: '/about' });
 
 export default function AboutPage() {
   return (
