@@ -1,5 +1,5 @@
 import { itemHref } from '@/app/ai-templates/_components/ItemCard';
-import { PAGE_SIZE } from '@/config/constants';
+import { MIN_INDEXABLE, PAGE_SIZE } from '@/config/constants';
 import { getCategories, getGlossary, getLibrarySlugs, getPosts, getRepoSlugs } from './api';
 import { categoryHref } from './format';
 import { absUrl } from './seo';
@@ -27,13 +27,14 @@ async function pageEntries(): Promise<Entry[]> {
   const [posts, categories] = await Promise.all([allPosts(), getCategories()]);
   return [
     { path: '/', lastModified: latest(posts) },
-    ...categories.map((c) => ({
-      path: categoryHref(c.name),
-      lastModified: latest(posts.filter((p) => p.category.toLowerCase() === c.name.toLowerCase())),
-    })),
+    ...categories
+      .filter((c) => c.count >= MIN_INDEXABLE.categoryPosts)
+      .map((c) => ({
+        path: categoryHref(c.name),
+        lastModified: latest(posts.filter((p) => p.category.toLowerCase() === c.name.toLowerCase())),
+      })),
     ...[
       '/topics',
-      '/series',
       '/phong-van',
       '/kho-repo',
       '/kho-repo/tang-sao',
