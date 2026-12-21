@@ -21,7 +21,7 @@
     "slug": "crawler",
     "term": "Crawler",
     "short_desc": "Chương trình tự động đi từ link này sang link khác để đọc và thu thập nội dung các trang web.",
-    "body_md": "Crawler (còn gọi là bot hay spider) là phần mềm tự động mở trang web, đọc nội dung, rồi đi theo các link trong trang để tới trang tiếp theo.\n\nVí dụ, Googlebot là crawler của Google. Nó đọc blog của bạn để Google biết có bài nào, rồi mới đưa bài vào kết quả tìm kiếm. Các hãng AI cũng có crawler riêng để thu thập dữ liệu.\n\nMỗi crawler tự giới thiệu bằng [[user-agent]] và nên tuân theo `robots.txt` của trang. Crawler quá hăng có thể làm máy chủ chậm đi, nên người ta dùng [[rate-limit]] để giữ nhịp."
+    "body_md": "Crawler (còn gọi là bot hay spider) là phần mềm tự động mở trang web, đọc nội dung, rồi đi theo các link trong trang để tới trang tiếp theo.\n\nVí dụ, Googlebot là crawler của Google. Nó đọc blog của bạn để Google biết có bài nào, rồi mới đưa bài vào kết quả tìm kiếm. Các hãng AI cũng có crawler riêng để thu thập dữ liệu.\n\nMỗi crawler tự giới thiệu bằng [[user-agent]] và nên tuân theo `robots.txt` của trang. Crawler quá hăng có thể làm máy chủ chậm đi, nên người ta dùng [[rate-limit|rate limit]] để giữ nhịp."
   },
   {
     "slug": "header",
@@ -57,30 +57,30 @@
     "slug": "redis",
     "term": "Redis",
     "short_desc": "Cơ sở dữ liệu lưu trong bộ nhớ RAM nên đọc ghi rất nhanh, hay dùng làm bộ nhớ đệm và bộ đếm.",
-    "body_md": "Redis là phần mềm lưu dữ liệu dạng khóa và giá trị ngay trong RAM. Vì RAM nhanh hơn ổ đĩa nhiều lần, Redis trả kết quả chỉ trong vài phần nghìn giây.\n\nVí dụ, một trang thống kê phải tính mất 2 giây. Bạn tính một lần, lưu kết quả vào Redis, những lần sau lấy ra gần như tức thì. Redis cũng hay dùng để đếm số [[request]] của mỗi người cho [[rate-limit]].\n\nNhược điểm là RAM đắt và dễ mất khi tắt máy, nên Redis hợp với dữ liệu tạm hơn là nơi lưu duy nhất."
+    "body_md": "Redis là phần mềm lưu dữ liệu dạng khóa và giá trị ngay trong RAM. Vì RAM nhanh hơn ổ đĩa nhiều lần, Redis trả kết quả chỉ trong vài phần nghìn giây.\n\nVí dụ, một trang thống kê phải tính mất 2 giây. Bạn tính một lần, lưu kết quả vào Redis, những lần sau lấy ra gần như tức thì. Redis cũng hay dùng để đếm số [[request]] của mỗi người cho [[rate-limit|rate limit]].\n\nNhược điểm là RAM đắt và dễ mất khi tắt máy, nên Redis hợp với dữ liệu tạm hơn là nơi lưu duy nhất."
   },
   {
     "slug": "rate-limit",
     "term": "Rate limit",
     "short_desc": "Giới hạn số yêu cầu một người hoặc một bot được gửi trong một khoảng thời gian.",
-    "body_md": "Rate limit là quy tắc kiểu \"mỗi người chỉ được gửi tối đa 60 [[request]] mỗi phút\". Vượt mức đó, máy chủ từ chối tạm thời và thường trả mã [[http-429]].\n\nMục đích là giữ máy chủ không bị quá tải, dù do bot xấu hay do một chương trình viết lỗi gọi liên tục. Giống như quán ăn chỉ nhận mỗi bàn một lượt gọi món cho mỗi 5 phút để bếp kịp làm.\n\nBộ đếm thường lưu trong [[redis]]. Phản hồi bị chặn nên kèm [[retry-after]] để bên gửi biết khi nào thử lại."
+    "body_md": "Rate limit là quy tắc kiểu \"mỗi người chỉ được gửi tối đa 60 [[request]] mỗi phút\". Vượt mức đó, máy chủ từ chối tạm thời và thường trả mã [[http-429|HTTP 429]].\n\nMục đích là giữ máy chủ không bị quá tải, dù do bot xấu hay do một chương trình viết lỗi gọi liên tục. Giống như quán ăn chỉ nhận mỗi bàn một lượt gọi món cho mỗi 5 phút để bếp kịp làm.\n\nBộ đếm thường lưu trong [[redis]]. Phản hồi bị chặn nên kèm [[retry-after|Retry-After]] để bên gửi biết khi nào thử lại."
   },
   {
     "slug": "crawl-delay",
     "term": "Crawl-delay",
     "short_desc": "Dòng trong robots.txt xin bot chờ vài giây giữa hai lần tải trang để không làm máy chủ quá tải.",
-    "body_md": "Crawl-delay là một dòng trong file `robots.txt`, ví dụ `Crawl-delay: 10`. Nó xin [[crawler]] nghỉ 10 giây giữa hai lần tải trang.\n\nĐây chỉ là lời đề nghị, không phải lệnh bắt buộc. Một số bot như Bing tuân theo, còn Googlebot bỏ qua dòng này.\n\nNếu cần ép thật sự, hãy dùng [[rate-limit]] ở phía máy chủ thay vì chỉ tin vào crawl-delay."
+    "body_md": "Crawl-delay là một dòng trong file `robots.txt`, ví dụ `Crawl-delay: 10`. Nó xin [[crawler]] nghỉ 10 giây giữa hai lần tải trang.\n\nĐây chỉ là lời đề nghị, không phải lệnh bắt buộc. Một số bot như Bing tuân theo, còn Googlebot bỏ qua dòng này.\n\nNếu cần ép thật sự, hãy dùng [[rate-limit|rate limit]] ở phía máy chủ thay vì chỉ tin vào crawl-delay."
   },
   {
     "slug": "retry-after",
     "term": "Retry-After",
     "short_desc": "Header cho biết bao lâu nữa bên gửi nên thử lại sau khi bị từ chối tạm thời.",
-    "body_md": "Retry-After là một [[header]] đi kèm phản hồi lỗi, báo số giây phải chờ trước khi gửi lại [[request]]. Ví dụ `Retry-After: 30` nghĩa là hãy đợi 30 giây.\n\nNó hay xuất hiện cùng lỗi [[http-429]] khi bị [[rate-limit]], hoặc lỗi 503 khi máy chủ đang bảo trì. Giá trị cũng có thể là một mốc thời gian cụ thể.\n\nBot lịch sự đọc header này và chờ đúng thời gian, thay vì gửi dồn dập khiến tình hình tệ hơn."
+    "body_md": "Retry-After là một [[header]] đi kèm phản hồi lỗi, báo số giây phải chờ trước khi gửi lại [[request]]. Ví dụ `Retry-After: 30` nghĩa là hãy đợi 30 giây.\n\nNó hay xuất hiện cùng lỗi [[http-429|HTTP 429]] khi bị [[rate-limit|rate limit]], hoặc lỗi 503 khi máy chủ đang bảo trì. Giá trị cũng có thể là một mốc thời gian cụ thể.\n\nBot lịch sự đọc header này và chờ đúng thời gian, thay vì gửi dồn dập khiến tình hình tệ hơn."
   },
   {
     "slug": "http-429",
     "term": "HTTP 429",
     "short_desc": "Mã lỗi nghĩa là \"bạn gửi quá nhiều yêu cầu\", máy chủ từ chối tạm thời cho tới khi bạn chậm lại.",
-    "body_md": "HTTP 429 (Too Many Requests) là mã trạng thái máy chủ trả về khi một bên gửi quá nhiều [[request]] trong thời gian ngắn. Nó được định nghĩa trong [[rfc]] 6585.\n\nVí dụ, một script gọi API 100 lần trong một giây sẽ nhận 429 sau vài lần đầu. Đây là kết quả của [[rate-limit]].\n\nPhản hồi 429 thường có [[retry-after]] báo khi nào được thử lại. Cách xử lý đúng là chờ rồi gửi lại, không phải gửi dồn dập hơn."
+    "body_md": "HTTP 429 (Too Many Requests) là mã trạng thái máy chủ trả về khi một bên gửi quá nhiều [[request]] trong thời gian ngắn. Nó được định nghĩa trong [[rfc]] 6585.\n\nVí dụ, một script gọi API 100 lần trong một giây sẽ nhận 429 sau vài lần đầu. Đây là kết quả của [[rate-limit|rate limit]].\n\nPhản hồi 429 thường có [[retry-after|Retry-After]] báo khi nào được thử lại. Cách xử lý đúng là chờ rồi gửi lại, không phải gửi dồn dập hơn."
   }
 ]
