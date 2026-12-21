@@ -235,7 +235,7 @@ async function main() {
 
 main()
   .catch((e) => {
-    log(`lỗi: ${(e as Error).message}`);
+    log(`lỗi: ${(e as Error).stack ?? e}`);
     process.exitCode = 1;
   })
   .finally(() => db.end());
