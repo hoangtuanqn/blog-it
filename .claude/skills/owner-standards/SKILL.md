@@ -199,3 +199,11 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 19/12/2026 (vòng 59, Kho repo): trang để chia sẻ cho cộng đồng phải đẹp ngay từ MVP: thẻ có ảnh bìa, đầu trang có hình ảnh thật (không để nửa trống), có ảnh og:image riêng và nút chia sẻ; bản chỉ có chữ, thẻ trơn bị chê.
 - 19/12/2026 (vòng 60, Kho repo): chữ PC đang to thì thu lại; nhãn category dùng “&” thay “và”, ngắn để không xuống hàng, có icon; danh sách dài dùng nút “Tải thêm” thay phân trang; chủ blog quyết định trang Kho repo không ghi dòng nguồn (đã báo rủi ro). Mô tả hàng loạt thì tự tóm tắt bằng agent, không gọi API key của chủ khi chưa được phép.
 - 20/12/2026 (vòng 63, cron Kho repo): việc chạy định kỳ không dùng `setInterval` trong API (dính vào restart, lỗi là mất cả lượt, log không giờ). Viết script trong `backend/scripts/`, chạy bằng crontab trên VPS với `flock`, thử lại khi lỗi, log có giờ.
+
+- 21/12/2026 (bài Pay2S): hướng dẫn phải làm được cho người mới học; bản đầu nói mở tunnel, IPN, HMAC ngay từ đầu bị chê quá nghiêng về server. Đã thành mục “Bài hướng dẫn: viết cho người mới học” của `blog-writer`.
+
+- 21/12/2026 (bài Pay2S): sapo “server mở đơn ngay khi tiền vào” khó hiểu, “mở đơn” là từ tự đặt. Dùng từ quen: “khách chuyển khoản xong, website tự xác nhận đơn”; đổi cả tên hàm, hình và thông báo. Quy tắc ở “Giọng văn” của `blog-writer`.
+
+- 21/12/2026 (bài Pay2S, vòng 2): “nhận tin báo” nghe cụt, đổi “nhận thông báo chuyển khoản”; bỏ câu “link giới thiệu... giá không đổi” vì khách không cần biết; ảnh chụp màn hình mờ phải chụp lại (dùng zoom hoặc Playwright dsf 2). Quy tắc ở `blog-writer` (Giọng văn) và `blog-visuals` (Lỗi đã mắc). Mỗi chỗ chủ blog sửa tay là một quy tắc phải ghi lại.
+
+- 21/12/2026 (bài Pay2S, vòng 3): “API này chỉ vẽ QR” bị sửa thành “API này tạo ra mã QR cho khách chuyển khoản”. Nói API làm gì thì dùng động từ của việc đó (tạo, gửi, trả về) và nói luôn cho ai dùng; “vẽ” chỉ dùng cho hình do mình vẽ.
