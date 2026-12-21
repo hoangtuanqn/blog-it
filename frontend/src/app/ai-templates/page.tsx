@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CategoryMenu } from '@/app/kho-repo/_components/CategoryMenu';
 import { RepoToolbar } from '@/app/kho-repo/_components/RepoToolbar';
-import { SmartSearch } from '@/app/kho-repo/_components/SmartSearch';
 import { GuideButton, type GuideSection } from '@/components/ui/GuideButton';
 import { CopyLinkButton } from '@/components/post/CopyLinkButton';
 import { getLibrary } from '@/lib/api';
@@ -147,8 +146,8 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             label={`Tìm trong ${current?.label ?? 'thư viện'}`}
             sorts={sorts}
             extra={{ type }}
+            smart="library"
           />
-          <SmartSearch key={`${type}|${q}`} kind="library" q={q} type={type} />
           <details key={`${type}|${category}`} className="mb-2 rounded-xl border border-line lg:hidden">
             <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
               {current?.label}: {selected?.label ?? 'Tất cả'}

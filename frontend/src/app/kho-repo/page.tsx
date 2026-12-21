@@ -7,7 +7,6 @@ import { pageMetadata } from '@/lib/seo';
 import { CategoryMenu } from './_components/CategoryMenu';
 import { RepoGrid } from './_components/RepoGrid';
 import { RepoToolbar } from './_components/RepoToolbar';
-import { SmartSearch } from './_components/SmartSearch';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Kho repo GitHub hay cho lập trình viên',
@@ -129,7 +128,6 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
         </aside>
         <section aria-label="Danh sách repo">
           <RepoToolbar q={q} category={category} sort={sort} />
-          <SmartSearch key={q} kind="repos" q={q} />
           {/* key đóng lại danh sách sau khi chọn nhóm */}
           <details key={category} className="mb-2 rounded-xl border border-line lg:hidden">
             <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
