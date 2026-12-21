@@ -42,6 +42,10 @@ export function getPosts(query: PostQuery = {}, revalidate?: number): Promise<Po
   return list<PostList>(`${API_ROUTES.posts.list}${qs ? `?${qs}` : ''}`, { items: [], total: 0 }, revalidate);
 }
 
+// chỉ lọc, không gọi LLM: agent bên ngoài tự đọc kết quả và suy luận
+export const findPosts = (q: string) =>
+  get<{ items: Post[] }>(`${API_ROUTES.posts.find}?${new URLSearchParams({ q, mode: 'retrieve' })}`);
+
 /** Ném lỗi khi backend hỏng, để ISR giữ bản cũ thay vì cache một trang 404. */
 export const getPage = (slug: string, revalidate?: number) => get<StaticPageData>(API_ROUTES.page(slug), revalidate);
 

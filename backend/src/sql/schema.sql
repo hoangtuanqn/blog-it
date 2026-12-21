@@ -339,3 +339,54 @@ CREATE TABLE IF NOT EXISTS library (
   files MEDIUMTEXT NULL,
   PRIMARY KEY (type, slug)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Tìm theo vấn đề: thẻ vấn đề và vector của từng bài (scripts/ai-index.ts)
+CREATE TABLE IF NOT EXISTS post_ai (
+  post_id CHAR(36) NOT NULL PRIMARY KEY,
+  content_hash CHAR(64) NOT NULL,
+  card TEXT NOT NULL,
+  excludes TEXT NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS post_vectors (
+  post_id CHAR(36) NOT NULL,
+  idx INT NOT NULL,
+  heading VARCHAR(255) NOT NULL DEFAULT '',
+  vec MEDIUMBLOB NOT NULL,
+  PRIMARY KEY (post_id, idx),
+  FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE
+);
+
+-- câu tìm không ra bài hoặc không qua AI, không gắn IP hay tài khoản, xóa sau 90 ngày
+CREATE TABLE IF NOT EXISTS search_log (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  q VARCHAR(200) NOT NULL,
+  used_ai BOOLEAN NOT NULL,
+  results INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (created_at)
+);
+
+-- tiền đã tiêu cho AI tìm kiếm, mỗi lần gọi một dòng; không lưu câu tìm hay IP
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  kind VARCHAR(10) NOT NULL,
+  model VARCHAR(60) NOT NULL,
+  input_tokens INT NOT NULL,
+  output_tokens INT NOT NULL,
+  cost_usd DECIMAL(12, 8) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (created_at)
+);
+
+-- Tìm theo nhu cầu trong Kho repo và AI Templates: một vector cho mỗi mục (scripts/ai-index.ts)
+CREATE TABLE IF NOT EXISTS item_vectors (
+  kind VARCHAR(8) NOT NULL,
+  item_id VARCHAR(220) NOT NULL,
+  content_hash CHAR(64) NOT NULL,
+  vec MEDIUMBLOB NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (kind, item_id)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

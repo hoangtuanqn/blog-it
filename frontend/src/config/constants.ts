@@ -15,6 +15,7 @@ export const API_ROUTES = {
   page: (slug: string) => `/pages/${encodeURIComponent(slug)}`,
   posts: {
     list: '/posts',
+    find: '/posts/find',
     detail: (slug: string) => `/posts/${encodeURIComponent(slug)}`,
     comments: (slug: string) => `/posts/${encodeURIComponent(slug)}/comments`,
   },
@@ -63,6 +64,7 @@ export const API_ROUTES = {
   },
   admin: {
     stats: '/admin/stats',
+    aiUsage: '/admin/ai-usage',
     categories: '/admin/categories',
     postsBulk: '/admin/posts-bulk',
     pagesBulk: '/admin/pages-bulk',

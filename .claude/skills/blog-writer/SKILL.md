@@ -91,6 +91,11 @@ Mọi loại bài đều kết bằng: `## Kết luận` (tóm lại + bullet C�
 
 - **Dùng từ dân IT quen:** viết “nghiệp vụ” (business logic), không viết “luật”, “luật nghiệp vụ”; quy tắc kỹ thuật thì gọi là “quy tắc” (chủ blog chốt 19/12/2026).
 
+- **Gọi sự việc bằng từ người đọc và khách hàng vẫn nói** (chủ blog chốt 21/12/2026, bài Pay2S): “xác nhận đơn”, không “mở đơn”, “kích hoạt đơn”; “khách chuyển khoản xong”, không “tiền vào”, “đơn được cấp”. Từ mình tự đặt khi làm code (`activateOrder`, “mở”) không được lọt vào sapo, title, hình và thông báo; đặt tên hàm cũng theo từ quen (`confirmOrder`). Viết xong, đọc riêng sapo và hỏi: khách của shop có nói vậy không?
+
+- **Câu nghe thoáng, dùng từ ghép đầy đủ** (chủ blog chốt 21/12/2026): “nhận thông báo chuyển khoản”, không “nhận tin báo”; không cụt hay nén chữ (“tin báo tiền vào”). Gọi sự việc bằng đúng tên nó: thông báo chuyển khoản, xác nhận đơn.
+- **Không viết thứ người đọc không cần biết.** Hỏi “người đọc cần gì biết điều này?” trước khi giữ một câu. Đã bị chê: “đây là link giới thiệu của mình và giá bạn trả không đổi” (khách chỉ cần biết khi có giảm giá). Link giới thiệu cứ để link, gắn `rel="sponsored"`, không kèm lời giải thích.
+
 - **Câu phải như đang nói với đồng nghiệp, mà vẫn chính xác** (chủ blog chốt 19/12/2026): không viết câu cụt, khô như văn dịch. Ví dụ: “thì có gì đó sai” → “thì có gì đó sai sai nhỉ?”. Được dùng câu hỏi ngắn (“đúng không?”, “nhỉ?”) ở chỗ người đọc dễ thắc mắc; thuật ngữ dân IT quen thì giữ (layer, query, JSON tag).
 
 ## Chế độ "cô đọng cho người mới"
@@ -365,6 +370,17 @@ Bài mẫu: `race-condition-la-gi` (chủ blog khen “hay rồi” sau nhiều 
 - **`go run -race` trên Windows máy này hay lỗi** `ThreadSanitizer failed to allocate`: chạy trong WSL Ubuntu (tải Go vào `/tmp`).
 - **Demo database** dùng instance MySQL tạm (mysqld của Laragon, datadir trong scratchpad, cổng riêng), không đụng DB của blog; xong thì tắt.
 
+## Bài hướng dẫn: viết cho người mới học, đi từ dễ tới khó (chủ blog chốt 21/12/2026)
+
+Bản đầu bài Pay2S thiên về dân server (mở tunnel, HMAC, IPN, cron ngay từ đầu), chủ blog nhận xét “khó quá, sợ người mới không nhận ra”. Cách đúng:
+- **Giả định người đọc mới học:** mỗi thuật ngữ (webhook, cron, endpoint, HMAC) có một câu giải thích bằng đời thường ở lần đầu; việc không cần ngay thì không đặt ở phần chuẩn bị.
+- **Đi theo bậc:** thử không cần code → code ngắn nhất chạy được → phần bền hơn (cron) → phần nâng cao ở cuối, gọn, có nhãn. Công cụ thử có sẵn của nhà cung cấp (không cần dựng server) ưu tiên hơn bắt người đọc cài tunnel.
+- **Phần nâng cao** (chữ ký, cổng thanh toán) viết ngắn, không dồn code; bài vẫn đọc hiểu được nếu bỏ qua nó.
+
+## Bài hướng dẫn tích hợp: code phải dựng lại được từ con số không (bài Pay2S, 20/12/2026)
+
+Bản đầu trích từng khúc code bị chấm 7,5: thiếu `express.json()`, hàm cron không ai gọi. Bài hướng dẫn phải có: điều kiện cần, lệnh cài, mẫu `.env`, file đầy đủ (trích nguyên từ file đã chạy đầu cuối, kể cả dòng gọi hàm) và lệnh thử ở máy.
+
 ## Liên kết nội bộ hai chiều và bản đồ cụm chủ đề (từ 17/12/2026)
 
 Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có phải nối ngược về bài mới. Làm đủ ba bước, không bỏ bước nào:
@@ -384,6 +400,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | AI agent và MCP | `cloudflare-code-mode-mcp` (bài gốc), `agent-readiness-la-gi` |
 | Frontend, trợ năng | `web-accessibility-la-gi` (bài gốc), `agent-readiness-la-gi` |
 | Bình luận, kiểm duyệt | `chan-binh-luan-tuc-tiu` (bài gốc), `oauth-la-gi` |
+| Thanh toán tự động | `thanh-toan-tu-dong-pay2s` |
 | Backend khác | `uuid-la-gi`, `goroutines-la-gi`, `synchronous-va-asynchronous-la-gi`, `clean-architecture-la-gi`, `httpsms-la-gi` |
 
 Bài tin chen ngang cụm (như Chrome P-256) vẫn link về bài gốc của cụm và được bài gốc link lại. Link chỉ thêm khi hai bài thật sự liên quan, không thêm cho đủ số lượng.

@@ -8,6 +8,8 @@ import { searchPosts } from '@/api-requests/posts';
 import { useDebounce } from '@/hooks/useDebounce';
 import { categoryLabel } from '@/lib/format';
 import { useRouter } from 'next/navigation';
+import { NewBadge } from '@/components/ui/NewBadge';
+import { SparkleIcon } from '@/components/ui/SparkleIcon';
 import {
   buildSearchIndex,
   MAX_POST_RESULTS,
@@ -107,7 +109,7 @@ export function SearchBox({ formClassName = '', inputClassName, shortcut, data }
         onChange={handleChange}
         onFocus={() => setIsOpen(true)}
         onKeyDown={handleKeyDown}
-        placeholder="Tìm bài viết, chủ đề…"
+        placeholder="Tìm bài hoặc vấn đề…"
         aria-label="Tìm kiếm"
         autoComplete="off"
         role="combobox"
@@ -194,7 +196,11 @@ function SearchListbox({ id, query, results, activeIndex, optionId, onSelect }: 
         onClick={onSelect}
         className={OPTION_CLASS + 'mt-1 border-t border-line font-semibold text-accent ' + activeClass(seeAllIndex)}
       >
-        Xem tất cả kết quả cho “{query}”
+        <span className="flex items-center gap-2">
+          <SparkleIcon className="size-4 shrink-0" />
+          <span className="min-w-0 truncate">Tìm thông minh: “{query}”</span>
+          <NewBadge />
+        </span>
       </Link>
     </div>
   );

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { RowDataPacket } from 'mysql2';
 import { LIBRARY_HIDDEN, PLACEHOLDER_SOURCE } from '~/config/libraryHidden';
+import { findHandler } from '~/controllers/itemFind';
 import db from '~/db';
 import { label, LIBRARY_TYPES, skillGroup } from '~/services/library';
 import { buildDoc, rankPosts } from '~/services/postSearch';
@@ -77,6 +78,22 @@ router.get('/', async (req, res, next) => {
     next(e);
   }
 });
+
+router.get(
+  '/find',
+  findHandler({
+    kind: 'library',
+    group: (req) => (typeof req.query.type === 'string' && req.query.type in LIBRARY_TYPES ? req.query.type : ''),
+    hydrate: async (ids) => {
+      if (!ids.length) return new Map();
+      const [rows] = await db.query<RowDataPacket[]>(
+        `SELECT ${CARD} FROM library WHERE CONCAT(type, '/', slug) IN (?) AND ${VISIBLE}`,
+        [ids, LIBRARY_HIDDEN],
+      );
+      return new Map(rows.map((row) => [`${row.type}/${row.slug}`, card(row)]));
+    },
+  }),
+);
 
 // cho sitemap: chỉ cần loại và đường dẫn của mọi mục
 router.get('/slugs', async (_req, res, next) => {

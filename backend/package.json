@@ -14,6 +14,7 @@
     "test:search": "tsx --test scripts/search.test.ts",
     "test:repos": "tsx --test scripts/repoBadges.test.ts scripts/repoInput.test.ts scripts/repoRefresh.test.ts",
     "test:skills": "tsx --test scripts/skills.test.ts scripts/newRepos.test.ts",
+    "test:need": "tsx --test scripts/needSearch.test.ts",
     "test:interview": "tsx --test scripts/interview.test.ts",
     "test:library": "tsx --test scripts/library.test.ts"
   },

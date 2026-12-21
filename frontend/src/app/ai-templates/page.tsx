@@ -134,6 +134,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
                 ? [['', 'Tất cả danh mục'], ...data.categories.map((c) => [c.key, `${c.label} (${c.count})`])]
                 : undefined
             }
+            smart="library"
           />
           <details key={`${type}|${category}`} className="mb-2 rounded-xl border border-line lg:hidden">
             <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
