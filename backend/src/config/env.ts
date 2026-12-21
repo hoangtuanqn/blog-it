@@ -11,6 +11,9 @@ export const env = {
   corsOrigin: process.env.CORS_ORIGIN || '*',
   mediaDir: process.env.MEDIA_DIR || path.resolve(process.cwd(), '../media'),
   dryRun: Boolean(process.env.DRY_RUN),
+  isProduction: process.env.NODE_ENV === 'production',
+  // public key served at /<key>.txt; leave empty to skip IndexNow pings
+  indexNowKey: process.env.INDEXNOW_KEY || '',
   db: {
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT) || 3306,

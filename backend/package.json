@@ -16,7 +16,8 @@
     "test:skills": "tsx --test scripts/skills.test.ts scripts/newRepos.test.ts",
     "test:need": "tsx --test scripts/needSearch.test.ts",
     "test:interview": "tsx --test scripts/interview.test.ts",
-    "test:library": "tsx --test scripts/library.test.ts"
+    "test:library": "tsx --test scripts/library.test.ts",
+    "test:indexnow": "tsx --test scripts/indexNow.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
