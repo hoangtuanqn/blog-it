@@ -12,8 +12,8 @@ const UPSERT_POST = `
     (id,slug,title,meta_description,lede,category,read_minutes,thumbnail,status,author,content_md,created_at,updated_at,related)
   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   ON DUPLICATE KEY UPDATE
-    title=VALUES(title), meta_description=VALUES(meta_description), lede=VALUES(lede), thumbnail=VALUES(thumbnail),
-    content_md=VALUES(content_md), updated_at=VALUES(updated_at)`;
+    title=VALUES(title), meta_description=VALUES(meta_description), lede=VALUES(lede), category=VALUES(category),
+    thumbnail=VALUES(thumbnail), author=VALUES(author), content_md=VALUES(content_md), updated_at=VALUES(updated_at)`;
 
 async function main() {
   const { p, tags } = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) as ExportedPost;
