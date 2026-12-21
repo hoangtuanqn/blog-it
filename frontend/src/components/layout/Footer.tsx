@@ -1,22 +1,18 @@
 import Link from 'next/link';
 import { DMCA_ID, SITE_DOMAIN } from '@/config/site';
 import { categoryHref } from '@/lib/format';
+import { getCategories, getTags } from '@/lib/api';
+import type { NameCount } from '@/lib/types';
 import { SocialLinks } from '@/components/ui/SocialLinks';
 import { Logo } from './Logo';
 
 type FooterLink = { href: string; label: string };
 
-const CATEGORY_LINKS: FooterLink[] = ['Backend', 'Frontend', 'DevOps', 'Database', 'AI', 'Architecture'].map(
-  (name) => ({ href: categoryHref(name), label: name }),
-);
+const CATEGORY_NAMES = ['Backend', 'Frontend', 'DevOps', 'Database', 'AI', 'Architecture'];
+const TOPIC_NAMES = ['REST API', 'Docker', 'PostgreSQL', 'Redis', 'Kubernetes'];
 
-const FEATURED_TOPIC_LINKS: FooterLink[] = [
-  ...['REST API', 'Docker', 'PostgreSQL', 'Redis', 'Kubernetes'].map((name) => ({
-    href: `/tag/${name}`,
-    label: name,
-  })),
-  { href: '/topics', label: 'Tất cả chủ đề →' },
-];
+const hasPosts = (list: NameCount[]) => (name: string) =>
+  list.some((x) => x.name.toLowerCase() === name.toLowerCase() && x.count > 0);
 
 const EXPLORE_LINKS: FooterLink[] = [
   { href: '/', label: 'Bài mới nhất' },
@@ -72,12 +68,12 @@ function FooterBrand() {
   );
 }
 
-function FeaturedTopics() {
+function FeaturedTopics({ links }: { links: FooterLink[] }) {
   return (
     <div className="col-span-2 order-2 md:col-span-1 md:order-none">
       <h2 className="font-mono text-sm md:text-xs font-bold uppercase tracking-[0.18em] text-fg">Chủ đề nổi bật</h2>
       <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-base md:block md:space-y-2.5 md:text-sm text-muted">
-        <FooterLinks links={FEATURED_TOPIC_LINKS} />
+        <FooterLinks links={links} />
       </ul>
     </div>
   );
@@ -118,14 +114,23 @@ function FooterLegalBar() {
   );
 }
 
-export function Footer() {
+export async function Footer() {
+  const [categories, tags] = await Promise.all([getCategories(), getTags()]);
+  const categoryLinks = CATEGORY_NAMES.filter(hasPosts(categories)).map((name) => ({
+    href: categoryHref(name),
+    label: name,
+  }));
+  const topicLinks = [
+    ...TOPIC_NAMES.filter(hasPosts(tags)).map((name) => ({ href: `/tag/${name}`, label: name })),
+    { href: '/topics', label: 'Tất cả chủ đề →' },
+  ];
   return (
     <footer className="border-t border-line bg-card/50">
       <div className="max-w-7xl mx-auto px-4 pt-14 pb-8">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:gap-10 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
           <FooterBrand />
-          <FooterColumn title="Danh mục" links={CATEGORY_LINKS} />
-          <FeaturedTopics />
+          <FooterColumn title="Danh mục" links={categoryLinks} />
+          <FeaturedTopics links={topicLinks} />
           <FooterColumn title="Khám phá" links={EXPLORE_LINKS} />
           <FooterColumn title="Về mình" links={ABOUT_LINKS} />
         </div>

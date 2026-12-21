@@ -1,3 +1,4 @@
+import { MIN_INDEXABLE } from '@/config/constants';
 import { SITE_NAME } from '@/config/site';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -11,11 +12,13 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = categoryLabel(decodeURIComponent((await params).slug));
   const url = categoryHref(name);
-  return pageMetadata({
+  const { total } = await getPosts({ category: decodeURIComponent((await params).slug).toLowerCase(), limit: 1 });
+  const metadata = pageMetadata({
     title: `${name} – Chuyên mục`,
     description: `Các bài viết ${name} của ${SITE_NAME}: kiến thức, kinh nghiệm thực tế và hướng dẫn chi tiết, cập nhật thường xuyên.`,
     path: url,
   });
+  return total < MIN_INDEXABLE.categoryPosts ? { ...metadata, robots: { index: false, follow: true } } : metadata;
 }
 
 export default async function CategoryPage({ params }: Props) {

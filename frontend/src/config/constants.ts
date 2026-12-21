@@ -214,3 +214,6 @@ export const INTRO =
 
 // cửa sổ giải thích thuật ngữ
 export const TERM_POPOVER = { maxWidth: 320, margin: 8, gap: 8 } as const;
+
+/** Dưới ngưỡng này trang bị coi là mỏng: noindex và không đưa vào sitemap. */
+export const MIN_INDEXABLE = { categoryPosts: 3, interviewQuestions: 5 };

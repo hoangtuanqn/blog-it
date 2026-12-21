@@ -2,11 +2,17 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Series',
-  description: 'Những chuỗi bài nối tiếp nhau về một chủ đề lập trình, kiến trúc hệ thống và DevOps trên Tuấn IT.',
-  path: '/series',
-});
+// chưa có API series: trang còn rỗng thì noindex. Khi có dữ liệu thật, đổi SERIES thành kết quả gọi API để tự index.
+const SERIES: unknown[] = [];
+
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: 'Series',
+    description: 'Những chuỗi bài nối tiếp nhau về một chủ đề lập trình, kiến trúc hệ thống và DevOps trên Tuấn IT.',
+    path: '/series',
+  }),
+  ...(SERIES.length === 0 && { robots: { index: false, follow: true } }),
+};
 
 export default function SeriesPage() {
   return (
