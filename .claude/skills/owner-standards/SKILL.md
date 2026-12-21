@@ -155,6 +155,31 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 
 - 20/12/2026 (vòng 71, bài Race condition): sơ đồ so sánh ghi chung chung, không hiểu. Quy tắc ở mục “sơ đồ luồng” của blog-visuals.
 
+- 21/12/2026 (bài Pay2S): hướng dẫn phải làm được cho người mới học; bản đầu nói mở tunnel, IPN, HMAC ngay từ đầu bị chê quá nghiêng về server. Đã thành mục “Bài hướng dẫn: viết cho người mới học” của `blog-writer`.
+- 21/12/2026 (bài Pay2S): sapo “server mở đơn ngay khi tiền vào” khó hiểu, “mở đơn” là từ tự đặt. Dùng từ quen: “khách chuyển khoản xong, website tự xác nhận đơn”; đổi cả tên hàm, hình và thông báo. Quy tắc ở “Giọng văn” của `blog-writer`.
+
+- 21/12/2026 (bài Pay2S, vòng 2): “nhận tin báo” nghe cụt, đổi “nhận thông báo chuyển khoản”; bỏ câu “link giới thiệu... giá không đổi” vì khách không cần biết; ảnh chụp màn hình mờ phải chụp lại (dùng zoom hoặc Playwright dsf 2). Quy tắc ở `blog-writer` (Giọng văn) và `blog-visuals` (Lỗi đã mắc). Mỗi chỗ chủ blog sửa tay là một quy tắc phải ghi lại.
+
+- 21/12/2026 (bài Pay2S, vòng 3): “API này chỉ vẽ QR” bị sửa thành “API này tạo ra mã QR cho khách chuyển khoản”. Nói API làm gì thì dùng động từ của việc đó (tạo, gửi, trả về) và nói luôn cho ai dùng; “vẽ” chỉ dùng cho hình do mình vẽ.
+
+- 21/12/2026 (bài robots.txt): hình và bảng ghi “1 được 200, 4 bị 429” người đọc không biết là mã trạng thái HTTP. Mã, ký hiệu phải kèm nghĩa bằng lời, cả trong chữ của hình. Quy tắc ở “Giọng văn” của `blog-writer` (mục “Mã và ký hiệu”).
+
+- 21/12/2026 (bài robots.txt): chữ quan trọng phải in đậm (câu trả lời đầu H2, số liệu, nhãn đầu mục) và trích dẫn nguyên văn phải in nghiêng trong ngoặc kép như 200lab, không làm rối mắt. Quy tắc ở mục “In đậm và trích dẫn trong câu” của `blog-writer`.
+
+- 21/12/2026 (bài robots.txt, vòng cuối): mở bài “chạy thử trên năm cách viết” vô nghĩa với người đọc; không lấy một site ngoài làm ví dụ chính, dùng chính blog; rà cắt bảng lặp, chi tiết thừa. Đã ghi ở “Giọng văn” của `blog-writer`.
+
+- 21/12/2026 (bài robots.txt, thuật ngữ): bài còn nhiều thuật ngữ người mới không biết (User-Agent, request, RFC...). Chủ blog muốn badge nhỏ có dấu ? bấm ra giải nghĩa, có bảng thuật ngữ riêng, lần lặp thì link tới; kiểu gọn (gạch chấm + ? nhỏ). Đã làm tính năng ở nhánh `feat/glossary-terms` và đánh dấu 19 bài; quy tắc viết ở mục “Thuật ngữ” của `blog-writer`.
+
+- 21/12/2026 (bài robots.txt, deploy): đổi tên ảnh thành `-v2` để tránh cache nhưng chỉ sửa đường dẫn ảnh bìa, 7 ảnh thân bài vẫn tên cũ nên lên VPS bị 404. Đổi tên ảnh thì sửa MỌI chỗ dùng nó (thumbnail và `content_md`), rồi sau deploy `curl` từng URL ảnh lấy từ HTML trang bài, tất cả phải 200.
+
+- 21/12/2026 (bài JSONL): giao bản nháp mà chưa chấm điểm, còn hỏi “có chấm không”. Chấm bằng subagent (bước 8 `blog-writer`) là việc luôn làm, không hỏi chủ blog; giao bài phải kèm điểm.
+
+- 21/12/2026 (bài JSONL): `vn-humanize` cũng luôn tự chạy sau khi viết xong, không hỏi và không đợi nhắc (bước 5b `blog-writer`).
+
+- 21/12/2026 (bài JSONL): dừng giữa chừng hỏi “làm tiếp phần ảnh không”. Viết bài là làm hết tới sản phẩm cuối (mục “Giao bài là giao sản phẩm cuối” của `blog-writer`).
+
+- 21/12/2026 (bìa bài JSONL): thumbnail không nêu được JSONL khác JSON, người xem tưởng là JSON thường. Khái niệm dễ nhầm với thứ quen thuộc thì bìa phải đặt hai bên cạnh nhau và tô chỗ khác (mục “Lỗi đã mắc” của `blog-visuals`).
+
 - 20/12/2026 (vòng 72, bài Race condition): bảng theo thời gian mất nhiều thời gian mới hiểu, bài gọn thì chưa đủ chi tiết. Cần sơ đồ luồng cho cách cũ, giải thích kỹ, văn nói.
 
 
