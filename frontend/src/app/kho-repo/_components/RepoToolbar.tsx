@@ -2,7 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { SmartButton, SmartResults, useSmartSearch } from './SmartSearch';
+import { SmartIconButton } from '@/components/ui/SmartSearchUI';
+import { SmartResults, useSmartSearch } from './SmartSearch';
 import { SEARCH_DEBOUNCE_MS } from '@/config/constants';
 import { useDismissOnOutsideOrEscape } from '@/hooks/useDismissOnOutsideOrEscape';
 
@@ -108,7 +109,7 @@ export function RepoToolbar({
             )}
           </form>
 
-          <SmartButton state={smartState} />
+          <SmartIconButton ready={smartState.ready} loading={smartState.isFetching} onClick={smartState.ask} />
           <span aria-hidden="true" className="h-6 w-px bg-line" />
           <div ref={menu} className="relative">
             <button

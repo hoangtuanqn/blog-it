@@ -1,64 +1,62 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { findPosts, type FoundPost } from '@/api-requests/posts';
 import { ResultsSkeleton } from '@/components/ui/ResultsSkeleton';
-import { SmartPanel } from '@/components/ui/SmartPanel';
+import { SmartFrame, SmartIconButton } from '@/components/ui/SmartSearchUI';
 import { postToCard } from '@/lib/format';
 
-export function AskByProblem({ query }: { query: string }) {
+const MIN_LENGTH = 3;
+
+/** Hàng tiêu đề có nút tìm thông minh; kết quả hiện ngay bên dưới sau khi bấm. */
+export function AskByProblem({ query, heading }: { query: string; heading: ReactNode }) {
   const [asked, setAsked] = useState(false);
+  const ready = query.length >= MIN_LENGTH;
   const { data, error, isFetching, refetch } = useQuery({
     queryKey: ['post-find', query],
     queryFn: () => findPosts(query),
-    enabled: asked,
+    enabled: asked && ready,
     retry: false,
   });
-  const message = isAxiosError<{ error?: string }>(error) ? error.response?.data.error : undefined;
+  const message = error?.message;
 
   return (
-    <div className="mt-6">
-      <SmartPanel
-        subtitle="Tìm bài theo vấn đề bạn đang gặp hoặc theo từ khóa, có AI hỗ trợ."
-        action={
-          data
-            ? undefined
-            : {
-                label: isFetching ? 'Đang tìm…' : 'Tìm với AI',
-                loading: isFetching,
-                onClick: () => (asked ? refetch() : setAsked(true)),
-              }
-        }
-      >
-        {isFetching && !data && <ResultsSkeleton />}
-        {error && !isFetching && (
-          <p className="border-t border-line p-4 text-sm">{message ?? 'Không tìm được, bấm lại để thử.'}</p>
-        )}
-        {data && !data.items.length && (
-          <p className="border-t border-line p-4 text-sm">
-            Blog chưa có bài giải quyết chuyện này. Bạn thử{' '}
-            <Link href="/topics" className="font-semibold text-accent underline">
-              xem các chủ đề
-            </Link>
-            .
-          </p>
-        )}
-        {data && data.items.length > 0 && (
-          <div className="border-t border-line">
-            {!data.ai && <p className="px-4 pt-3 text-sm">AI đang bận, đây là các bài có thể liên quan.</p>}
-            <ol className="divide-y divide-line">
-              {data.items.map((post, index) => (
-                <Answer key={post.id} post={post} best={data.ai && index === 0} />
-              ))}
-            </ol>
-          </div>
-        )}
-      </SmartPanel>
-    </div>
+    <>
+      <div className="mt-4 flex items-start justify-between gap-2">
+        {heading}
+        <SmartIconButton ready={ready} loading={isFetching} onClick={() => (asked ? refetch() : setAsked(true))} />
+      </div>
+      {asked && (
+        <div className="mt-4">
+          <SmartFrame onClose={() => setAsked(false)}>
+            {isFetching && !data && <ResultsSkeleton />}
+            {error && !isFetching && <p className="p-4 text-sm">{message ?? 'Không tìm được, bấm lại để thử.'}</p>}
+            {data && !data.items.length && (
+              <p className="p-4 text-sm">
+                Blog chưa có bài giải quyết chuyện này. Bạn thử{' '}
+                <Link href="/topics" className="font-semibold text-accent underline">
+                  xem các chủ đề
+                </Link>
+                .
+              </p>
+            )}
+            {data && data.items.length > 0 && (
+              <>
+                {!data.ai && <p className="px-4 pt-3 text-sm">AI đang bận, đây là các bài có thể liên quan.</p>}
+                <ol className="divide-y divide-line">
+                  {data.items.map((post, index) => (
+                    <Answer key={post.id} post={post} best={data.ai && index === 0} />
+                  ))}
+                </ol>
+              </>
+            )}
+          </SmartFrame>
+        </div>
+      )}
+    </>
   );
 }
 
