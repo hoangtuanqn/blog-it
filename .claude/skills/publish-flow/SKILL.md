@@ -16,6 +16,7 @@ Bài nằm trong MySQL (không có trong git), ảnh nằm ở `media/<slug>/` (
 3. **Khi đã OK, deploy ngay, không hỏi thêm:**
    - Copy ảnh mới của bài: `scp -r -i <key> media/<slug> fepass@<ip>:~/blog-it/media/` (không cần restart).
    - Xuất bài: `cd backend && npx tsx scripts/export-post.ts <slug> <scratchpad>/post.json`.
+   - Lưu ý: `import-post` khi bài đã tồn tại chỉ cập nhật title, meta, lede, thumbnail, content_md, updated_at; KHÔNG cập nhật `category` và `author`. Đổi hai cột này thì chạy thêm một câu UPDATE trên VPS (đã gặp 21/12/2026).
    - Gửi `post.json` vào `~/blog-it/backend/` trên VPS, chạy `node dist/scripts/import-post.js post.json` ở đó (bản build của backend phải đã có `dist/`), rồi xóa `post.json`.
    - Thay ảnh đã đăng mà giữ nguyên tên file: trên VPS `rm -rf ~/blog-it/web/.next/cache/images && pm2 restart blog-it-web`, rồi mở trang bài bằng trình duyệt để xem (curl không gửi `Accept` như trình duyệt nên dùng cache khác). Trình duyệt người đọc vẫn giữ ảnh cũ tới 30 ngày; cần đổi ngay thì đổi tên file.
    - `pm2 restart blog-it-web` (chỉ cần khi frontend đổi; ảnh mới trong `media/` có hiệu lực ngay).
