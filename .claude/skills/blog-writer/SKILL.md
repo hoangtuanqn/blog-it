@@ -232,6 +232,13 @@ Học từ 200lab (khảo sát 20 bài: chỉ 3 bài có callout, 5 bài có câ
 - **Câu chốt:** luận điểm của bài viết lại thành 1-2 câu, đặt cuối một phần lớn hoặc gần Kết luận, không lặp nguyên văn Kết luận.
 - **Giới hạn:** tối đa 1 callout và 1 câu chốt mỗi bài; bài tin hoặc bài ngắn có thể không cần; không đặt hai khối nhấn liền nhau; không dùng thay đoạn văn thường; không in đậm cả câu để "nhấn thêm".
 
+### Thuật ngữ: `[[slug]]` và `[[slug|chữ hiển thị]]`
+
+- Từ chuyên môn người mới có thể chưa biết thì gõ `[[user-agent]]` hoặc `[[request|mỗi lần bot xin một trang]]`. Lần đầu trong bài hiện chữ gạch chấm kèm dấu `?` bấm ra giải thích; các lần sau tự thành link tới `/thuat-ngu/<slug>`.
+- Thuật ngữ phải có sẵn trong `backend/data/glossary.json` và đã chạy `npx tsx scripts/import-glossary.ts` (local, VPS) trước khi đăng; slug lạ chỉ hiện chữ thường, không báo lỗi.
+- Chỉ đánh dấu **lần xuất hiện đầu tiên**; các lần sau cứ viết chữ thường, hệ thống tự gắn link.
+- Không đánh dấu trong tiêu đề, code, và đoạn tóm tắt đầu bài; slug có gạch nối (`http-429`) nên kèm `|chữ hiển thị` cho đọc tự nhiên.
+
 ## Hình minh họa (linh hoạt, không bắt buộc)
 
 Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người đọc hiểu nhanh hơn chữ; bỏ ảnh khi một đoạn văn hoặc một bảng đã đủ.
