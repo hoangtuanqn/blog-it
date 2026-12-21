@@ -43,6 +43,12 @@ async function pageEntries(): Promise<Entry[]> {
       '/about',
       '/chinh-sach-bao-mat',
       '/dieu-khoan',
+      '/chinh-sach-gia',
+      '/chinh-sach-thanh-toan',
+      '/giai-quyet-khieu-nai',
+      '/dieu-kien-cung-cap-dich-vu',
+      '/hoan-tien-va-cham-dut-dich-vu',
+      '/ho-tro',
       '/tro-nang',
     ].map((path) => ({ path })),
   ];
