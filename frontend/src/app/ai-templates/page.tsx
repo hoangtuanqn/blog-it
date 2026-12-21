@@ -26,7 +26,6 @@ function href(params: Params) {
 
 // mỗi loại là một thứ khác nhau: nói cho người mới biết nó giúp được gì
 const TYPE_HINTS: Record<string, string> = {
-  skills: 'Skill là bản hướng dẫn để AI làm tốt một loại việc, ví dụ thiết kế giao diện hay review code.',
   agents: 'Agent là một “trợ lý chuyên môn” Claude có thể giao việc, ví dụ chuyên bảo mật hay chuyên database.',
   commands: 'Command là lệnh gõ tắt bắt đầu bằng dấu / để khỏi viết lại yêu cầu dài, ví dụ sinh file test.',
   mcps: 'MCP nối AI với công cụ và dữ liệu bên ngoài, ví dụ GitHub, database hay trình duyệt.',
@@ -103,7 +102,8 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/90">
             Những phần cài thêm giúp AI làm đúng việc bạn cần. Lệnh cài dành cho Claude Code; skill dùng được cả ở
-            Codex, Antigravity, Cursor, Copilot.
+            Codex, Antigravity, Cursor, Copilot. Skill là bản hướng dẫn để AI làm tốt một loại việc, ví dụ thiết kế
+            giao diện hay review code.
           </p>
           <p className="mt-1.5 text-[13px] text-white/85">
             <strong className="text-sun tabular-nums">{number.format(total)}</strong> mục mã nguồn mở, miễn phí.
@@ -142,7 +142,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             </summary>
             <div className="max-h-[60vh] overflow-y-auto border-t border-line p-2">{menu}</div>
           </details>
-          <p className="mb-2 text-sm leading-relaxed">{TYPE_HINTS[data.type]}</p>
+          {TYPE_HINTS[data.type] && <p className="mb-2 text-sm leading-relaxed">{TYPE_HINTS[data.type]}</p>}
           <p className="mb-3 text-[13px] text-muted">
             {number.format(data.total)} {current?.label}
             {selected && ` trong ${selected.label}`}
