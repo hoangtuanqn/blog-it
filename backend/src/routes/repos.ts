@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { RowDataPacket } from 'mysql2';
 import { REPO_GROUPS, REPO_PAGE_SIZE } from '~/config/repoCategories';
 import { SEARCH } from '~/config/search';
+import { findHandler } from '~/controllers/itemFind';
 import db from '~/db';
 import { rankPosts } from '~/services/postSearch';
 import { repoDocs } from '~/services/searchIndex';
@@ -77,6 +78,17 @@ router.get('/', async (req, res, next) => {
     next(e);
   }
 });
+
+router.get(
+  '/find',
+  findHandler({
+    kind: 'repo',
+    hydrate: async (ids) => {
+      const byName = new Map((await loadRepos()).map((row) => [row.name as string, row]));
+      return new Map(ids.flatMap((id) => (byName.has(id) ? [[id, byName.get(id)!] as const] : [])));
+    },
+  }),
+);
 
 const RELATED = 3;
 const LABELS = Object.assign({}, ...Object.values(REPO_GROUPS)) as Record<string, string>;
