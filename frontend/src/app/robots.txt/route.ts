@@ -20,10 +20,14 @@ const disallowLines = DISALLOW.map((path) => `Disallow: ${path}`);
 
 export function GET() {
   const body = [
+    '# tuanitz.com: everyone may read the blog; private pages and the API are off limits.',
+    '# Content-Signal: search engines, AI answers and AI training are all allowed.',
     'User-agent: *',
     ...disallowLines,
     'Content-Signal: search=yes, ai-input=yes, ai-train=yes',
     '',
+    '# AI crawlers: same rules, but please wait 10 seconds between two requests.',
+    '# They have their own group, so the Disallow lines are repeated here.',
     ...AI_BOTS.map((bot) => `User-agent: ${bot}`),
     `Crawl-delay: ${AI_CRAWL_DELAY_SECONDS}`,
     ...disallowLines,
