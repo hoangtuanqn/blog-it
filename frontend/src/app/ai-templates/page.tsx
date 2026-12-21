@@ -26,7 +26,6 @@ function href(params: Params) {
 
 // mỗi loại là một thứ khác nhau: nói cho người mới biết nó giúp được gì
 const TYPE_HINTS: Record<string, string> = {
-  skills: 'Skill là bản hướng dẫn để AI làm tốt một loại việc, ví dụ thiết kế giao diện hay review code.',
   agents: 'Agent là một “trợ lý chuyên môn” Claude có thể giao việc, ví dụ chuyên bảo mật hay chuyên database.',
   commands: 'Command là lệnh gõ tắt bắt đầu bằng dấu / để khỏi viết lại yêu cầu dài, ví dụ sinh file test.',
   mcps: 'MCP nối AI với công cụ và dữ liệu bên ngoài, ví dụ GitHub, database hay trình duyệt.',
@@ -89,26 +88,9 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
   ];
   const total = data.types.reduce((sum, item) => sum + item.count, 0);
 
+  // sidebar chỉ chọn loại; danh mục là ô chọn cạnh ô tìm
   const menu = (
-    <div className="space-y-4">
-      <div>
-        <h3 className="px-3 pb-1 font-display text-[13px] font-bold">Thư viện</h3>
-        <CategoryMenu categories={data.types} current={data.type} path="/ai-templates" param="type" label="Loại" />
-      </div>
-      {data.categories.length > 0 && (
-        <div>
-          <h3 className="px-3 pb-1 font-display text-[13px] font-bold">Danh mục</h3>
-          <CategoryMenu
-            categories={data.categories}
-            all={data.all}
-            current={category}
-            query={{ type, q, sort }}
-            path="/ai-templates"
-            label="Danh mục"
-          />
-        </div>
-      )}
-    </div>
+    <CategoryMenu categories={data.types} current={data.type} path="/ai-templates" param="type" label="Loại" />
   );
 
   return (
@@ -120,14 +102,15 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/90">
             Những phần cài thêm giúp AI làm đúng việc bạn cần. Lệnh cài dành cho Claude Code; skill dùng được cả ở
-            Codex, Antigravity, Cursor, Copilot.
+            Codex, Antigravity, Cursor, Copilot. Skill là bản hướng dẫn để AI làm tốt một loại việc, ví dụ thiết kế
+            giao diện hay review code.
           </p>
           <p className="mt-1.5 text-[13px] text-white/85">
             <strong className="text-sun tabular-nums">{number.format(total)}</strong> mục mã nguồn mở, miễn phí.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-white/85">
             <GuideButton label="Đây là gì? Cách dùng" title="Hướng dẫn dùng AI Templates" sections={GUIDE} />
-            <span>Chia sẻ thư viện này</span>
+            <span className="sr-only sm:not-sr-only">Chia sẻ thư viện này</span>
             <CopyLinkButton />
           </div>
         </div>
@@ -146,14 +129,20 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             label={`Tìm trong ${current?.label ?? 'thư viện'}`}
             sorts={sorts}
             extra={{ type }}
+            categories={
+              data.categories.length > 0
+                ? [['', 'Tất cả danh mục'], ...data.categories.map((c) => [c.key, `${c.label} (${c.count})`])]
+                : undefined
+            }
+            smart="library"
           />
           <details key={`${type}|${category}`} className="mb-2 rounded-xl border border-line lg:hidden">
             <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
-              {current?.label}: {selected?.label ?? 'Tất cả'}
+              Loại: {current?.label}
             </summary>
             <div className="max-h-[60vh] overflow-y-auto border-t border-line p-2">{menu}</div>
           </details>
-          <p className="mb-2 text-sm leading-relaxed">{TYPE_HINTS[data.type]}</p>
+          {TYPE_HINTS[data.type] && <p className="mb-2 text-sm leading-relaxed">{TYPE_HINTS[data.type]}</p>}
           <p className="mb-3 text-[13px] text-muted">
             {number.format(data.total)} {current?.label}
             {selected && ` trong ${selected.label}`}

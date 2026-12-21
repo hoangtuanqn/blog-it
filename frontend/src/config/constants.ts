@@ -25,6 +25,8 @@ export const API_ROUTES = {
     decision: '/oauth/authorize/decision',
   },
   contact: '/contact',
+  glossary: '/glossary',
+  glossaryTerm: (slug: string) => `/glossary/${encodeURIComponent(slug)}`,
   repos: '/repos',
   repo: (slug: string) => `/repos/${encodeURIComponent(slug)}`,
   repoSlugs: '/repos/slugs',
@@ -209,3 +211,6 @@ export const SPEECH_RATE = 1.1;
 /** Lời chào đầu buổi phỏng vấn; phải khớp VOICE.intro ở backend. */
 export const INTRO =
   'Chào bạn. Mình là Tech Lead, người sẽ làm khó bạn hôm nay. Mình hỏi, bạn trả lời thành tiếng, nói xong cứ dừng lại là mình nghe hiểu. Bí quá thì mình cười một chút thôi, đừng giận nhé. Bắt đầu nào.';
+
+// cửa sổ giải thích thuật ngữ
+export const TERM_POPOVER = { maxWidth: 320, margin: 8, gap: 8 } as const;

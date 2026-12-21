@@ -2,7 +2,7 @@
 //   npx tsx scripts/import-library.ts
 import { env } from '~/config/env';
 import db from '~/db';
-import { contentFiles, folderFiles, installCommand, LIBRARY_TYPES, slugOf } from '~/services/library';
+import { contentFiles, folderFiles, installCommand, isRestricted, LIBRARY_TYPES, slugOf } from '~/services/library';
 
 const REPO = 'davila7/claude-code-templates';
 const PARALLEL = 16;
@@ -53,11 +53,7 @@ async function main() {
   const restricted = new Set<string>();
   for (const file of tree) {
     const folder = file.match(/^(cli-tool\/components\/.+)\/LICENSE[^/]*$/)?.[1];
-    if (folder && /all rights reserved|proprietary/i.test(await raw(file))) {
-      if (!/Apache License|Permission is hereby granted|Redistribution and use/.test(await raw(file))) {
-        restricted.add(folder);
-      }
-    }
+    if (folder && isRestricted(await raw(file))) restricted.add(folder);
   }
 
   const jobs = Object.keys(LIBRARY_TYPES).flatMap((type) => {

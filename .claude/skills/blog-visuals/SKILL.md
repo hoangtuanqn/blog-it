@@ -105,6 +105,8 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 
 ## Lỗi đã mắc (đọc trước khi vẽ)
 
+- **21/12/2026, bài Pay2S:** ảnh chụp màn hình bị chê mờ (chụp toàn khung bằng tiện ích Chrome ra JPEG 1536px rồi nén AVIF). Trang cần đăng nhập (dashboard) không chụp được bằng Playwright, nên dùng `computer` action `zoom` với vùng cần chụp và `save_to_disk: true`: ra PNG theo điểm ảnh thật của máy (1,25 lần), nét hơn nhiều. Cắt bỏ nút chat, banner; lưu AVIF `-q 80`. Trang công khai thì chụp bằng Playwright `deviceScaleFactor: 2`.
+
 - **19/12/2026, ảnh bìa site (`og-default`):** vẽ cùng kiểu vẽ tay với thumbnail bài, bị chê phải khác và xịn hơn. Ảnh bìa site là ảnh thương hiệu: **nền phẳng một màu** (không quầng sáng, không lưới, không gradient: bị chê giống AI), logo thật của site, chữ sans, **không đưa ảnh chủ blog vào** (chủ blog đã yêu cầu bỏ); không dùng sơ đồ hay khung vẽ tay. Đổi ảnh thì đổi tên file và `DEFAULT_OG` trong `frontend/src/config/site.ts`.
 
 - **19/12/2026, bìa bài freelance:** khung chú thích dưới cùng cách ô sơ đồ chỉ 10px, nhìn như dính mép. Mọi khối cách nhau tối thiểu 40px (bìa nên 70px trở lên quanh khung chú thích), chữ trong khung cách viền ít nhất 25px; soi riêng từng khe hở khi xem ảnh.

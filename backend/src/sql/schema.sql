@@ -380,3 +380,23 @@ CREATE TABLE IF NOT EXISTS ai_usage (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (created_at)
 );
+
+CREATE TABLE IF NOT EXISTS glossary_terms (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(100) NOT NULL UNIQUE,
+  term VARCHAR(100) NOT NULL,
+  short_desc VARCHAR(400) NOT NULL,
+  body_md TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Tìm theo nhu cầu trong Kho repo và AI Templates: một vector cho mỗi mục (scripts/ai-index.ts)
+CREATE TABLE IF NOT EXISTS item_vectors (
+  kind VARCHAR(8) NOT NULL,
+  item_id VARCHAR(220) NOT NULL,
+  content_hash CHAR(64) NOT NULL,
+  vec MEDIUMBLOB NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (kind, item_id)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

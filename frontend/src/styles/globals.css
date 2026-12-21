@@ -762,3 +762,31 @@ html:has(dialog[open]) {
     scale: 1 1;
   }
 }
+
+/* thuật ngữ trong bài: lần đầu là nút gạch chấm, bấm mở giải thích; các lần sau là link thường */
+.article .term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: help;
+  text-decoration: underline dotted rgb(var(--accent));
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.article .term:hover,
+.article .term[aria-expanded='true'] {
+  color: rgb(var(--accent));
+}
+.article .term-badge {
+  display: inline-block;
+  margin-left: 1px;
+  font: 700 0.65em/1 var(--font-sans);
+  color: rgb(var(--accent));
+  text-decoration: none;
+}
+.article a.term-link {
+  text-decoration-style: dotted;
+}

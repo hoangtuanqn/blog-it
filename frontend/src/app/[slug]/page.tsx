@@ -7,6 +7,7 @@ import { AdSlot } from '@/components/post/AdSlot';
 import { ReadingToolbar } from '@/components/post/ReadingToolbar';
 import { ArticleEnhancer } from '@/components/post/ArticleEnhancer';
 import { AuthorBox } from '@/components/post/AuthorBox';
+import { TermPopover } from '@/components/post/TermPopover';
 import { Comments } from '@/components/post/Comments';
 import { PostHeader } from '@/components/post/PostHeader';
 import { PostTags } from '@/components/post/PostTags';
@@ -16,7 +17,7 @@ import { RelatedPosts } from '@/components/post/RelatedPosts';
 import { ShareCallout } from '@/components/post/ShareCallout';
 import { TocMobile, TocSidebar } from '@/components/post/Toc';
 import { StaticPage } from '@/components/layout/StaticPage';
-import { getPage, getPost } from '@/lib/api';
+import { getGlossaryMap, getPage, getPost } from '@/lib/api';
 import { getQuestionsForPost } from '@/lib/interview';
 import { LinkList } from '../phong-van/_components/LinkList';
 import { categoryLabel, postToCard, publicPath } from '@/lib/format';
@@ -58,7 +59,7 @@ export default async function PostPage({ params }: Props) {
   }
   if (!post || !post.content_md) notFound();
 
-  const { sections, toc } = renderMarkdown(post.content_md);
+  const { sections, toc } = renderMarkdown(post.content_md, await getGlossaryMap());
   const ads = post.ads ?? [];
   const slots = placeAds(
     sections.map((section) => section.length),
@@ -93,6 +94,7 @@ export default async function PostPage({ params }: Props) {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ld) }} />
       ))}
       <ArticleEnhancer minutes={post.read_minutes} />
+      <TermPopover />
       <style>{postChromeCss(post.category)}</style>
       <ReadingToolbar
         item={{ id: post.slug, title: post.title, url: `/${post.slug}`, cat: categoryLabel(post.category) }}
