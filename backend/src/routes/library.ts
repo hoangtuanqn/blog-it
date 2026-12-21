@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import type { RowDataPacket } from 'mysql2';
-import { LIBRARY_HIDDEN } from '~/config/libraryHidden';
+import { LIBRARY_HIDDEN, PLACEHOLDER_SOURCE } from '~/config/libraryHidden';
 import db from '~/db';
 import { label, LIBRARY_TYPES, skillGroup } from '~/services/library';
 import { buildDoc, rankPosts } from '~/services/postSearch';
 
 const router = Router();
 const PER_PAGE = 24;
-const VISIBLE = "CONCAT(type, '/', slug) NOT IN (?)";
+const VISIBLE = `CONCAT(type, '/', slug) NOT IN (?) AND source_url NOT LIKE '${PLACEHOLDER_SOURCE}'`;
 const CARD =
   'type, slug, name, category, COALESCE(description_vi, description) AS description, description_vi IS NOT NULL AS vi, author, downloads, weekly, source_url AS sourceUrl';
 

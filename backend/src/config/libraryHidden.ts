@@ -1,3 +1,6 @@
+/** Mục mới chỉ có tên, link trỏ về trang liệt kê: chưa tìm ra repo gốc nên chưa có gì để xem. */
+export const PLACEHOLDER_SOURCE = 'https://www.getclaudeskills.com/%';
+
 /** Mục thư viện không cho hiện trên site, khóa dạng `type/slug`. */
 export const LIBRARY_HIDDEN = [
   // script đi kèm là khung rỗng: chạy thì báo thành công nhưng không làm gì
