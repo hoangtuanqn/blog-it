@@ -6,9 +6,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { findPosts, type FoundPost } from '@/api-requests/posts';
-import { NewBadge } from '@/components/ui/NewBadge';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { SparkleIcon } from '@/components/ui/SparkleIcon';
+import { ResultsSkeleton } from '@/components/ui/ResultsSkeleton';
+import { SmartPanel } from '@/components/ui/SmartPanel';
 import { postToCard } from '@/lib/format';
 
 export function AskByProblem({ query }: { query: string }) {
@@ -22,83 +21,44 @@ export function AskByProblem({ query }: { query: string }) {
   const message = isAxiosError<{ error?: string }>(error) ? error.response?.data.error : undefined;
 
   return (
-    <section
-      aria-labelledby="ask-title"
-      className="mt-6 rounded-2xl bg-gradient-to-r from-accent via-accent/30 to-line p-px shadow-lg shadow-accent/10"
-    >
-      <div className="overflow-hidden rounded-[0.9375rem] bg-bg">
-        <div className="flex items-center gap-3 bg-gradient-to-r from-accent/10 to-transparent px-4 py-3">
-          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-bg">
-            <SparkleIcon />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2">
-              <h2 id="ask-title" className="font-display text-base font-bold">
-                Tìm kiếm thông minh
-              </h2>
-              <NewBadge />
-            </div>
-            <p className="text-sm text-muted max-sm:hidden">
-              Tìm bài theo vấn đề bạn đang gặp hoặc theo từ khóa, có AI hỗ trợ.
-            </p>
-          </div>
-          {!data && (
-            <button
-              type="button"
-              disabled={isFetching}
-              onClick={() => (asked ? refetch() : setAsked(true))}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-bg transition hover:opacity-90 disabled:cursor-wait disabled:opacity-70 pointer-fine:min-h-9"
-            >
-              {isFetching && (
-                <span
-                  aria-hidden="true"
-                  className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
-                />
-              )}
-              {isFetching ? 'Đang tìm…' : 'Tìm với AI'}
-            </button>
-          )}
-        </div>
-
-        <div role="status">
-          {isFetching && !data && (
-            <div className="space-y-4 border-t border-line p-4">
-              {[0, 1].map((i) => (
-                <div key={i} className="flex gap-4">
-                  <Skeleton className="aspect-video w-32 shrink-0 max-sm:hidden" />
-                  <div className="flex-1 space-y-3">
-                    <Skeleton className="h-5 w-3/4" />
-                    <Skeleton className="h-4 w-full" />
-                  </div>
-                </div>
+    <div className="mt-6">
+      <SmartPanel
+        subtitle="Tìm bài theo vấn đề bạn đang gặp hoặc theo từ khóa, có AI hỗ trợ."
+        action={
+          data
+            ? undefined
+            : {
+                label: isFetching ? 'Đang tìm…' : 'Tìm với AI',
+                loading: isFetching,
+                onClick: () => (asked ? refetch() : setAsked(true)),
+              }
+        }
+      >
+        {isFetching && !data && <ResultsSkeleton />}
+        {error && !isFetching && (
+          <p className="border-t border-line p-4 text-sm">{message ?? 'Không tìm được, bấm lại để thử.'}</p>
+        )}
+        {data && !data.items.length && (
+          <p className="border-t border-line p-4 text-sm">
+            Blog chưa có bài giải quyết chuyện này. Bạn thử{' '}
+            <Link href="/topics" className="font-semibold text-accent underline">
+              xem các chủ đề
+            </Link>
+            .
+          </p>
+        )}
+        {data && data.items.length > 0 && (
+          <div className="border-t border-line">
+            {!data.ai && <p className="px-4 pt-3 text-sm">AI đang bận, đây là các bài có thể liên quan.</p>}
+            <ol className="divide-y divide-line">
+              {data.items.map((post, index) => (
+                <Answer key={post.id} post={post} best={data.ai && index === 0} />
               ))}
-            </div>
-          )}
-          {error && !isFetching && (
-            <p className="border-t border-line p-4 text-sm">{message ?? 'Không tìm được, bấm lại để thử.'}</p>
-          )}
-          {data && !data.items.length && (
-            <p className="border-t border-line p-4 text-sm">
-              Blog chưa có bài giải quyết chuyện này. Bạn thử{' '}
-              <Link href="/topics" className="font-semibold text-accent underline">
-                xem các chủ đề
-              </Link>
-              .
-            </p>
-          )}
-          {data && data.items.length > 0 && (
-            <div className="border-t border-line">
-              {!data.ai && <p className="px-4 pt-3 text-sm">AI đang bận, đây là các bài có thể liên quan.</p>}
-              <ol className="divide-y divide-line">
-                {data.items.map((post, index) => (
-                  <Answer key={post.id} post={post} best={data.ai && index === 0} />
-                ))}
-              </ol>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
+            </ol>
+          </div>
+        )}
+      </SmartPanel>
+    </div>
   );
 }
 
