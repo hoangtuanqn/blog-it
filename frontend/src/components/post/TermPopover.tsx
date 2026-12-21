@@ -92,16 +92,17 @@ export function TermPopover() {
       aria-label={`Giải thích: ${open.name}`}
       tabIndex={-1}
       style={style}
-      className="fixed z-50 rounded-xl border border-line bg-card p-4 text-sm leading-relaxed text-fg shadow-lg shadow-black/10 outline-none"
+      className="fixed z-50 max-w-xs rounded-lg border border-line bg-card px-3 py-2.5 text-[13px] leading-relaxed text-fg shadow-lg shadow-black/10 outline-none"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) close();
       }}
     >
-      <p className="font-bold">{open.name}</p>
-      <p className="mt-1 text-muted">{open.short}</p>
+      <p className="text-muted">
+        <strong className="text-fg">{open.name}</strong>: {open.short}
+      </p>
       <Link
         href={`/thuat-ngu/${open.slug}`}
-        className="mt-2 inline-flex min-h-11 items-center font-medium text-accent underline underline-offset-4 lg:min-h-0"
+        className="mt-1 inline-flex min-h-11 items-center text-accent underline underline-offset-4 lg:min-h-0"
       >
         Xem đầy đủ
       </Link>

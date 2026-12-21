@@ -46,7 +46,7 @@ function renderTerm(slug: string, text: string) {
   if (!glossary || !term) return esc(text);
   if (glossary.seen.has(slug)) return `<a class="term-link" href="/thuat-ngu/${esc(slug)}">${esc(text)}</a>`;
   glossary.seen.add(slug);
-  return `<button type="button" class="term" data-term="${esc(slug)}" data-term-name="${esc(term.term)}" data-short="${esc(term.short_desc)}" aria-expanded="false">${esc(text)}<span class="term-badge" aria-hidden="true">?</span></button>`;
+  return `<button type="button" class="term" data-term="${esc(slug)}" data-term-name="${esc(term.term)}" data-short="${esc(term.short_desc)}" aria-expanded="false">${esc(text)}<sup class="term-badge" aria-hidden="true">?</sup></button>`;
 }
 
 const glossaryExtension: TokenizerAndRendererExtension = {

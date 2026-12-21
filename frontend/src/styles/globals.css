@@ -763,7 +763,7 @@ html:has(dialog[open]) {
   }
 }
 
-/* thuật ngữ trong bài: lần đầu là nút có dấu ?, các lần sau là link thường */
+/* thuật ngữ trong bài: lần đầu là nút gạch chấm, bấm mở giải thích; các lần sau là link thường */
 .article .term {
   display: inline;
   padding: 0;
@@ -771,25 +771,20 @@ html:has(dialog[open]) {
   background: none;
   font: inherit;
   color: inherit;
-  cursor: pointer;
+  cursor: help;
   text-decoration: underline dotted rgb(var(--accent));
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
 }
-.article .term:hover {
+.article .term:hover,
+.article .term[aria-expanded='true'] {
   color: rgb(var(--accent));
 }
 .article .term-badge {
-  display: inline-grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-  margin-left: 3px;
-  border: 1px solid rgb(var(--accent));
-  border-radius: 9999px;
-  font: 700 10px/1 var(--font-sans);
+  display: inline-block;
+  margin-left: 1px;
+  font: 700 0.65em/1 var(--font-sans);
   color: rgb(var(--accent));
-  vertical-align: 0.15em;
   text-decoration: none;
 }
 .article a.term-link {
