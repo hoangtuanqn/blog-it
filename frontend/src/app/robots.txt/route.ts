@@ -2,17 +2,31 @@ import { absUrl } from '@/lib/seo';
 
 const DISALLOW = ['/saved', '/api', '/tai-khoan', '/danh-cho-ban', '/admin'];
 
+const AI_BOTS = [
+  'ClaudeBot',
+  'Claude-User',
+  'Claude-SearchBot',
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'PerplexityBot',
+  'Perplexity-User',
+];
+
+const AI_CRAWL_DELAY_SECONDS = 10;
+
+// A bot with its own group ignores the `*` group, so Disallow is repeated in both.
+const disallowLines = DISALLOW.map((path) => `Disallow: ${path}`);
+
 export function GET() {
   const body = [
     'User-agent: *',
-    'Allow: /',
-    ...DISALLOW.map((path) => `Disallow: ${path}`),
-    'Content-Signal: ai-train=no, search=yes, ai-input=yes',
+    ...disallowLines,
+    'Content-Signal: search=yes, ai-input=yes, ai-train=yes',
     '',
-    // training crawlers only; search bots keep following the * group
-    'User-agent: GPTBot',
-    'User-agent: ClaudeBot',
-    'Disallow: /',
+    ...AI_BOTS.map((bot) => `User-agent: ${bot}`),
+    `Crawl-delay: ${AI_CRAWL_DELAY_SECONDS}`,
+    ...disallowLines,
     '',
     `Sitemap: ${absUrl('/sitemap.xml')}`,
     `Sitemap: ${absUrl('/phong-van/sitemap.xml')}`,
