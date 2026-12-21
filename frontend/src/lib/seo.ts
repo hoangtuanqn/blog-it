@@ -12,6 +12,7 @@ import {
   SITE_LOCALE,
   SITE_NAME,
 } from '@/config/site';
+import { extractFaq } from './faq';
 import { categoryHref, categoryLabel, publicPath } from './format';
 import type { Post } from './types';
 
@@ -104,6 +105,7 @@ const authorSchema = () => ({
 
 export function postJsonLd(p: Post) {
   const url = absUrl(`/${p.slug}`);
+  const faq = extractFaq(p.content_md ?? '');
   return [
     {
       '@context': 'https://schema.org',
@@ -128,6 +130,19 @@ export function postJsonLd(p: Post) {
       { name: categoryLabel(p.category), url: absUrl(categoryHref(p.category)) },
       { name: p.title, url },
     ]),
+    ...(faq.length
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: faq.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            })),
+          },
+        ]
+      : []),
   ];
 }
 

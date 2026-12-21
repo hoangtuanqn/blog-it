@@ -516,6 +516,7 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 - [ ] Có ít nhất một chỗ nói thẳng giới hạn của bằng chứng.
 - [ ] Demo (nếu có) ghi môi trường, chạy được, có kết quả thật.
 - [ ] Khái niệm không gắn ngôn ngữ có bộ ví dụ đa ngôn ngữ: cùng logic, thứ tự cố định, khối chưa chạy ghi "chưa chạy thử", có dòng nêu khác biệt giữa các ngôn ngữ.
+- [ ] Bài khái niệm ("X là gì") có `## Câu hỏi thường gặp` với 3-5 cặp `**Câu hỏi?** trả lời`, câu đầu của mỗi đáp án trả lời thẳng (có/không/con số/tên); site tự sinh FAQPage JSON-LD từ mục này.
 - [ ] Có `## Kết luận` (H2) gồm tóm gọn + 3-5 bullet Cần nhớ + lựa chọn/điều kiện, 120-200 từ, không ý mới; sau đó có Đọc thêm + Nguồn tham khảo.
 - [ ] Đã đối chiếu nguồn, chạy `check-post.ts` (0 FAIL, đã xem từng WARN), và bài mới đã qua một lượt đọc riêng của subagent.
 - [ ] Bài thuộc một cụm chủ đề, có từ khóa chính riêng không trùng bài đã đăng, và có ít nhất một thứ riêng (demo, số đo, sự cố có ngày hoặc trải nghiệm thật).

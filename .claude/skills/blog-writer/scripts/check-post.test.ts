@@ -44,3 +44,10 @@ test('rejects insider wording in the description and warns about jargon', () => 
   assert.strictEqual(results.find((r) => r.id === 'meta-plain')?.level, 'FAIL');
   assert.strictEqual(results.find((r) => r.id === 'meta-jargon')?.level, 'WARN');
 });
+
+test('warns (not fails) when a "là gì" post has no FAQ section', () => {
+  const lvl = (raw: string) => check(raw).find((r) => r.id === 'has-faq')?.level;
+  assert.strictEqual(lvl(`# Replay Attack là gì?\n\n${meta}\n\nA.\n\n## Kết luận\n\nx\n`), 'WARN');
+  assert.strictEqual(lvl(`# Replay Attack là gì?\n\n${meta}\n\nA.\n\n## Câu hỏi thường gặp\n\n**A?** b\n`), 'PASS');
+  assert.strictEqual(lvl(`# Tin mới\n\n${meta}\n\nA.\n`), undefined);
+});
