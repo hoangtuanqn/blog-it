@@ -27,6 +27,8 @@ const CALLOUT_MARKER = /^\[!(SUMMARY|NOTE|TIP|WARNING|CAUTION)\]\s*/i;
 // cú pháp [[slug]] hoặc [[slug|chữ hiển thị]]; lần đầu trong bài là nút giải thích, các lần sau là link
 const GLOSSARY_TOKEN = /^\[\[([a-z0-9]+(?:-[a-z0-9]+)*)(?:\|([^\]\n]+))?\]\]/;
 
+const plainTerms = (s: string) => s.replace(/\[\[([a-z0-9-]+)(?:\|([^\]\n]+))?\]\]/g, (_, slug, text) => text ?? slug);
+
 let glossary: { terms: GlossaryMap; seen: Set<string> } | null = null;
 
 const withoutGlossary = <T>(fn: () => T): T => {
@@ -53,10 +55,12 @@ const glossaryExtension: TokenizerAndRendererExtension = {
   start: (src) => src.indexOf('[['),
   tokenizer(src) {
     const match = GLOSSARY_TOKEN.exec(src);
-    if (!match || this.lexer.state.inLink) return undefined;
-    return { type: 'glossary', raw: match[0], slug: match[1], text: match[2] ?? match[1] };
+    if (!match) return undefined;
+    const text = match[2] ?? match[1];
+    return { type: 'glossary', raw: match[0], slug: match[1], text, inLink: this.lexer.state.inLink };
   },
-  renderer: (token) => renderTerm(token.slug, token.text),
+  // trong link không được lồng nút hay link khác nên chỉ hiện chữ
+  renderer: (token) => (token.inLink ? esc(token.text) : renderTerm(token.slug, token.text)),
 };
 
 const md = new Marked({
@@ -173,8 +177,9 @@ function render(src: string): RenderedPost {
       i = lastIndex;
       html.push(codeGroup(blocks));
     } else if (isSubheading(token)) {
-      const id = uniqueId(slugify(token.text), usedIds);
-      toc.push({ id, text: token.text });
+      const text = plainTerms(token.text);
+      const id = uniqueId(slugify(text), usedIds);
+      toc.push({ id, text });
       if (html.length) starts.push(html.length);
       html.push(renderHeading(token, id));
     } else if (image) {
