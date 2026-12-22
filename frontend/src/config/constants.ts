@@ -72,6 +72,8 @@ export const API_ROUTES = {
     pagesBulk: '/admin/pages-bulk',
     pages: '/admin/pages',
     page: (id: string) => `/admin/pages/${encodeURIComponent(id)}`,
+    fbPosts: '/admin/fb-posts',
+    fbPost: (id: number) => `/admin/fb-posts/${id}`,
     ads: '/admin/ads',
     ad: (id: number) => `/admin/ads/${id}`,
     posts: '/admin/posts',
@@ -217,3 +219,6 @@ export const TERM_POPOVER = { maxWidth: 320, margin: 8, gap: 8 } as const;
 
 /** Dưới ngưỡng này trang bị coi là mỏng: noindex và không đưa vào sitemap. */
 export const MIN_INDEXABLE = { categoryPosts: 3, interviewQuestions: 5 };
+
+/** Ước lượng chỗ Facebook cắt bài và hiện “Xem thêm” trong feed (chưa đo chính xác). */
+export const FB_PREVIEW = { lines: 3, chars: 300 };

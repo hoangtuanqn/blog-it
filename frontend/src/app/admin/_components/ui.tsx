@@ -59,7 +59,7 @@ export function Tabs<T extends string>({
   value,
   onChange,
 }: {
-  items: { value: T; label: string; count: number }[];
+  items: { value: T; label: string; count?: number }[];
   value: T;
   onChange: (value: T) => void;
 }) {
@@ -69,7 +69,7 @@ export function Tabs<T extends string>({
         <li key={item.value}>
           <button type="button" aria-pressed={value === item.value} onClick={() => onChange(item.value)}>
             {item.label}
-            <span className="count">({item.count})</span>
+            {item.count !== undefined && <span className="count">({item.count})</span>}
           </button>
         </li>
       ))}

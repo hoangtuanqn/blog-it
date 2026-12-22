@@ -20,6 +20,20 @@ export type Post = {
 export type Ad = { id: number; title: string; link: string; image: string; image_wide: string };
 export type AdminAd = Ad & { keywords: string; active: number; clicks: number };
 
+export type FbMode = 'personal' | 'group';
+export type FbPost = {
+  id: number;
+  title: string;
+  mode: FbMode;
+  groupName: string;
+  postSlug: string;
+  body: string;
+  firstComment: string;
+  status: 'draft' | 'posted';
+  postedAt: string | null;
+  updatedAt: string;
+};
+
 export type PostList = { items: Post[]; total: number };
 export type NameCount = { name: string; count: number };
 export type Tag = NameCount;
