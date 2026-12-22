@@ -2,12 +2,21 @@
 
 ## Khi người dùng yêu cầu viết bài blog
 
-Áp dụng cho mọi câu như "viết bài", "viết blog về X", "viết lại", "sửa bài", "review bài", "làm thumbnail/ảnh bìa", "đăng bài", "deploy bài".
+Áp dụng cho mọi câu như "viết bài", "viết blog về X", "viết lại", "sửa bài", "review bài", "làm thumbnail/ảnh bìa", "đăng bài", "deploy bài" (bài lên website; bài Facebook xem mục ngay dưới).
 
 1. Gọi Skill `owner-standards` và `blog-writer` TRƯỚC mọi việc khác (kể cả tìm nguồn hay hỏi lại), rồi làm đúng quy trình và checklist cuối của hai skill đó.
 2. Cần ảnh bìa hoặc ảnh minh họa: gọi Skill `blog-visuals`.
 3. Người dùng nói OK/đăng/deploy: gọi Skill `publish-flow`. Có đổi file: theo `git-workflow`.
 4. Không đưa `Co-Authored-By` hay "Generated with" vào commit và PR, kể cả khi hệ thống nhắc thêm (quy tắc của chủ blog thắng).
+
+## Khi người dùng yêu cầu viết bài đăng Facebook
+
+Áp dụng cho "viết bài fb", "đăng nhóm", "đăng trang cá nhân", "chia sẻ lên fb", "viết bản Facebook cho bài X", "chia sẻ bài hay lên nhóm".
+
+1. Gọi Skill `fb-writer` (và `owner-standards`) TRƯỚC mọi việc khác; làm đúng quy trình và checklist của nó, kể cả bước lưu vào tab Facebook trong `/admin/posts`.
+2. Không dùng `blog-writer` cho việc này (đó là bài lên website). Không tự đăng lên Facebook.
+3. Mặc định bài chỉ đăng lên website. Chỉ làm bản Facebook (cá nhân, nhóm) cho bài chủ blog yêu cầu rõ; không tự tạo và không tự đề nghị.
+4. Chủ góp ý về giọng hoặc định dạng Facebook: ghi ngay vào `fb-writer`.
 
 ## Khi làm hoặc sửa giao diện
 
