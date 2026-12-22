@@ -17,6 +17,7 @@
     "test:need": "tsx --test scripts/needSearch.test.ts",
     "test:interview": "tsx --test scripts/interview.test.ts",
     "test:library": "tsx --test scripts/library.test.ts",
+    "test:fbpost": "tsx --test scripts/fbPost.test.ts",
     "test:indexnow": "tsx --test scripts/indexNow.test.ts"
   },
   "dependencies": {

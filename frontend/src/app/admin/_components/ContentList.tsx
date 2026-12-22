@@ -26,12 +26,12 @@ import {
 } from './ui';
 
 type Tab = PostStatus | 'all';
-type Column = 'author' | 'category' | 'tags' | 'comments' | 'date';
+type Column = 'category' | 'tags' | 'comments' | 'date';
 type SortKey = 'title' | 'date';
 type Row = { id: string; slug: string; title: string; status: PostStatus } & Partial<AdminPost>;
 
-const FILTERS = ['category', 'tags', 'author'] as const;
-const FILTER_LABEL = { category: 'Chuyên mục', tags: 'Thẻ', author: 'Tác giả' };
+const FILTERS = ['category', 'tags'] as const;
+const FILTER_LABEL = { category: 'Chuyên mục', tags: 'Thẻ' };
 
 const TEXT = {
   post: { title: 'Bài viết', add: 'Viết bài mới', search: 'Tìm các bài viết', noun: 'bài viết' },
@@ -40,7 +40,6 @@ const TEXT = {
 
 const COLUMNS: Record<ContentKind, [Column, string][]> = {
   post: [
-    ['author', 'Tác giả'],
     ['category', 'Chuyên mục'],
     ['tags', 'Thẻ'],
     ['comments', 'Bình luận'],
@@ -311,14 +310,13 @@ export function ContentList({ kind }: { kind: ContentKind }) {
     </tr>
   );
 
-  const pick = (key: 'category' | 'author' | 'tags', raw: string, label = raw) => (
+  const pick = (key: 'category' | 'tags', raw: string, label = raw) => (
     <button type="button" className={link} onClick={() => setFilter({ key, value: raw })}>
       {label}
     </button>
   );
 
   const cell: Record<Column, (row: Row) => ReactNode> = {
-    author: (row) => (row.author ? pick('author', row.author) : '—'),
     category: (row) => (row.category ? pick('category', row.category, categoryLabel(row.category)) : '—'),
     tags: (row) =>
       row.tags?.length

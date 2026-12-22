@@ -180,6 +180,8 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 
 - 21/12/2026 (bìa bài JSONL): thumbnail không nêu được JSONL khác JSON, người xem tưởng là JSON thường. Khái niệm dễ nhầm với thứ quen thuộc thì bìa phải đặt hai bên cạnh nhau và tô chỗ khác (mục “Lỗi đã mắc” của `blog-visuals`).
 
+- 22/12/2026 (tính năng bài Facebook): mình tuyên bố “Facebook không có định dạng” chỉ từ thanh công cụ ô soạn, không nhìn bài thật, nên bài nhóm đăng lên mất code. Khẳng định về nền tảng ngoài (Facebook, Zalo…) phải kiểm bằng mắt trên bài thật và thử dán/đăng nháp, rồi mới ghi vào skill. Đã sửa `fb-writer`.
+- 22/12/2026 (bài Facebook, lần 2): mình báo “đã thử dán” bằng sự kiện giả lập nên khối code vẫn hỏng khi chủ dán thật. Tính năng sao chép/dán phải thử bằng đúng cơ chế người dùng dùng (clipboard thật + Ctrl+V), không bằng bản giả lập.
 - 20/12/2026 (vòng 72, bài Race condition): bảng theo thời gian mất nhiều thời gian mới hiểu, bài gọn thì chưa đủ chi tiết. Cần sơ đồ luồng cho cách cũ, giải thích kỹ, văn nói.
 
 

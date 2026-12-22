@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:mcp": "node --test scripts/mcp.test.ts",
     "test:talk": "node --test scripts/turnTaking.test.ts",
-    "test:ads": "node --test scripts/adPlacement.test.ts"
+    "test:ads": "node --test scripts/adPlacement.test.ts",
+    "test:fb": "node --test src/lib/facebook.test.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

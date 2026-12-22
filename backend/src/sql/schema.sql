@@ -205,6 +205,22 @@ CREATE TABLE IF NOT EXISTS ads (
   clicks INT NOT NULL DEFAULT 0
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- plain-text Facebook posts written in admin; Facebook has no formatting, so body is stored as plain text
+CREATE TABLE IF NOT EXISTS fb_posts (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  mode ENUM('personal', 'group') NOT NULL,
+  group_name VARCHAR(150) NOT NULL DEFAULT '',
+  post_slug VARCHAR(191) NOT NULL DEFAULT '', -- blog post this one was written from
+  body TEXT NOT NULL,
+  first_comment VARCHAR(2000) NOT NULL DEFAULT '',
+  status ENUM('draft', 'posted') NOT NULL DEFAULT 'draft',
+  posted_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_fb_posts_updated (updated_at)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS pages (
   id CHAR(36) NOT NULL PRIMARY KEY,
   slug VARCHAR(191) NOT NULL UNIQUE,

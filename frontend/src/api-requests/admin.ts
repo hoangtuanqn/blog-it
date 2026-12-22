@@ -1,6 +1,6 @@
 import { API_ROUTES } from '@/config/constants';
 import { http } from '@/lib/http';
-import type { AdminAd, PostInput } from '@/lib/types';
+import type { AdminAd, FbPost, PostInput } from '@/lib/types';
 
 export type ListParams = Record<string, string | number>;
 
@@ -43,6 +43,16 @@ export type AdInput = Omit<AdminAd, 'id' | 'clicks'> & { id?: number };
 
 export const saveAd = ({ id, ...input }: AdInput) =>
   id ? http.put(API_ROUTES.admin.ad(id), input) : http.post(API_ROUTES.admin.ads, input);
+
+export type FbPostInput = Pick<FbPost, 'title' | 'mode' | 'body' | 'status'> & {
+  id?: number;
+  group_name: string;
+  post_slug: string;
+  first_comment: string;
+};
+
+export const saveFbPost = ({ id, ...input }: FbPostInput) =>
+  id ? http.put(API_ROUTES.admin.fbPost(id), input) : http.post(API_ROUTES.admin.fbPosts, input);
 
 export const addTag = (name: string) => http.post(API_ROUTES.admin.tags, { name });
 
