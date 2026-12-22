@@ -15,6 +15,7 @@ import { usageSummary } from '~/services/aiUsage';
 import { AI_SEARCH } from '~/config/aiSearch';
 import { newRepos } from '~/services/newRepos';
 import { pingIndexNow } from '~/services/indexNow';
+import { parseFbPostInput } from '~/services/fbPost';
 import { PAYMENT, ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
@@ -431,6 +432,63 @@ router.delete(
   '/tags/:name',
   handle(async (req, res) => {
     await db.query('DELETE FROM tags WHERE name = ?', [req.params.name]);
+    res.json({ ok: true });
+  }),
+);
+
+router.get(
+  '/fb-posts',
+  handle(async (req, res) => {
+    const input = listInput(req.query);
+    const filter = sqlFilter();
+    if (input.q) filter.add('(title LIKE ? OR body LIKE ?)', input.like, input.like);
+    const postSlug = input.text('post_slug');
+    if (postSlug) filter.add('post_slug = ?', postSlug);
+    const mode = input.text('mode');
+    if (mode === 'personal' || mode === 'group') filter.add('mode = ?', mode);
+    res.json(
+      await paginate(
+        {
+          select:
+            'id, title, mode, group_name AS groupName, post_slug AS postSlug, body, first_comment AS firstComment, status, posted_at AS postedAt, updated_at AS updatedAt',
+          from: 'fb_posts',
+          order: 'updated_at DESC, id DESC',
+        },
+        filter,
+        input,
+      ),
+    );
+  }),
+);
+
+async function saveFbPost(req: Request, res: Response, id: number | null) {
+  const input = parseFbPostInput(req.body);
+  if ('error' in input) return res.status(400).json({ error: input.error });
+  const postedAt = input.status === 'posted' ? 'COALESCE(posted_at, NOW())' : 'NULL';
+  if (id) {
+    const [result] = await db.query<ResultSetHeader>(`UPDATE fb_posts SET ?, posted_at = ${postedAt} WHERE id = ?`, [
+      input,
+      id,
+    ]);
+    if (!result.affectedRows) return res.status(404).json({ error: 'Không tìm thấy bài' });
+  } else {
+    await db.query(`INSERT INTO fb_posts SET ?, posted_at = ${input.status === 'posted' ? 'NOW()' : 'NULL'}`, [input]);
+  }
+  res.status(id ? 200 : 201).json({ ok: true });
+}
+
+router.post(
+  '/fb-posts',
+  handle((req, res) => saveFbPost(req, res, null)),
+);
+router.put(
+  '/fb-posts/:id',
+  handle((req, res) => saveFbPost(req, res, Number(req.params.id) || -1)),
+);
+router.delete(
+  '/fb-posts/:id',
+  handle(async (req, res) => {
+    await db.query('DELETE FROM fb_posts WHERE id = ?', [Number(req.params.id)]);
     res.json({ ok: true });
   }),
 );
