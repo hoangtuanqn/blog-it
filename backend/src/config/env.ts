@@ -41,6 +41,12 @@ export const env = {
     holder: process.env.SEPAY_HOLDER || '',
     secret: process.env.SEPAY_WEBHOOK_SECRET || '',
   },
+  // tài khoản nhận tiền mời cà phê, tách khỏi tài khoản SePay của gói VIP
+  coffee: {
+    bank: process.env.COFFEE_BANK || '',
+    account: process.env.COFFEE_ACCOUNT || '',
+    holder: process.env.COFFEE_HOLDER || '',
+  },
   githubToken: process.env.GITHUB_TOKEN,
   anthropicApiKey: process.env.ANTHROPIC_API_KEY,
   geminiApiKey: process.env.GEMINI_API_KEY,

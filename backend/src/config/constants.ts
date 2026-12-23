@@ -187,6 +187,13 @@ export const PAYMENT = {
   qrUrl: 'https://vietqr.app/img',
 };
 
+export const COFFEE = {
+  qrUrl: 'https://img.vietqr.io/image',
+  template: 'compact2',
+  // nội dung chuyển khoản, không được giống mã đơn VIP
+  memo: 'MOI CA PHE',
+};
+
 export const GRADING = {
   model: 'claude-haiku-5-5',
   // phần suy nghĩ của model cũng tính vào đây

@@ -102,6 +102,10 @@ export const getRepoNames = async () =>
     )
   ).items;
 
+export type Coffee = { account: string; bank: string; holder: string; memo: string; qr: string };
+
+export const getCoffee = () => get<Coffee>(API_ROUTES.coffee);
+
 export const getLibrary = (query: Record<string, string>) =>
   list<LibraryList>(`${API_ROUTES.library}?${new URLSearchParams(query)}`, {
     type: 'skills',

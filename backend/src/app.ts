@@ -15,6 +15,7 @@ import pageRoutes from '~/routes/pages';
 import repoRoutes from '~/routes/repos';
 import skillRoutes from '~/routes/skills';
 import libraryRoutes from '~/routes/library';
+import coffeeRoutes from '~/routes/coffee';
 import paymentRoutes from '~/routes/payment';
 import postRoutes from '~/routes/posts';
 import glossaryRoutes from '~/routes/glossary';
@@ -62,6 +63,7 @@ app.use('/api/repos', repoRoutes);
 app.use('/api/skills', skillRoutes);
 app.use('/api/library', libraryRoutes);
 app.use('/api/glossary', glossaryRoutes);
+app.use('/api/coffee', coffeeRoutes);
 app.use('/api/tags', tagRoutes);
 app.use('/api/categories', categoryRoutes);
 
