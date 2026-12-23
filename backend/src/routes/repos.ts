@@ -101,6 +101,14 @@ router.get('/slugs', async (req, res, next) => {
   }
 });
 
+router.get('/names', async (req, res, next) => {
+  try {
+    res.json({ items: (await loadRepos()).map(({ name, slug, category }) => ({ name, slug, category })) });
+  } catch (e) {
+    next(e);
+  }
+});
+
 router.get('/:slug', async (req, res, next) => {
   try {
     const rows = await loadRepos();
