@@ -61,3 +61,45 @@ test('dead links fail, blocked links only warn', async () => {
     ['FAIL', 'WARN'],
   );
 });
+
+const level = (raw: string, id: string, o?: { keyword?: string }) => check(raw, o).find((r) => r.id === id)?.level;
+const long = 'từ '.repeat(31).trim() + '.';
+
+test('keyword anywhere in the first 65 title characters passes kw-title', () => {
+  const title = (h1: string) => level(`# ${h1}\n\n${meta}\n\nA.\n`, 'kw-title', { keyword: 'mua tên miền' });
+  assert.strictEqual(title('Đừng vội trả 300K: mua tên miền .com giá rẻ'), 'PASS');
+  assert.strictEqual(title('x'.repeat(70) + ' mua tên miền'), 'WARN');
+  assert.strictEqual(title('Tên miền .com 100K'), 'FAIL');
+});
+
+test('clickbait wording in the title or description warns, never fails', () => {
+  for (const [h1, extra] of [
+    ['Mua tên miền giá siêu rẻ', ''],
+    ['Cách mua tên miền khiến bạn sốc', ''],
+    ['Mua tên miền', ' Cách này tốt nhất.'],
+  ]) {
+    const raw = `# ${h1}\n\n${meta}${extra}\n\nA.\n`;
+    assert.strictEqual(level(raw, 'headline-clickbait'), 'WARN', h1 + extra);
+  }
+  assert.strictEqual(level(`# Mua tên miền .com\n\n${meta}\n\nA.\n`, 'headline-clickbait'), 'PASS');
+});
+
+test('one sentence over 30 words warns', () => {
+  assert.strictEqual(level(`# T\n\n${meta}\n\n${long}\n`, 'long-sentences'), 'WARN');
+});
+
+test('urls, inline code, code blocks and verbatim quotes do not count towards sentence length', () => {
+  const thirty = 'từ '.repeat(29).trim();
+  for (const [name, part] of [
+    ['url', `${thirty} https://example.com/a b.`],
+    ['markdown link', `[${'từ '.repeat(3).trim()}](https://example.com/rất dài) ${'từ '.repeat(20).trim()}.`],
+    ['inline code', `${thirty} \`npm run build -- --filter web app\`.`],
+    ['code block', `Ngắn.\n\n\`\`\`sh\n${long}\n\`\`\``],
+    ['straight quotes', `Tài liệu viết "${long.slice(0, -1)}" và hết.`],
+    ['curly quotes', `Tài liệu viết “${long.slice(0, -1)}” và hết.`],
+    ['quote block', `> ${long}`],
+  ]) {
+    assert.strictEqual(level(`# T\n\n${meta}\n\n${part}\n`, 'long-sentences'), 'PASS', name);
+  }
+  assert.strictEqual(level(`# T\n\n${meta}\n\n> [!TIP]\n> ${long}\n`, 'long-sentences'), 'WARN', 'callout is our prose');
+});
