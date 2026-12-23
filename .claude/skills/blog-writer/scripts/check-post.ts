@@ -47,7 +47,7 @@ export function check(raw: string, { keyword = '', slug = '' }: { keyword?: stri
     add(
       n <= 75 ? 'PASS' : n <= 80 ? 'WARN' : 'FAIL',
       'title-length',
-      `title ${n} chars (target <= 75, max 80; keyword and main idea within the first 60)`,
+      `title ${n} chars (target <= 75, max 80; keyword and main idea within the first 65)`,
     );
   }
   if (meta) {
@@ -66,12 +66,15 @@ export function check(raw: string, { keyword = '', slug = '' }: { keyword?: stri
   if (keyword) {
     const k = keyword.toLowerCase();
     const has = (s: string) => s.toLowerCase().includes(k);
-    if (h1)
+    if (h1) {
+      const at = h1.toLowerCase().indexOf(k);
+      const early = at >= 0 && at + k.length <= 65;
       add(
-        h1.toLowerCase().startsWith(k) ? 'PASS' : has(h1) ? 'WARN' : 'FAIL',
+        early ? 'PASS' : at >= 0 ? 'WARN' : 'FAIL',
         'kw-title',
-        `keyword "${keyword}" ${h1.toLowerCase().startsWith(k) ? 'starts the title' : has(h1) ? 'is in the title but not at the start' : 'is missing from the title'}`,
+        `keyword "${keyword}" ${early ? 'is in the first 65 characters of the title' : at >= 0 ? 'is in the title but after the first 65 characters' : 'is missing from the title'}`,
       );
+    }
     const first100 = plain(lead).split(/\s+/).slice(0, 100).join(' ');
     add(
       has(first100) ? 'PASS' : 'FAIL',
@@ -160,27 +163,44 @@ export function check(raw: string, { keyword = '', slug = '' }: { keyword?: stri
 
   const bannedRe =
     /chưa chạy thử|không phải số đo|\[CẦN|hy vọng bài viết|trong thế giới công nghệ ngày nay|cách mạng hóa|đột phá|(?<!\p{L})siêu(?!\p{L})/iu;
+  const superlativeRe = /không thể bỏ qua|tốt nhất|ổn hơn hẳn|số 1\b/i;
   const banned = noCode.match(bannedRe);
   add(banned ? 'FAIL' : 'PASS', 'banned-phrases', banned ? `banned phrase: "${banned[0]}"` : 'no banned phrases');
   add(/\p{Extended_Pictographic}/u.test(noCode) ? 'FAIL' : 'PASS', 'emoji', 'no emoji');
-  const sup = noCode.match(/không thể bỏ qua|tốt nhất|ổn hơn hẳn|số 1\b/i);
+  const sup = noCode.match(superlativeRe);
   if (sup) add('WARN', 'unsourced-superlative', `absolute claim needs data or removal: "${sup[0]}"`);
+  // Only a warning: a post that rebuts or quotes a clickbait phrase may need it in the title.
+  const headline = [h1, meta].filter(Boolean).join('\n');
+  const bait =
+    headline.match(bannedRe) ||
+    headline.match(superlativeRe) ||
+    headline.match(/gây sốc|khiến bạn sốc|không thể tin|bạn sẽ không tin|99% (người )?không biết/iu) ||
+    headline.match(/\p{Extended_Pictographic}/u);
+  add(
+    bait ? 'WARN' : 'PASS',
+    'headline-clickbait',
+    bait ? `title or description says "${bait[0]}": keep it only if the post proves it` : 'no clickbait wording',
+  );
   const proseOnly = sections
     .filter((s) => !tail.slice(1).some((t) => s.title.toLowerCase().startsWith(t)))
     .map((s) => s.text)
     .concat(lead)
     .join('\n');
-  const sentences = plain(
-    proseOnly
-      .split('\n')
-      .filter((l) => !/^\s*([-|!]|\d+\.)/.test(l))
-      .join('\n'),
-  )
+  // Quoted sources, code and URLs are not our prose, so they do not count towards sentence length.
+  const ownProse = proseOnly
+    .replace(/(?:^>.*(?:\n|$))+/gm, (block) => (/^>\s*\[!/.test(block) ? block.replace(/\[!\w+\]/, '') : '\n'))
+    .replace(/`[^`\n]*`/g, '')
+    .split('\n')
+    .filter((l) => !/^\s*([-|!]|\d+\.)/.test(l))
+    .join('\n');
+  const sentences = plain(ownProse)
+    .replace(/https?:\/\/\S*[^\s.,;:!?)]/g, '')
+    .replace(/"[^"\n]*"|“[^”\n]*”/g, '')
     .split(/\n\s*\n/)
     .flatMap((p) => p.replace(/\n/g, ' ').split(/(?<=[.!?])\s+/));
   const long = sentences.filter((s) => words(s) > 30);
   add(
-    long.length <= 3 ? 'PASS' : 'WARN',
+    long.length === 0 ? 'PASS' : 'WARN',
     'long-sentences',
     `${long.length} sentences over 30 words${
       long.length

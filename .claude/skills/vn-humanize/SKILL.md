@@ -49,8 +49,6 @@ Hai nguyên tắc rút ra: câu nào giữ lại cũng phải cho người đọ
 
 ## Các chế độ
 
-Skill chỉ tự chạy khi yêu cầu khớp phần mô tả. Muốn mọi bài tiếng Việt Claude viết đều theo giọng tự nhiên, kể cả khi không nhắc tới skill, cài khối luôn bật vào `~/.claude/CLAUDE.md` (xem `luon-bat.md`).
-
 ### Sửa (mặc định)
 
 Người dùng đưa bài và muốn bản tốt hơn. Làm đủ quy trình bên dưới, trả lời theo mục "Trả lời thế nào".
@@ -146,7 +144,7 @@ Câu ngắn phải có thông tin. Câu cụt chỉ để tạo kịch tính là
   `câu gốc` → `câu sửa` (mẫu N, lý do ngắn)
 - **Chế độ Soát:** chỉ bảng dấu vết như mô tả ở trên.
 - **Chế độ Viết mới:** trả bài ngay, kèm một dòng gợi ý chi tiết thật nên bổ sung ở chỗ đang viết chung. Không kèm bản nháp, không kèm danh sách dấu vết.
-- **Skill được khối luôn bật gọi giữa việc khác** (viết email, bài đăng trong lúc làm việc khác): chỉ trả bản cuối, không giải thích quy trình.
+- **Skill được gọi giữa việc khác** (viết email, bài đăng trong lúc làm việc khác): chỉ trả bản cuối, không giải thích quy trình.
 
 Bài nộp chấm điểm, bài báo, luận văn: thêm một dòng nhắc khai báo dùng AI ở cuối.
 
@@ -195,8 +193,6 @@ Tên nhóm và ví dụ đầy đủ theo file danh mục. Một dấu vết đ�
 | `references/nguyen-tac-bo-sung.md` | Mọi lần dùng skill |
 | `references/giong-mac-dinh.md` | Chưa có văn mẫu, chưa có hồ sơ giọng |
 | `references/giong-van.md` | Có văn mẫu của người viết, hoặc cần lập, cập nhật hồ sơ giọng (kể cả bằng trắc nghiệm) |
-| `luon-bat.md` | Khối quy tắc ngắn để chèn vào `~/.claude/CLAUDE.md`, cho mọi bài viết tiếng Việt tự theo giọng tự nhiên |
-| `scripts/cai-luon-bat.ps1`, `scripts/cai-luon-bat.sh` | Cài, gỡ khối luôn bật |
 | `references/bang-tu-kiem.md` | Bước tự kiểm trước khi viết bản cuối |
 | `references/khai-thac-chi-tiet.md` | Bài trống rỗng, hoặc chế độ Viết mới |
 | `scripts/quet-dau-vet.py` | Quét dấu vết về chữ |

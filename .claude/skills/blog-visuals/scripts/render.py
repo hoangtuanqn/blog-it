@@ -11,8 +11,8 @@ import html, json, os, shutil, subprocess, sys, tempfile
 THEMES = {
     "paper": dict(bg="#f6efe4", card="#fffaf2", ink="#1f2a5c", muted="#5c6285", accent="#d2602f", onacc="#ffffff",
                   stroke="#1f2a5c", neutral="#ddd3c1", box="#fffaf2", hl="rgba(210,96,47,.28)", glow="none"),
-    "sci": dict(bg="#ffffff", card="#ffffff", ink="#1b1b1b", muted="#555555", accent="#c2410c", onacc="#ffffff",
-                stroke="#1b1b1b", neutral="#e6e6e6", box="#ffffff", hl="rgba(194,65,12,.18)", glow="none"),
+    "sci": dict(bg="#ffffff", card="#ffffff", ink="#1e2a5a", muted="#4a557f", accent="#c2410c", onacc="#ffffff",
+                stroke="#1e2a5a", neutral="#e9eef5", box="#ffffff", hl="rgba(194,65,12,.18)", glow="none"),
     "ocean": dict(bg="#0e7490", card="#12596d", ink="#f2fbfa", muted="#d3f0f5", accent="#fbbf24", onacc="#073a4a",
                   stroke="#f2fbfa", neutral="#3a95ae", box="#0e7490", hl="rgba(251,191,36,.25)",
                   glow="radial-gradient(1100px 700px at 92% -10%, rgba(125,240,225,.38), transparent 62%)"),
