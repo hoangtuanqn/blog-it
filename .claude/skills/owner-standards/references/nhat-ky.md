@@ -99,3 +99,4 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 23/12/2026 (vòng 78, bài deploy Vercel): muốn SEO cả từ khóa dài, và hỏi từ khóa của bài là gì. Quy tắc ở bước 2b-2 của `blog-writer`.
 - 23/12/2026 (vòng 79, bài mua tên miền): title và bìa chưa đánh vào tâm lý; đưa giá năm hai lên bìa, sapo là lộ quá sớm. Quy tắc ở mục “Tiêu đề” của `blog-writer`.
 - 23/12/2026 (vòng 80, bài mua tên miền): bài đúng nhưng chưa hay, khó giữ chân. Quy tắc ở mục “Viết cho cuốn hút” của `blog-writer`, mục 8.
+- 23/12/2026 (vòng 81, bài mua tên miền): Spaceship báo VPN/Proxy dù chủ blog không bật VPN, đổi sang 4G là hết; mình đã dặn “tắt VPN” như thể họ đang bật. Quy tắc ở mục “Bài hướng dẫn: viết cho người mới học” của `blog-writer` (`references/loai-bai.md`).

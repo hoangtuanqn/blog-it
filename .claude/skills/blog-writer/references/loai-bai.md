@@ -35,6 +35,7 @@ Bản đầu bài Pay2S thiên về dân server (mở tunnel, HMAC, IPN, cron ng
 - **Giả định người đọc mới học:** mỗi thuật ngữ (webhook, cron, endpoint, HMAC) có một câu giải thích bằng đời thường ở lần đầu; việc không cần ngay thì không đặt ở phần chuẩn bị.
 - **Đi theo bậc:** thử không cần code → code ngắn nhất chạy được → phần bền hơn (cron) → phần nâng cao ở cuối, gọn, có nhãn. Công cụ thử có sẵn của nhà cung cấp (không cần dựng server) ưu tiên hơn bắt người đọc cài tunnel.
 - **Phần nâng cao** (chữ ký, cổng thanh toán) viết ngắn, không dồn code; bài vẫn đọc hiểu được nếu bỏ qua nó.
+- **Lỗi dịch vụ báo có thể không đúng nguyên nhân** (Spaceship báo “phát hiện VPN hoặc Proxy” dù chủ blog không bật VPN, 23/12/2026): đừng viết như thể người đọc đang bật; nói cách chủ blog đã hết lỗi trước (đổi sang 4G), rồi mới tới cách khác.
 
 ## Bài hướng dẫn tích hợp: code phải dựng lại được từ con số không (bài Pay2S, 20/12/2026)
 
