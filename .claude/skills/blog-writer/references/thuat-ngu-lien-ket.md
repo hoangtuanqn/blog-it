@@ -8,7 +8,7 @@ Blog chủ yếu về công nghệ, nên thuật ngữ nào người mới có t
 - **Kết quả:** lần đầu trong bài là chữ gạch chấm kèm dấu `?` nhỏ, bấm mở khung giải thích; các lần sau tự thành link tới trang thuật ngữ. **Chỉ đánh dấu lần đầu**, các lần sau cứ viết chữ thường.
 - **Không đánh dấu** trong tiêu đề, khối code, `code` inline, khung `> [!SUMMARY]`, chú thích ảnh, **mục Câu hỏi thường gặp** (dữ liệu FAQPage gửi Google giữ nguyên `[[...]]`, gặp 23/12/2026), và **dòng của bảng** (dấu `|` của `[[slug|chữ]]` làm vỡ ô bảng). Không đánh dấu ở đoạn bài tự định nghĩa thuật ngữ đó. Khoảng tối đa 8 chỗ mỗi bài, ưu tiên từ dễ làm người mới vấp.
 - **Thuật ngữ phải có sẵn trong bảng:** thêm vào `backend/data/glossary.json` (`slug`, `term`, `short_desc` 1-2 câu, `body_md` 3-6 câu kèm một ví dụ đời thường, giọng như bài blog, không hứa quá), rồi `cd backend && npx tsx scripts/import-glossary.ts`. Trước khi deploy bài phải nhập cả trên VPS (đổi schema: hỏi chủ blog). Định nghĩa không chắc thì tra nguồn hoặc bỏ, đừng viết theo trí nhớ.
-- **Với bài mới:** viết xong, quét thuật ngữ rồi đánh dấu, rồi mới chấm điểm và chạy `check-post.ts`. Nghĩa đã được giải thích ngay tại chỗ (“**X là** …”) thì không đánh dấu thêm.
+- **Với bài mới:** viết xong, quét thuật ngữ rồi đánh dấu, rồi mới qua Pre-Review Gate (bước 7 của `SKILL.md`). Nghĩa đã được giải thích ngay tại chỗ (“**X là** …”) thì không đánh dấu thêm.
 - Chưa deploy code tính năng này thì bản chạy cũ (cổng 3000 ở máy chủ blog) hiện thô `[[...]]`; kiểm bằng bản có code mới.
 
 ## Liên kết nội bộ hai chiều và bản đồ cụm chủ đề (từ 17/12/2026)

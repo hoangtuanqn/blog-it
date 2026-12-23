@@ -11,7 +11,7 @@
 >
 > Trong bài này, mình giải thích cơ chế của hash mod N, cách hash ring và virtual node giảm số key phải chuyển khi thêm node. Sau phần lý thuyết, mình chạy một demo bằng Go thuần để đếm số key bị chuyển trong từng cách chia.
 
-Nhịp: tình huống → định nghĩa một dòng → phạm vi bài. Đây là trích cũ: bài mới không bắt buộc câu "Trong bài này, mình ..." (xem mục 11).
+Nhịp: tình huống → định nghĩa một dòng → phạm vi bài. Đây là trích cũ: bài mới không dùng câu "Trong bài này, mình ..." (xem mục 11).
 
 **Mở bằng sự kiện có ngày (bài tin):**
 > Ngày 23/11/2026, Anthropic đăng bài Introducing Claude Ship, gom ba agent xử lý pull request trên GitHub về chung một tên...

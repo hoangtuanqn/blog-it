@@ -1,5 +1,7 @@
 # Quy tắc theo từng loại bài
 
+Đọc mục đúng loại bài ở bước 1 của `SKILL.md`. Tên mục khác được nhắc ở đây ("Câu dưới tiêu đề", "Đoạn tóm tắt đầu bài") nằm trong `SKILL.md`.
+
 ## Bài giải thích khái niệm, kiến trúc: sai lầm đã mắc và cách làm đúng
 
 | Sai lầm | Cách làm đúng |
@@ -22,7 +24,7 @@ Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho ngư
 - **Hình trước chữ cho phần nhận biết:** 2-3 ví dụ thật cho mỗi loại (UUID, token, header...) trong một hình, chữ số/dấu hiệu quyết định được tô màu. Lấy mẫu từ code đã chạy, không bịa.
 - **Một ví dụ thực tế xuyên suốt** (bảng đơn hàng, giỏ hàng...) với lời khuyên rõ ràng: nên dùng gì, tránh gì, vì sao. Số đo phải do mình chạy; nếu lời khuyên phụ thuộc điều kiện (ví dụ chỉ chậm khi dữ liệu rải theo thời gian) thì nêu điều kiện đó.
 - **Code:** chỉ viết lại thuật toán cho phần đáng học nhất (1-2 thứ), ghép tab đa ngôn ngữ; phần còn lại nói bằng 1-2 câu và chỉ hàm có sẵn.
-- **Đoạn 2-3 câu, câu dưới 25 từ**, mỗi H2 một ý, bảng tóm tắt thay cho đoạn dài.
+- **Đoạn 2-3 câu, câu ngắn** (mục 13 của `voice-and-patterns.md`), mỗi H2 một ý, bảng tóm tắt thay cho đoạn dài.
 - Heading chỉ dùng `##`; tiêu đề nhỏ trong mục dùng chữ **đậm** ở đầu dòng.
 
 ## Bài hướng dẫn: viết cho người mới học, đi từ dễ tới khó (chủ blog chốt 21/12/2026)

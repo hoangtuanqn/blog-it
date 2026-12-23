@@ -1,7 +1,5 @@
 # Ví dụ code đa ngôn ngữ
 
-## Ví dụ code đa ngôn ngữ
-
 **Hai khối code đặt liền nhau bị trang gộp thành tab**, khối sau bị giấu. Lệnh và kết quả chạy phải cách nhau bằng một dòng chữ (“Kết quả:”).
 
 **Chỉ đưa code khi người đọc sẽ chép hoặc làm theo nó** (chủ blog chốt 19/12/2026). Code chỉ để tính hoặc chứng minh một con số (công thức tương phản, script đo) thì thay bằng công cụ dán giá trị vào là ra, kèm hình kết quả; quy tắc đa ngôn ngữ dưới đây không áp dụng cho loại đó.
@@ -16,7 +14,7 @@ Khái niệm không gắn với một ngôn ngữ (UUID, hashing, phân trang, i
 3. **Mỗi khối ≤ 25 dòng, một ngôn ngữ một khối,** gắn tên ngôn ngữ ở fence (```js, ```ts, ```php, ```python) và đặt theo thứ tự cố định: JavaScript, TypeScript, Python, PHP, rồi các ngôn ngữ thêm.
 4. **Ngôn ngữ dùng cho demo đo số đặt đầu tiên.** Số đo chỉ gắn với ngôn ngữ đó; nói rõ "các đoạn còn lại cho cùng logic, mình không đo".
 5. **Kết quả chạy ghi một lần** dưới cả bộ nếu các ngôn ngữ ra cùng kết quả; khác nhau thì ghi riêng dưới khối tương ứng.
-6. **Chạy thật từng khối nếu máy có runtime.** Khối chưa chạy phải ghi "chưa chạy thử" ngay dưới khối; không ghi kết quả cho khối chưa chạy.
+6. **Chạy thật từng khối.** Khối không chạy được (máy thiếu runtime) thì bỏ, không đăng code chưa chạy và không ghi "chưa chạy thử" trong bài.
 7. **Nêu khác biệt đáng kể giữa các ngôn ngữ trong một dòng** dưới bộ ví dụ (thiếu hàm có sẵn, cần gói ngoài, khác kiểu số, khác độ chính xác).
 8. **Ghi phiên bản runtime** đã dùng (Node, Python, PHP...) một dòng trước bộ ví dụ.
 

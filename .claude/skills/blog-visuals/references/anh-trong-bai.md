@@ -1,6 +1,8 @@
 # Ảnh trong bài: chọn ảnh nào, lấy ở đâu, chèn thế nào
 
-## Hình minh họa (linh hoạt, không bắt buộc)
+Lập Visual Plan theo file này; vẽ ảnh theo `SKILL.md` cùng skill.
+
+## Hình minh họa trong bài
 
 Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người đọc hiểu nhanh hơn chữ; bỏ ảnh khi một đoạn văn hoặc một bảng đã đủ.
 
@@ -16,15 +18,15 @@ Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người �
 
 **Không cần ảnh khi:** đoạn chỉ là lập luận hoặc định nghĩa; thông tin đã gọn trong bảng; ảnh chỉ lặp lại đúng câu chữ vừa viết; không có gì để chỉ trỏ.
 
-**Quy trình chọn (làm ở bước dựng khung H2):**
+**Quy trình chọn (làm khi lập Visual Plan, bước 4 của `blog-writer`):**
 1. Với mỗi H2, hỏi: "Người đọc có phải tự dựng hình trong đầu để hiểu không?" Có → đánh dấu cần ảnh.
 2. Ghi mỗi ảnh một dòng mục đích: "ảnh này giúp người đọc thấy ___". Không điền được → bỏ ảnh.
-3. Số lượng tham khảo: bài giải thích khái niệm 2-4 ảnh, bài tin 0-2, deep dive có demo 3-5 (gồm biểu đồ kết quả). Đây là gợi ý, thấy thừa thì bỏ, thiếu thì thêm.
+3. Không đặt chỉ tiêu số ảnh: mỗi H2 nhiều chữ hoặc có thứ phải tự dựng hình thì một hình; ảnh không dạy thêm gì thì bỏ.
 4. Tìm ảnh có sẵn dùng được trước (mục “Ảnh lấy từ web”), không có mới vẽ bằng skill `blog-visuals` (kiểu `figure`). Số trên ảnh phải khớp số trong bài.
 
 **Cách chèn trong Markdown:** `![mô tả ngắn cho alt](media/<slug>/ten-anh.avif "Chú thích: điều cần nhìn trong hình")`. Đặt ảnh **sau** câu dẫn nhắc tới nó ("Hình dưới cho thấy ..."), không đặt trước mục đầu tiên của H2. Chú thích nói điều người đọc nên nhìn, không lặp lại title ảnh. Có dòng "Nguồn ảnh: ..." **chỉ khi** ảnh trích từ bên ngoài.
 
-**Ảnh bìa là ngoại lệ, luôn có và phải phủ hết phạm vi title:** title nói "so sánh các version" thì bìa phải thể hiện nhiều version, không chỉ một kết luận con.
+**Ảnh bìa luôn có** và phải khớp tiêu đề (mục "Ảnh bìa" trong `SKILL.md` của `blog-visuals`).
 
 ## Ảnh lấy từ web (để bài đỡ nhàm, không phải ảnh nào cũng do AI hay code vẽ)
 
