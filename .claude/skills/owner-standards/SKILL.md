@@ -241,3 +241,5 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - 23/12/2026 (vòng 76, bài deploy Vercel): “nội dung chưa cuốn hút” dù chấm 9,5/10. Người chấm không đo độ hấp dẫn. Quy tắc ở mục “Viết cho cuốn hút” của `blog-writer`; phải đọc `voice-and-patterns.md` và làm bước 2b.
 - 23/12/2026 (vòng 77, bài deploy Vercel): bản deploy dùng làm ví dụ là của riêng chủ blog (đã khóa API), bài chỉ hướng dẫn deploy. Không đòi gỡ khóa và không viết bài mời người đọc bấm vào bản đó; lệnh thử trong bài dùng địa chỉ của người đọc.
 - 23/12/2026 (vòng 78, bài deploy Vercel): muốn SEO cả từ khóa dài, và hỏi từ khóa của bài là gì. Quy tắc ở bước 2b-2 của `blog-writer`.
+- 23/12/2026 (vòng 79, bài mua tên miền): title và bìa chưa đánh vào tâm lý; đưa giá năm hai lên bìa, sapo là lộ quá sớm. Quy tắc ở mục “Title, ảnh bìa, sapo đánh vào tâm lý” của `blog-writer`.
+- 23/12/2026 (vòng 80, bài mua tên miền): bài đúng nhưng chưa hay, khó giữ chân. Quy tắc ở mục “Viết cho cuốn hút” của `blog-writer`, mục 8.

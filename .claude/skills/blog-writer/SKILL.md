@@ -136,6 +136,7 @@ Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho ngư
 5. **Mỗi bước kết bằng dấu hiệu đã đúng** (bạn sẽ thấy gì) ở những bước dễ lạc.
 6. **Nhịp:** đoạn ngắn, xen câu ngắn; không để 3 mục liền nhau cùng khuôn "câu đậm, ảnh, giải thích".
 7. **Kết bằng việc làm tiếp** cụ thể, không chỉ tóm tắt.
+8. **Viết như dắt người đọc đi, không như bảng tra cứu** (chủ blog chê 23/12/2026, bài mua tên miền): mở bằng nghịch lý có số (cùng một thứ, hai giá), mỗi mục mở ra một câu hỏi khiến người ta đọc tiếp, mỗi ý nói một lần (bảng, FAQ, Kết luận không kể lại nhau), bỏ đoạn rào đón. Đủ ý nhưng ngắn.
 
 Không câu kéo: không hứa điều bài không chứng minh, không bịa số hay chuyện.
 
@@ -191,6 +192,12 @@ Hai nghiên cứu lượt bấm đo tiêu đề tiếng Anh trên một trang M�
 **Tự thử:** đọc riêng sapo, trả lời được (a) nó là gì, (b) hỏng ở hệ thống nào và hỏng ra sao, hoặc được lợi gì, (c) muốn biết thêm điều gì. Đặt cạnh sapo các bài khác để soát lặp khuôn. Chủ blog chưa chắc ưng thì đưa 3 phương án: nêu triệu chứng, nói thẳng với người đọc, đặt câu hỏi.
 
 Khuôn này (chốt 20/12/2026) **chỉ áp dụng cho bài viết mới**; chủ blog không cần sửa sapo các bài đã đăng.
+
+**Title, ảnh bìa, sapo đánh vào tâm lý, chưa lộ “mặt trái”** (chủ blog chốt 23/12/2026, bài mua tên miền: ghi “từ năm hai gia hạn 278.379đ” ngay trên bìa và sapo làm người đọc nguội trước khi vào bài):
+
+- Title và bìa đánh vào nỗi tiếc tiền, sợ hớ hoặc tò mò (“đừng vội trả 300K”), không chỉ tả giá; phép ví von nhẹ (“2 ly trà sữa”) là chưa đủ.
+- Hạn chế, giá gia hạn, điều kiện để trong thân bài, gợi mở bằng một câu (“trước khi trả tiền, xem mục 4”) để giữ chân. Sapo nêu lợi ích thay cho hậu quả.
+- Không được gây hiểu lầm: giá khuyến mãi luôn kèm “năm đầu”, và hạn chế phải xuất hiện **trước bước trả tiền**.
 
 ## Đoạn tóm tắt đầu bài và đánh số mục (chủ blog chốt 19/12/2026)
 
@@ -467,6 +474,7 @@ Khi bài nói về một công cụ hoặc trang web (kiểm tra SSL, Agent Read
 - Mỗi con số/ngày/tên version trong bài phải truy được tới nguồn đã đọc. Không tự bịa số, không "ước lượng cho đẹp".
 - `## Nguồn tham khảo` ngắn, thường 3-5 dòng: chỉ liệt kê nguồn mà một con số, một khẳng định hoặc một ảnh trong bài dựa vào. Không thêm tài liệu "để tham khảo thêm", không liệt kê bài mình chỉ đọc lướt hay chỉ lấy dàn ý. Mỗi dòng "Tên nguồn: nó dùng để làm gì trong bài" (ví dụ "Firecracker, paper NSDI '20: lý do thiết kế microVM").
 - Không truy cập được nguồn/không chạy được demo: không bịa số. Viết phần định tính, gắn `[CẦN NGUỒN]` hoặc `[CẦN SỐ ĐO]` ngay chỗ cần. Không nói trong bài rằng "bài chưa có demo / không có số đo" (người đọc không cần biết). Tình huống giả định chỉ ghi "giả sử" khi người đọc dễ tưởng là số thật.
+- **Bài so giá, mã giảm giá (bài mua tên miền, 23/12/2026):** thử mã trong giỏ hàng, mở phần điều khoản của mã (giới hạn số lượt, chỉ năm đầu) và ghi giá gia hạn cạnh giá khuyến mãi; ghi VAT/phí cho **từng** bên trong bảng và hình, không chỉ một bên; cảnh báo không hoàn tiền, khóa chuyển trước bước trả tiền.
 - Meta description đặt ngay dưới title, dòng `**Meta description:** ...`.
 - Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.
 - Bài tin có ngày công bố ở đoạn đầu; nếu nội dung có thể đổi (giá, beta), ghi "tại thời điểm viết".
