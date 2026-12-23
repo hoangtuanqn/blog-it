@@ -24,3 +24,17 @@ export function useStorage(key: string, fallback: string) {
   };
   return [value, write] as const;
 }
+
+/** Ẩn một thành phần tới mốc thời gian lưu trong localStorage. Server coi như đang ẩn để không chớp. */
+export function useSnooze(key: string, ms: number) {
+  const hidden = useSyncExternalStore(
+    subscribe,
+    () => Date.now() < Number(localStorage.getItem(key)),
+    () => true,
+  );
+  const snooze = () => {
+    localStorage.setItem(key, String(Date.now() + ms));
+    dispatchEvent(new Event(CHANGE));
+  };
+  return [hidden, snooze] as const;
+}
