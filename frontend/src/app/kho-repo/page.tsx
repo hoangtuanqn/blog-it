@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { GuideButton, type GuideSection } from '@/components/ui/GuideButton';
 import { CopyLinkButton } from '@/components/post/CopyLinkButton';
 import { getRepos } from '@/lib/api';
@@ -8,15 +9,10 @@ import { CategoryMenu } from './_components/CategoryMenu';
 import { RepoGrid } from './_components/RepoGrid';
 import { RepoToolbar } from './_components/RepoToolbar';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Kho repo GitHub hay cho lập trình viên',
-  description:
-    'Repo GitHub chọn lọc theo chủ đề, có tóm tắt tiếng Việt, số sao và ngôn ngữ. Tìm nhanh công cụ bạn cần.',
-  path: '/kho-repo',
-  image: '/kho-repo-cover.webp',
-});
+type Params = { q?: string; category?: string; sort?: string; page?: string };
+type Props = { searchParams: Promise<Params> };
 
-type Params = { q?: string; category?: string; sort?: string };
+const pageNumber = (value?: string) => Math.max(1, Math.floor(Number(value)) || 1);
 
 const SUGGESTIONS = ['AI agent', 'tự host', 'system design', 'học lập trình', 'OCR'];
 
@@ -25,6 +21,22 @@ const stars = new Intl.NumberFormat('vi-VN');
 function href(params: Params) {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
   return qs ? `/kho-repo?${qs}` : '/kho-repo';
+}
+
+// từ trang 2, mỗi trang tự là canonical để Google đọc link trong đó; trang tìm và sắp xếp vẫn gom về /kho-repo
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { q, category = '', sort, page } = await searchParams;
+  const current = q || sort ? 1 : pageNumber(page);
+  const label =
+    current > 1 && category ? (await getRepos({})).categories.find((c) => c.key === category)?.label : undefined;
+  const title = label ? `Repo GitHub ${label}` : 'Kho repo GitHub hay cho lập trình viên';
+  return pageMetadata({
+    title: current > 1 ? `${title}, trang ${current}` : title,
+    description:
+      'Repo GitHub chọn lọc theo chủ đề, có tóm tắt tiếng Việt, số sao và ngôn ngữ. Tìm nhanh công cụ bạn cần.',
+    path: current > 1 ? href({ category, page: String(current) }) : '/kho-repo',
+    image: '/kho-repo-cover.webp',
+  });
 }
 
 const GUIDE: GuideSection[] = [
@@ -51,10 +63,12 @@ const GUIDE: GuideSection[] = [
   },
 ];
 
-export default async function RepoPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const { q = '', category = '', sort = '' } = await searchParams;
-  const [list, top] = await Promise.all([getRepos({ q, category, sort }), getRepos({})]);
+export default async function RepoPage({ searchParams }: Props) {
+  const { q = '', category = '', sort = '', page } = await searchParams;
+  const start = pageNumber(page);
+  const [list, top] = await Promise.all([getRepos({ q, category, sort, page: String(start) }), getRepos({})]);
   const { items, total, all, categories } = list;
+  if (start > 1 && total > 0 && items.length === 0) notFound();
   const selected = categories.find((c) => c.key === category);
 
   const menu = <CategoryMenu categories={categories} all={all} current={category} query={{ q, sort }} />;
@@ -141,6 +155,14 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
           <p className="mb-3 text-[13px] text-muted">
             {stars.format(total)} repo{selected && ` trong ${selected.label}`}
             {q && ` khớp “${q}”`}
+            {start > 1 && (
+              <>
+                {`, trang ${start}. `}
+                <Link href={href({ q, category, sort })} className="text-accent underline">
+                  Xem từ đầu
+                </Link>
+              </>
+            )}
           </p>
           {items.length === 0 ? (
             <p className="rounded-2xl border border-line p-8 text-center text-muted">
@@ -150,7 +172,12 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
               </Link>
             </p>
           ) : (
-            <RepoGrid key={`${q}|${category}|${sort}`} filters={{ q, category, sort }} first={list} />
+            <RepoGrid
+              key={`${q}|${category}|${sort}|${start}`}
+              filters={{ q, category, sort }}
+              first={list}
+              start={start}
+            />
           )}
         </section>
       </div>
