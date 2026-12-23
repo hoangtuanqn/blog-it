@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { LoadMoreButton } from '@/components/ui/LoadMoreButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LOAD_MORE_MS } from '@/config/constants';
 import { fetchLibrary, type LibraryFilters } from '@/api-requests/library';
@@ -10,19 +11,22 @@ import { ItemCard } from './ItemCard';
 
 const PRELOAD_MARGIN = '800px';
 
-export function LibraryGrid({ filters, first }: { filters: LibraryFilters; first: LibraryList }) {
+type Props = { filters: LibraryFilters; first: LibraryList; start: number };
+
+export function LibraryGrid({ filters, first, start }: Props) {
   const client = useQueryClient();
-  const button = useRef<HTMLButtonElement>(null);
+  const button = useRef<HTMLElement>(null);
   const page = (n: number) => ({ queryKey: ['library', 'page', filters, n], queryFn: () => fetchLibrary(filters, n) });
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = useInfiniteQuery({
-    queryKey: ['library', 'list', filters],
+    queryKey: ['library', 'list', filters, start],
     queryFn: ({ pageParam }) => client.fetchQuery(page(pageParam)),
-    initialPageParam: 1,
-    initialData: { pages: [first], pageParams: [1] },
-    getNextPageParam: (last, all) => (all.length * last.perPage < last.total ? all.length + 1 : undefined),
+    initialPageParam: start,
+    initialData: { pages: [first], pageParams: [start] },
+    getNextPageParam: (last, _, lastPage) => (lastPage * last.perPage < last.total ? lastPage + 1 : undefined),
   });
-  const next = data.pages.length + 1;
+  const next = start + data.pages.length;
+  const query = Object.entries({ ...filters, page: String(next) }).filter(([, v]) => v);
   const [waiting, setWaiting] = useState(false);
   const loading = waiting || isFetchingNextPage;
 
@@ -48,7 +52,7 @@ export function LibraryGrid({ filters, first }: { filters: LibraryFilters; first
   });
 
   const items = data.pages.flatMap((p) => p.items);
-  const left = first.total - items.length;
+  const left = first.total - (start - 1) * first.perPage - items.length;
 
   return (
     <>
@@ -69,26 +73,14 @@ export function LibraryGrid({ filters, first }: { filters: LibraryFilters; first
           ))}
       </ul>
       {hasNextPage && (
-        <div className="mt-8 text-center">
-          <button
-            ref={button}
-            type="button"
-            disabled={loading}
-            onClick={() => void loadMore()}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-field px-6 text-sm font-semibold hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-60"
-          >
-            {loading && (
-              <span
-                aria-hidden="true"
-                className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
-              />
-            )}
-            {loading ? 'Đang tải…' : `Tải thêm (còn ${left.toLocaleString('vi-VN')})`}
-          </button>
-          <p role="status" className="mt-2 text-sm text-muted">
-            {isFetchNextPageError && 'Không tải được, bấm lại để thử.'}
-          </p>
-        </div>
+        <LoadMoreButton
+          ref={button}
+          href={`/ai-templates?${new URLSearchParams(query)}`}
+          left={left}
+          loading={loading}
+          failed={isFetchNextPageError}
+          onClick={() => void loadMore()}
+        />
       )}
     </>
   );

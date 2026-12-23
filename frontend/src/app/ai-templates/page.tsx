@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { CategoryMenu } from '@/app/kho-repo/_components/CategoryMenu';
 import { RepoToolbar } from '@/app/kho-repo/_components/RepoToolbar';
 import { GuideButton, type GuideSection } from '@/components/ui/GuideButton';
@@ -9,19 +10,30 @@ import { pageMetadata } from '@/lib/seo';
 import { number } from './_components/ItemCard';
 import { LibraryGrid } from './_components/LibraryGrid';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Skill, agent, MCP cho Claude Code, Codex, Cursor',
-  description:
-    'Thư viện skill, agent, MCP cho trợ lý lập trình AI: skill cài được cho Claude Code, Codex, Cursor, Antigravity.',
-  path: '/ai-templates',
-  image: '/ai-templates-cover.webp',
-});
+type Params = { type?: string; q?: string; category?: string; sort?: string; page?: string };
+type Props = { searchParams: Promise<Params> };
 
-type Params = { type?: string; q?: string; category?: string; sort?: string };
+const pageNumber = (value?: string) => Math.max(1, Math.floor(Number(value)) || 1);
 
 function href(params: Params) {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
   return qs ? `/ai-templates?${qs}` : '/ai-templates';
+}
+
+// từ trang 2, mỗi trang tự là canonical để Google đọc link trong đó; trang tìm và sắp xếp vẫn gom về /ai-templates
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { type = '', q, category = '', sort, page } = await searchParams;
+  const current = q || sort ? 1 : pageNumber(page);
+  const data = current > 1 ? await getLibrary({ type }) : undefined;
+  const label = data?.types.find((item) => item.key === data.type)?.label;
+  const title = 'Skill, agent, MCP cho Claude Code, Codex, Cursor';
+  return pageMetadata({
+    title: current > 1 ? `${label ?? title}, trang ${current}` : title,
+    description:
+      'Thư viện skill, agent, MCP cho trợ lý lập trình AI: skill cài được cho Claude Code, Codex, Cursor, Antigravity.',
+    path: current > 1 ? href({ type, category, page: String(current) }) : '/ai-templates',
+    image: '/ai-templates-cover.webp',
+  });
 }
 
 // mỗi loại là một thứ khác nhau: nói cho người mới biết nó giúp được gì
@@ -75,9 +87,11 @@ const GUIDE: GuideSection[] = [
   },
 ];
 
-export default async function SkillsPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const { type = '', q = '', category = '', sort = '' } = await searchParams;
-  const data = await getLibrary({ type, q, category, sort });
+export default async function SkillsPage({ searchParams }: Props) {
+  const { type = '', q = '', category = '', sort = '', page } = await searchParams;
+  const start = pageNumber(page);
+  const data = await getLibrary({ type, q, category, sort, page: String(start) });
+  if (start > 1 && data.total > 0 && data.items.length === 0) notFound();
   const current = data.types.find((item) => item.key === data.type);
   const selected = data.categories.find((item) => item.key === category);
   const sorts = [
@@ -102,8 +116,8 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/90">
             Những phần cài thêm giúp AI làm đúng việc bạn cần. Lệnh cài dành cho Claude Code; skill dùng được cả ở
-            Codex, Antigravity, Cursor, Copilot. Skill là bản hướng dẫn để AI làm tốt một loại việc, ví dụ thiết kế
-            giao diện hay review code.
+            Codex, Antigravity, Cursor, Copilot. Skill là bản hướng dẫn để AI làm tốt một loại việc, ví dụ thiết kế giao
+            diện hay review code.
           </p>
           <p className="mt-1.5 text-[13px] text-white/85">
             <strong className="text-sun tabular-nums">{number.format(total)}</strong> mục mã nguồn mở, miễn phí.
@@ -147,6 +161,14 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             {number.format(data.total)} {current?.label}
             {selected && ` trong ${selected.label}`}
             {q && ` khớp “${q}”`}
+            {start > 1 && (
+              <>
+                {`, trang ${start}. `}
+                <Link href={href({ type, q, category, sort })} className="text-accent underline">
+                  Xem từ đầu
+                </Link>
+              </>
+            )}
           </p>
           {data.items.length === 0 ? (
             <p className="rounded-2xl border border-line p-8 text-center text-muted">
@@ -156,7 +178,12 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
               </Link>
             </p>
           ) : (
-            <LibraryGrid key={`${type}|${q}|${category}|${sort}`} filters={{ type, q, category, sort }} first={data} />
+            <LibraryGrid
+              key={`${type}|${q}|${category}|${sort}|${start}`}
+              filters={{ type, q, category, sort }}
+              first={data}
+              start={start}
+            />
           )}
         </section>
       </div>
