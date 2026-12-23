@@ -101,5 +101,9 @@ test('urls, inline code, code blocks and verbatim quotes do not count towards se
   ]) {
     assert.strictEqual(level(`# T\n\n${meta}\n\n${part}\n`, 'long-sentences'), 'PASS', name);
   }
-  assert.strictEqual(level(`# T\n\n${meta}\n\n> [!TIP]\n> ${long}\n`, 'long-sentences'), 'WARN', 'callout is our prose');
+  assert.strictEqual(
+    level(`# T\n\n${meta}\n\n> [!TIP]\n> ${long}\n`, 'long-sentences'),
+    'WARN',
+    'callout is our prose',
+  );
 });
