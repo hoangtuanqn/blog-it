@@ -30,11 +30,9 @@ export function CoffeeButton() {
         onClick={snooze}
         aria-label="Ẩn nút mời cà phê trong 24 giờ"
         title="Ẩn trong 24 giờ"
-        className="group absolute -top-7 -right-7 grid size-11 cursor-pointer place-items-center"
+        className="absolute -top-1 -right-1 grid size-[18px] cursor-pointer place-items-center rounded-full border border-line bg-card text-muted transition after:absolute after:-inset-2 hover:border-accent hover:text-accent"
       >
-        <span className="grid size-6 place-items-center rounded-full border border-line bg-card text-muted shadow group-hover:border-accent group-hover:text-accent">
-          <FaXmark aria-hidden="true" className="size-3.5" />
-        </span>
+        <FaXmark aria-hidden="true" className="size-2.5" />
       </button>
     </div>
   );
