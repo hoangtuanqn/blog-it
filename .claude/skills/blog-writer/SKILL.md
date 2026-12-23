@@ -17,6 +17,18 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 
 **Triết lý:** một bài không phục vụ được mọi mức cùng lúc, nên đừng viết "ở mức trung bình". Viết theo **lớp**: mỗi người tự dừng ở độ sâu mình cần (xem "Mỗi section là một lớp"). Viết như viết code: một trách nhiệm cho mỗi đoạn, xóa mọi thứ thừa.
 
+**Tài liệu đọc kèm (đọc đúng lúc cần, không bỏ):**
+
+| File | Đọc khi |
+|---|---|
+| `references/voice-and-patterns.md` | Mọi bài, trước khi viết: giọng văn thật, 5 công thức tiêu đề, mở bài, bố cục, nhịp câu |
+| `references/loai-bai.md` | Bước 1: đúng mục của loại bài |
+| `references/code.md` | Bài có code |
+| `references/thuat-ngu-lien-ket.md` | Đánh dấu thuật ngữ, gắn link cụm bài |
+| `references/seo.md` | Chọn từ khóa, rà trước khi đăng, làm mới bài cũ |
+| `references/reviewer-prompt.md` | Bước 8 |
+| `../blog-visuals/references/anh-trong-bai.md` | Lập Visual Plan, chèn ảnh |
+
 ## Quy trình
 
 **Trước bước 0, bắt buộc đọc** `references/voice-and-patterns.md` và mục “Viết cho cuốn hút”. Đã từng bỏ qua file này và bước 2b, bài đúng nhưng nhạt (bài deploy Vercel, 23/12/2026). Bỏ bước nào thì phải nói với chủ blog.
@@ -56,20 +68,6 @@ Rút ra từ bài Clean Architecture phải viết lại nhiều lần.
 **Phải hỏi lại trước khi viết** khi: đầu vào lan man hoặc có nhiều ý ngang nhau; không xác định được ý chính; chủ blog nhắc một nguồn hay bài mẫu mà trong phiên không có; thiếu tác giả hoặc link nguồn. Gộp thành một lần hỏi, kèm 2-3 phương án ý chính mình đề xuất để chủ chọn. Đầu vào đã rõ thì làm luôn, chỉ nói ý chính đã chọn ở báo cáo.
 
 **Câu lệnh ngắn hai nghĩa** (“đăng lại đi” là đăng lại ảnh hay đăng bài): làm theo nghĩa hoàn tác được và nói rõ đã hiểu thế nào. Chỉ deploy khi chủ nói rõ.
-
-## Bài giải thích khái niệm, kiến trúc: sai lầm đã mắc và cách làm đúng
-
-| Sai lầm | Cách làm đúng |
-|---|---|
-| Vào code khi chưa định nghĩa khái niệm | Định nghĩa + hình quen thuộc của khái niệm → không dùng thì sao (ví dụ trước khi áp dụng) → triết lý (vì sao) → từng phần → đổi yêu cầu thì sửa ở đâu → test → cái giá |
-| Triết lý nói quá ít, người đọc không hiểu | Một mục riêng: câu cốt lõi, một ví dụ đời thường, bảng tính chất gắn với ví dụ của bài |
-| “Cô đọng” hiểu thành ngắn, thiếu ví dụ | Dài và chi tiết ngang bài 200lab (bài kiến trúc khoảng 1.700-2.000 từ); mỗi phần có định nghĩa, code, điều không được đặt vào; chỉ cắt đoạn lạc ý |
-| Dùng tên package, interface, struct trước khi giới thiệu | Đặt bản đồ “phần của khái niệm → thư mục → được import gì” trước code; khai báo trước khi dùng |
-| Nói về test hay CLI mà không có code đủ nghĩa | Code người đọc làm theo được; ví dụ phải có ý nghĩa thật (CLI lưu vào bộ nhớ là vô nghĩa) |
-| Tin code trong bài nguồn | Chạy thật, thử trường hợp biên (chuỗi rỗng, ký tự có dấu, giới hạn độ dài của thư viện, request đồng thời) |
-| Title hứa quá demo (“đổi database” khi mới đổi sang `map`) | Title chỉ hứa điều bài chứng minh được |
-| Khái niệm khó mà mục giải thích các phần chỉ có chữ và code | Thêm hình đi một ví dụ cụ thể qua từng phần (một request qua bốn vòng), dùng cùng màu với sơ đồ kinh điển; không đợi chủ blog nhắc |
-| Tự vẽ sơ đồ kinh điển đã có trên mạng | Tìm ảnh có sẵn trước; chỉ tự vẽ khi không có ảnh dùng được |
 
 ## Loại bài và khung H2
 
@@ -113,17 +111,6 @@ Mọi loại bài đều kết bằng: `## Kết luận` (tóm lại + bullet C�
 - **Không viết thứ người đọc không cần biết.** Hỏi “người đọc cần gì biết điều này?” trước khi giữ một câu. Đã bị chê: “đây là link giới thiệu của mình và giá bạn trả không đổi” (khách chỉ cần biết khi có giảm giá). Link giới thiệu cứ để link, gắn `rel="sponsored"`, không kèm lời giải thích.
 
 - **Câu phải như đang nói với đồng nghiệp, mà vẫn chính xác** (chủ blog chốt 19/12/2026): không viết câu cụt, khô như văn dịch. Ví dụ: “thì có gì đó sai” → “thì có gì đó sai sai nhỉ?”. Được dùng câu hỏi ngắn (“đúng không?”, “nhỉ?”) ở chỗ người đọc dễ thắc mắc; thuật ngữ dân IT quen thì giữ (layer, query, JSON tag).
-
-## Chế độ "cô đọng cho người mới"
-
-Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho người mới (hoặc khái niệm nền tảng như ID, hash, cache):
-
-- **Một bài trả lời ba câu hỏi:** nó là gì, nhận biết/phân biệt thế nào, dùng ra sao trong một tình huống thực tế. Phần khác đưa vào "Đọc thêm" hoặc bỏ.
-- **Hình trước chữ cho phần nhận biết:** 2-3 ví dụ thật cho mỗi loại (UUID, token, header...) trong một hình, chữ số/dấu hiệu quyết định được tô màu. Lấy mẫu từ code đã chạy, không bịa.
-- **Một ví dụ thực tế xuyên suốt** (bảng đơn hàng, giỏ hàng...) với lời khuyên rõ ràng: nên dùng gì, tránh gì, vì sao. Số đo phải do mình chạy; nếu lời khuyên phụ thuộc điều kiện (ví dụ chỉ chậm khi dữ liệu rải theo thời gian) thì nêu điều kiện đó.
-- **Code:** chỉ viết lại thuật toán cho phần đáng học nhất (1-2 thứ), ghép tab đa ngôn ngữ; phần còn lại nói bằng 1-2 câu và chỉ hàm có sẵn.
-- **Đoạn 2-3 câu, câu dưới 25 từ**, mỗi H2 một ý, bảng tóm tắt thay cho đoạn dài.
-- Heading chỉ dùng `##`; tiêu đề nhỏ trong mục dùng chữ **đậm** ở đầu dòng.
 
 ## Viết cho cuốn hút (chủ blog góp ý 23/12/2026: đúng mà nhạt)
 
@@ -218,53 +205,6 @@ Nhiều bài giải thích bảo mật và hạ tầng tiếng Việt (ví dụ 
 - **Không dùng:** "Hy vọng bài viết hữu ích", kêu gọi chung chung ("hãy chủ động bảo mật"), quảng cáo sản phẩm, lặp nguyên văn câu trong thân bài.
 - Đoạn "Mình chọn ..." trước đây đặt riêng ở cuối bài thì gộp làm phần 3 của Kết luận, không viết hai lần.
 
-## Ví dụ code đa ngôn ngữ
-
-**Hai khối code đặt liền nhau bị trang gộp thành tab**, khối sau bị giấu. Lệnh và kết quả chạy phải cách nhau bằng một dòng chữ (“Kết quả:”).
-
-**Chỉ đưa code khi người đọc sẽ chép hoặc làm theo nó** (chủ blog chốt 19/12/2026). Code chỉ để tính hoặc chứng minh một con số (công thức tương phản, script đo) thì thay bằng công cụ dán giá trị vào là ra, kèm hình kết quả; quy tắc đa ngôn ngữ dưới đây không áp dụng cho loại đó.
-
-Khái niệm không gắn với một ngôn ngữ (UUID, hashing, phân trang, idempotency, rate limit, JWT...) thì cho người đọc thấy cùng một ý bằng nhiều ngôn ngữ, để ai cũng tìm được đoạn mình dùng. Bài về một công cụ hoặc framework riêng của một ngôn ngữ thì chỉ dùng ngôn ngữ đó.
-
-**Bộ mặc định:** JavaScript, TypeScript, Python, PHP. Thêm Go, Java, C#, Rust hoặc SQL khi chủ đề hay đối tượng đọc cần (ví dụ bài về database thêm SQL, bài về hệ thống phân tán thêm Go). Tối đa 5 ngôn ngữ mỗi ví dụ; thêm nữa thì người đọc phải cuộn qua nhiều hơn là hiểu thêm.
-
-**Quy tắc cho mỗi bộ ví dụ:**
-1. **Cùng một logic, cùng thứ tự bước, cùng tên biến chính, cùng kết quả.** Chỉ khác cú pháp và thư viện. Viết theo thói quen của từng ngôn ngữ (camelCase, snake_case, kiểu dữ liệu của TS), không dịch máy từng dòng.
-2. **Ưu tiên thư viện chuẩn.** Cần gói ngoài thì ghi tên gói và lệnh cài ngay trên khối code (comment), vì đó là khác biệt người đọc hay vấp nhất.
-3. **Mỗi khối ≤ 25 dòng, một ngôn ngữ một khối,** gắn tên ngôn ngữ ở fence (```js, ```ts, ```php, ```python) và đặt theo thứ tự cố định: JavaScript, TypeScript, Python, PHP, rồi các ngôn ngữ thêm.
-4. **Ngôn ngữ dùng cho demo đo số đặt đầu tiên.** Số đo chỉ gắn với ngôn ngữ đó; nói rõ "các đoạn còn lại cho cùng logic, mình không đo".
-5. **Kết quả chạy ghi một lần** dưới cả bộ nếu các ngôn ngữ ra cùng kết quả; khác nhau thì ghi riêng dưới khối tương ứng.
-6. **Chạy thật từng khối nếu máy có runtime.** Khối chưa chạy phải ghi "chưa chạy thử" ngay dưới khối; không ghi kết quả cho khối chưa chạy.
-7. **Nêu khác biệt đáng kể giữa các ngôn ngữ trong một dòng** dưới bộ ví dụ (thiếu hàm có sẵn, cần gói ngoài, khác kiểu số, khác độ chính xác).
-8. **Ghi phiên bản runtime** đã dùng (Node, Python, PHP...) một dòng trước bộ ví dụ.
-
-**Ví dụ (sinh UUID v4, mỗi ngôn ngữ một cách làm đúng thói quen):**
-
-```js
-// Node 14.17+ and modern browsers, no install
-const id = crypto.randomUUID();
-```
-
-```ts
-// Node, standard library
-import { randomUUID } from "node:crypto";
-const id: string = randomUUID();
-```
-
-```python
-# standard library
-import uuid
-id = str(uuid.uuid4())
-```
-
-```php
-// no built-in generator: composer require ramsey/uuid
-use Ramsey\Uuid\Uuid;
-$id = Uuid::uuid4()->toString();
-```
-
-Dòng khác biệt kèm theo: "PHP không có hàm sinh UUID trong thư viện chuẩn nên cần gói `ramsey/uuid`; ba ngôn ngữ còn lại có sẵn."
-
 ## In đậm và trích dẫn trong câu (chủ blog chốt 21/12/2026, bài robots.txt)
 
 Mục tiêu: người lướt chỉ đọc phần đậm vẫn nắm ý. Cách 200lab dùng: số liệu và nhãn đầu mục đậm, không tô nền, không rải đậm.
@@ -275,17 +215,6 @@ Mục tiêu: người lướt chỉ đọc phần đậm vẫn nắm ý. Cách 2
 - Tiêu đề H2 tự có liên kết neo (`#id`), không cần thêm.
 - Hai quy tắc này không mâu thuẫn với mẫu 20 của `vn-humanize` (đậm trang trí): đậm có lý do ở trên là hợp lệ, đậm rải rác thì bỏ.
 
-## Thuật ngữ: bảng `glossary_terms` và `[[slug]]` (chủ blog chốt 21/12/2026)
-
-Blog chủ yếu về công nghệ, nên thuật ngữ nào người mới có thể chưa biết thì **không giải thích dài trong thân bài**, mà đánh dấu để người đọc bấm vào xem (nghĩa ngắn trong khung nhỏ, nghĩa đầy đủ ở `/thuat-ngu/<slug>`). Thuật ngữ là chủ đề chính của bài thì vẫn định nghĩa trong bài như thường.
-
-- **Cú pháp:** `[[slug]]` hiện chữ của thuật ngữ; `[[slug|chữ hiển thị]]` khi cần giữ đúng chữ trong câu (hoa thường, dạng tiếng Việt, slug có gạch nối như `http-429`). Slug lạ không báo lỗi, chỉ hiện chữ thường.
-- **Kết quả:** lần đầu trong bài là chữ gạch chấm kèm dấu `?` nhỏ, bấm mở khung giải thích; các lần sau tự thành link tới trang thuật ngữ. **Chỉ đánh dấu lần đầu**, các lần sau cứ viết chữ thường.
-- **Không đánh dấu** trong tiêu đề, khối code, `code` inline, khung `> [!SUMMARY]`, chú thích ảnh, **mục Câu hỏi thường gặp** (dữ liệu FAQPage gửi Google giữ nguyên `[[...]]`, gặp 23/12/2026), và **dòng của bảng** (dấu `|` của `[[slug|chữ]]` làm vỡ ô bảng). Không đánh dấu ở đoạn bài tự định nghĩa thuật ngữ đó. Khoảng tối đa 8 chỗ mỗi bài, ưu tiên từ dễ làm người mới vấp.
-- **Thuật ngữ phải có sẵn trong bảng:** thêm vào `backend/data/glossary.json` (`slug`, `term`, `short_desc` 1-2 câu, `body_md` 3-6 câu kèm một ví dụ đời thường, giọng như bài blog, không hứa quá), rồi `cd backend && npx tsx scripts/import-glossary.ts`. Trước khi deploy bài phải nhập cả trên VPS (đổi schema: hỏi chủ blog). Định nghĩa không chắc thì tra nguồn hoặc bỏ, đừng viết theo trí nhớ.
-- **Với bài mới:** viết xong, quét thuật ngữ rồi đánh dấu, rồi mới chấm điểm và chạy `check-post.ts`. Nghĩa đã được giải thích ngay tại chỗ (“**X là** …”) thì không đánh dấu thêm.
-- Chưa deploy code tính năng này thì bản chạy cũ (cổng 3000 ở máy chủ blog) hiện thô `[[...]]`; kiểm bằng bản có code mới.
-
 ## Khối nhấn: callout và câu chốt (rất tiết chế)
 
 Học từ 200lab (khảo sát 20 bài: chỉ 3 bài có callout, 5 bài có câu chốt, mỗi loại đúng một khối). Khối nhấn có tác dụng vì hiếm; dùng nhiều thì mất tác dụng.
@@ -294,179 +223,6 @@ Học từ 200lab (khảo sát 20 bài: chỉ 3 bài có callout, 5 bài có câ
 - **Callout** chỉ cho điều người đọc dễ làm sai hoặc mất (tiền, dữ liệu, bảo mật) nếu lướt qua: WARNING/CAUTION cho rủi ro, TIP cho mẹo đổi cách làm, NOTE cho điều kiện hoặc ngoại lệ. Một đến hai câu, không code block, không danh sách, không tiêu đề.
 - **Câu chốt:** luận điểm của bài viết lại thành 1-2 câu, đặt cuối một phần lớn hoặc gần Kết luận, không lặp nguyên văn Kết luận.
 - **Giới hạn:** tối đa 1 callout và 1 câu chốt mỗi bài; bài tin hoặc bài ngắn có thể không cần; không đặt hai khối nhấn liền nhau; không dùng thay đoạn văn thường; không in đậm cả câu để "nhấn thêm".
-
-## Hình minh họa (linh hoạt, không bắt buộc)
-
-Bài không cần ảnh để "cho đẹp". Thêm ảnh khi ảnh cho người đọc hiểu nhanh hơn chữ; bỏ ảnh khi một đoạn văn hoặc một bảng đã đủ.
-
-**Cần ảnh khi nội dung thuộc một trong 5 dạng:**
-
-| Dạng nội dung | Ảnh nên vẽ | Ví dụ |
-|---|---|---|
-| Cấu trúc/bố cục (bit, byte, field, thành phần) | Sơ đồ có nhãn từng phần, tô nổi phần quan trọng | Cấu trúc UUID: ô version, ô variant |
-| So sánh nhiều đối tượng cùng thuộc tính | Các thanh/khối xếp song song cùng thang đo | Bố cục 128 bit của v1, v4, v5, v7 |
-| Luồng/vòng đời/cơ chế có thứ tự | Sơ đồ mũi tên, các bước đánh số | Hash ring: key đi theo chiều kim đồng hồ |
-| Kết quả đo/demo | Biểu đồ cột hoặc thanh, số ghi ngay trên hình, khớp từng số trong bài | Thời gian insert v4 vs v7 |
-| Kiến trúc/ranh giới (ai nói chuyện với ai) | Hộp và đường nối, ranh giới vẽ rõ | Container dùng chung kernel vs microVM |
-
-**Không cần ảnh khi:** đoạn chỉ là lập luận hoặc định nghĩa; thông tin đã gọn trong bảng; ảnh chỉ lặp lại đúng câu chữ vừa viết; không có gì để chỉ trỏ.
-
-**Quy trình chọn (làm ở bước dựng khung H2):**
-1. Với mỗi H2, hỏi: "Người đọc có phải tự dựng hình trong đầu để hiểu không?" Có → đánh dấu cần ảnh.
-2. Ghi mỗi ảnh một dòng mục đích: "ảnh này giúp người đọc thấy ___". Không điền được → bỏ ảnh.
-3. Số lượng tham khảo: bài giải thích khái niệm 2-4 ảnh, bài tin 0-2, deep dive có demo 3-5 (gồm biểu đồ kết quả). Đây là gợi ý, thấy thừa thì bỏ, thiếu thì thêm.
-4. Tìm ảnh có sẵn dùng được trước (mục “Ảnh lấy từ web”), không có mới vẽ bằng skill `blog-visuals` (kiểu `figure`). Số trên ảnh phải khớp số trong bài.
-
-**Cách chèn trong Markdown:** `![mô tả ngắn cho alt](media/<slug>/ten-anh.avif "Chú thích: điều cần nhìn trong hình")`. Đặt ảnh **sau** câu dẫn nhắc tới nó ("Hình dưới cho thấy ..."), không đặt trước mục đầu tiên của H2. Chú thích nói điều người đọc nên nhìn, không lặp lại title ảnh. Có dòng "Nguồn ảnh: ..." **chỉ khi** ảnh trích từ bên ngoài.
-
-**Ảnh bìa là ngoại lệ, luôn có và phải phủ hết phạm vi title:** title nói "so sánh các version" thì bìa phải thể hiện nhiều version, không chỉ một kết luận con.
-
-## Ảnh lấy từ web (để bài đỡ nhàm, không phải ảnh nào cũng do AI hay code vẽ)
-
-Bài nên trộn ảnh tự vẽ (sơ đồ, biểu đồ số đo) với **ảnh có sẵn trên web**: hình minh họa chính thức của dự án, slide của buổi nói chuyện, ảnh từ tài liệu gốc. Ảnh thật, có ngữ cảnh làm bài bớt đơn điệu và tăng độ tin cậy. Mục tiêu là 1-3 ảnh loại này cho mỗi bài dài, đặt cạnh ảnh tự vẽ.
-
-**Chỉ lấy ảnh có giấy phép cho phép dùng lại.** Ngoại lệ: sơ đồ kinh điển không ghi giấy phép thì báo chủ blog rủi ro bị yêu cầu gỡ; chủ đồng ý cho ảnh đó thì dùng, ghi tác giả và link (đã đồng ý cho sơ đồ Clean Architecture của Robert C. Martin, 19/12/2026). Search Google tìm ảnh rồi tải về từ blog của người khác mà không có giấy phép là vi phạm bản quyền, kể cả khi ghi nguồn. Cho nên:
-
-1. **Tìm ở nơi có giấy phép rõ:** trang tài liệu/blog chính thức của dự án mã nguồn mở (ví dụ go.dev, kubernetes.io, rust-lang.org), slide hội nghị mà tác giả công khai, Wikimedia Commons, Unsplash/Pexels, ảnh gắn CC BY / CC BY-SA / CC0. Dùng WebSearch với `site:` hoặc `allowed_domains` để khoanh vùng; thêm từ khóa "license", "CC BY", "images".
-2. **Đọc giấy phép của đúng ảnh đó**, không suy từ giấy phép của cả website. Ghi lại: tên giấy phép (và phiên bản), tác giả, URL trang chứa ảnh. Không tìm được giấy phép thì **không dùng**.
-3. **Bỏ qua:** ảnh trong blog cá nhân/công ty không ghi giấy phép, ảnh stock trả phí, ảnh chụp màn hình sản phẩm của hãng khác, ảnh có watermark, ảnh có mặt người thật. Muốn nhắc ý của một bài blog thì **link tới bài đó và tự vẽ lại hình** bằng skill `blog-visuals`, không tải ảnh về.
-4. **Tải về host trên site của mình** (`media/<slug>/`), không hotlink sang trang khác (trang gốc đổi hoặc xóa ảnh thì bài vỡ). Đặt tên file có nghĩa, kiểm tra ảnh mở được và đủ nét, mở ra xem bằng mắt trước khi chèn.
-5. **Ghi nguồn ngay dưới ảnh** theo mẫu: `Hình n. <điều cần nhìn>. Ảnh: <tác giả>, <giấy phép>, <tên trang nguồn> (<URL>).` Giấy phép yêu cầu ghi công (CC BY) thì bắt buộc có tác giả và giấy phép. Nếu mình chỉnh sửa ảnh (cắt, tô màu), ghi thêm "đã chỉnh sửa".
-6. **Ảnh trang trí không thay cho ảnh giải thích.** Ảnh có sẵn phải chỉ ra một ý trong bài (một khái niệm, một cảnh minh họa), không chèn cho đẹp. Số đo và cơ chế cụ thể vẫn dùng ảnh tự vẽ để khớp từng số trong bài.
-7. **Ghi vào `## Nguồn tham khảo`** một dòng cho mỗi nguồn ảnh: "Tên nguồn: ảnh dùng cho hình n, giấy phép ...".
-
-**Ví dụ (bài về goroutine):** slide "Concurrency is not Parallelism" của Rob Pike trên go.dev có các hình gopher của Renée French (CC BY 4.0): một gopher chở sách tới lò đốt, rồi thêm gopher thứ hai chở song song. Hình này giải thích "concurrency là chia việc thành các phần độc lập" bằng đời thường, nên đặt ở mục mở bài của bài goroutine, bên cạnh sơ đồ G-M-P tự vẽ và biểu đồ số đo.
-
-## Để bài được tìm thấy (chất lượng trước, không nhồi chữ)
-
-Không có cách đảm bảo xếp hạng; chỉ có viết đúng điều người ta gõ và trả lời tốt hơn bài khác.
-
-1. **Một bài, một câu hỏi tìm kiếm.** Title và H2 dùng đúng cách người đọc gõ ("uuid là gì", "v4 v7 khác nhau gì"), không dùng từ văn vẻ.
-2. **Đáp án trong 3-5 dòng đầu**, kèm câu định nghĩa "**X là** ...".
-3. **Meta description** viết theo mục “Câu dưới tiêu đề”. Không liệt kê từ khóa hay tên ngôn ngữ.
-4. **Có thứ bài khác không có:** số đo tự chạy, hình tự vẽ, trải nghiệm thật. Đây là phần tạo chất lượng.
-5. **Không lan man:** đoạn nào không giúp hiểu hoặc làm được gì thì xóa. Không nhồi từ khóa, không kéo dài cho đủ chữ.
-6. Phần kỹ thuật do frontend lo, bài chỉ cần cung cấp dữ liệu đúng: sitemap, canonical, JSON-LD, và các thẻ `robots` (kèm `googlebot` với `max-image-preview:large`), `publisher`, `author`, `creator`, `keywords`, và header HTTP `X-Robots-Tag` (public: `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`; trang riêng tư như `/dang-nhap`, `/saved`, `/admin`, `/api`: `noindex, nofollow`, cấu hình ở `frontend/next.config.ts`) (frontend sinh từ trường tag của bài; từ 2026-12-17). Vì `keywords` lấy từ tag nên mỗi bài phải có 3-6 tag đúng chủ đề, viết thường, gạch nối (`replay-attack`, `oauth`), không tag chung chung. Google không dùng thẻ `keywords` để xếp hạng (có thẻ chỉ để công cụ chấm SEO không báo thiếu). Trang riêng tư giữ `noindex`. Bài chỉ cần có title, meta description và slug rõ nghĩa.
-7. **Không mở bài bằng câu báo trước kiểu "Bài viết này của <tên site> sẽ giúp bạn hiểu rõ X, cơ chế và cách phòng chống".** Câu đó chiếm đúng chỗ cần trả lời (đoạn đầu là nơi công cụ tìm kiếm và AI trích dẫn), và tên site không tạo thêm giá trị. Mở bằng tình huống 1-2 câu, rồi câu định nghĩa có từ khóa chính ("**X là** ..."); câu phạm vi bài đặt ở đoạn 3, không nhắc tên site (tên site chỉ nằm ở byline, `og:site_name`, hậu tố title).
-8. **Từ khóa chính xuất hiện nguyên cụm, đúng chỗ:** đầu title ("Replay Attack là gì? ..."), H1, câu định nghĩa, một H2 dạng "X là gì và hoạt động thế nào?", H2 "Cách phòng chống X", meta description, slug ngắn là từ khóa ("replay-attack-la-gi"). Từ khóa phụ (tên tiếng Việt như "tấn công phát lại", thuật ngữ liên quan như nonce, timestamp, DNS amplification) xuất hiện tự nhiên một lần ở chỗ hợp ngữ cảnh. Không nhồi từ khóa. Không có dữ liệu lượt tìm kiếm (Search Console, DataForSEO) thì không khẳng định "từ khóa hot"; chọn từ khóa theo cách người đọc gõ.
-9. **Liên kết:** từ khóa nguồn gốc là hyperlink có tên (`[Kaspersky](url)`), không dán URL trần; ít nhất một link nội bộ trong thân bài ngoài mục Đọc thêm; bài cũ liên quan nên có link ngược sang bài mới (sửa khi đăng). Backlink từ site khác là việc ngoài bài (outreach, bài hợp tác), không nhét tên site hay link trang chủ vào mở bài để "gắn backlink".
-10. **Bài cô đọng vẫn đủ ý:** đưa bảng so sánh lên ngay sau mở bài làm bản đồ, gộp các khối code cùng một demo thành một khối, danh sách phòng chống tối đa 4 bullet mỗi nhóm, mỗi H2 một ý; cắt chữ chứ không cắt ý.
-
-## Phong cách để được tìm thấy và được trích dẫn (SEO và AI search)
-
-**Nguyên tắc gốc:** theo tài liệu "AI features and your website" của Google Search Central, các tính năng AI của Google (AI Overviews, AI Mode) không đòi hỏi tối ưu riêng ngoài SEO cơ bản, và không cần file hay mẹo dành riêng cho AI (kể cả `llms.txt`). Vì vậy viết cho người đọc trước; mọi quy tắc dưới đây là cách viết tốt cho người đọc, đồng thời dễ được xếp hạng và trích dẫn.
-
-1. **Chọn bài theo cụm chủ đề, không rải đều.** Mỗi mảng lớn (hiện là Backend và Bảo mật/xác thực) có một bài gốc và các bài con, link qua lại. Trước khi viết, xem danh sách bài đã đăng để: (a) chọn bài tiếp theo thuộc cụm, (b) bảo đảm mỗi bài một từ khóa chính, không trùng ý bài cũ (tự cạnh tranh với chính mình), (c) liệt kê bài cũ có thể gắn link nội bộ.
-2. **Mỗi bài có ít nhất một thứ không có ở các trang đứng đầu:** demo tự chạy, số đo, sự cố có ngày tháng, hoặc trải nghiệm làm nghề. Bài chỉ tổng hợp nguồn công khai thì thêm demo hoặc góc nhìn riêng, nếu không thì chưa nên đăng.
-3. **Dạng từ khóa nên nhắm:** "X là gì", "X khác Y", "X hoạt động thế nào", "cách phòng chống/khắc phục X", "lỗi X". Chọn theo cách người Việt gõ; không khẳng định "từ khóa hot" khi không có dữ liệu.
-4. **Viết câu dễ trích dẫn:** câu định nghĩa tự đứng được (nhắc lại tên khái niệm, không mở bằng "nó", "điều này"); H2 là câu hỏi và 2-3 câu đầu dưới đó là câu trả lời; bảng hoặc danh sách cho so sánh và quy trình; mỗi con số kèm nguồn, ngày hoặc điều kiện đo; một khái niệm một tên; có `## Kết luận` với bullet Cần nhớ. Mỗi mục tự hiểu được khi tách khỏi bài, không viết kiểu "như đã nói ở trên".
-5. **Tạo niềm tin (E-E-A-T bằng chứng, không bằng lời tự khen):** ghi môi trường và phiên bản của demo, nguồn gốc dẫn bằng hyperlink, nói thẳng giới hạn của bằng chứng, chỉ đổi ngày cập nhật khi nội dung thật sự đổi.
-6. **Không viết:** khẳng định tuyệt đối không dữ liệu ("không thể bỏ qua", "tốt nhất", "ổn hơn hẳn"); so sánh với đối thủ không nguồn; quảng cáo hay giá sản phẩm nhồi vào kết luận (ví dụ bài hướng dẫn của một nhà cung cấp hosting kết bằng bảng giá VPS); nội dung AI viết xong để nguyên (chung chung, ví dụ giả, lời chào sáo); nhồi từ khóa; bài mỏng hàng loạt; chép dàn ý từ trang đứng đầu.
-7. **Brief ngắn trước khi viết** (giữ trong chat hoặc bản nháp, không đăng): người đọc là ai, một câu hỏi chính, từ khóa chính và phụ, thứ mình thêm so với các bài hiện có, danh sách link nội bộ dự kiến. Viết xong đọc lại như người đọc: intent có khớp câu hỏi chính không, câu nào nghe như văn mẫu thì sửa hoặc xóa.
-
-## Bảng tự chấm 21 câu trước khi đăng (nội dung hữu ích, viết cho người)
-
-Nguồn: bảng câu hỏi đánh giá nội dung hữu ích mà chủ blog dán ngày 17/12/2026 (21 câu đúng/sai, cùng loại câu hỏi Google khuyên tự hỏi khi viết). Chấm bài như người đọc khó tính; câu nào hụt thì sửa bài rồi mới đăng. Bài OAuth chấm lần đầu hụt 2 câu: **#18 kinh nghiệm trực tiếp** và **#14 uy tín của site**. Hai câu này hay hụt nhất ở blog tổng hợp kiến thức, nên có quy tắc riêng bên dưới.
-
-| Nhóm | Câu | Bài phải làm được |
-|---|---|---|
-| Nguyên bản, chiều sâu | 1-4, 9 | Có ít nhất một thứ trang khác không có (demo chạy, số đo, sự cố có ngày, phân tích riêng); phủ đủ chủ đề; không chỉ viết lại nguồn; hơn các bài đang đứng đầu ở đúng điểm người đọc cần |
-| Tiêu đề | 5-6 | Title mô tả rõ chủ đề, dạng "X là gì? ...", không giật, không phóng đại |
-| Đáng lưu, đáng giới thiệu | 7-8 | Có bảng tóm tắt, câu định nghĩa, Kết luận để người đọc lưu lại hoặc dẫn lại |
-| Chỉn chu | 10-12 | Đọc lại soát chính tả và văn phong; chạy `check-post.ts`; không đăng bài mỏng, không viết hàng loạt theo khuôn |
-| Tin cậy | 13, 15, 16 | Nguồn gốc dẫn hyperlink, số liệu có ngày và điều kiện đo, đã đối chiếu lại nguồn, không còn lỗi sự thật kiểm chứng được |
-| Kinh nghiệm trực tiếp | 18 | Xem quy tắc "Dấu vết trải nghiệm" bên dưới |
-| Uy tín site | 14 | Xem quy tắc "Uy tín" bên dưới |
-| Hữu ích, đọc xong đạt mục tiêu | 17, 19-21 | Một câu hỏi chính, đáp án sớm, đọc xong làm được hoặc hiểu được điều tiêu đề hứa |
-
-**Dấu vết trải nghiệm (câu 18, bắt buộc).** Mỗi bài có ít nhất một đoạn cho thấy chính mình đã làm, viết bằng ngôi "mình" và cụ thể đến mức người đọc kiểm chứng được:
-- Lệnh hoặc code mình đã chạy, kèm môi trường (ngôn ngữ, version, OS) và output thật.
-- Một lỗi hoặc điều bất ngờ mình gặp khi làm và cách xử lý ("mình gặp ... khi ..., hóa ra ...").
-- Ảnh chụp màn hình từ chính lần chạy của mình (không dùng ảnh người khác chụp).
-- Lựa chọn của mình có lý do ("mình chọn A vì đã thử B và ...").
-
-Không bịa trải nghiệm: bài nào chưa có thứ gì thật để kể thì chạy demo trước khi viết, hoặc chưa đăng. Bài chỉ tổng hợp tài liệu mà không có dấu vết nào thì chưa đạt câu 18, dù đúng và đủ nguồn. Đặt dấu vết sớm (mở bài hoặc đoạn demo), không dồn xuống cuối.
-
-**Uy tín (câu 14).** Uy tín của site tích lũy theo thời gian và bài viết không tự tạo ra bằng lời khen. Ở mức bài, làm được những điều sau: dẫn nguồn gốc (RFC, tài liệu chính thức) với ngày và version; nói thẳng giới hạn của bằng chứng; link qua lại với bài cùng cụm chủ đề để site thể hiện chiều sâu ở một mảng; không khẳng định tuyệt đối thiếu dữ liệu. Phần ở ngoài bài (trang Giới thiệu, hồ sơ tác giả, liên kết mạng xã hội trong dữ liệu có cấu trúc) do chủ blog và frontend lo, không nhét vào thân bài; gặp thì báo chủ blog.
-
-## Case study phải là chuyện có thật (chủ blog chốt 20/12/2026)
-
-Khi đề bài đòi case study, hoặc bài giải thích một loại lỗi hay kiến trúc, demo tự dựng **không thay được** sự cố thật (bị chê “chỉ giả lập”). Làm ngay từ bản đầu:
-
-- Tìm bài mổ xẻ từ chính đơn vị gặp sự cố (engineering blog, security advisory); đọc được bản gốc mới dùng, không kể theo trí nhớ.
-- Kể: chuyện gì xảy ra, khi nào, phạm vi, cơ chế, cách sửa, bài học. Rút gọn hay đặt tên nhân vật thì nói rõ.
-- Dựng lại phần lõi bằng code chạy được. Demo tự dựng giữ lại làm phần “tự dựng lại”, không gọi là case study.
-
-## Phong cách giải thích đã duyệt: cách cũ rồi mới tới giải pháp (chủ blog chốt 20/12/2026)
-
-Bài mẫu: `race-condition-la-gi` (chủ blog khen “hay rồi” sau nhiều vòng). Dùng cho mọi bài có đưa giải pháp.
-
-**Trục bài**
-- **Một ví dụ xuyên suốt** từ mở bài tới kết (10 chiếc tai nghe, 100 người mua), nhân vật có tên (An, Bình). Tình huống khác chỉ thêm một mục ngắn “cùng lỗi này ở ...”.
-- **Chủ đề phụ thì bỏ hoặc để bài khác.** Đề bài liệt kê nhiều thứ mà gom hết sẽ mất trọng tâm: nói trước cho chủ blog chọn.
-
-**Mỗi giải pháp đi đúng thứ tự, không nhảy thẳng vào giải pháp**
-1. Tình huống đời thường.
-2. **Sơ đồ luồng của cách cũ**, có ô chỉ đúng chỗ hỏng (“KẼ HỞ”).
-3. **Code cách cũ**, viết tử tế như người ta hay viết, không dựng cho dở.
-4. Nó hỏng ở đâu, vì sao test một mình không thấy, kết quả chạy thật.
-5. Cách sửa nửa vời mà người đọc dễ nghĩ tới (ví dụ mutex khi có hai server) và vì sao chưa đủ, nếu có.
-6. **Sơ đồ luồng của cách mới** cùng kiểu, rồi code đầy đủ thành hàm có tên.
-7. Giải thích từng khúc code, chỉ đúng dòng khác với cách cũ, kết quả chạy.
-
-**Chi tiết và giọng văn**
-- Văn nói, như đang kể cho đồng nghiệp: câu hỏi ngắn (“đúng không?”, “vậy lúc đó thì sao?”), ví dụ đời thường. Vẫn chính xác.
-- Đủ chi tiết: “gọn” là bỏ chủ đề phụ, **không** phải bỏ lời giải thích.
-- Code ví dụ chỉ giữ thứ cần để thấy lỗi, không dùng kỹ thuật làm người đọc phải giải mã. Đoạn test phải gọi đúng hàm đang bị kiểm và đưa dữ liệu về ban đầu trước mỗi lượt.
-- Mỗi vấn đề nêu ra phải kèm cách giải.
-
-**Sơ đồ:** theo mục “sơ đồ luồng” của `blog-visuals`; không dùng bảng theo thời gian hay hai cột chữ.
-
-## Bài hướng dẫn: viết cho người mới học, đi từ dễ tới khó (chủ blog chốt 21/12/2026)
-
-Bản đầu bài Pay2S thiên về dân server (mở tunnel, HMAC, IPN, cron ngay từ đầu), chủ blog nhận xét “khó quá, sợ người mới không nhận ra”. Cách đúng:
-- **Giả định người đọc mới học:** mỗi thuật ngữ (webhook, cron, endpoint, HMAC) có một câu giải thích bằng đời thường ở lần đầu; việc không cần ngay thì không đặt ở phần chuẩn bị.
-- **Đi theo bậc:** thử không cần code → code ngắn nhất chạy được → phần bền hơn (cron) → phần nâng cao ở cuối, gọn, có nhãn. Công cụ thử có sẵn của nhà cung cấp (không cần dựng server) ưu tiên hơn bắt người đọc cài tunnel.
-- **Phần nâng cao** (chữ ký, cổng thanh toán) viết ngắn, không dồn code; bài vẫn đọc hiểu được nếu bỏ qua nó.
-
-## Bài hướng dẫn tích hợp: code phải dựng lại được từ con số không (bài Pay2S, 20/12/2026)
-
-Bản đầu trích từng khúc code bị chấm 7,5: thiếu `express.json()`, hàm cron không ai gọi. Bài hướng dẫn phải có: điều kiện cần, lệnh cài, mẫu `.env`, file đầy đủ (trích nguyên từ file đã chạy đầu cuối, kể cả dòng gọi hàm) và lệnh thử ở máy.
-
-## Demo chạy đồng thời (rút từ bài race condition, 20/12/2026)
-
-- **Giải thích vì sao một bản sửa có tác dụng thì phải thử đúng kịch bản đó.** Đã viết “request xếp hàng ở dòng của lớp” trong khi phép thử dùng mã lớp không tồn tại, nên sai nguyên nhân.
-- **`go run -race` trên Windows máy này hay lỗi** `ThreadSanitizer failed to allocate`: chạy trong WSL Ubuntu (tải Go vào `/tmp`).
-- **Demo database** dùng instance MySQL tạm (mysqld của Laragon, datadir trong scratchpad, cổng riêng), không đụng DB của blog; xong thì tắt.
-
-## Liên kết nội bộ hai chiều và bản đồ cụm chủ đề (từ 17/12/2026)
-
-Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có phải nối ngược về bài mới. Làm đủ ba bước, không bỏ bước nào:
-
-1. **Trước khi viết:** lấy danh sách bài đã đăng (`curl localhost:4000/api/posts` hoặc đọc bảng dưới), chọn 1-3 bài thật sự liên quan để link trong thân bài (ở chỗ khái niệm nền, không dồn vào Đọc thêm) và ghi vào brief.
-2. **Khi đẩy bài vào DB:** thêm link ngược vào bài cũ liên quan, gồm một dòng trong `## Đọc thêm` (nói vì sao nên đọc) và, nếu bài cũ có đoạn nói đúng chủ đề, một câu link trong thân. Dùng một script tạm trong `backend/scripts/` (đọc `content_md`, `replace`, `UPDATE`, rồi xóa script); kiểm tra bằng `curl` trang bài cũ thấy link mới.
-3. **Sau khi xong:** thêm dòng cho bài mới vào bảng cụm dưới đây.
-
-| Cụm | Bài (slug) |
-|---|---|
-| TLS, chứng chỉ, HTTPS | `tls-ssl-la-gi` (bài gốc), `chrome-ngung-tin-cay-chung-chi-p-256`, `replay-attack-la-gi` (0-RTT) |
-| Xác thực, đăng nhập | `oauth-la-gi` (bài gốc), `sso-la-gi`, `replay-attack-la-gi` |
-| Kiểm tra website bằng công cụ miễn phí | `agent-readiness-la-gi`, `chrome-ngung-tin-cay-chung-chi-p-256` |
-| Sự nghiệp | `freelance-lap-trinh-bao-gia` |
-| Deploy, hosting | `deploy-len-vercel` |
-| AI tìm kiếm, GEO | `geo-la-gi` (bài gốc), `agent-readiness-la-gi`, `robots-txt-cho-ai-crawler` (robots.txt, giới hạn bot AI) |
-| AI và kiểm chứng code | `rattle-la-gi` |
-| AI agent và MCP | `mcp-la-gi` (bài gốc), `cloudflare-code-mode-mcp`, `agent-readiness-la-gi` |
-| Frontend, trợ năng | `web-accessibility-la-gi` (bài gốc), `agent-readiness-la-gi` |
-| Bình luận, kiểm duyệt | `chan-binh-luan-tuc-tiu` (bài gốc), `oauth-la-gi` |
-| Thanh toán tự động | `thanh-toan-tu-dong-pay2s` |
-| Backend khác | `uuid-la-gi`, `goroutines-la-gi`, `synchronous-va-asynchronous-la-gi`, `clean-architecture-la-gi`, `httpsms-la-gi` |
-
-Bài tin chen ngang cụm (như Chrome P-256) vẫn link về bài gốc của cụm và được bài gốc link lại. Link chỉ thêm khi hai bài thật sự liên quan, không thêm cho đủ số lượng.
-
-## Dùng Chrome của chủ blog làm bằng chứng
-
-Khi bài nói về một công cụ hoặc trang web (kiểm tra SSL, Agent Readiness...), mở công cụ trong Chrome của chủ blog (`claude-in-chrome`), chạy trên một ví dụ **bị ảnh hưởng** và một ví dụ **không bị**, chụp màn hình phần có kết quả (cuộn tới bảng chính, không chụp quảng cáo) rồi chèn làm hình có chú thích “Hình n.”. Đây là dấu vết trải nghiệm thật (câu 18). Chạy thêm một lệnh đối chứng độc lập (ví dụ `openssl`) để không dựa vào mỗi một công cụ. Chỉ dán tên miền công khai vào công cụ ngoài; không đưa dữ liệu riêng tư.
 
 ## Nguồn và độ chính xác
 
@@ -479,53 +235,9 @@ Khi bài nói về một công cụ hoặc trang web (kiểm tra SSL, Agent Read
 - Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.
 - Bài tin có ngày công bố ở đoạn đầu; nếu nội dung có thể đổi (giá, beta), ghi "tại thời điểm viết".
 
-## Viết bài dựa trên tài liệu của người khác (ebook, sách, khóa học, bài blog)
-
-Mục tiêu: không vi phạm bản quyền, không bị người đọc bắt bẻ, và vẫn đáng xếp hạng. Ghi nguồn không biến việc chép thành hợp lệ.
-
-**Bản quyền** (Luật Sở hữu trí tuệ, [văn bản hợp nhất](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf); đây không phải tư vấn pháp lý):
-- Điều 25 khoản 1 điểm đ cho trích dẫn hợp lý để bình luận, giới thiệu, minh họa, không làm sai ý tác giả, và **phải nêu tên tác giả, nguồn gốc**. Điều 15 khoản 3 không bảo hộ quy trình, phương pháp, khái niệm, số liệu: được dùng ý và công thức, không được dùng lời văn, ảnh, mẫu thư, checklist nguyên bộ.
-- Tự viết lại mẫu, ví dụ, sơ đồ. Không dùng ảnh trong tài liệu, không dịch hay đổi từ đồng nghĩa từng câu, không đi theo dàn ý từng mục.
-- "Tải miễn phí" không có nghĩa là được đăng lại. Không đăng file, không dẫn link tải lậu; link về trang chính thức của tác giả.
-- Nêu tên tài liệu (hyperlink), tác giả và đơn vị phát hành ở đoạn mở bài và trong `## Nguồn tham khảo`; chỗ nào lấy ý thì nói rõ là ý của tác giả.
-- Sau lần giới thiệu đó, thân bài gọi là “tác giả” (“Tác giả khuyên ...”), không lặp “ebook khuyên ...” (chủ blog chốt 19/12/2026).
-- Slug ngắn, là từ khóa cộng chủ đề (`freelance-lap-trinh-bao-gia`): không cụt đến mức không biết bài nói gì, không chép nguyên title.
-
-**Chủ blog nói “mình đọc được ở đâu đó” (bắt buộc, chốt 19/12/2026):**
-- Đoạn ngay sau khung Tóm tắt phải nói rõ là đọc được bài nào, của ai, ở đâu (link), rồi mình chia sẻ lại theo cách hiểu; nêu ý và ví dụ nào là của bài đó, phần nào mình thêm. Mẫu: bài `synchronous-va-asynchronous-la-gi` (đoạn “Mình cũng mới học Golang thôi. Hôm lướt một group...”).
-- `## Nguồn tham khảo` có dòng cho bài đó.
-- Chưa có tên tác giả hoặc link thì không bịa: ghi tên bài gốc và hỏi chủ blog trước khi đăng.
-- Title tự đặt, không chép hay đảo chữ title nguồn: chốt trước một câu “đọc xong người đọc làm được gì”, rồi mới suy ra title.
-- Một bài một ý: viết ra câu hỏi duy nhất bài trả lời; mục nào của nguồn không phục vụ câu đó thì bỏ hoặc gộp còn vài câu.
-
-**Để không bị chửi:**
-- Kiểm từng con số và lời khuyên như một khẳng định chưa được chứng minh. Số không nguồn ("90% dev", "70% tỷ lệ chốt") và lời hứa thu nhập thì bỏ.
-- Đối chiếu lời khuyên với điều khoản của nền tảng (ví dụ Upwork cấm đưa liên lạc ra ngoài trước hợp đồng) và với tài liệu kỹ thuật chính thức.
-- Không xui nói khống kinh nghiệm, số liệu. Thuế, pháp lý: dẫn văn bản chính thức, bảo người đọc hỏi cơ quan có thẩm quyền.
-- Khác tài liệu gốc thì nói lý do, không chê tác giả.
-- Không viết như thể mình đã làm điều chỉ đọc trong tài liệu.
-
-**SEO:** theo [chính sách spam của Google](https://developers.google.com/search/docs/essentials/spam-policies), đăng lại nội dung không thêm giá trị là "scraping" kể cả khi có ghi nguồn. Mỗi bài phải có phần riêng kiểm chứng được (bảng tính đã chạy, đối chiếu tài liệu gốc, hình tự vẽ), title và H2 theo câu người đọc gõ chứ không lấy tên ebook làm title.
-
-## Áp dụng quy tắc mới cho bài cũ
-
-Mỗi lần quy tắc trong file này đổi, rà lại các bài đã đăng: lấy `content_md` từng bài ghi ra file nháp (thêm dòng `# title` và `**Meta description:**` ở đầu), chạy `check-post.ts` với từ khóa chính của bài, sửa mọi FAIL và các WARN mang tính hình thức (Kết luận, câu quá dài, URL trần, link nội bộ, ảnh còn dòng "minh họa"). Chỉ sửa cách trình bày và nguồn đã kiểm chứng; không bịa demo, số đo hay trải nghiệm cho bài chưa có (ghi riêng danh sách bài còn hụt câu 18 để báo chủ blog). Sửa xong ghi vào DB local, kiểm tra trên trình duyệt, chờ chủ blog OK rồi mới deploy theo `publish-flow`. Link ngược từ bài cũ sang bài mới chỉ thêm khi hai bài thật sự liên quan.
-
 ## Script kiểm bài (`scripts/check-post.ts`)
 
 Kiểm tự động theo quy tắc của blog này (không phải luật của Google): độ dài title và meta; từ khóa ở title, 100 từ đầu, H2, meta, slug; mở bài không phải câu báo trước và có định nghĩa "**X là** ..."; có Kết luận (120-200 từ, có "Cần nhớ") và Nguồn tham khảo; số hình liên tục và khớp câu dẫn, alt, dấu `"` lạc trong chú thích; H2 nhiều chữ không có hình; có ảnh giấy phép; câu quá 30 từ; cụm cấm và emoji; URL trần; link nội bộ; khối code quá 25 dòng. Test: `node --test .claude/skills/blog-writer/scripts/check-post.test.ts`. Script chỉ bắt lỗi hình thức; đúng sai kỹ thuật và hay dở vẫn do bước 6 và 8 đảm nhiệm.
-
-## Bài giới thiệu luật, dịch vụ hoặc công cụ (rút từ bài DMCA, 19/12/2026)
-
-- **Giới thiệu đầy đủ trước, hướng dẫn sau.** Phần đầu trả lời: nó là gì, ra đời khi nào, hoạt động thế nào (kèm sơ đồ), cung cấp những gì (bảng dịch vụ và giá), bản miễn phí khác trả phí ra sao, làm được và không làm được gì. Xong mới tới các bước làm, gỡ lỗi và câu hỏi thường gặp.
-- **Chi tiết ngay từ bản đầu**, ngang các bài nguồn chủ blog gửi: hướng dẫn chia từng bước có ảnh chụp, nêu chỗ dán mã theo từng nền tảng, mẫu nội dung cần gửi. Đừng nén thành bài tóm tắt rồi đợi bị yêu cầu viết thêm.
-- **Ý chính nói ngay câu đầu**, các H2 bám theo nó. Phần chủ blog gọi là phụ thì gộp một mục “Gợi ý thêm” ngắn, không chia heading riêng.
-- **Title chủ blog không chê thì giữ nguyên** khi viết lại thân bài.
-- **Nguồn chủ blog gửi mà không đọc được** (403, tường đăng nhập) thì mở bằng Chrome của chủ blog (`claude-in-chrome`) để đọc; Chrome cũng không đọc được mới báo và xin họ dán nội dung.
-- **Ảnh chụp trang web** chụp bằng Playwright `deviceScaleFactor: 2`, cắt đúng vùng cần xem, bỏ thông tin cá nhân, lưu AVIF chất lượng khoảng 80.
-- **Tóm tắt đầu bài:** một đoạn văn thường ngay đầu bài (xem mục “Đoạn tóm tắt đầu bài và đánh số mục”).
-- **Lede và meta description:** viết theo mục “Câu dưới tiêu đề” (bắt buộc đọc).
-- **Dàn mục theo câu người ta gõ, đánh số:** là gì, hoạt động thế nào, áp dụng cho cái gì, miễn phí hay mất phí, vi phạm bị gì, đăng ký từng bước, báo cáo vi phạm (cách trả phí và cách miễn phí), tự kiểm tra, có nên dùng, hỏi đáp.
 
 ## Khi review/sửa bài của người khác
 
@@ -575,5 +287,3 @@ Trả về theo thứ tự: (1) lỗi nghiêm trọng nhất làm người đọ
 | Trộn tutorial với explanation (20 bước cài đặt giữa bài giải thích) | Tách bài hoặc link sang bài khác |
 | Ví dụ giả (Animal/Dog), ẩn dụ dài nhiều đoạn | Dùng code dev thực sự viết; ẩn dụ một ý |
 | Khối "Đào sâu" dài hơn thân bài | Tách thành bài riêng |
-
-- **Bài hướng dẫn thủ tục, đăng ký, dùng dịch vụ: người đọc thường không biết code (chủ blog chốt 21/12/2026, bài đăng ký Bộ Công Thương).** Dùng thao tác bằng chuột và phím tắt quen thuộc (Ctrl+P, menu có sẵn, từng bước đánh số), không đưa dòng lệnh hay code dù mình làm bằng lệnh. Cách bằng lệnh chỉ nhắc một dòng nếu thật sự có ích.
