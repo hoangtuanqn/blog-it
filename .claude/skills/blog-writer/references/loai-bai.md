@@ -130,3 +130,7 @@ Mục tiêu: không vi phạm bản quyền, không bị người đọc bắt b
 - Không viết như thể mình đã làm điều chỉ đọc trong tài liệu.
 
 **SEO:** theo [chính sách spam của Google](https://developers.google.com/search/docs/essentials/spam-policies), đăng lại nội dung không thêm giá trị là "scraping" kể cả khi có ghi nguồn. Mỗi bài phải có phần riêng kiểm chứng được (bảng tính đã chạy, đối chiếu tài liệu gốc, hình tự vẽ), title và H2 theo câu người đọc gõ chứ không lấy tên ebook làm title.
+
+## Bài hướng dẫn self-host: đi lại các bước theo đúng thứ tự (bài who-dat, 23/12/2026)
+
+Reviewer bắt được ba chỗ làm theo là kẹt: container thử ở bước đầu còn giữ cổng mà bước sau dùng lại; file compose không truyền biến môi trường mà mục sau bảo bật; số đo một lần chạy viết như luôn đúng. Trước khi giao: chạy các khối lệnh nối tiếp trên cùng máy, mọi biến bài nhắc phải có chỗ đặt trong file cấu hình, số đo một lần thì ghi “lần thử” kèm lệnh để tái lập.
