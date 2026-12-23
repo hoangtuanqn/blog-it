@@ -416,3 +416,14 @@ CREATE TABLE IF NOT EXISTS item_vectors (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (kind, item_id)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Mời cà phê: dòng được tạo khi người mời để lại tên hoặc khi tiền vào
+CREATE TABLE IF NOT EXISTS coffees (
+  code VARCHAR(16) NOT NULL PRIMARY KEY,
+  name VARCHAR(60) NOT NULL DEFAULT '',
+  message VARCHAR(200) NOT NULL DEFAULT '',
+  amount INT NULL,
+  sepay_id BIGINT NULL UNIQUE,
+  paid_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

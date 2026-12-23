@@ -102,7 +102,7 @@ export const getRepoNames = async () =>
     )
   ).items;
 
-export type Coffee = { account: string; bank: string; holder: string; memo: string; qr: string };
+export type Coffee = { account: string; bank: string; holder: string; qr: string };
 
 export const getCoffee = () => get<Coffee>(API_ROUTES.coffee);
 

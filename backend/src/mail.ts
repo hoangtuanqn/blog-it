@@ -210,3 +210,16 @@ export function sendContact(to: string, from: MailUser, message: string) {
     html: wrap(body, 'Xem tất cả lời nhắn trong trang quản trị.'),
   });
 }
+
+export function sendCoffee(to: string, coffee: { name: string; message: string; amount: number }) {
+  const from = coffee.name || 'Một bạn đọc';
+  const body =
+    `<p><strong>${esc(from)}</strong> vừa mời bạn ${coffee.amount.toLocaleString('vi-VN')}đ.</p>` +
+    (coffee.message ? `<p style="white-space:pre-wrap">${esc(coffee.message)}</p>` : '');
+
+  return send({
+    to,
+    subject: `${from.replace(/\s+/g, ' ')} mời bạn ly cà phê`,
+    html: wrap(body, 'Thư gửi tự động khi SePay báo tiền vào.'),
+  });
+}

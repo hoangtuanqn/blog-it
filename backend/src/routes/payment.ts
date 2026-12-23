@@ -5,6 +5,7 @@ import { loadUser, requireUser } from '~/auth';
 import { INTERVIEW, PAYMENT } from '~/config/constants';
 import { env } from '~/config/env';
 import { sendOrderCreated } from '~/mail';
+import { findCoffeeCode, recordCoffee } from '~/services/coffee';
 import { activateOrder, hasQuestions } from '~/services/orders';
 import { findOrderCode, newOrderCode, paymentOpen, qrUrl, validSignature } from '~/services/sepay';
 import { vipUntil } from '~/services/vip';
@@ -31,6 +32,7 @@ router.post(
 
     const { id, content, code, transferType, transferAmount } = req.body;
     const orderCode = findOrderCode(content) ?? findOrderCode(code);
+    const coffeeCode = findCoffeeCode(content);
     let success = false;
     if (transferType === 'in' && orderCode) {
       success = await activateOrder(orderCode, { amount: Number(transferAmount), sepayId: Number(id) });
@@ -41,6 +43,9 @@ router.post(
       }
       // tiền đã vào mà không kích hoạt được (sai số tiền, đơn đã trả) thì cần người đối soát ở trang quản trị
       if (!success) console.warn(`SePay ${id}: không kích hoạt đơn ${orderCode} (${transferAmount}đ)`);
+    } else if (transferType === 'in' && coffeeCode) {
+      await recordCoffee(coffeeCode, Number(transferAmount), Number(id));
+      success = true;
     }
     // SePay dùng success làm nhãn "đã xác thực thanh toán"; trả 200 nên giao dịch không khớp không bị gửi lại
     res.json({ success });

@@ -26,6 +26,7 @@ export const RATE_LIMIT = {
   reset: { max: 10, windowMs: HOUR_MS },
   contact: { max: 5, windowMs: HOUR_MS },
   adClick: { max: 3, windowMs: HOUR_MS },
+  coffee: { max: 30, windowMs: HOUR_MS },
 };
 
 export const CONTACT_MESSAGE_MAX = 3000;
@@ -190,8 +191,11 @@ export const PAYMENT = {
 export const COFFEE = {
   qrUrl: 'https://img.vietqr.io/image',
   template: 'compact2',
-  // nội dung chuyển khoản, không được giống mã đơn VIP
-  memo: 'MOI CA PHE',
+  // mã trong nội dung chuyển khoản để biết ai vừa mời; tiền tố phải khác mã đơn VIP
+  codePrefix: 'CF',
+  codeDigits: 8,
+  nameMax: 60,
+  messageMax: 200,
 };
 
 export const GRADING = {

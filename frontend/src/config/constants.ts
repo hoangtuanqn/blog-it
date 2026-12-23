@@ -224,3 +224,6 @@ export const MIN_INDEXABLE = { categoryPosts: 3, interviewQuestions: 5 };
 
 /** Ước lượng chỗ Facebook cắt bài và hiện “Xem thêm” trong feed (chưa đo chính xác). */
 export const FB_PREVIEW = { lines: 3, chars: 300 };
+
+// khớp với COFFEE ở backend
+export const COFFEE = { codePrefix: 'CF', codeDigits: 8, nameMax: 60, messageMax: 200, pollMs: 4000 };
