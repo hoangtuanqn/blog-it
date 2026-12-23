@@ -102,7 +102,8 @@ function FbForm({ post, mode, existing }: { post: AdminPost; mode: FbMode; exist
         <label className="block text-sm font-medium">
           Nội dung bài ({form.body.length.toLocaleString('vi-VN')} ký tự)
           <textarea
-            className={`${input} mt-1 min-h-[36rem]`}
+            className={`${input} mt-1`}
+            rows={24}
             value={form.body}
             onChange={(e) => setForm({ ...form, body: e.target.value })}
           />
@@ -117,7 +118,8 @@ function FbForm({ post, mode, existing }: { post: AdminPost; mode: FbMode; exist
       <label className="block text-sm font-medium">
         Bình luận đầu tiên (link bài blog; bỏ trống nếu nhóm cấm link)
         <textarea
-          className={`${input} mt-1 min-h-20`}
+          className={`${input} mt-1`}
+          rows={3}
           value={form.first_comment}
           maxLength={2000}
           onChange={(e) => setForm({ ...form, first_comment: e.target.value })}
