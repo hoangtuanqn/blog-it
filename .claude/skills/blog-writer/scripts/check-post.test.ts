@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { check, slugify } from './check-post.ts';
+import { check, checkLinks, slugify } from './check-post.ts';
 
 const ids = (raw: string, o?: { keyword?: string; slug?: string }) =>
   check(raw, o)
@@ -50,4 +50,14 @@ test('warns (not fails) when a "là gì" post has no FAQ section', () => {
   assert.strictEqual(lvl(`# Replay Attack là gì?\n\n${meta}\n\nA.\n\n## Kết luận\n\nx\n`), 'WARN');
   assert.strictEqual(lvl(`# Replay Attack là gì?\n\n${meta}\n\nA.\n\n## Câu hỏi thường gặp\n\n**A?** b\n`), 'PASS');
   assert.strictEqual(lvl(`# Tin mới\n\n${meta}\n\nA.\n`), undefined);
+});
+
+test('dead links fail, blocked links only warn', async () => {
+  const status: Record<string, number> = { 'https://a.test': 404, 'https://b.test': 403, 'https://c.test': 200 };
+  const get = (async (url: string) => new Response(null, { status: status[url] })) as typeof fetch;
+  const res = await checkLinks('[a](https://a.test) [b](https://b.test) [c](https://c.test)', get);
+  assert.deepStrictEqual(
+    res.map((r) => r.level),
+    ['FAIL', 'WARN'],
+  );
 });

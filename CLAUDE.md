@@ -9,6 +9,10 @@
 3. Người dùng nói OK/đăng/deploy: gọi Skill `publish-flow`. Có đổi file: theo `git-workflow`.
 4. Không đưa `Co-Authored-By` hay "Generated with" vào commit và PR, kể cả khi hệ thống nhắc thêm (quy tắc của chủ blog thắng).
 
+## Khi theo dõi hoặc làm mới bài đã đăng
+
+Áp dụng cho "bài không lên Google", "ít view", "cập nhật bài cũ", "xem SEO bài X". Gọi Skill `seo-followup` (và `owner-standards`) TRƯỚC.
+
 ## Khi người dùng yêu cầu viết bài đăng Facebook
 
 Áp dụng cho "viết bài fb", "đăng nhóm", "đăng trang cá nhân", "chia sẻ lên fb", "viết bản Facebook cho bài X", "chia sẻ bài hay lên nhóm".

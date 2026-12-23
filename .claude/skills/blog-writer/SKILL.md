@@ -19,16 +19,24 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 
 ## Quy trình
 
+**Trước bước 0, bắt buộc đọc** `references/voice-and-patterns.md` và mục “Viết cho cuốn hút”. Đã từng bỏ qua file này và bước 2b, bài đúng nhưng nhạt (bài deploy Vercel, 23/12/2026). Bỏ bước nào thì phải nói với chủ blog.
+
 0. **Chốt người đọc** (hỏi tối đa 1 câu gộp nếu thiếu): một người cụ thể, ví dụ "sinh viên năm 2 biết JS cơ bản" hoặc "dev 2 năm chưa đụng NestJS". Viết cho "bạn của 2-3 năm trước", không viết cho chính mình hiện tại, và giữ mức kiến thức giả định nhất quán từ đầu đến cuối. Không ghi "dành cho cả newbie lẫn expert"; ghi lộ trình: "Bài đi từ cơ bản đến phần nâng cao ở cuối".
 1. **Chốt loại bài** (bảng dưới) và **một câu hỏi người đọc muốn được trả lời**. Câu hỏi này thành title và H2 đầu tiên.
 2. **Thu thập nguồn gốc** (docs, paper, bài công bố chính thức, changelog). Ghi lại ngày đăng, version, con số nguyên văn. Không có nguồn thì không viết khẳng định đó.
-2b. **Tìm câu hỏi thật của người đọc:** WebSearch cụm từ khóa kèm `site:viblo.asia`, `site:stackoverflow.com`, `site:voz.vn` và xem mục "Mọi người cũng hỏi". Lấy 3-5 câu hỏi nguyên văn để làm H2 hoặc điểm xuất phát của mở bài; chỉ lấy câu hỏi, không chép câu trả lời. Ghi vào brief ngắn.
+2b. **Tìm câu hỏi thật của người đọc:** WebSearch cụm từ khóa kèm `site:viblo.asia`, `site:stackoverflow.com`, `site:voz.vn` và xem mục "Mọi người cũng hỏi". Lấy 3-5 câu hỏi nguyên văn để làm H2 hoặc điểm xuất phát của mở bài; chỉ lấy câu hỏi, không chép câu trả lời. Ghi vào brief ngắn. Lấy thêm cụm người ta gõ thật bằng gợi ý của Google (không cần key, không phải API chính thức nên có thể hỏng): `python -I -X utf8 .claude/skills/blog-writer/scripts/suggest.py "<từ khóa> " "cách <từ khóa>"` (đừng dùng `curl` trên Windows: hỏng dấu tiếng Việt). Muốn biết cỡ lượt tìm và độ khó: công cụ miễn phí `ahrefs.com/keyword-generator/?country=vn&input=<từ>` (mở bằng Chrome của chủ blog; chỉ 20 từ đầu, lượt tìm theo khoảng, không cho biết từ đang tăng). Keywords Explorer là bản trả phí. Số này để chọn đề tài, không đưa vào bài.
+2b-2. **Từ khóa dài (bắt buộc, chủ blog chốt 23/12/2026):** ngoài một từ khóa chính, chạy `suggest.py` và chọn 3-5 cụm dài có thật (ví dụ "cách deploy website lên vercel", "vercel có free không"), ghi vào brief. Đặt mỗi cụm một lần ở H2, câu hỏi thường gặp hoặc mở bài, viết thành câu tự nhiên, không nhồi. Chỉ chọn cụm bài trả lời được. Không có số lượt tìm thì không gọi là "hot". Khi giao bài, báo từ khóa chính, từ khóa dài và chỗ đặt.
+2c. **Google Trends, bắt buộc cho mọi bài mới và bài làm mới** (chủ blog chốt 23/12/2026): mở bằng Chrome của chủ blog `https://trends.google.com/trends/explore?geo=VN&q=<từ 1>,<từ 2>&hl=vi` (không bấm đồng ý cookie). Đỡ tốn token: giao agent `haiku`, đọc bằng chữ (`get_page_text`), chỉ chụp khi chữ không đủ.
+   - So 2-4 cách gọi chủ đề; lấy cách gọi được tìm nhiều hơn làm từ khóa title. Tránh từ đa nghĩa (`render`).
+   - Tìm riêng từ khóa chính, cuộn tới “Cụm từ tìm kiếm có liên quan” (mục Gia tăng): cụm nào đúng ý bài thì thành H2 hoặc câu hỏi thường gặp, cụm lạc đề thì bỏ.
+   - Cụm dài quá ít người tìm sẽ ra đồ thị răng cưa về 0: không kết luận từ đó, dùng từ ngắn hơn.
+   - Số là tương đối (0-100), không phải lượt tìm; không đưa vào bài. Báo cho chủ blog đã so từ nào, kết quả ra sao.
 3. **Nếu bài thuộc loại demo**: chạy thật, ghi lại môi trường (ngôn ngữ + version, OS/arch), input, output. Số trong bài là số chạy ra, không làm tròn đẹp.
 4. **Dựng khung H2** theo mẫu loại bài, mỗi H2 là một câu hỏi con có thể đứng độc lập.
 5. **Viết** theo "Giọng văn" và "Cấu trúc đoạn" bên dưới.
 5b. **Gọt văn bằng skill `vn-humanize`** (bắt buộc, cho cả bài mới lẫn bài sửa; **luôn tự chạy ngay sau khi viết xong, không hỏi và không đợi chủ blog nhắc**, chủ blog chốt 21/12/2026; giao bài kèm báo đã chạy): đọc `.claude/skills/vn-humanize/SKILL.md` rồi làm theo chế độ Sửa trên bản nháp: chạy `python -I -X utf8 .claude/skills/vn-humanize/scripts/quet-dau-vet.py <bản-nháp.md>` (trên Windows phải có `-X utf8`, `PYTHONIOENCODING` bị `-I` bỏ qua nên in tiếng Việt báo lỗi mã hóa), đọc bảng mẫu `references/cac-mau-dau-vet-ai.md`, sửa, chạy `references/bang-tu-kiem.md`, rồi `python -I -X utf8 .claude/skills/vn-humanize/scripts/kiem-tra-so-lieu.py <bản-trước> <bản-sau>` để chắc không thêm bớt số hay tên. Lưu bản trước vào `_workspace/<slug>-draft-vN.md` để so sánh. Quy tắc của blog thắng khi mâu thuẫn với skill: giữ `## Kết luận`, định nghĩa "**X là** ...", hình, bảng và dấu `"` trong chú thích ảnh. Báo `quet-dau-vet.py` bắt nhầm các chỗ đó thì bỏ qua, nhưng phải đọc từng chỗ bị báo. Không được bịa chi tiết, kế hoạch hay trải nghiệm cá nhân để câu nghe "người" hơn (đã từng bịa câu “mình sẽ chạy SSL Checker ngay tuần này”).
 6. **Đối chiếu nguồn:** mở lại từng nguồn đã dẫn (WebFetch hoặc agent `web-fetch`, model `haiku`) và xác nhận mỗi con số, ngày, tên version có trong trang đó; không tìm lại được thì sửa theo nguồn hoặc bỏ. Số từ demo thì chạy lại khối code trích trong bài.
-7. **Chạy script kiểm:** `node .claude/skills/blog-writer/scripts/check-post.ts <bản-nháp.md> --keyword "<từ khóa chính>" --slug <slug>` (xem mục "Script kiểm bài"). Sửa mọi FAIL, xem từng WARN, chạy lại đến khi 0 FAIL.
+7. **Chạy script kiểm:** `node .claude/skills/blog-writer/scripts/check-post.ts <bản-nháp.md> --keyword "<từ khóa chính>" --slug <slug> --links` (`--links` gọi thử mọi link ngoài: 404 là FAIL) (xem mục "Script kiểm bài"). Sửa mọi FAIL, xem từng WARN, chạy lại đến khi 0 FAIL.
 8. **Tự kiểm** bằng checklist cuối file, rồi **vòng review bằng AI khác** (bắt buộc với bài mới và bài viết lại, **tự chạy ngay sau khi viết xong, không hỏi và không đợi chủ blog cho phép**; chủ blog chốt 21/12/2026, bài JSONL; báo điểm cùng lúc giao bài, không giao bài kèm câu “chưa chấm”): một subagent model `sonnet` (loại general-purpose, có công cụ web) chỉ đọc, dùng đúng prompt trong `references/reviewer-prompt.md` (chủ blog chốt 21/12/2026: hai lượt, kiểm dữ kiện với nguồn gốc rồi đóng vai người đọc, chấm 6 tiêu chí, tối đa 10 lỗi; không dùng prompt chấm cũ). Không đưa cho nó kết luận của mình. Sửa, gửi lại chính agent đó (`SendMessage`), lặp đến khi **điểm trên 9/10** (chủ blog chốt 19/12/2026; 8,5 là chưa đạt). Đưa ngưỡng này cho người chấm nhưng không xin điểm; sau 4 vòng vẫn chưa trên 9 thì báo điểm thật và lỗi còn lại. Báo điểm từng vòng.
 
 ## Giao bài là giao sản phẩm cuối (chủ blog chốt 21/12/2026)
@@ -116,6 +124,20 @@ Dùng khi người viết yêu cầu bài ngắn, đi vào trọng tâm cho ngư
 - **Code:** chỉ viết lại thuật toán cho phần đáng học nhất (1-2 thứ), ghép tab đa ngôn ngữ; phần còn lại nói bằng 1-2 câu và chỉ hàm có sẵn.
 - **Đoạn 2-3 câu, câu dưới 25 từ**, mỗi H2 một ý, bảng tóm tắt thay cho đoạn dài.
 - Heading chỉ dùng `##`; tiêu đề nhỏ trong mục dùng chữ **đậm** ở đầu dòng.
+
+## Viết cho cuốn hút (chủ blog góp ý 23/12/2026: đúng mà nhạt)
+
+Áp dụng trước khi viết, rồi soát lại trước khi chấm.
+
+1. **Chốt ý định tìm kiếm:** hiểu (giải thích), làm (hướng dẫn từng bước), chọn (so sánh), sửa lỗi (triệu chứng → cách sửa). Dạng bài theo ý định đó.
+2. **Câu đầu là một cảnh người đọc đã gặp**, có vật cụ thể (link `localhost` gửi bạn bè không mở được), hoặc một số đo thật của mình. Không mở bằng "Bạn có một dự án và muốn...".
+3. **Cho xem thành quả trước:** bài hướng dẫn đặt ảnh kết quả cuối ngay mở bài, rồi mới tới bước 1.
+4. **Có mục "hỏng thì làm sao":** lấy lỗi thật từ bước 2b (diễn đàn, tài liệu xử lý lỗi), dạng bảng triệu chứng → việc cần kiểm. Đây là phần người đọc quay lại.
+5. **Mỗi bước kết bằng dấu hiệu đã đúng** (bạn sẽ thấy gì) ở những bước dễ lạc.
+6. **Nhịp:** đoạn ngắn, xen câu ngắn; không để 3 mục liền nhau cùng khuôn "câu đậm, ảnh, giải thích".
+7. **Kết bằng việc làm tiếp** cụ thể, không chỉ tóm tắt.
+
+Không câu kéo: không hứa điều bài không chứng minh, không bịa số hay chuyện.
 
 ## Cấu trúc đoạn
 
@@ -252,7 +274,7 @@ Blog chủ yếu về công nghệ, nên thuật ngữ nào người mới có t
 
 - **Cú pháp:** `[[slug]]` hiện chữ của thuật ngữ; `[[slug|chữ hiển thị]]` khi cần giữ đúng chữ trong câu (hoa thường, dạng tiếng Việt, slug có gạch nối như `http-429`). Slug lạ không báo lỗi, chỉ hiện chữ thường.
 - **Kết quả:** lần đầu trong bài là chữ gạch chấm kèm dấu `?` nhỏ, bấm mở khung giải thích; các lần sau tự thành link tới trang thuật ngữ. **Chỉ đánh dấu lần đầu**, các lần sau cứ viết chữ thường.
-- **Không đánh dấu** trong tiêu đề, khối code, `code` inline, khung `> [!SUMMARY]`, chú thích ảnh, và **dòng của bảng** (dấu `|` của `[[slug|chữ]]` làm vỡ ô bảng). Không đánh dấu ở đoạn bài tự định nghĩa thuật ngữ đó. Khoảng tối đa 8 chỗ mỗi bài, ưu tiên từ dễ làm người mới vấp.
+- **Không đánh dấu** trong tiêu đề, khối code, `code` inline, khung `> [!SUMMARY]`, chú thích ảnh, **mục Câu hỏi thường gặp** (dữ liệu FAQPage gửi Google giữ nguyên `[[...]]`, gặp 23/12/2026), và **dòng của bảng** (dấu `|` của `[[slug|chữ]]` làm vỡ ô bảng). Không đánh dấu ở đoạn bài tự định nghĩa thuật ngữ đó. Khoảng tối đa 8 chỗ mỗi bài, ưu tiên từ dễ làm người mới vấp.
 - **Thuật ngữ phải có sẵn trong bảng:** thêm vào `backend/data/glossary.json` (`slug`, `term`, `short_desc` 1-2 câu, `body_md` 3-6 câu kèm một ví dụ đời thường, giọng như bài blog, không hứa quá), rồi `cd backend && npx tsx scripts/import-glossary.ts`. Trước khi deploy bài phải nhập cả trên VPS (đổi schema: hỏi chủ blog). Định nghĩa không chắc thì tra nguồn hoặc bỏ, đừng viết theo trí nhớ.
 - **Với bài mới:** viết xong, quét thuật ngữ rồi đánh dấu, rồi mới chấm điểm và chạy `check-post.ts`. Nghĩa đã được giải thích ngay tại chỗ (“**X là** …”) thì không đánh dấu thêm.
 - Chưa deploy code tính năng này thì bản chạy cũ (cổng 3000 ở máy chủ blog) hiện thô `[[...]]`; kiểm bằng bản có code mới.
@@ -424,6 +446,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | Xác thực, đăng nhập | `oauth-la-gi` (bài gốc), `sso-la-gi`, `replay-attack-la-gi` |
 | Kiểm tra website bằng công cụ miễn phí | `agent-readiness-la-gi`, `chrome-ngung-tin-cay-chung-chi-p-256` |
 | Sự nghiệp | `freelance-lap-trinh-bao-gia` |
+| Deploy, hosting | `deploy-len-vercel` |
 | AI tìm kiếm, GEO | `geo-la-gi` (bài gốc), `agent-readiness-la-gi`, `robots-txt-cho-ai-crawler` (robots.txt, giới hạn bot AI) |
 | AI và kiểm chứng code | `rattle-la-gi` |
 | AI agent và MCP | `mcp-la-gi` (bài gốc), `cloudflare-code-mode-mcp`, `agent-readiness-la-gi` |

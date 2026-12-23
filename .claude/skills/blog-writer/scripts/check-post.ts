@@ -225,6 +225,25 @@ export function check(raw: string, { keyword = '', slug = '' }: { keyword?: stri
   return out;
 }
 
+// Only 404/410 is proof of a dead link; other statuses are often bot blocking.
+export async function checkLinks(raw: string, get: typeof fetch = fetch): Promise<Result[]> {
+  const urls = [...new Set([...raw.matchAll(/\]\((https?:\/\/[^)\s]+)/g)].map((m) => m[1]))];
+  const bad = await Promise.all(
+    urls.map(async (url): Promise<Result | null> => {
+      try {
+        const res = await get(url, { headers: { 'user-agent': 'Mozilla/5.0 link-check' }, signal: AbortSignal.timeout(20000) });
+        if (res.ok) return null;
+        const level = res.status === 404 || res.status === 410 ? 'FAIL' : 'WARN';
+        return { level, id: 'link', msg: `${res.status} ${url}` };
+      } catch (e) {
+        return { level: 'WARN', id: 'link', msg: `no answer (${(e as Error).name}) ${url}` };
+      }
+    }),
+  );
+  const found = bad.filter((r) => r !== null);
+  return found.length ? found : [{ level: 'PASS', id: 'link', msg: `${urls.length} external links answer` }];
+}
+
 if (import.meta.main) {
   const a = process.argv.slice(2);
   const file = a.find(
@@ -232,10 +251,12 @@ if (import.meta.main) {
   );
   const opt = (n: string) => (a.includes(n) ? a[a.indexOf(n) + 1] : '');
   if (!file) {
-    console.error('Usage: node check-post.js <draft.md> [--keyword "..."] [--slug ...]');
+    console.error('Usage: node check-post.js <draft.md> [--keyword "..."] [--slug ...] [--links]');
     process.exit(2);
   }
-  const res = check(fs.readFileSync(file, 'utf8'), { keyword: opt('--keyword'), slug: opt('--slug') });
+  const raw = fs.readFileSync(file, 'utf8');
+  const res = check(raw, { keyword: opt('--keyword'), slug: opt('--slug') });
+  if (a.includes('--links')) res.push(...(await checkLinks(raw)));
   for (const r of res) console.log(`[${r.level}] ${r.id}: ${r.msg}`);
   const c = (l: Level) => res.filter((r) => r.level === l).length;
   console.log(`\n${c('PASS')} pass, ${c('WARN')} warn, ${c('FAIL')} fail`);
