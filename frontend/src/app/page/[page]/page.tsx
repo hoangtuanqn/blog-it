@@ -30,7 +30,9 @@ export default async function OlderPostsPage({ params }: Props) {
   const page = pageNumber((await params).page);
   const offset = PAGE_SIZE.home + (page - 2) * PAGE_SIZE.homeMore;
   const { items, total } = await getPosts({ limit: PAGE_SIZE.homeMore, offset });
-  if (total > 0 && items.length === 0) notFound();
+  // API hỏng thì báo lỗi, đừng để bot lập chỉ mục một trang rỗng
+  if (total === 0) throw new Error('Không lấy được danh sách bài');
+  if (items.length === 0) notFound();
   const posts = items.map(postToCard);
 
   return (

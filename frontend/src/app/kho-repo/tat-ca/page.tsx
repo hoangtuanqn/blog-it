@@ -12,6 +12,7 @@ export const metadata: Metadata = pageMetadata({
 // bot không bấm “Tải thêm”, trang này để mọi repo đều có một link nội bộ
 export default async function AllReposPage() {
   const [repos, { categories }] = await Promise.all([getRepoNames(), getRepos({})]);
+  if (!repos.length || !categories.length) throw new Error('Không lấy được danh sách repo');
   const short = (name: string) => name.split('/')[1];
 
   return (

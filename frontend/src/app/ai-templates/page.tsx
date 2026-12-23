@@ -20,18 +20,22 @@ function href(params: Params) {
   return qs ? `/ai-templates?${qs}` : '/ai-templates';
 }
 
-// từ trang 2, mỗi trang tự là canonical để Google đọc link trong đó; trang tìm và sắp xếp vẫn gom về /ai-templates
+// mỗi loại, danh mục và trang tự là canonical; trang tìm và sắp xếp vẫn gom về /ai-templates
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { type = '', q, category = '', sort, page } = await searchParams;
-  const current = q || sort ? 1 : pageNumber(page);
-  const data = current > 1 ? await getLibrary({ type }) : undefined;
-  const label = data?.types.find((item) => item.key === data.type)?.label;
-  const title = 'Skill, agent, MCP cho Claude Code, Codex, Cursor';
+  const plain = !q && !sort;
+  const current = plain ? pageNumber(page) : 1;
+  const data = plain && (type || category || current > 1) ? await getLibrary({ type, category }) : undefined;
+  const kind = data?.types.find((item) => item.key === data.type);
+  const selected = data?.categories.find((item) => item.key === category);
+  const title = kind
+    ? [kind.label, selected?.label].filter(Boolean).join(' ') + ' cho trợ lý lập trình AI'
+    : 'Skill, agent, MCP cho Claude Code, Codex, Cursor';
   return pageMetadata({
-    title: current > 1 ? `${label ?? title}, trang ${current}` : title,
+    title: current > 1 ? `${title}, trang ${current}` : title,
     description:
       'Thư viện skill, agent, MCP cho trợ lý lập trình AI: skill cài được cho Claude Code, Codex, Cursor, Antigravity.',
-    path: current > 1 ? href({ type, category, page: String(current) }) : '/ai-templates',
+    path: href({ type: kind && type, category: selected?.key, page: current > 1 ? String(current) : '' }),
     image: '/ai-templates-cover.webp',
   });
 }
@@ -91,7 +95,9 @@ export default async function SkillsPage({ searchParams }: Props) {
   const { type = '', q = '', category = '', sort = '', page } = await searchParams;
   const start = pageNumber(page);
   const data = await getLibrary({ type, q, category, sort, page: String(start) });
-  if (start > 1 && data.total > 0 && data.items.length === 0) notFound();
+  // API hỏng thì báo lỗi, đừng để bot lập chỉ mục một trang rỗng
+  if (start > 1 && data.types.length === 0) throw new Error('Không lấy được thư viện');
+  if (start > 1 && data.items.length === 0) notFound();
   const current = data.types.find((item) => item.key === data.type);
   const selected = data.categories.find((item) => item.key === category);
   const sorts = [
