@@ -11,19 +11,22 @@ import { RepoCard } from './RepoCard';
 
 const PRELOAD_MARGIN = '800px';
 
-export function RepoGrid({ filters, first }: { filters: RepoFilters; first: RepoList }) {
+type Props = { filters: RepoFilters; first: RepoList; start: number };
+
+export function RepoGrid({ filters, first, start }: Props) {
   const client = useQueryClient();
-  const button = useRef<HTMLButtonElement>(null);
+  const button = useRef<HTMLElement>(null);
   const page = (n: number) => ({ queryKey: ['repos', 'page', filters, n], queryFn: () => fetchRepos(filters, n) });
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = useInfiniteQuery({
-    queryKey: ['repos', 'list', filters],
+    queryKey: ['repos', 'list', filters, start],
     queryFn: ({ pageParam }) => client.fetchQuery(page(pageParam)),
-    initialPageParam: 1,
-    initialData: { pages: [first], pageParams: [1] },
-    getNextPageParam: (last, all) => (all.length * last.perPage < last.total ? all.length + 1 : undefined),
+    initialPageParam: start,
+    initialData: { pages: [first], pageParams: [start] },
+    getNextPageParam: (last, _, lastPage) => (lastPage * last.perPage < last.total ? lastPage + 1 : undefined),
   });
-  const next = data.pages.length + 1;
+  const next = start + data.pages.length;
+  const query = Object.entries({ ...filters, page: String(next) }).filter(([, v]) => v);
   const [waiting, setWaiting] = useState(false);
   const loading = waiting || isFetchingNextPage;
 
@@ -49,7 +52,7 @@ export function RepoGrid({ filters, first }: { filters: RepoFilters; first: Repo
   });
 
   const items = data.pages.flatMap((p) => p.items);
-  const left = first.total - items.length;
+  const left = first.total - (start - 1) * first.perPage - items.length;
 
   return (
     <>
@@ -72,6 +75,7 @@ export function RepoGrid({ filters, first }: { filters: RepoFilters; first: Repo
       {hasNextPage && (
         <LoadMoreButton
           ref={button}
+          href={`/kho-repo?${new URLSearchParams(query)}`}
           left={left}
           loading={loading}
           failed={isFetchNextPageError}
