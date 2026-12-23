@@ -42,13 +42,15 @@ function Preview({ body, mode }: { body: string; mode: FbMode }) {
   const cut = shown.length < plain.length;
   return (
     <div className="rounded border border-line bg-bg p-3 text-sm" aria-label="Xem trước trên trang cá nhân">
-      <p className="whitespace-pre-wrap break-words">
-        {shown}
-        {cut && <span className="text-muted"> … Xem thêm</span>}
-      </p>
-      <p className="mt-2 text-xs text-muted">
-        {cut ? 'Người xem chỉ thấy phần này trước khi bấm “Xem thêm” (ước lượng).' : 'Bài ngắn, hiện đủ.'}
-      </p>
+      <p className="whitespace-pre-wrap break-words">{shown}</p>
+      {cut && (
+        <>
+          <p className="my-2 border-t border-dashed border-accent pt-1 text-xs text-accent">
+            … Xem thêm: Facebook cắt ở đây (ước lượng), phần dưới phải bấm mới thấy.
+          </p>
+          <p className="whitespace-pre-wrap break-words">{plain.slice(shown.length).replace(/^\n+/, '')}</p>
+        </>
+      )}
     </div>
   );
 }
@@ -100,7 +102,8 @@ function FbForm({ post, mode, existing }: { post: AdminPost; mode: FbMode; exist
         <label className="block text-sm font-medium">
           Nội dung bài ({form.body.length.toLocaleString('vi-VN')} ký tự)
           <textarea
-            className={`${input} mt-1 min-h-96`}
+            className={`${input} mt-1`}
+            rows={24}
             value={form.body}
             onChange={(e) => setForm({ ...form, body: e.target.value })}
           />
@@ -115,7 +118,8 @@ function FbForm({ post, mode, existing }: { post: AdminPost; mode: FbMode; exist
       <label className="block text-sm font-medium">
         Bình luận đầu tiên (link bài blog; bỏ trống nếu nhóm cấm link)
         <textarea
-          className={`${input} mt-1 min-h-20`}
+          className={`${input} mt-1`}
+          rows={3}
           value={form.first_comment}
           maxLength={2000}
           onChange={(e) => setForm({ ...form, first_comment: e.target.value })}
