@@ -102,7 +102,7 @@ function FbForm({ post, mode, existing }: { post: AdminPost; mode: FbMode; exist
         <label className="block text-sm font-medium">
           Nội dung bài ({form.body.length.toLocaleString('vi-VN')} ký tự)
           <textarea
-            className={`${input} mt-1 min-h-96`}
+            className={`${input} mt-1 min-h-[36rem]`}
             value={form.body}
             onChange={(e) => setForm({ ...form, body: e.target.value })}
           />
