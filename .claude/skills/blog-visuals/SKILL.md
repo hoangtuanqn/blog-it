@@ -7,34 +7,29 @@ description: Use when creating a cover image (ảnh bìa, thumbnail, og:image) o
 
 ## Overview
 
-Mỗi ảnh **kể một ý bằng một hình**: nền giấy kem, mực navy, đúng một màu nhấn cam, chữ Việt rõ, sơ đồ phẳng đặt trong thẻ có bóng cứng. Người xem lướt feed phải hiểu bài nói về cái gì trong 2 giây. Dùng cùng skill `blog-writer` (title và ý chính của ảnh lấy từ bài).
+Mỗi ảnh **kể một ý bằng một hình**: vẽ tay kiểu whiteboard, chữ Việt rõ, đúng một màu nhấn. Người xem lướt feed phải hiểu bài nói về cái gì trong 2 giây. Dùng cùng skill `blog-writer` (title và ý chính của ảnh lấy từ bài).
 
-Có 3 kiểu: **explainer** (bìa dạng "poster"), **news** (bìa dạng "split"), **figure** (ảnh trong bài). Bìa 1280x720 (16:9) cũng là `og:image`, alt text = title bài.
+Chọn ảnh nào, lấy ảnh có giấy phép ở đâu, chèn vào bài ra sao: `references/anh-trong-bai.md`.
 
 ## Chọn kiểu
 
-| Kiểu | Dùng cho | Bố cục |
+| Loại | Cách dựng | Bố cục |
 |---|---|---|
-| **explainer** (poster) | "X là gì", system design, so sánh, bảo mật | **Sơ đồ ở trên**, nằm trong thẻ bo góc viền navy 3px có bóng cứng lệch 12px. Nhãn dán cam (mono, viết hoa, xoay -2,5°) đè lên góc trái thẻ. **Title ở dưới thẻ**, một từ khóa trong title được tô nền như bút dạ quang (`HL`). Dòng phụ xám tím bên dưới, icon nhỏ cam góc phải (tùy chọn) |
-| **news** (split) | Tin ra mắt, tính năng, model, chính sách | Chia đôi: bên trái nhãn dán cam, title sans 78px có từ khóa tô nền, dòng phụ; bên phải minh họa trong thẻ có bóng cứng. "Nguồn: ..." chữ mono góc dưới trái |
-| **figure** | Ảnh minh họa **trong** bài | Không title, nền kem, chỉ sơ đồ/biểu đồ có nhãn; rộng 1280, cao tùy nội dung (`"height"` trong spec, mặc định 720). Chú thích viết ở Markdown, không vẽ vào ảnh |
+| **Bìa** (1280x720, cũng là `og:image`) | `draw.js` + `build.py --theme ocean --height 720` | Tiêu đề chữ viết tay lớn bên trái (từ khóa vàng, gạch chân), sơ đồ thật của chủ đề bên phải, khung chú thích dưới cùng |
+| **Ảnh trong bài** | `draw.js` + `build.py --theme sci`; biểu đồ số đo: Đường C | Không title, chỉ sơ đồ/biểu đồ có nhãn; rộng 1280, cao tùy nội dung. Chú thích viết ở Markdown, không vẽ vào ảnh |
 
-**Nét nhận diện của bộ này (giữ để ảnh nhất quán):** thẻ bóng cứng, nhãn dán xoay nhẹ, từ khóa tô bút dạ, sơ đồ ở trên title. **Tránh:** hai vạch kẻ đôi trên/dưới, title chữ serif, đường kẻ dọc chia cột, title nằm trên cùng rồi sơ đồ phía dưới (bố cục quen thuộc của nhiều blog khác).
+`explainer` và `news` (theme `paper`) là kiểu cũ: chỉ dùng khi chủ blog yêu cầu.
 
-## Thông số thiết kế (cố định)
+## Thông số thiết kế
 
 | Mục | Giá trị |
 |---|---|
-| Kích thước | bìa 1280x720, figure 1280xH. Ảnh trong bài **lưu AVIF** (xem mục "Định dạng ảnh"); bìa giữ thêm một bản PNG cho `og:image` |
-| Theme | Chọn bằng `"theme"` trong spec: `paper` (mặc định), `dark`, `light`. Bảng màu nằm trong `scripts/render.py` (`THEMES`); template và code vẽ SVG đều lấy từ đó, không gõ mã màu tay |
-| Nền paper | kem `#f6efe4`, phẳng, không gradient, không họa tiết; thẻ `#fffaf2`; ô trung tính `#ddd3c1` |
-| Mực | navy `#1f2a5c` cho chữ và viền; chữ phụ `#5c6285` |
-| Màu nhấn | **một** màu: cam `#d2602f` (chữ trên mảng cam dùng trắng). Dùng cho đúng thứ cần chú ý (version, trường thời gian, node mới, cột "tốt hơn") và cho nhãn dán, tô bút dạ (cam 28%) |
-| Theme phụ | `dark` (nền `#0b0f0d`, nhấn xanh `#4ade80`), `light` (nền `#f4fbf6`, nhấn xanh `#15803d`) cho nơi cần nền tối/sáng, dùng cùng template |
-| Chữ | Be Vietnam Pro (dấu Việt đẹp); số, hex, code, nhãn dán dùng JetBrains Mono. Fallback Segoe UI / Consolas. Title 64-78px đậm 800; dòng phụ 28-30px; nhãn sơ đồ tối thiểu 20px (bìa) / 22px (figure) |
-| Nét | viền 3px, bo góc 8-14px (thẻ lớn 24px), bóng cứng chỉ dùng cho thẻ lớn, không bóng mờ, không texture |
+| Kích thước | bìa 1280x720; ảnh trong bài 1280xH. Lưu AVIF (mục "Định dạng ảnh"); bìa giữ thêm PNG cho `og:image` |
+| Theme | `sci` (ảnh trong bài: nền trắng, mực navy `#1e2a5a`, nhấn cam `#c2410c`), `ocean` (bìa: nền `#0e7490` có vệt sáng góc phải trên, chữ `#f2fbfa`, nhấn vàng `#fbbf24`). Bảng màu nằm trong `scripts/render.py` (`THEMES`); `build.py` tự đưa màu mực và màu nhấn vào `draw.js`, không gõ mã màu tay |
+| Màu nhấn | **một** màu mỗi ảnh, cho đúng thứ cần chú ý |
+| Chữ | Patrick Hand (viết tay, có dấu Việt); mã, lệnh dùng JetBrains Mono |
 
-`render.py` tải phông từ Google Fonts; máy offline thì tự rơi về Segoe UI, ảnh vẫn đúng nhưng chữ hơi khác độ rộng, nên kiểm tra tràn nhãn.
+Máy offline thì phông rơi về phông hệ thống, độ rộng chữ khác đi: xem lại tràn nhãn.
 
 ## Phong cách vẽ tay (hiện hành từ 17/12/2026, dùng cho mọi sơ đồ và bìa)
 
@@ -42,11 +37,12 @@ Chủ blog duyệt kiểu "whiteboard viết tay": nét hai lớp hơi rung, h�
 
 **Cách vẽ:** viết file `draw.js` dùng hàm trong `scripts/sketch/rd.js`, rồi chạy (từ thư mục skill):
 `python -I scripts/sketch/build.py draw.js out.png --w 1280 --h <cao> --theme sci` (bìa: `--theme ocean --height 720`, viewBox 1280x620).
+`build.py` in `WARNING` cho mọi chữ tràn khung: sửa hết.
 Muốn cắt khoảng trắng: dòng đầu `draw.js` đặt `svg.setAttribute("viewBox","0 <y0> 1280 <h>")` và truyền `--h` bằng `<h>`.
 
 **`text()` mặc định canh giữa:** chữ canh trái phải truyền `{anchor:"start"}`, nếu không sẽ bị cắt mép hoặc đè lên nét.
 
-**Hàm có sẵn (rd.js):** `cfg({ink,acc,halo})`, `rrect(x,y,w,h,opts,r)`, `line`, `circle(cx,cy,đường kính)`, `ellipse`, `path(d)`, `text(x,y,chuỗi,cỡ,{anchor,fill,bold,mono,sans,halo})`, `arrow(x1,y1,x2,y2,{bend,stroke,dash,sw})`, `num(x,y,n,màu)` (huy hiệu số), icon `iBrowser iDb iLock iServer iTerm`, `table(x,y,độ-rộng-cột[],cao-hàng,hàng[][],{size,accent:[[r,c]]})`. Mọi nét đi qua rough.js (độ rung `roughness` 1,1; `strokeWidth` 3; `seed` tăng dần nên ảnh vẽ lại giống hệt).
+**Hàm có sẵn (rd.js):** `cfg({ink,acc,halo})` (màu theme đã đặt sẵn, chỉ gọi khi cần đổi), `rrect(x,y,w,h,opts,r)`, `line`, `circle(cx,cy,đường kính)`, `ellipse`, `path(d)`, `text(x,y,chuỗi,cỡ,{anchor,fill,bold,mono,sans,halo})`, `arrow(x1,y1,x2,y2,{bend,stroke,dash,sw})`, `num(x,y,n,màu)` (huy hiệu số), icon `iBrowser iDb iLock iServer iTerm`, `table(x,y,độ-rộng-cột[],cao-hàng,hàng[][],{size,accent:[[r,c]]})`. Mọi nét đi qua rough.js (độ rung `roughness` 1,1; `strokeWidth` 3; `seed` tăng dần nên ảnh vẽ lại giống hệt).
 
 **Doodle cho bớt nhàm (dùng tiết chế):** `sparkle` (tia sáng nhỏ), `check`/`cross` (dấu tích, dấu X), `strike` (gạch bỏ, cho phiên bản cũ hoặc thứ không còn dùng), `marker` (nền nhấn nhạt), `sticky` (giấy ghi chú dán nghiêng, thay cho chú thích bên lề), `stamp` (con dấu tròn), `G(transform, fn)` và `ico(x,y,tỉ-lệ,fn)` để xoay hoặc thu nhỏ một nhóm; icon thêm `iEye(…,slash) iShield iCloud iCube iClock iCalendar iFile iGlobe`. Quy tắc: **mỗi hình 1-2 loại doodle**, không lặp cùng một loại ở ba hình liền nhau, không thêm doodle nào mang nội dung mới (con số, khẳng định) chưa có trong bài. Ví dụ đã dùng ở bài TLS: gạch bỏ SSL 2.0-TLS 1.1 và tia sáng ở TLS 1.2-1.3 (hình lịch sử); dấu tích và dấu X ở ô kết luận (bảng); giấy dán cho chú thích "Từ ServerHello trở đi..." (handshake); con dấu "TIN CẬY" cạnh gốc (chuỗi chứng chỉ); mốc 16/01, 16/02 và icon lịch (hình 90 ngày).
 
@@ -62,17 +58,14 @@ Muốn cắt khoảng trắng: dòng đầu `draw.js` đặt `svg.setAttribute("
 - Khoảng cách hai phần tử tối thiểu 40px; không nhãn chạm đường dọc hoặc hộp khác (lỗi hay gặp khi nhãn dài ở sơ đồ tuần tự: rút ngắn nhãn, đặt huy hiệu số ở đầu mũi tên, chữ bắt đầu sau huy hiệu).
 - Nét dày/mảnh theo cấp bậc: hộp chính 3,2-3,4; đường dọc và chi tiết 2,4-2,8; nét nhấn tối đa 2-3 chỗ mỗi hình.
 - Bảng dùng `table()` (hàng tiêu đề nền nhạt, ô nhấn chữ cam đậm), không dựng bảng bằng từng hộp.
-- Luôn **mở ảnh ra xem**: kiểm chữ chạm nét, nhãn đè lên đường dọc, dấu tiếng Việt.
+- Ảnh nào cũng qua mục "Visual QA" trước khi chèn.
 
-## Phong cách hiện hành (ưu tiên hơn `paper` khi tác giả không nói khác)
+## Quy ước theo loại ảnh
 
-Tác giả đã chọn hướng "học thuật, minh bạch, không giống ảnh AI". Áp dụng cho ảnh bìa và ảnh trong bài:
-
-- **Ảnh trong bài: theme `sci` (nền trắng, vẽ theo mục "Phong cách vẽ tay" ở trên; mô tả dưới đây chỉ còn đúng cho nền và các biểu đồ số đo)** (nền trắng `#ffffff`, mực `#1b1b1b`, nhấn cam đậm `#c2410c`, ô xám `#e6e6e6`). Nét mảnh 1,4-1,8px, **góc vuông**, không bóng, không thẻ bo tròn, không nhãn dán. Dạng ảnh: bảng có hàng tiêu đề, sơ đồ bit/byte kiểu RFC (có chỉ số byte, ngoặc nhóm), biểu đồ có **trục, vạch chia, đơn vị**; biểu đồ đo hiển thị cả từng lần chạy (chấm) lẫn trung bình (thanh) kèm điều kiện đo (n, môi trường). Sơ đồ minh họa cơ chế thì KHÔNG ghi "minh họa, không phải số đo" hay chú thích tương tự, cả trong ảnh lẫn chú thích Markdown: người đọc không cần biết. Chỉ biểu đồ có số thật mới ghi điều kiện đo (n, môi trường).
-- **Chú thích đánh số "Hình n."** trong Markdown; ảnh dựa trên chuẩn thì dẫn mục trong chú thích ("RFC 9562, mục 5.1"). Vẫn không ghi "Nguồn ảnh" cho ảnh tự vẽ.
-- **Ảnh bìa và thumbnail: theme `ocean`** (nền xanh teal `#0e4a5c` có vệt sáng xanh ngọc góc phải trên, chữ `#f2fbfa`, nhấn vàng hổ phách `#fbbf24`), vẫn dùng template `figure` 1280x720 với `"theme":"ocean"`. **Không đưa domain/tên site lên ảnh.** Bìa bài: tiêu đề chữ lớn trên trái + một sơ đồ thật của chủ đề (ví dụ 16 byte của một UUID thật), chữ nhãn nhỏ bên dưới.
-- **Thumbnail trang chủ (hàng loạt):** bố cục 2 cột, trái là tiêu đề + dòng mô tả (lấy từ excerpt), cột phải là hình line-art theo chuyên mục, vạch dọc mờ ở giữa. Site đã phủ chip chuyên mục ở góc trái trên nên **không vẽ nhãn chuyên mục** và chừa 110px phía trên. Ví dụ chạy được: `data/make_home_covers.py` của dự án blog (tạo `assets/home/*.png` và `index-preview.html`, không sửa `index.html`).
-- Khi viết `render.py` theme mới: `glow` chỉ được là **một** lớp gradient (CSS `background: màu lớp1, lớp2` sai cú pháp khi màu đứng trước nhiều lớp).
+- **Biểu đồ số đo:** có trục, vạch chia, đơn vị; hiện cả từng lần chạy (chấm) lẫn trung bình (thanh) kèm điều kiện đo (n, môi trường). Sơ đồ cơ chế thì không ghi "minh họa", "không phải số đo", ở ảnh lẫn chú thích.
+- **Chú thích đánh số "Hình n."** trong Markdown; ảnh dựa trên chuẩn thì dẫn mục ("RFC 9562, mục 5.1"). Ảnh tự vẽ không ghi "Nguồn ảnh".
+- **Thumbnail trang chủ (hàng loạt):** 2 cột, trái là tiêu đề và dòng mô tả (từ excerpt), phải là hình line-art theo chuyên mục, vạch dọc mờ ở giữa. Site đã phủ chip chuyên mục ở góc trái trên nên không vẽ nhãn chuyên mục và chừa 110px phía trên.
+- Viết theme mới trong `render.py`: `glow` chỉ được là **một** lớp gradient (CSS `background: màu lớp1, lớp2` sai cú pháp khi màu đứng trước nhiều lớp).
 
 ## Quy ước vẽ sơ đồ (cập nhật 17/12/2026)
 
@@ -96,12 +89,44 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 - **Xen kẽ dạng hình:** không để ba hình liên tiếp cùng một khuôn (sơ đồ tuần tự, bảng, sơ đồ chọn, biểu đồ). Sơ đồ chọn theo hoàn cảnh (cây quyết định) là một dạng hữu ích cho phần "nên dùng cái nào".
 
 **Cỡ chữ và kiểm tra:**
-- Trên khung 1280px: tên bản tin và nhãn chính 22px trở lên; dòng mô tả phụ không dưới 18px. Không dùng thang chữ 8-11px của skill gốc.
+- Cỡ chữ theo mục "Rõ trong 3 giây"; không dùng thang chữ 8-11px của skill gốc.
 - Bo góc nhẹ 4-6px chấp nhận được cho ô sơ đồ tuần tự; hình bit/byte và bảng vẫn dùng góc vuông.
 - Script tự kiểm của diagram-design (`self_check.py`, `verify_geometry.py`) báo sạch cả khi khung đè lên chữ, nên **bắt buộc mở ảnh ra xem** sau mỗi lần vẽ: mũi tên không xuyên chữ, khung/tab không đè đầu mũi tên, chú thích không chạm mép.
 - Chụp PNG bằng Chrome hoặc Edge có sẵn, không cần Playwright: `chrome --headless=new --disable-gpu --hide-scrollbars --virtual-time-budget=6000 --window-size=1280,<cao> --screenshot=<ra.png> file:///<đường-dẫn.html>`. Font Be Vietnam Pro (chữ), JetBrains Mono (tên bản tin, mã); kiểm tra chữ có dấu hiển thị đúng.
 
 **Đã khảo sát và không dùng** (17/12/2026): `excalidraw-diagram-skill` (không có giấy phép, tải bundle từ esm.sh khi render, chữ Việt chưa kiểm), `claude-code-og-image-skill` (chỉ chạy trên macOS; SKILL.md yêu cầu chèn quảng cáo gói trả phí sau mỗi tác vụ), `canvas-design` của Anthropic (làm poster nghệ thuật "90% hình, 10% chữ", ngược với yêu cầu bìa phải nêu rõ chủ đề). Gặp skill ảnh mới thì khảo sát tương tự: đọc giấy phép, script có gọi mạng hay chạy lệnh không, có hỗ trợ chữ Việt không, rồi chỉ lấy quy ước đáng học.
+
+## Rõ trong 3 giây (mọi ảnh)
+
+- **Một ảnh một ý.** Không viết được ý đó trong một câu thì tách ảnh.
+- Nhãn 1-3 từ; giải thích dài xuống chú thích Markdown.
+- **Chữ trên hình dùng đúng thuật ngữ của bài** (cùng chữ, cùng hoa thường): bài gọi "request" thì hình không ghi "yêu cầu". Số trên hình khớp từng số trong bài.
+- Mũi tên đi đúng chiều chủ ngữ của câu: AI agent đọc site thì mũi tên từ agent sang site.
+- Tương phản mạnh; khoảng trắng tối thiểu 40px giữa các khối.
+- Cỡ chữ trên khung 1280px: ảnh trong bài nhãn ≥ 30px (template `figure` thu SVG còn khoảng 88% khi cao 620), mô tả phụ ≥ 26px; bìa chữ chính ≥ 64px. Trên điện thoại ảnh chỉ còn khoảng 343px.
+
+## Ảnh bìa: đọc được khi lướt, gợi tò mò (chủ blog chốt 23/12/2026)
+
+- **Không chép nguyên tiêu đề:** từ khóa của title và một chi tiết tương phản (hai con số lệch nhau, sơ đồ trước và sau, một chi tiết bất ngờ).
+- Không lộ đáp án hay mặt trái; không gây hiểu lầm (mục "Tiêu đề" của `blog-writer`).
+- Title so sánh hai bên thì bìa đặt hai bên cạnh nhau và tô chỗ khác.
+- Thu còn 320px rộng vẫn đọc được chữ chính và thấy chi tiết tương phản.
+- Không đặt `halo`, không tên ngôn ngữ lập trình hay chi tiết kỹ thuật vụn, không domain hay tên site.
+
+## Chú thích ảnh
+
+Nói người đọc cần nhìn gì ("Hình 2. Request ghi đi qua cache trước khi xuống DB: nhìn mũi tên cam."), không đặt tên hình kiểu "Hình 1: Kiến trúc X".
+
+## Visual QA (bắt buộc, trước khi chèn ảnh)
+
+Render ra PNG (công cụ Read không mở được AVIF), sửa hết `WARNING` tràn chữ, rồi mở từng PNG:
+
+1. Chữ không bị cắt, không chồng nhau, không bị đường hay mũi tên đi qua.
+2. Bố cục không lệch một bên hay trống một góc lớn.
+3. Nhãn đúng thuật ngữ và số của bài; dấu tiếng Việt đúng.
+4. Bìa: thu thử còn 320px rộng vẫn đọc được: `python -I -c "from PIL import Image; Image.open('x.png').resize((320,180)).save('x-small.png')"`.
+
+Chưa đạt thì sửa, render lại. Đạt rồi mới chạy `to_avif.py`.
 
 ## Lỗi đã mắc (đọc trước khi vẽ)
 
@@ -122,8 +147,8 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 
 AVIF nhỏ hơn PNG khoảng 3-4 lần với ảnh vẽ phẳng (đo trên 59 ảnh của blog: 3,5 MB còn 1,0 MB; bài TLS: 946 KB còn 225 KB), trình duyệt hiện đại đều đọc được.
 
-- **Ảnh trong bài và thumbnail trên web: `.avif`.** Dựng PNG như bình thường rồi đổi: `python -I scripts/to_avif.py media/<slug> --keep` (mặc định chất lượng 60; không có `--keep` thì xóa PNG gốc). Hoặc để `render.py` ghi thẳng khi đường dẫn đầu ra kết thúc bằng `.avif`.
-- **Bìa giữ thêm một bản PNG cùng tên** (`xxx-cover.png` cạnh `xxx-cover.avif`) vì Facebook, Zalo, X, LinkedIn và Telegram đọc AVIF không ổn định hoặc không đọc được; frontend tự đổi `.avif` thành `.png` cho `og:image` và JSON-LD (`shareImage` trong `frontend/src/lib/seo.ts`). Thiếu bản PNG thì ảnh chia sẻ bị vỡ, nên luôn chạy với `--keep` cho bìa. Ảnh trong thân bài không cần PNG.
+- **Ảnh trong bài và thumbnail trên web: `.avif`.** Dựng PNG (đừng render thẳng `.avif`, không xem được), qua "Visual QA", rồi `python -I scripts/to_avif.py media/<slug>` (mặc định chất lượng 60): bìa (tên file có `cover` hoặc `bia`) giữ PNG cạnh AVIF; PNG/JPG khác chuyển sang `_workspace/qa/<slug>/` (gitignored, không vào bản publish) để gửi reviewer. `--keep` giữ nguyên mọi bản gốc.
+- **Bìa giữ thêm một bản PNG cùng tên** (`xxx-cover.png` cạnh `xxx-cover.avif`) vì Facebook, Zalo, X, LinkedIn và Telegram đọc AVIF không ổn định hoặc không đọc được; frontend tự đổi `.avif` thành `.png` cho `og:image` và JSON-LD (`shareImage` trong `frontend/src/lib/seo.ts`). Thiếu bản PNG thì ảnh chia sẻ bị vỡ, nên tên file bìa phải có `cover` hoặc `bia`. Ảnh trong thân bài không cần PNG.
 - DB (`thumbnail`, `content_md`) ghi đường dẫn `.avif`. Không đổi tên file khi sửa ảnh thì người đọc cũ vẫn thấy ảnh cũ đến 30 ngày (cache trình duyệt); đổi tên khi sửa ảnh đã đăng nếu cần thấy ngay.
 - Đã gặp: JPG xám mang hồ sơ màu xám thì AVIF lưu ra Chrome **không giải mã được** (ảnh trống, không báo lỗi). `to_avif.py` đã bỏ hồ sơ ICC; nếu tự dùng Pillow thì thêm `icc_profile=None`.
 - Sau khi chuyển, **cho Chrome giải mã thử** (`new Image().decode()` hoặc mở trang bài và đếm `naturalWidth > 0`); Pillow đọc được không có nghĩa là Chrome đọc được.
@@ -136,55 +161,46 @@ Hộp ghi chung chung bị chê “ghi không hiểu”, bảng theo thời gian
 
 ## Quy tắc nội dung
 
-0. **Bìa phải phủ hết phạm vi title bài (kiểm trước khi vẽ).** Viết ra: "title bài nói về ___; người xem nhìn bìa phải thấy ngay ___". Chủ thể của bìa là chủ thể của title, không phải một kết luận con trong bài. Ví dụ sai: bài "UUID là gì? Khác nhau giữa các version" mà bìa chỉ vẽ "v4 hay v7?". Ví dụ đúng: bìa vẽ chính chuỗi UUID có tô ô version, kèm hàng các version v1 đến v8. Nếu title có hai vế (khái niệm + so sánh), bìa phải có cả hai.
+0. **Chủ thể bìa là chủ thể của title** (kiểm trước khi vẽ), không phải một kết luận con trong bài. Ví dụ sai: bài "UUID là gì? Khác nhau giữa các version" mà bìa chỉ vẽ "v4 hay v7?"; đúng: chuỗi UUID tô ô version, các version đặt cạnh nhau.
 1. **Title trên ảnh ngắn:** tối đa 6 từ, giữ nguyên từ khóa chủ đề của title bài ("UUID là gì?", "Consistent hashing", "Nhốt AI agent: Container hay microVM?"). Có thể rút gọn vế phụ, không đổi chủ đề.
 2. **Dòng phụ:** một dòng, 5-9 từ, nêu hệ quả hoặc phạm vi ("Cấu trúc và khác nhau giữa các version v1 đến v8").
 3. **Một hình ẩn dụ duy nhất** cho ý chính: vòng tròn hash ring, chồng layer có mũi tên quay vòng, hai hộp "dùng chung kernel" vs "mỗi hộp một kernel", chuỗi ký tự có ô được tô. Nếu mô tả ý cần hai câu thì chọn lại ý.
 4. **Nhãn trực tiếp** trên hình thay cho chú giải; tối đa 5 nhãn trên bìa, mỗi nhãn 1-3 từ.
 5. **Chỉ một màu nhấn, một ý nghĩa.** Thấy hai thứ cùng màu nhấn mà không cùng một ý nghĩa thì bỏ một. Từ khóa tô bút dạ chọn đúng một từ (tên khái niệm chính).
 6. **Chừa lề 64px (bìa); bóng cứng 12px cũng phải nằm trong khung.** Không để chữ hoặc nét chạm mép. Mọi nhãn SVG phải nằm trong `viewBox` (nhãn dài dùng `text-anchor` và chừa x dư). Phông Be Vietnam Pro rộng hơn Segoe UI, ước lượng ~0,6em mỗi ký tự khi canh chỗ.
-7. **Không** dùng: ảnh stock, mặt người, robot 3D, gradient tím-xanh, chữ tiếng Anh thay cho tiếng Việt ở title, chữ nhỏ hơn 22px, logo hãng giả mạo (chỉ dùng logo nếu có file chính thức; nếu không, dùng ô chữ cái).
-8. **Ảnh trong bài (figure):** một ảnh một ý, chữ nhãn tối thiểu 22px (ảnh bị thu còn ~740px rộng trong bài, nên phóng nội dung sát khung bằng `viewBox` chặt). Chọn dạng theo nội dung: cấu trúc → sơ đồ có nhãn; so sánh → các thanh cùng thang đo; luồng → mũi tên đánh số; kết quả đo → biểu đồ thanh có số ghi trên thanh. Số trên ảnh phải khớp từng số trong bài (nên sinh SVG bằng code từ chính dữ liệu đo, không gõ tay).
+7. **Không** dùng: ảnh stock, mặt người, robot 3D, gradient tím-xanh, chữ tiếng Anh thay cho tiếng Việt ở title, chữ nhỏ hơn mức ở "Rõ trong 3 giây", logo hãng giả mạo (chỉ dùng logo nếu có file chính thức; nếu không, dùng ô chữ cái).
+8. **Ảnh trong bài (figure):** một ảnh một ý; phóng nội dung sát khung bằng `viewBox` chặt. Chọn dạng theo nội dung: cấu trúc → sơ đồ có nhãn; so sánh → các thanh cùng thang đo; luồng → mũi tên đánh số; kết quả đo → biểu đồ thanh có số ghi trên thanh. Số trên ảnh phải khớp từng số trong bài (nên sinh SVG bằng code từ chính dữ liệu đo, không gõ tay).
 
 ## Cách tạo ảnh
 
-### Đường A: render từ template (mặc định, chữ Việt luôn đúng)
+### Đường A: vẽ tay bằng `draw.js` (mặc định)
 
-1. Chọn kiểu và vẽ `ART_SVG` (viewBox vừa khít nội dung, màu theo bảng trên).
-2. Ghi `spec.json`:
-   ```json
-   {"template":"explainer","height":720,"theme":"paper",
-    "fields":{"TAG":"Backend","TITLE":"UUID là gì?","HL":"UUID","SUBTITLE":"Cấu trúc và khác nhau giữa các version v1 đến v8",
-              "CORNER_SVG":"","ART_SVG":"<svg ...>...</svg>"}}
-   ```
-   `HL` là cụm từ trong `TITLE` cần tô nền (bỏ trống nếu không muốn). Với `news`: thêm `"SOURCE":"Nguồn: Anthropic"`; `TAG` là chip như "TIN AI". Với `figure`: chỉ cần `ART_SVG` và `height`.
-3. Render: `python -I scripts/render.py spec.json out.png` (chạy từ thư mục skill này). Cần Chrome hoặc Edge; đặt `CHROME_PATH` nếu cài chỗ lạ.
-4. **Mở ảnh ra xem** bằng Read: kiểm tra chữ không bị cắt hoặc chồng, một màu nhấn, hình đọc được khi thu nhỏ còn 320px rộng.
+Viết `draw.js` theo mục "Phong cách vẽ tay", chạy `build.py`, rồi qua "Visual QA".
 
 ### Đường B: mô hình tạo ảnh AI (Gemini/Nano Banana, GPT image...)
 
 Dùng khi cần hình phức tạp hơn SVG tay. Chữ Việt có dấu hay sai: **sinh ảnh không chữ rồi ghép chữ bằng đường A**, hoặc kiểm tra từng dấu sau khi sinh. Mẫu prompt (điền chỗ trong ngoặc):
 
 ```
-Clean flat technical illustration, 16:9, 1280x720. Warm cream paper background (#f6efe4). Navy (#1f2a5c) line art, uniform 3px strokes, rounded corners,
-the diagram inside a rounded card with a hard offset navy shadow. ONE accent color only: orange (#d2602f), used only for [THỨ CẦN NHẤN].
+Clean hand-drawn whiteboard illustration, 16:9, 1280x720. White background (#ffffff). Navy (#1e2a5a) hand-drawn line art, uniform 3px strokes, rounded boxes.
+ONE accent color only: orange (#c2410c), used only for [THỨ CẦN NHẤN].
 Subject: [MỘT HÌNH ẨN DỤ, ví dụ "a ring with 4 nodes and a 5th node being added"].
 Layout: diagram centered with generous margins, empty space at top-left for a title.
 Labels (Vietnamese, exact text, with diacritics): "[NHÃN 1]", "[NHÃN 2]".
-Rounded cards, no people, no 3D, no gradients, no shadows, no stock-photo look, no extra text.
+No people, no 3D, no gradients, no shadows, no stock-photo look, no extra text.
 ```
 
-### Đường C: ảnh trong bài từ số liệu thật
-Biểu đồ, bảng kết quả demo: sinh SVG bằng code từ dữ liệu đo rồi render bằng đường A (kiểu `figure`). Số trên hình phải khớp số trong bài.
+### Đường C: biểu đồ từ số liệu thật
+
+Sinh SVG bằng code từ dữ liệu đo rồi render bằng template `figure`: `spec.json` là `{"template":"figure","theme":"sci","height":720,"fields":{"ART_SVG":"<svg ...>"}}`, chạy `python -I scripts/render.py spec.json out.png` (cần Chrome hoặc Edge; đặt `CHROME_PATH` nếu cài chỗ lạ). Số trên hình phải khớp số trong bài.
 
 ## Checklist
 
-- [ ] Đã viết dòng "title nói về ___ / bìa cho thấy ___" và hai vế khớp nhau (cả vế khái niệm lẫn vế so sánh nếu title có).
-- [ ] Kích thước đúng (bìa 1280x720, figure 1280xH); đã mở ảnh xem bằng mắt.
-- [ ] Title có dấu đúng, ≤ 6 từ; dòng phụ ≤ 9 từ.
-- [ ] Một hình ẩn dụ, một màu nhấn, nhãn ≥ 22px.
-- [ ] Không chữ/nét chạm mép; không nhãn bị cắt hoặc chồng nhau.
-- [ ] Đọc được khi thu nhỏ còn 320px rộng.
-- [ ] Alt text = title bài (bìa) hoặc mô tả ngắn nội dung (figure); `og:image` trỏ tới file bìa.
-- [ ] Sơ đồ tuần tự: phản hồi nét đứt, mô tả nằm trên mũi tên của nó, màu nhấn không quá 2 phần tử, nhãn chính >= 22px, đã mở ảnh xem và không có chữ bị khung hoặc mũi tên đè.
+- [ ] Đã viết dòng "title nói về ___ / bìa cho thấy ___"; bìa không chép nguyên title, có từ khóa và một chi tiết tương phản; title so sánh thì có đủ hai bên.
+- [ ] Kích thước đúng (bìa 1280x720, ảnh trong bài 1280xH).
+- [ ] Chữ trên bìa: title tối đa 6 từ, dòng phụ tối đa 9 từ, đúng dấu.
+- [ ] Một ý, một màu nhấn; nhãn đúng cỡ, đúng thuật ngữ và số của bài.
+- [ ] Đã qua "Visual QA" trên PNG: không còn cảnh báo tràn chữ, không chữ bị cắt, chồng hay bị nét xuyên qua.
+- [ ] Alt text = title bài (bìa) hoặc mô tả ngắn (ảnh trong bài); chú thích nói cần nhìn gì; `og:image` trỏ tới file bìa.
+- [ ] Sơ đồ tuần tự: phản hồi nét đứt, mô tả nằm trên mũi tên của nó, màu nhấn không quá 2 phần tử, không có chữ bị khung hoặc mũi tên đè.
 - [ ] Không ba hình liên tiếp cùng một khuôn; mỗi hình thêm tối đa một hai thành phần (icon, chú thích bên lề).
