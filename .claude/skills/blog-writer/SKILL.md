@@ -91,7 +91,7 @@ Rút ra từ bài Clean Architecture phải viết lại nhiều lần.
 
 **Không trộn loại bài (Diátaxis).** Mỗi bài có MỘT loại chủ đạo: *explanation* (hiểu vì sao: logic, bối cảnh, đánh đổi), *tutorial* (học bằng làm: chỉ có bước hành động, không giảng lý thuyết giữa chừng), *how-to* (giải một việc cụ thể: các bước ngắn, giả định đã có nền), *reference* (tra cứu: đầy đủ, khô, theo cấu trúc đối tượng). Bài explanation mà cần hướng dẫn cài đặt dài thì link sang bài khác, đừng nhét vào.
 
-Mọi loại bài đều kết bằng: `## Câu hỏi thường gặp` (sinh FAQPage JSON-LD; chủ blog chốt 21/12/2026) → `## Kết luận` (tóm lại + bullet Cần nhớ + lựa chọn của mình và điều kiện áp dụng, xem mục "Mục Kết luận") → `## Đọc thêm` (link nội bộ, mỗi link một dòng nói vì sao nên đọc) → `## Nguồn tham khảo`.
+Mọi loại bài đều kết bằng: `## Câu hỏi thường gặp` (sinh FAQPage JSON-LD; chủ blog chốt 21/12/2026) → `## Kết luận` (tóm lại + bullet Cần nhớ + lựa chọn của mình và điều kiện áp dụng, xem mục "Mục Kết luận") → `## Đọc thêm` (link nội bộ, mỗi link một dòng nói vì sao nên đọc; không có bài liên quan thật thì bỏ mục) → `## Nguồn tham khảo`.
 
 Quy tắc riêng của từng loại (hướng dẫn, dịch vụ, case study, bài dựa trên nguồn người khác): `references/loai-bai.md`.
 
@@ -101,6 +101,7 @@ Quy tắc riêng của từng loại (hướng dẫn, dịch vụ, case study, b
 - **Độ dài** 55-75 ký tự, tối đa 80; từ khóa chính nằm trong 65 ký tự đầu (Google cắt phần sau).
 - **Không ghi** tên miền hay tên công cụ ít người biết (để ở meta, lede, thân bài). Khái niệm không gắn ngôn ngữ thì không liệt kê tên ngôn ngữ.
 - **Chỉ hứa điều bài chứng minh được.** Tiêu đề dạng câu hỏi giật thì không tự trả lời; sapo và bìa cũng không lộ đáp án.
+- Người đọc mặc định là dev Việt Nam: tiêu đề không tự thu hẹp đối tượng (ví dụ thêm “quốc tế”).
 - Chủ blog không chê tiêu đề thì giữ nguyên khi viết lại thân bài.
 
 **Title, ảnh bìa, sapo đánh vào tâm lý, chưa lộ “mặt trái”** (chủ blog chốt 23/12/2026, bài mua tên miền: ghi “từ năm hai gia hạn 278.379đ” ngay trên bìa và sapo làm người đọc nguội trước khi vào bài):
@@ -166,12 +167,14 @@ Không câu kéo: không hứa điều bài không chứng minh, không bịa s�
 - **Bảng** cho so sánh từ 2 đối tượng x 3 tiêu chí trở lên, dẫn bằng câu "Gom lại thành bảng cho dễ nhìn:".
 - **Ảnh/sơ đồ:** chú thích ngay dưới nói người đọc nên nhìn vào đâu. Chỉ thêm "Nguồn ảnh: tên bài, tên tổ chức." khi ảnh lấy từ bên ngoài (trích, chụp lại, vẽ lại từ hình của người khác); ảnh có sẵn tải từ web phải theo `blog-visuals/references/anh-trong-bai.md` (giấy phép + tác giả + URL). Ảnh/sơ đồ/biểu đồ mình tự tạo, kể cả từ số đo của chính mình, thì không ghi nguồn.
 - **Code:** chỉ dùng khi chạy được thật (khái niệm không gắn ngôn ngữ thì làm theo `references/code.md`), trọn vẹn, comment bằng tiếng Anh nói *vì sao*. Sau code luôn có đoạn "Kết quả chạy": bảng hoặc số, rồi diễn giải 1-2 câu.
+- **Chỉ chèn thứ hợp loại bài và người đọc** (code, bảng, callout, hình): bài nghề nghiệp, thu nhập, kỹ năng mềm không có khối code; công thức viết bằng chữ, thư mẫu viết thành trích dẫn. “Dấu vết trải nghiệm” không phải lý do nhét code.
 - **Đánh đổi:** mục riêng nói cái giá (latency, chi phí, độ phức tạp). Không bài nào chỉ có ưu điểm.
 - **Kết:** mục `## Kết luận` theo mục "Mục Kết luận" bên dưới; phần cuối là đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B", lặp lại con số then chốt từ demo hoặc nguồn.
 - **Meta description:** xem mục “Câu dưới tiêu đề”.
 
 ## Giọng văn
 
+- **Chia sẻ, không giảng dạy:** kể kiến thức và kinh nghiệm của mình, không ra lệnh cho người đọc.
 - **Ngôi xưng:** "mình" (tác giả), "bạn" hoặc "nhiều bạn" (người đọc), "chúng ta" khi cùng làm demo. Không dùng "tôi", "quý độc giả", "chúng tôi".
 - **Từ đệm mềm:** "nha", "nhé", "cùng ... xem" xuất hiện **tối đa 1-2 lần mỗi bài**, ở cuối đoạn mở bài hoặc trước khối code. Ví dụ: "Chúng ta thử xem đoạn code dưới đây nha:". Quá nhiều sẽ mất độ tin cậy.
 - **Phân biệt fact và ý kiến bằng từ khóa cố định:**
@@ -245,7 +248,7 @@ Học từ 200lab (khảo sát 20 bài: chỉ 3 bài có callout, 5 bài có câ
 - Ưu tiên nguồn gốc: paper, docs chính thức, bài công bố của hãng. Blog thứ cấp chỉ để tìm đường tới nguồn gốc.
 - Mỗi con số/ngày/tên version trong bài phải truy được tới nguồn đã đọc. Không tự bịa số, không "ước lượng cho đẹp".
 - `## Nguồn tham khảo` ngắn, thường 3-5 dòng: chỉ liệt kê nguồn mà một con số, một khẳng định hoặc một ảnh trong bài dựa vào. Không thêm tài liệu "để tham khảo thêm", không liệt kê bài mình chỉ đọc lướt hay chỉ lấy dàn ý. Mỗi dòng "Tên nguồn: nó dùng để làm gì trong bài" (ví dụ "Firecracker, paper NSDI '20: lý do thiết kế microVM").
-- Không truy cập được nguồn/không chạy được demo: không bịa số. Viết phần định tính, gắn `[CẦN NGUỒN]` hoặc `[CẦN SỐ ĐO]` ngay chỗ cần. Không nói trong bài rằng "bài chưa có demo / không có số đo" (người đọc không cần biết). Tình huống giả định chỉ ghi "giả sử" khi người đọc dễ tưởng là số thật.
+- Không truy cập được nguồn/không chạy được demo: không bịa số. Viết phần định tính, gắn `[CẦN NGUỒN]` hoặc `[CẦN SỐ ĐO]` ngay chỗ cần. Nhãn này phải xử lý xong trước khi báo bài sẵn sàng, không để lộ trên trang; chỗ chưa kiểm chứng thì báo chủ blog trong chat. Không nói trong bài rằng "bài chưa có demo / không có số đo" (người đọc không cần biết). Tình huống giả định chỉ ghi "giả sử" khi người đọc dễ tưởng là số thật.
 - **Bài so giá, mã giảm giá (bài mua tên miền, 23/12/2026):** thử mã trong giỏ hàng, mở phần điều khoản của mã (giới hạn số lượt, chỉ năm đầu) và ghi giá gia hạn cạnh giá khuyến mãi; ghi VAT/phí cho **từng** bên trong bảng và hình, không chỉ một bên; cảnh báo không hoàn tiền, khóa chuyển trước bước trả tiền.
 - Meta description đặt ngay dưới title, dòng `**Meta description:** ...`.
 - Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.

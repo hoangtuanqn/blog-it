@@ -4,6 +4,8 @@
 
 ## Bài giải thích khái niệm, kiến trúc: sai lầm đã mắc và cách làm đúng
 
+Trước khi viết “X là gì”: đọc 2 bài đang đứng đầu để học cấu trúc (không chép). Phủ lý thuyết của chủ đề trước (định nghĩa, phân loại, chuẩn và các mức, từng nguyên tắc, công cụ, luật nếu có); chuyện làm trên blog này chỉ là ví dụ ngắn.
+
 | Sai lầm | Cách làm đúng |
 |---|---|
 | Vào code khi chưa định nghĩa khái niệm | Định nghĩa + hình quen thuộc của khái niệm → không dùng thì sao (ví dụ trước khi áp dụng) → triết lý (vì sao) → từng phần → đổi yêu cầu thì sửa ở đâu → test → cái giá |
@@ -35,6 +37,8 @@ Bản đầu bài Pay2S thiên về dân server (mở tunnel, HMAC, IPN, cron ng
 - **Phần nâng cao** (chữ ký, cổng thanh toán) viết ngắn, không dồn code; bài vẫn đọc hiểu được nếu bỏ qua nó.
 
 ## Bài hướng dẫn tích hợp: code phải dựng lại được từ con số không (bài Pay2S, 20/12/2026)
+
+Bản chạy thật của chủ blog dùng làm ví dụ là của riêng họ: không mời người đọc bấm vào; lệnh thử trong bài dùng địa chỉ của người đọc (23/12/2026).
 
 Bản đầu trích từng khúc code bị chấm 7,5: thiếu `express.json()`, hàm cron không ai gọi. Bài hướng dẫn phải có: điều kiện cần, lệnh cài, mẫu `.env`, file đầy đủ (trích nguyên từ file đã chạy đầu cuối, kể cả dòng gọi hàm) và lệnh thử ở máy.
 

@@ -110,6 +110,7 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 - **Không chép nguyên tiêu đề:** từ khóa của title và một chi tiết tương phản (hai con số lệch nhau, sơ đồ trước và sau, một chi tiết bất ngờ).
 - Không lộ đáp án hay mặt trái; không gây hiểu lầm (mục "Tiêu đề" của `blog-writer`).
 - Title so sánh hai bên thì bìa đặt hai bên cạnh nhau và tô chỗ khác.
+- Có một hình quen thuộc của chủ đề (bài OAuth: màn hình “Đăng nhập bằng …”). Bìa về tối ưu hay so sánh thì có con số trước và sau theo nguồn gốc, vẽ thanh đúng tương quan; không bịa ví dụ hay số.
 - Thu còn 320px rộng vẫn đọc được chữ chính và thấy chi tiết tương phản.
 - Không đặt `halo`, không tên ngôn ngữ lập trình hay chi tiết kỹ thuật vụn, không domain hay tên site.
 
@@ -168,7 +169,7 @@ Hộp ghi chung chung bị chê “ghi không hiểu”, bảng theo thời gian
 4. **Nhãn trực tiếp** trên hình thay cho chú giải; tối đa 5 nhãn trên bìa, mỗi nhãn 1-3 từ.
 5. **Chỉ một màu nhấn, một ý nghĩa.** Thấy hai thứ cùng màu nhấn mà không cùng một ý nghĩa thì bỏ một. Từ khóa tô bút dạ chọn đúng một từ (tên khái niệm chính).
 6. **Chừa lề 64px (bìa); bóng cứng 12px cũng phải nằm trong khung.** Không để chữ hoặc nét chạm mép. Mọi nhãn SVG phải nằm trong `viewBox` (nhãn dài dùng `text-anchor` và chừa x dư). Phông Be Vietnam Pro rộng hơn Segoe UI, ước lượng ~0,6em mỗi ký tự khi canh chỗ.
-7. **Không** dùng: ảnh stock, mặt người, robot 3D, gradient tím-xanh, chữ tiếng Anh thay cho tiếng Việt ở title, chữ nhỏ hơn mức ở "Rõ trong 3 giây", logo hãng giả mạo (chỉ dùng logo nếu có file chính thức; nếu không, dùng ô chữ cái).
+7. **Không** dùng: ảnh stock, mặt người, robot 3D, gradient tím-xanh, chữ tiếng Anh thay cho tiếng Việt ở title, chữ nhỏ hơn mức ở "Rõ trong 3 giây", logo thương hiệu khi giấy phép chưa rõ (Google cấm chữ G đơn sắc ngoài nút chính thức, Simple Icons vẫn giữ nhãn hiệu): dùng ô chữ cái thay thế.
 8. **Ảnh trong bài (figure):** một ảnh một ý; phóng nội dung sát khung bằng `viewBox` chặt. Chọn dạng theo nội dung: cấu trúc → sơ đồ có nhãn; so sánh → các thanh cùng thang đo; luồng → mũi tên đánh số; kết quả đo → biểu đồ thanh có số ghi trên thanh. Số trên ảnh phải khớp từng số trong bài (nên sinh SVG bằng code từ chính dữ liệu đo, không gõ tay).
 
 ## Cách tạo ảnh

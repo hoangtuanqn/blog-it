@@ -15,7 +15,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 ## Trước khi vẽ
 - **Trang mới dùng cùng khung với trang đang có.** Mở trang gần nhất cùng loại (chi tiết thì xem `app/[slug]/page.tsx`: breadcrumb, h1, câu dẫn, tác giả, nút chia sẻ, thân bài + cột phải, mục liên quan) và dùng lại component của nó. Không tự dựng phong cách riêng (khối hero tối, khung cửa sổ giả).
 - **“Tinh gọn” là bớt khối, không phải đổi bố cục của site.** Vẫn đủ thông tin và phải cuốn hút.
-- Có web mẫu thì mở xem và so ảnh chụp, không được thua mẫu.
+- Có web mẫu thì mở xem và so ảnh chụp, không được thua mẫu. “Giống X” là lấy tài nguyên và thông số thật của X (đúng giấy phép), không làm bản phỏng theo.
 - Trang để chia sẻ cho cộng đồng phải đẹp ngay từ bản đầu: ảnh bìa thật, `og:image`, nút chia sẻ.
 
 - **Trang kho/thư viện phải nói ngay đầu trang nó là gì và giúp người đọc được gì** bằng lời cho người mới, mỗi loại mục có một câu giải thích kèm ví dụ (chủ chốt 20/12/2026).
@@ -33,6 +33,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Mô tả mục AI Templates viết theo lợi ích (“giúp bạn làm gì”), trang chi tiết có “Giúp được gì? / Nên dùng khi / Cần chuẩn bị / Thử nói với AI / Lưu ý”. Đọc nội dung và script thật trước khi viết; mục rỗng hay sơ sài thì nói thẳng ở mô tả và lưu ý (20/12/2026).
 
 ## Chữ
+- Tiêu đề bài xuống dòng bình thường (`text-pretty`, không `text-balance`).
 - Cỡ chữ trên PC vừa phải (thẻ: mô tả 13px, chữ thường). Không tự tăng cỡ khi chưa được yêu cầu.
 - **Mô tả chữ xám (`text-muted`)**, tên và tiêu đề đậm màu, để phân biệt.
 - Trong mô tả dài, **in đậm thông tin cần thiết** (tính năng, con số, giới hạn); không in đậm cả câu.
@@ -51,7 +52,7 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - Lưới thẻ tối đa 3 cột trên PC; thẻ repo luôn hiện ảnh bìa tỉ lệ 2:1 (đúng cỡ ảnh GitHub, không cắt).
 - **Lưới bài không để hở ô ở hàng cuối trên PC** (chủ chê 20/12/2026): trang chủ lấy 13 bài (`PAGE_SIZE.home`; thẻ rộng chiếm 2 ô), mỗi lần tải thêm 12 (`homeMore`, chia hết cho 3).
 - Danh sách cột bên: nhãn ngắn để không xuống dòng, có icon, hàng cách nhau thoáng.
-- Danh sách dài: nút “Tải thêm” (tải sẵn trang sau), không phân trang. Bấm phải **thấy hiệu ứng tải** (khung chờ + vòng xoay, khoảng 0,7 giây), không hiện cái bụp.
+- Danh sách dài: nút “Tải thêm” (tải sẵn trang sau), không hiện phân trang. Nút là **link thật** `?page=n` (`LoadMoreButton` với `href`, JS chặn chuyển trang), không giấu link riêng cho bot; mọi mục phải có đường link crawl được (ví dụ `/kho-repo/tat-ca`). Bấm phải **thấy hiệu ứng tải** (khung chờ + vòng xoay, khoảng 0,7 giây), không hiện cái bụp.
 - Danh sách có tìm kiếm trực tiếp và sắp xếp.
 - **Trên điện thoại phần đầu trang danh sách phải gọn** (chủ chê to quá): ô tìm và sắp xếp chung một thanh (sắp xếp chỉ còn icon), chip gợi ý một hàng cuộn ngang, chữ ô nhập 16px để iOS không tự phóng to.
 - **Không dùng `input`, `select` trần của trình duyệt**: ô tìm có icon và nút xóa, dropdown tự dựng.
@@ -72,7 +73,31 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 - **Làm mẫu một nhóm, chủ duyệt rồi mới làm toàn bộ.** Đọc README thật khi viết, không suy từ tên repo.
 - **Thư viện AI Templates:** mục rỗng (script khung, báo thành công mà không làm gì) và file lẻ trùng nhau thì ẩn qua `backend/src/config/libraryHidden.ts`. Skill nằm ở kho ngoài (chỉ có `source.json`) thì link nguồn trỏ thẳng tới kho của tác giả.
 
+## Trang bài viết và điều hướng
+- **Đầu trang kiểu vietnamnet.vn:** hàng logo cuộn đi, chỉ ghim hàng chuyên mục; trang bài gạch chân chuyên mục. Điện thoại ở trang bài ẩn hàng chuyên mục và menu đáy; cuộn xuống hiện thanh công cụ đọc (☰, bình luận, chia sẻ, lưu, Aa). Không trộn mục của site (Chủ đề, Series, Phỏng vấn, Về mình) với chuyên mục bài viết trong cùng một hàng hay danh sách.
+- **Menu trượt:** nút X đúng chỗ nút ☰ (góc trên trái), có hiệu ứng mở và đóng, chia nhóm rõ, danh sách dòng phẳng, không ô nền.
+- **Cỡ chữ:** bấm Aa hiện thanh trượt (không bấm để xoay vòng mức); không lưu, tải lại trang thì về mặc định.
+- **Nút lên đầu trang:** một nút tròn góc dưới phải, mọi trang trừ admin, trượt mượt khoảng 0,9 giây về đúng `scrollY = 0` (`requestAnimationFrame`; giảm chuyển động thì nhảy thẳng). Không đặt thanh “Chia sẻ” cố định ở đáy màn hình.
+- **Chia sẻ và lưu:** một hàng nút tròn ngay dưới dòng tác giả, ngăn bằng một đường kẻ; không ghim nút nổi cạnh thân bài. Nút 36px với chuột (44px cảm ứng), tooltip phía trên khi rê chuột hoặc focus; giữ đủ Facebook, Zalo, LinkedIn, X, sao chép link, lưu. Dưới `lg` ẩn hàng này và khối “Gửi cho đồng đội” (đã có ở thanh công cụ đọc). Desktop: cách thân bài 24px.
+- **Đầu bài:** chuyên mục kèm ngày, tiêu đề, câu dẫn, tác giả, đường kẻ, nút chia sẻ; không lặp tiêu đề trong breadcrumb. Điện thoại có nút sổ để đổi chuyên mục. PC ít icon: chuyên mục in hoa bên trái, ngày bên phải, không phút đọc, không dòng “Xem thêm về tác giả”.
+- **Logo:** PNG có viền trong suốt nên `Logo` bù `-ml-2`; căn lề theo nét nhìn thấy, không theo khung ảnh.
+- **Thanh cuộn:** một kiểu duy nhất ở `globals.css` cho mọi vùng cuộn; không đặt `scrollbar-*` riêng (chỉ được ẩn hẳn).
+- **Popup đăng nhập:** các chế độ giữ nguyên kích thước; ảnh giữ tỉ lệ, không bị form kéo giãn.
+
+## Bình luận
+- Khách chưa đăng nhập vẫn thấy ô soạn như người đã đăng nhập (dùng lại `CommentForm`); focus thì hiện lớp phủ “Đăng nhập”, “Đăng ký”, nút đóng. Chưa có bình luận: icon bong bóng thoại cạnh câu mời, canh giữa.
+- Lọc từ bằng danh sách, không dùng AI, áp cả cho admin. `backend/src/config/bannedWords.ts` chặn hẳn (tô nền đỏ đúng từng từ trong ô nhập, bắt cả viết tắt Gen Z); `suspiciousWords.ts` và `moreSuspiciousWords.ts` cảnh báo: nút “Gửi” đổi thành “Vẫn gửi”, bình luận chờ admin duyệt. Thêm từ thì thêm ca kiểm ở `backend/scripts/wordFilter.test.ts`.
+- Nhãn “Chờ duyệt, chỉ bạn thấy”. Bị từ chối hoặc ẩn thì vẫn hiện mờ cho chính người viết: “Không được duyệt, chỉ bạn thấy”.
+
+## Khu quản trị (`/admin`)
+- **Giống WordPress bản cổ điển** (menu tối, xanh `#2271b1`, Dashicons, Classic Editor, menu con, chọn nhiều, thu gọn menu), không phải trình soạn khối, không tự chế kiểu riêng.
+- Trang tĩnh (chính sách, điều khoản) sửa được trong admin ở mục “Trang”.
+- Danh sách phân trang và tìm kiếm **ở DB** (không lọc ở trình duyệt), ô tìm có debounce: `useAdminList` và `Pager`.
+- Tên chuyên mục, thẻ, số bài trông bấm được thì dẫn tới danh sách đã lọc, tiêu đề ghi rõ đang lọc gì. Chuyển trang hoặc đổi bộ lọc có hiệu ứng tải đủ lâu để thấy.
+- Nút có icon nhớ `gap`. Lối vào admin ở menu tài khoản ghi đúng tên (“Trang quản trị”): đổi phạm vi tính năng thì sửa cả nhãn dẫn tới nó.
+
 ## Trước khi báo xong
+- Được báo một lỗi giao diện thì quét mọi trang tìm lỗi cùng loại.
 - Chụp trang thật và **đọc ảnh**: PC và 375px, sáng và tối, không tràn ngang.
 - Component đặt trong `.article` bị CSS của thân bài đè (từng làm khối lệnh thành chữ trắng nền trắng): đặt ngoài `.article` hoặc kiểm bằng ảnh.
 - Trên mobile, hành động chính (mở GitHub, chia sẻ) không được nằm tận cuối trang.
