@@ -9,6 +9,9 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 
 Đọc kèm mục “Giao diện và trải nghiệm” trong `owner-standards` (popup xác nhận, con trỏ, focus, sáng/tối, lightbox).
 
+## Trang phụ mới: mặc định đơn giản
+- **Cô đọng, theo đúng phong cách đang có của web, không màu mè** (chủ chê 23/12/2026 bản trang mời cà phê có khối nền đậm, biểu tượng vàng, emoji, thẻ to): h1 canh trái, chữ xám, một khung viền mảnh, nút nhỏ; không emoji, không đổ bóng lớn, không chia bước đánh số.
+
 ## Trước khi vẽ
 - **Trang mới dùng cùng khung với trang đang có.** Mở trang gần nhất cùng loại (chi tiết thì xem `app/[slug]/page.tsx`: breadcrumb, h1, câu dẫn, tác giả, nút chia sẻ, thân bài + cột phải, mục liên quan) và dùng lại component của nó. Không tự dựng phong cách riêng (khối hero tối, khung cửa sổ giả).
 - **“Tinh gọn” là bớt khối, không phải đổi bố cục của site.** Vẫn đủ thông tin và phải cuốn hút.
