@@ -9,16 +9,19 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { LOAD_MORE_MS, PAGE_SIZE } from '@/config/constants';
 import { postToCard } from '@/lib/format';
 
-type Props = { shown: string[]; total: number; children: ReactNode };
+type Props = { shown: string[]; total: number; children: ReactNode; page?: number };
 
-export function LatestGrid({ shown, total, children }: Props) {
+export function LatestGrid({ shown, total, children, page = 1 }: Props) {
+  // số bài đã nằm ở các trang trước trang này
+  const skipped = page === 1 ? 0 : PAGE_SIZE.home + (page - 2) * PAGE_SIZE.homeMore;
+  const start = skipped + shown.length;
   const [waiting, setWaiting] = useState(false);
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isError } = useInfiniteQuery({
-    queryKey: ['posts', 'home'],
+    queryKey: ['posts', 'home', start],
     queryFn: ({ pageParam }) => searchPosts({ limit: PAGE_SIZE.homeMore, offset: pageParam }),
-    initialPageParam: shown.length,
+    initialPageParam: start,
     getNextPageParam: (last, all) => {
-      const offset = shown.length + all.length * PAGE_SIZE.homeMore;
+      const offset = start + all.length * PAGE_SIZE.homeMore;
       return offset < last.total ? offset : undefined;
     },
     // trang đầu đã render ở server, chỉ gọi API khi người đọc bấm
@@ -32,7 +35,7 @@ export function LatestGrid({ shown, total, children }: Props) {
     .map(postToCard)
     .filter((p) => !shown.includes(p.href));
   const latestTotal = pages.at(-1)?.total ?? total;
-  const left = latestTotal - shown.length - more.length;
+  const left = latestTotal - start - more.length;
   const loading = waiting || isFetchingNextPage;
 
   async function loadMore() {
@@ -59,8 +62,14 @@ export function LatestGrid({ shown, total, children }: Props) {
             </div>
           ))}
       </div>
-      {(data ? hasNextPage : total > shown.length) && (
-        <LoadMoreButton left={left} loading={loading} failed={isError} onClick={() => void loadMore()} />
+      {(data ? hasNextPage : total > start) && (
+        <LoadMoreButton
+          href={`/page/${page + 1 + pages.length}`}
+          left={left}
+          loading={loading}
+          failed={isError}
+          onClick={() => void loadMore()}
+        />
       )}
     </>
   );
