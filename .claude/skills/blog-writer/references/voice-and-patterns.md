@@ -11,7 +11,7 @@
 >
 > Trong bài này, mình giải thích cơ chế của hash mod N, cách hash ring và virtual node giảm số key phải chuyển khi thêm node. Sau phần lý thuyết, mình chạy một demo bằng Go thuần để đếm số key bị chuyển trong từng cách chia.
 
-Nhịp: tình huống → định nghĩa một dòng → phạm vi bài.
+Nhịp: tình huống → định nghĩa một dòng → phạm vi bài. Đây là trích cũ: bài mới không bắt buộc câu "Trong bài này, mình ..." (xem mục 11).
 
 **Mở bằng sự kiện có ngày (bài tin):**
 > Ngày 23/11/2026, Anthropic đăng bài Introducing Claude Ship, gom ba agent xử lý pull request trên GitHub về chung một tên...
@@ -87,23 +87,67 @@ Công thức: **[Từ khóa]: [điểm cụ thể]** hoặc **câu hỏi có t�
 - Linux namespaces(7): các loại namespace.
 ```
 
-## 10. Khung mẫu bài (điền vào)
+## 10. Năm công thức tiêu đề gây tò mò (không clickbait)
+
+Tiêu đề tạo một câu hỏi trong đầu người đọc, và thân bài trả lời đúng câu đó. Ví dụ dưới đây lấy từ bài của blog; con số phải có thật trong thân bài.
+
+| Công thức | Khuôn | Ví dụ |
+|---|---|---|
+| Nghịch lý, phá niềm tin | [điều ai cũng tin] + [kết quả ngược] | "MCP đã chết?" |
+| Khoảng trống con số hoặc cơ chế | [con số khó tin] + [cách làm chưa nói] | "2.500 API mà AI chỉ tốn 1.000 token: cách nào?" |
+| Chi tiết lạ từ sự kiện thật | [sự kiện] + [chi tiết ít ai ngờ] | "Chrome ngừng tin một loại chứng chỉ: website của bạn có dính?" |
+| Đánh thẳng nỗi đau | [chuyện đang mất tiền, mất công] + [đừng làm gì] | "Mua tên miền .com giá rẻ dưới 100K: đừng vội trả 300K" |
+| Định nghĩa kèm lực kéo | [X là gì?] + [hậu quả hoặc lợi ích cụ thể] | "Consistent hashing là gì? Thêm server mà không phải xáo lại toàn bộ cache" |
+
+**Ba câu tự kiểm, trả lời "có" cả ba mới dùng:**
+1. Đọc xong tiêu đề, trong đầu có bật ra một câu hỏi không?
+2. Từ khóa chính có nằm tự nhiên trong 65 ký tự đầu không?
+3. Thân bài có trả đủ lời hứa của tiêu đề không?
+
+Giới hạn: 55-75 ký tự, tối đa 80; không tên miền hay tên công cụ ít người biết; tiêu đề dạng câu hỏi giật thì không tự trả lời luôn.
+
+## 11. Mở bài 5 giây đầu: Hook → Open Loop → Promise
+
+1. **Hook:** một cảnh người đọc đã gặp, có vật cụ thể, hoặc một con số, một sự kiện có ngày.
+2. **Open Loop:** hé điều người đọc chưa biết (cái bẫy, chỗ bất ngờ) mà chưa giải.
+3. **Promise:** đọc xong làm được gì hoặc biết được gì, nói bằng một câu về người đọc.
+
+**Cấm** mở bằng rào đón ("Trong thời đại...", "Bài viết này sẽ giúp bạn...", "Trong bài này, mình sẽ...") hay định nghĩa kiểu từ điển.
+
+Chỗ đặt trên trang blog: khung `> [!SUMMARY]` mở bằng một câu tình huống hoặc hệ quả, câu sau mới "**X là** ..."; đoạn ngay dưới khung làm Hook, Open Loop, Promise. Khung trả lời "là gì"; bẫy, con số bất ngờ và cơ chế để trong thân bài.
+
+## 12. Bố cục giữ chân: mở dần từng lớp và câu cầu nối
+
+- **Thứ tự mục:** vấn đề hoặc nghịch lý → hình dung trực quan → cơ chế → thực nghiệm → đánh đổi → khi nào không dùng → Kết luận. Khái niệm nào cũng được giải thích trước khi dùng.
+- **H2 kể chuyện:** đọc riêng các H2 phải ra được mạch của bài. H2 có từ khóa hoặc là câu hỏi, không "Tổng quan", "Giới thiệu".
+- **Trong mục:** câu đầu trả lời H2. Câu cuối bắc cầu sang mục sau bằng nội dung ("Ring đã chia key, nhưng một node vẫn có thể gánh gần hết. Vì sao?"), không bằng "Tiếp theo chúng ta sẽ...".
+- **Chỗ đặt ảnh để phá tường chữ:** nơi người đọc phải tự dựng hình trong đầu (cấu trúc, so sánh, luồng, số đo, ranh giới), và H2 nhiều chữ. Đặt sau câu nhắc tới nó. Ba mục liền nhau không cùng một khuôn.
+
+## 13. Nhịp câu và nhịp thở
+
+- Trộn câu ngắn 5-10 từ để chốt ý với câu 15-22 từ để giải thích. Câu trên 30 từ thì tách.
+- Mỗi đoạn một ý, tối đa 3 câu (khoảng 4 dòng). Đây là chuẩn duy nhất về độ dài câu và đoạn.
+- Dấu vết văn AI không liệt kê lại ở đây: theo `vn-humanize` (`references/cac-mau-dau-vet-ai.md`). Ngoại lệ của blog: câu hỏi ngắn hướng tới người đọc ("đúng không?", "vậy lúc đó thì sao?") là giọng được duyệt, không tính là mẫu "tự hỏi tự trả lời".
+
+## 14. Khung mẫu bài (điền vào)
 ```
-# [Từ khóa chính] là gì? [Đánh đổi hoặc kết quả cụ thể]
+# [Từ khóa chính, trong 65 ký tự đầu] + [nghịch lý, con số, chi tiết lạ, nỗi đau hoặc lực kéo]
 
-[Đoạn 1: tình huống/sự kiện có ngày, version, con số]
+**Meta description:** [120-160 ký tự, xem "Câu dưới tiêu đề"]
 
-[Đoạn 2: **X là** ... định nghĩa một dòng]
+> [!SUMMARY]
+> [Câu 1: tình huống hoặc hệ quả người đọc nhận ra]. **[X] là** [nghĩa bằng lời thường]. [Ý chính, chưa lộ bẫy hay con số bất ngờ]
 
-[Đoạn 3: Trong bài này, mình ... (phạm vi + hứa hẹn kết quả)]
+[Đoạn mở: Hook → Open Loop → Promise, tối đa 3 câu, có từ khóa chính]
 
-## [Vấn đề: vì sao cần X]
-## [X là gì: nguồn gốc + cơ chế]
-## [Thành phần/biến thể quan trọng nhất]
-## [Chạy thử / số liệu: môi trường, kịch bản, kết quả]
-## [Cái giá phải trả]
-## [Khi nào không cần X và sai lầm hay gặp]
-(đoạn kết: Mình chọn ... khi ...)
+## 1. [Vấn đề hoặc nghịch lý]
+## 2. [X trông ra sao: hình dung trực quan, có hình]
+## 3. [Cơ chế]
+## 4. [Chạy thử hoặc số liệu: môi trường, kịch bản, kết quả]
+## 5. [Cái giá phải trả]
+## 6. [Khi nào không cần X và sai lầm hay gặp]
+## Câu hỏi thường gặp
+## Kết luận
 ## Đọc thêm
 ## Nguồn tham khảo
 ```
