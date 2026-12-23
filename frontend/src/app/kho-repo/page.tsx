@@ -23,18 +23,18 @@ function href(params: Params) {
   return qs ? `/kho-repo?${qs}` : '/kho-repo';
 }
 
-// từ trang 2, mỗi trang tự là canonical để Google đọc link trong đó; trang tìm và sắp xếp vẫn gom về /kho-repo
+// mỗi nhóm và mỗi trang tự là canonical để Google đọc link trong đó; trang tìm và sắp xếp vẫn gom về /kho-repo
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q, category = '', sort, page } = await searchParams;
-  const current = q || sort ? 1 : pageNumber(page);
-  const label =
-    current > 1 && category ? (await getRepos({})).categories.find((c) => c.key === category)?.label : undefined;
-  const title = label ? `Repo GitHub ${label}` : 'Kho repo GitHub hay cho lập trình viên';
+  const plain = !q && !sort;
+  const current = plain ? pageNumber(page) : 1;
+  const selected = plain && category ? (await getRepos({})).categories.find((c) => c.key === category) : undefined;
+  const title = selected ? `Repo GitHub ${selected.label}` : 'Kho repo GitHub hay cho lập trình viên';
   return pageMetadata({
     title: current > 1 ? `${title}, trang ${current}` : title,
     description:
       'Repo GitHub chọn lọc theo chủ đề, có tóm tắt tiếng Việt, số sao và ngôn ngữ. Tìm nhanh công cụ bạn cần.',
-    path: current > 1 ? href({ category, page: String(current) }) : '/kho-repo',
+    path: href({ category: selected?.key, page: current > 1 ? String(current) : '' }),
     image: '/kho-repo-cover.webp',
   });
 }
@@ -68,7 +68,9 @@ export default async function RepoPage({ searchParams }: Props) {
   const start = pageNumber(page);
   const [list, top] = await Promise.all([getRepos({ q, category, sort, page: String(start) }), getRepos({})]);
   const { items, total, all, categories } = list;
-  if (start > 1 && total > 0 && items.length === 0) notFound();
+  // API hỏng thì báo lỗi, đừng để bot lập chỉ mục một trang rỗng
+  if (start > 1 && all === 0) throw new Error('Không lấy được danh sách repo');
+  if (start > 1 && items.length === 0) notFound();
   const selected = categories.find((c) => c.key === category);
 
   const menu = <CategoryMenu categories={categories} all={all} current={category} query={{ q, sort }} />;

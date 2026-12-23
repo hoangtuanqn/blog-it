@@ -15,7 +15,7 @@ type Props = { filters: LibraryFilters; first: LibraryList; start: number };
 
 export function LibraryGrid({ filters, first, start }: Props) {
   const client = useQueryClient();
-  const button = useRef<HTMLElement>(null);
+  const button = useRef<HTMLAnchorElement>(null);
   const page = (n: number) => ({ queryKey: ['library', 'page', filters, n], queryFn: () => fetchLibrary(filters, n) });
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = useInfiniteQuery({

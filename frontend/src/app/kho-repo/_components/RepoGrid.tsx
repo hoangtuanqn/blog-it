@@ -15,7 +15,7 @@ type Props = { filters: RepoFilters; first: RepoList; start: number };
 
 export function RepoGrid({ filters, first, start }: Props) {
   const client = useQueryClient();
-  const button = useRef<HTMLElement>(null);
+  const button = useRef<HTMLAnchorElement>(null);
   const page = (n: number) => ({ queryKey: ['repos', 'page', filters, n], queryFn: () => fetchRepos(filters, n) });
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = useInfiniteQuery({
