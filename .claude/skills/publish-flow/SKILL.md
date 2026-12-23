@@ -21,7 +21,7 @@ Bài nằm trong MySQL (không có trong git), ảnh nằm ở `media/<slug>/` (
    - Thay ảnh đã đăng mà giữ nguyên tên file: trên VPS `rm -rf ~/blog-it/web/.next/cache/images && pm2 restart blog-it-web`, rồi mở trang bài bằng trình duyệt để xem (curl không gửi `Accept` như trình duyệt nên dùng cache khác). Trình duyệt người đọc vẫn giữ ảnh cũ tới 30 ngày; cần đổi ngay thì đổi tên file.
    - `pm2 restart blog-it-web` (chỉ cần khi frontend đổi; ảnh mới trong `media/` có hiệu lực ngay).
    - Kiểm tra: `curl` API `localhost:4000/api/posts/<slug>` và `localhost:3010/<slug>` trả 200, đếm thẻ `<img>` đủ số ảnh.
-   - Báo cho Bing: ở máy local `cd backend && npx tsx scripts/indexnow.ts` (in `200` hoặc `202` là được). Google không nhận IndexNow, chỉ đọc sitemap.
+   - Báo cho Bing: ở máy local `cd backend && npx tsx scripts/indexnow.ts` (in `200` hoặc `202` là được). Google không nhận IndexNow, chỉ đọc sitemap. Script lấy URL từ sitemap, mà sitemap cache 1 giờ, nên bài vừa nhập bị bỏ sót dù vẫn in `200` (23/12/2026): `curl` sitemap chưa thấy slug thì gửi thẳng URL bài mới và bài vừa thêm link ngược tới `https://api.indexnow.org/indexnow`, dùng khóa trong script.
 4. Commit ảnh mới theo luồng 2 (`docs(content): add <slug> images`) để repo không thiếu ảnh.
 5. Báo kết quả một đoạn ngắn: đã lên, kiểm tra gì, còn gì chưa kiểm.
 
