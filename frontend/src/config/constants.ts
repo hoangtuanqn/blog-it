@@ -138,6 +138,7 @@ export const STORAGE_KEYS = {
   saved: 'saved',
   reading: 'reading',
   welcome: 'welcome',
+  coffeeHiddenUntil: 'coffee-hidden-until',
   savedSynced: 'saved-synced',
   practiced: 'pv-practiced',
   hideAnswer: 'pv-hide-answer',
