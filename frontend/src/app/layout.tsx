@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { Be_Vietnam_Pro, JetBrains_Mono } from 'next/font/google';
 import { BackToTop } from '@/components/layout/BackToTop';
+import { CoffeeButton } from '@/components/layout/CoffeeButton';
 import { Footer } from '@/components/layout/Footer';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { Header } from '@/components/layout/Header';
@@ -84,6 +85,7 @@ gtag('js', new Date());`}
             <Footer />
             <BottomNav />
             <BackToTop />
+            <CoffeeButton />
             <WebMcpTools />
           </HideOnAdmin>
           <Toast />

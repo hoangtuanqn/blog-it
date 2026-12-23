@@ -41,6 +41,18 @@ export const env = {
     holder: process.env.SEPAY_HOLDER || '',
     secret: process.env.SEPAY_WEBHOOK_SECRET || '',
   },
+  // mời cà phê dùng chung tài khoản nhận tiền của web; đặt đủ ba biến COFFEE_* để nhận vào tài khoản khác
+  coffee: process.env.COFFEE_ACCOUNT
+    ? {
+        bank: process.env.COFFEE_BANK || '',
+        account: process.env.COFFEE_ACCOUNT,
+        holder: process.env.COFFEE_HOLDER || '',
+      }
+    : {
+        bank: process.env.SEPAY_BANK || '',
+        account: process.env.SEPAY_ACCOUNT || '',
+        holder: process.env.SEPAY_HOLDER || '',
+      },
   githubToken: process.env.GITHUB_TOKEN,
   anthropicApiKey: process.env.ANTHROPIC_API_KEY,
   geminiApiKey: process.env.GEMINI_API_KEY,
