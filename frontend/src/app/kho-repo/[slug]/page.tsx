@@ -34,18 +34,14 @@ function clip(text: string, max: number) {
     .replace(DANGLING, '');
 }
 
-const MAX_CLAUSE = 80;
-
 // tên repo đứng đầu vì người ta gõ “<tên> là gì”, sau mới tới nó làm được gì
 function titleOf(repo: RepoDetail) {
   const lead = `${repo.name.split('/')[1]} là gì? `;
   const benefit = (repo.summary ?? repo.categoryLabel).split(/[:.]\s|\.$/)[0];
   const max = Math.max(30, 70 - lead.length);
-  if (benefit.length <= max) return lead + benefit;
-  // giữ trọn cụm đầu: Google tự thêm “…” còn hơn title đứt giữa ý ngay trên trang
+  // không cắt chữ: Google tự thêm “…” khi dài, còn title đứt giữa câu thì hỏng ngay trên trang
   const [clause] = benefit.split(',');
-  const whole = clause.length >= max * 0.6 && clause.length <= MAX_CLAUSE;
-  return lead + (whole ? clause : clip(benefit, max));
+  return lead + (benefit.length > max && clause.length >= max * 0.6 ? clause : benefit);
 }
 
 const descriptionOf = (repo: RepoDetail) =>
