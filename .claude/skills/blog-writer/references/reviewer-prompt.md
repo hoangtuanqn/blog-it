@@ -11,7 +11,7 @@ Chủ blog chốt 23/12/2026. Thay prompt chấm cũ.
 Đọc <đường dẫn tuyệt đối>/blog-writer/references/reviewer-prompt.md và làm đúng mục "PROMPT" từ đầu đến cuối.
 DRAFT: <đường dẫn bản nháp>
 TARGET READER: <một câu tả người đọc lấy từ brief, hoặc bỏ trống>
-IMAGES: <đường dẫn các file PNG theo thứ tự "Hình n.", hoặc "không có">
+IMAGES: <đường dẫn PNG bìa, rồi các PNG theo thứ tự "Hình n.", hoặc "không có">
 ```
 
 - Chấm lại: `SendMessage` cho chính agent đó đúng một câu `Bản đã sửa ở <đường dẫn>. Làm theo mục "VÒNG CHẤM LẠI".` (có ảnh mới thì thêm dòng `IMAGES:`). Không kể mình đã sửa gì.
