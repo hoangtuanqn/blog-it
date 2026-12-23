@@ -93,6 +93,15 @@ export const getRepo = (slug: string) => get<RepoDetail>(API_ROUTES.repo(slug), 
 export const getRepoSlugs = async () =>
   (await list<{ items: string[] }>(API_ROUTES.repoSlugs, { items: [] }, REVALIDATE_SECONDS)).items;
 
+export const getRepoNames = async () =>
+  (
+    await list<{ items: { name: string; slug: string; category: string }[] }>(
+      API_ROUTES.repoNames,
+      { items: [] },
+      REVALIDATE_SECONDS,
+    )
+  ).items;
+
 export const getLibrary = (query: Record<string, string>) =>
   list<LibraryList>(`${API_ROUTES.library}?${new URLSearchParams(query)}`, {
     type: 'skills',
