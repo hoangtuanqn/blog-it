@@ -231,7 +231,10 @@ export async function checkLinks(raw: string, get: typeof fetch = fetch): Promis
   const bad = await Promise.all(
     urls.map(async (url): Promise<Result | null> => {
       try {
-        const res = await get(url, { headers: { 'user-agent': 'Mozilla/5.0 link-check' }, signal: AbortSignal.timeout(20000) });
+        const res = await get(url, {
+          headers: { 'user-agent': 'Mozilla/5.0 link-check' },
+          signal: AbortSignal.timeout(20000),
+        });
         if (res.ok) return null;
         const level = res.status === 404 || res.status === 410 ? 'FAIL' : 'WARN';
         return { level, id: 'link', msg: `${res.status} ${url}` };
