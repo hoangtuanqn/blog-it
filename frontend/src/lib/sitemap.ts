@@ -38,6 +38,7 @@ async function pageEntries(): Promise<Entry[]> {
       '/phong-van',
       '/kho-repo',
       '/kho-repo/tang-sao',
+      '/kho-repo/tat-ca',
       '/ai-templates',
       '/thuat-ngu',
       '/about',

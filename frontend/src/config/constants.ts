@@ -30,6 +30,7 @@ export const API_ROUTES = {
   repos: '/repos',
   repo: (slug: string) => `/repos/${encodeURIComponent(slug)}`,
   repoSlugs: '/repos/slugs',
+  repoNames: '/repos/names',
   library: '/library',
   librarySlugs: '/library/slugs',
   libraryItem: (type: string, slug: string) => `/library/item?type=${type}&slug=${encodeURIComponent(slug)}`,

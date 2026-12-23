@@ -92,6 +92,9 @@ export default async function RepoPage({ searchParams }: { searchParams: Promise
               <div className="flex items-center gap-3 text-[13px] text-white/85 lg:mt-3">
                 <span className="sr-only lg:not-sr-only">Chia sẻ kho repo này</span>
                 <CopyLinkButton />
+                <Link href="/kho-repo/tat-ca" className="inline-flex min-h-11 items-center underline hover:text-sun">
+                  Danh sách A–Z
+                </Link>
                 <Link href="/kho-repo/tang-sao" className="inline-flex min-h-11 items-center underline hover:text-sun">
                   Đang tăng sao
                 </Link>
