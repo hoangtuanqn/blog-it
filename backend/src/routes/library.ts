@@ -27,7 +27,7 @@ const card = ({ original, ...row }: RowDataPacket): Record<string, any> => {
 type Listing = {
   rows: RowDataPacket[];
   cards: RowDataPacket[];
-  docs: Map<string, SearchDoc>;
+  docs: () => Map<string, SearchDoc>;
   byType: Map<string, number>;
 };
 
@@ -40,12 +40,15 @@ async function readListing(type: string, sort: string): Promise<Listing> {
     [type, LIBRARY_HIDDEN],
   );
   const cards: RowDataPacket[] = rows.map((row) => Object.assign(row, card(row), { original: row.original as string }));
-  const docs = new Map(
-    cards.map((row) => [
-      row.slug as string,
-      buildDoc(row.slug, { title: row.name, summary: `${row.description} ${row.categoryLabel}`, body: row.original }),
-    ]),
-  );
+  // chỉ mục tìm chiếm phần lớn thời gian tải nguội nên chỉ dựng khi có người tìm
+  let built: Map<string, SearchDoc> | undefined;
+  const docs = () =>
+    (built ??= new Map(
+      cards.map((row) => [
+        row.slug as string,
+        buildDoc(row.slug, { title: row.name, summary: `${row.description} ${row.categoryLabel}`, body: row.original }),
+      ]),
+    ));
   const [counts] = await db.query<RowDataPacket[]>(
     `SELECT type, COUNT(*) AS count FROM library WHERE ${VISIBLE} GROUP BY type`,
     [LIBRARY_HIDDEN],
@@ -58,9 +61,18 @@ function listing(type: string, sort: string): Promise<Listing> {
   const hit = listings.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
   const value = readListing(type, sort);
-  listings.set(key, { at: Date.now(), value });
-  value.catch(() => listings.delete(key));
-  return value;
+  if (!hit) {
+    listings.set(key, { at: Date.now(), value });
+    value.catch(() => listings.delete(key));
+    return value;
+  }
+  // hết hạn: trả bản cũ ngay, làm mới ngầm để không người đọc nào phải chờ
+  hit.at = Date.now();
+  value.then(
+    () => listings.set(key, { at: Date.now(), value }),
+    (e) => console.error('[library] làm mới danh sách lỗi', e),
+  );
+  return hit.value;
 }
 
 router.get('/', async (req, res, next) => {
@@ -71,9 +83,10 @@ router.get('/', async (req, res, next) => {
     // link cũ còn mang tên danh mục gốc thì đưa về nhóm
     const category = type === 'skills' ? skillGroup(text('category')) : text('category');
     const sort = SORTS[text('sort')];
-    const { rows, cards, docs: allDocs, byType } = await listing(type, sort ?? SORTS.popular);
+    const { rows, cards, docs: buildDocs, byType } = await listing(type, sort ?? SORTS.popular);
     let found = category ? cards.filter((row) => row.category === category) : [...cards];
     if (q) {
+      const allDocs = buildDocs();
       const docs = found.map((row) => allDocs.get(row.slug)!);
       const rank = new Map(rankPosts(docs, q).map((slug, i) => [slug, i]));
       found = found.filter((row) => rank.has(row.slug));
