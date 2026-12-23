@@ -110,6 +110,7 @@ Mục tiêu: không vi phạm bản quyền, không bị người đọc bắt b
 - Điều 25 khoản 1 điểm đ cho trích dẫn hợp lý để bình luận, giới thiệu, minh họa, không làm sai ý tác giả, và **phải nêu tên tác giả, nguồn gốc**. Điều 15 khoản 3 không bảo hộ quy trình, phương pháp, khái niệm, số liệu: được dùng ý và công thức, không được dùng lời văn, ảnh, mẫu thư, checklist nguyên bộ.
 - Tự viết lại mẫu, ví dụ, sơ đồ. Không dùng ảnh trong tài liệu, không dịch hay đổi từ đồng nghĩa từng câu, không đi theo dàn ý từng mục.
 - "Tải miễn phí" không có nghĩa là được đăng lại. Không đăng file, không dẫn link tải lậu; link về trang chính thức của tác giả.
+- **Ngoại lệ (chủ blog chốt 23/12/2026):** link chủ đưa chỉ để làm ngữ cảnh, bài viết mới hoàn toàn (code, số đo, hình, cấu trúc đều của mình, không chép hay dịch câu nào) thì không nhắc bài hay tác giả đó, cả ở mở bài lẫn Nguồn tham khảo. Claim nào chỉ dựa vào bài đó thì bỏ hoặc tìm nguồn chính thức.
 - Nêu tên tài liệu (hyperlink), tác giả và đơn vị phát hành ở đoạn mở bài và trong `## Nguồn tham khảo`; chỗ nào lấy ý thì nói rõ là ý của tác giả.
 - Sau lần giới thiệu đó, thân bài gọi là “tác giả” (“Tác giả khuyên ...”), không lặp “ebook khuyên ...” (chủ blog chốt 19/12/2026).
 - Slug ngắn, là từ khóa cộng chủ đề (`freelance-lap-trinh-bao-gia`): không cụt đến mức không biết bài nói gì, không chép nguyên title.
