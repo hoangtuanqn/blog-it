@@ -136,7 +136,7 @@ export default async function PricingPage() {
                     </li>
                   ))}
                 </ul>
-                <BuyButton plan={plan.id} open={open} best={best} />
+                <BuyButton plan={plan} open={open} best={best} />
               </li>
             );
           })}
