@@ -83,10 +83,12 @@ function CompanyInfo() {
   return (
     <address className="mt-5 max-w-xs space-y-1 text-xs not-italic leading-relaxed text-muted">
       <p className="font-semibold text-fg">Cá nhân kinh doanh Phạm Hoàng Tuấn</p>
+      <p>MST 051206013092 · Cấp ngày 16/02/2022 tại Thuế cơ sở 3 tỉnh Quảng Ngãi</p>
+      <p>Chịu trách nhiệm quản lý: Phạm Hoàng Tuấn</p>
       <p>Khu dân cư 16, Thôn Thạch Trụ Tây, Xã Lân Phong, Tỉnh Quảng Ngãi</p>
       <p>
-        <a href="mailto:tuan@mstsoftware.vn" className={LINK_CLASS}>
-          tuan@mstsoftware.vn
+        <a href="mailto:phamhoangtuanqn@gmail.com" className={LINK_CLASS}>
+          phamhoangtuanqn@gmail.com
         </a>
         {' · '}
         <a href="tel:+84812665001" className={LINK_CLASS}>
