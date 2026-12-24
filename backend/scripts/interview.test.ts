@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { findOrderCode, newOrderCode, validSignature } from '~/services/sepay';
+import { findOrderCode, newOrderCode, validBearer, validSignature } from '~/services/sepay';
 import assert from 'node:assert';
 import test from 'node:test';
 import { freePositions, meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
@@ -188,4 +188,10 @@ test('liên quan: chung thuật ngữ hiếm xếp trước, không chung thì k
     related('GraphQL API', ['Gateway SMS có API'], (title) => title, 5),
     [],
   );
+});
+
+test('pay2s webhook accepts only the exact bearer token', () => {
+  assert.ok(validBearer('abc', 'Bearer abc'));
+  assert.ok(!validBearer('abc', 'Bearer abd'));
+  assert.ok(!validBearer('', 'Bearer '));
 });

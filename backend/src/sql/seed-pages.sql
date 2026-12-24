@@ -49,7 +49,7 @@ Khi bạn dùng tính năng luyện phỏng vấn (gói VIP), dữ liệu đư�
 
 Bạn bấm “Xóa dữ liệu phỏng vấn của tôi” ở trang [Luyện phỏng vấn](/phong-van) để xóa câu trả lời, điểm và nhận xét. Hệ thống vẫn giữ số lượt đã chấm và thời điểm chấm để tính hạn mức.
 
-Khi bạn mua VIP bằng chuyển khoản, mình nhận thông tin giao dịch (số tiền, nội dung, thời gian) qua SePay để kích hoạt gói.
+Khi bạn mua VIP bằng chuyển khoản, mình nhận thông tin giao dịch (số tiền, nội dung, thời gian) qua Pay2S để kích hoạt gói.
 
 ## 7. Nhật ký máy chủ
 

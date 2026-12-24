@@ -7,7 +7,7 @@ import { env } from '~/config/env';
 import { sendOrderCreated } from '~/mail';
 import { findCoffeeCode, recordCoffee } from '~/services/coffee';
 import { activateOrder, hasQuestions } from '~/services/orders';
-import { findOrderCode, newOrderCode, paymentOpen, qrUrl, validSignature } from '~/services/sepay';
+import { findOrderCode, newOrderCode, paymentOpen, qrUrl, validBearer, validSignature } from '~/services/sepay';
 import { vipUntil } from '~/services/vip';
 
 const router = Router();
@@ -16,14 +16,31 @@ const handle =
   (work: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
     work(req, res).catch(next);
 
+/** Trả false khi giao dịch không khớp đơn hay lời mời cà phê nào. */
+async function settle(id: number, amount: number, content: unknown, code?: unknown) {
+  const orderCode = findOrderCode(content) ?? findOrderCode(code);
+  const coffeeCode = findCoffeeCode(content);
+  if (orderCode) {
+    if (await activateOrder(orderCode, { amount, sepayId: id })) return true;
+    // cổng gửi lại giao dịch đã kích hoạt đơn thì phải trả đúng kết quả lần đầu
+    const [[seen]] = await db.execute<RowDataPacket[]>('SELECT 1 FROM orders WHERE sepay_id = ?', [id]);
+    // tiền đã vào mà không kích hoạt được (sai số tiền, đơn đã trả) thì cần người đối soát ở trang quản trị
+    if (!seen) console.warn(`Giao dịch ${id}: không kích hoạt đơn ${orderCode} (${amount}đ)`);
+    return Boolean(seen);
+  }
+  if (!coffeeCode) return false;
+  await recordCoffee(coffeeCode, amount, id);
+  return true;
+}
+
 router.post(
   '/sepay/webhook',
   handle(async (req, res) => {
     const signed =
-      env.sepay.secret &&
+      env.sepaySecret &&
       req.rawBody &&
       validSignature(
-        env.sepay.secret,
+        env.sepaySecret,
         req.get('x-sepay-timestamp') ?? '',
         req.rawBody,
         req.get('x-sepay-signature') ?? '',
@@ -31,24 +48,24 @@ router.post(
     if (!signed) return res.status(401).json({ success: false });
 
     const { id, content, code, transferType, transferAmount } = req.body;
-    const orderCode = findOrderCode(content) ?? findOrderCode(code);
-    const coffeeCode = findCoffeeCode(content);
-    let success = false;
-    if (transferType === 'in' && orderCode) {
-      success = await activateOrder(orderCode, { amount: Number(transferAmount), sepayId: Number(id) });
-      // SePay gửi lại giao dịch đã kích hoạt đơn thì phải trả đúng kết quả lần đầu
-      if (!success) {
-        const [[seen]] = await db.execute<RowDataPacket[]>('SELECT 1 FROM orders WHERE sepay_id = ?', [Number(id)]);
-        success = Boolean(seen);
-      }
-      // tiền đã vào mà không kích hoạt được (sai số tiền, đơn đã trả) thì cần người đối soát ở trang quản trị
-      if (!success) console.warn(`SePay ${id}: không kích hoạt đơn ${orderCode} (${transferAmount}đ)`);
-    } else if (transferType === 'in' && coffeeCode) {
-      await recordCoffee(coffeeCode, Number(transferAmount), Number(id));
-      success = true;
-    }
+    const success = transferType === 'in' && (await settle(Number(id), Number(transferAmount), content, code));
     // SePay dùng success làm nhãn "đã xác thực thanh toán"; trả 200 nên giao dịch không khớp không bị gửi lại
     res.json({ success });
+  }),
+);
+
+router.post(
+  '/pay2s/webhook',
+  handle(async (req, res) => {
+    if (!validBearer(env.pay2sToken, req.get('authorization') ?? '')) return res.status(401).json({ success: false });
+
+    for (const item of [req.body.transactions ?? []].flat()) {
+      if (String(item.transferType).toUpperCase() !== 'IN') continue;
+      // lưu mã âm để không đụng mã giao dịch SePay trong cùng cột sepay_id
+      await settle(-Number(item.id), Number(item.transferAmount), item.content);
+    }
+    // success khác true thì Pay2S gửi lại mãi, kể cả giao dịch không liên quan đến web
+    res.json({ success: true });
   }),
 );
 
@@ -97,7 +114,7 @@ router.get(
       [PAYMENT.payMinutes * 60, String(req.params.code), req.user!.id],
     );
     if (!order || !paymentOpen()) return res.status(404).json({ error: 'Không tìm thấy đơn hàng' });
-    const { account, bank, holder } = env.sepay;
+    const { account, bank, holder } = env.pay;
     const qr = qrUrl(order.amount, order.code);
     const secondsLeft = Number(order.secondsLeft);
     res.json({ ...order, secondsLeft, payMinutes: PAYMENT.payMinutes, account, bank, holder, qr });
