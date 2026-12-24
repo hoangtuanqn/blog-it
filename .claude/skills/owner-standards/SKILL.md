@@ -28,7 +28,7 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 - **Thao tác phá hủy (xóa, ẩn, báo cáo, hủy tài khoản) luôn có popup xác nhận dạng modal** (`ConfirmButton`: nền mờ, Esc, nút Hủy được focus mặc định, nút nguy hiểm màu đỏ). Không xóa ngay khi bấm, không dùng `alert/confirm` của trình duyệt.
 - **Con trỏ đúng ngữ cảnh:** bấm được = `pointer`; bị khóa = `not-allowed` + mờ; đang gửi = `wait`; ảnh phóng được = `zoom-in`. Đã đặt ở `styles/globals.css`; thành phần mới không được phá các quy tắc này.
 - **Hover, focus-visible, active** có phản hồi rõ cho mọi phần tử tương tác; vùng bấm tối thiểu 44px trên mobile.
-- **Sáng/tối:** mặc định theo hệ điều hành (`prefers-color-scheme`), chỉ khi người dùng tự bấm đổi mới lưu lựa chọn; khi hệ điều hành đổi thì giao diện đổi theo nếu chưa tự chọn. Mọi màu mới phải xem được ở cả hai chế độ.
+- **Sáng/tối:** **mặc định luôn sáng**, không theo hệ điều hành (không dùng `prefers-color-scheme`); chỉ tối khi người dùng tự bấm, lựa chọn lưu ở `localStorage.theme`. `:root` giữ `color-scheme: only light` để trình duyệt không tự ép nền tối (chủ chốt 24/12/2026). Mọi màu mới phải xem được ở cả hai chế độ.
 - **Không CTA mơ hồ.** Nút "Đăng ký" ở header làm người đọc tưởng là tạo tài khoản; header chỉ để "Đăng nhập". Tên nút phải nói đúng việc nó làm.
 - **Ảnh trong bài bấm vào là phóng to** (lightbox: X, Esc, ← →, vuốt, phóng to, chú thích, số thứ tự).
 - **Chủ blog là dân IT:** bình luận hỗ trợ Markdown, khối code có tô màu và nút sao chép, emoji, xem trước (như Viblo). Bài kỹ thuật có code phải chạy được thật.
