@@ -12,9 +12,14 @@ VALUES (UUID(), 'chinh-sach-bao-mat', 'Chính sách bảo mật', 'Tuấn IT thu
 
 Bạn xóa dữ liệu trang web trong cài đặt trình duyệt là các thông tin trên mất đi.
 
-## 2. Đăng nhập bằng Google, bình luận và gợi ý bài
+## 2. Tài khoản, bình luận và gợi ý bài
 
-Bạn có thể đăng nhập bằng tài khoản Google để bình luận và nhận gợi ý bài. Khi đăng nhập, mình nhận từ Google mã định danh tài khoản, tên, ảnh đại diện và địa chỉ email. Mình dùng email để nhận diện tài khoản và liên hệ khi cần, không hiển thị công khai và không dùng để gửi quảng cáo. Mình không nhận mật khẩu Google của bạn.
+Bạn có thể tạo tài khoản và đăng nhập bằng Google, GitHub hoặc email và mật khẩu để bình luận, nhận gợi ý bài và mua gói VIP.
+
+- **Google hoặc GitHub**: mình nhận mã định danh tài khoản, tên, ảnh đại diện và địa chỉ email. Mình không nhận mật khẩu của bạn ở các dịch vụ này.
+- **Email và mật khẩu**: mình lưu tên hiển thị, email và mật khẩu đã băm một chiều (không lưu mật khẩu gốc), và gửi email để xác minh địa chỉ hoặc đặt lại mật khẩu.
+
+Email dùng để nhận diện tài khoản và liên hệ khi cần, không hiển thị công khai và không dùng để gửi quảng cáo.
 
 - **Phiên đăng nhập**: lưu bằng một cookie bảo mật (HttpOnly) trong 30 ngày hoặc đến khi bạn đăng xuất.
 - **Bình luận**: nội dung, thời gian, tên và ảnh đại diện của bạn hiển thị công khai dưới bài. Bạn xóa được bình luận của mình bất cứ lúc nào.
@@ -34,7 +39,7 @@ Một số bài có banner gắn liên kết tiếp thị (hiện là của AZDI
 
 ## 5. Biểu mẫu liên hệ và email thông báo bài mới
 
-Khi bạn điền email hoặc lời nhắn ở trang [Về mình](/about#contact), thông tin chỉ dùng để phản hồi bạn. Nếu bạn tự tick “Thông báo bài mới” ở trang Tài khoản, mình dùng email tài khoản Google của bạn và các chủ đề bạn chọn để gửi tối đa mỗi tuần một email về bài mới. Việc tick này được thực hiện khi bạn đã đăng nhập, nên mình không gửi thêm email xác nhận. Mình lưu thời điểm bạn đồng ý, và dùng Resend (dịch vụ gửi email) để gửi, nên email và tên của bạn được chuyển cho Resend chỉ để gửi thư này. Mỗi email có link hủy một chạm; bạn cũng tắt được ở trang Tài khoản, khi đó mình xóa cấu hình thông báo của bạn. Mình không bán, trao đổi hay cho bên thứ ba khác thông tin này.
+Khi bạn điền email hoặc lời nhắn ở trang [Về mình](/about#contact), thông tin chỉ dùng để phản hồi bạn. Nếu bạn tự tick “Thông báo bài mới” ở trang Tài khoản, mình dùng email tài khoản của bạn và các chủ đề bạn chọn để gửi tối đa mỗi tuần một email về bài mới. Việc tick này được thực hiện khi bạn đã đăng nhập, nên mình không gửi thêm email xác nhận. Mình lưu thời điểm bạn đồng ý, và dùng Resend (dịch vụ gửi email) để gửi, nên email và tên của bạn được chuyển cho Resend chỉ để gửi thư này. Mỗi email có link hủy một chạm; bạn cũng tắt được ở trang Tài khoản, khi đó mình xóa cấu hình thông báo của bạn. Mình không bán, trao đổi hay cho bên thứ ba khác thông tin này.
 
 ## 6. Luyện phỏng vấn, giọng nói và AI
 
@@ -57,7 +62,9 @@ Như hầu hết website, máy chủ ghi lại nhật ký truy cập (địa ch�
 
 ## 8. Dịch vụ bên thứ ba
 
-- **Google**: Tag Manager như mục 3 và đăng nhập bằng Google như mục 2.
+- **Google**: Tag Manager như mục 3 và đăng nhập như mục 2.
+- **GitHub**: đăng nhập như mục 2.
+- **Resend**: gửi email xác minh, đặt lại mật khẩu, biên nhận và thông báo bài mới.
 - **Liên kết ra ngoài**: bài viết có thể dẫn tới trang khác. Mình không kiểm soát chính sách của các trang đó, bạn nên đọc chính sách của họ.
 
 ## 9. Trẻ em
@@ -68,7 +75,14 @@ Blog hướng tới người làm kỹ thuật và không chủ ý thu thập d�
 
 Bạn có quyền hỏi mình đang giữ dữ liệu gì về bạn, yêu cầu chỉnh sửa hoặc xóa. Hãy liên hệ qua [trang liên hệ](/about#contact).
 
-## 11. Thay đổi chính sách
+## 11. Thời gian lưu, quyền truy cập và bảo mật
+
+- **Thời gian lưu**: dữ liệu tài khoản được giữ đến khi bạn yêu cầu xóa tài khoản. Dữ liệu giao dịch mua VIP được giữ theo thời hạn pháp luật yêu cầu, kể cả sau khi xóa tài khoản.
+- **Ai được truy cập**: chỉ người vận hành blog, các dịch vụ nêu ở trang này trong phạm vi công việc của họ, và cơ quan nhà nước khi có yêu cầu đúng pháp luật.
+- **Bảo mật**: kết nối được mã hóa (HTTPS), mật khẩu được băm, cookie phiên đăng nhập không đọc được bằng mã trên trang.
+- **Khiếu nại về dữ liệu**: gửi theo [quy trình giải quyết khiếu nại](/giai-quyet-khieu-nai), được xác nhận trong 24 giờ.
+
+## 12. Thay đổi chính sách
 
 Khi có thay đổi, mình sẽ cập nhật nội dung và ngày ở đầu trang này. Việc bạn tiếp tục dùng blog sau đó nghĩa là bạn đồng ý với bản cập nhật. Xem thêm [Điều khoản sử dụng](/dieu-khoan).',
 'published', '2026-12-17 00:00:00', '2026-12-17 00:00:00');
