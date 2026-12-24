@@ -15,14 +15,30 @@ function rememberWelcome(mode: AuthMode) {
   sessionStorage.setItem(STORAGE_KEYS.welcome, mode);
 }
 
-function SocialButtons({ next }: { next: string }) {
+const legalLink = 'text-accent underline';
+
+function Terms() {
+  return (
+    <>
+      <Link href="/dieu-khoan" target="_blank" className={legalLink}>
+        Điều khoản sử dụng
+      </Link>{' '}
+      và{' '}
+      <Link href="/chinh-sach-bao-mat" target="_blank" className={legalLink}>
+        Chính sách bảo mật
+      </Link>
+    </>
+  );
+}
+
+function SocialButtons({ next, onPick }: { next: string; onPick: (e: React.MouseEvent) => void }) {
   return (
     <div className="mt-4 space-y-2">
-      <a href={loginHref(next)} onClick={() => rememberWelcome('login')} className={socialButtonClass}>
+      <a href={loginHref(next)} onClick={onPick} className={socialButtonClass}>
         <GoogleIcon />
         Tiếp tục với Google
       </a>
-      <a href={githubHref(next)} onClick={() => rememberWelcome('login')} className={socialButtonClass}>
+      <a href={githubHref(next)} onClick={onPick} className={socialButtonClass}>
         <GithubIcon />
         Tiếp tục với GitHub
       </a>
@@ -98,6 +114,13 @@ export function LoginForm({ next, onDone, heading: Heading = 'h2', initialMode =
   const errorId = useId();
   const describedBy = errorMessage ? errorId : undefined;
 
+  const consentRef = useRef<HTMLInputElement>(null);
+  // chế độ đăng ký: chưa tích đồng ý thì không cho đi tiếp bằng Google/GitHub
+  function handleSocial(e: React.MouseEvent) {
+    if (consentRef.current && !consentRef.current.reportValidity()) return e.preventDefault();
+    rememberWelcome('login');
+  }
+
   function handleToggleMode() {
     setMode(isLogin ? 'register' : 'login');
     clearError();
@@ -109,13 +132,32 @@ export function LoginForm({ next, onDone, heading: Heading = 'h2', initialMode =
         {isLogin ? 'Chào mừng quay lại' : 'Tạo tài khoản'}
       </Heading>
       <p className="mt-1 text-sm text-muted">Lưu bài, bình luận và nhận bài mới theo chủ đề.</p>
-      <SocialButtons next={next} />
+      {!isLogin && (
+        <label className="mt-3 flex items-start gap-2 text-sm">
+          <input
+            ref={consentRef}
+            type="checkbox"
+            required
+            form="auth-form"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-[rgb(var(--accent))]"
+          />
+          <span>
+            Tôi đồng ý với <Terms />.
+          </span>
+        </label>
+      )}
+      <SocialButtons next={next} onPick={handleSocial} />
+      {isLogin && (
+        <p className="mt-2 text-xs text-muted">
+          Lần đầu tiếp tục với Google hoặc GitHub sẽ tạo tài khoản, nghĩa là bạn đồng ý với <Terms />.
+        </p>
+      )}
       <div className="my-3 flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-line" />
         hoặc dùng email
         <span className="h-px flex-1 bg-line" />
       </div>
-      <form onSubmit={handleSubmit} className="space-y-2.5">
+      <form id="auth-form" onSubmit={handleSubmit} className="space-y-2.5">
         {!isLogin && (
           <label className={fieldLabelClass}>
             Tên hiển thị
