@@ -6,12 +6,14 @@
 
 Khái niệm không gắn với một ngôn ngữ (UUID, hashing, phân trang, idempotency, rate limit, JWT...) thì cho người đọc thấy cùng một ý bằng nhiều ngôn ngữ, để ai cũng tìm được đoạn mình dùng. Bài về một công cụ hoặc framework riêng của một ngôn ngữ thì chỉ dùng ngôn ngữ đó.
 
-**Bộ mặc định:** JavaScript, TypeScript, Python, PHP. Thêm Go, Java, C#, Rust hoặc SQL khi chủ đề hay đối tượng đọc cần (ví dụ bài về database thêm SQL, bài về hệ thống phân tán thêm Go). Tối đa 5 ngôn ngữ mỗi ví dụ; thêm nữa thì người đọc phải cuộn qua nhiều hơn là hiểu thêm.
+**Bộ mặc định (chủ blog chốt 25/12/2026):** JavaScript, TypeScript, Python, PHP, Go, Java. Thêm C#, Rust hoặc SQL khi chủ đề hay đối tượng đọc cần. Các khối nằm trong tab nên nhiều ngôn ngữ không làm bài dài ra.
+
+**Đủ cho mọi phần code chính,** không chỉ một hàm phụ: người đọc chọn một ngôn ngữ là ghép được chương trình chạy được từ đầu đến cuối (bài webhook từng chỉ đa ngôn ngữ ở hàm kiểm chữ ký, server chỉ có JavaScript, bị chê).
 
 **Quy tắc cho mỗi bộ ví dụ:**
 1. **Cùng một logic, cùng thứ tự bước, cùng tên biến chính, cùng kết quả.** Chỉ khác cú pháp và thư viện. Viết theo thói quen của từng ngôn ngữ (camelCase, snake_case, kiểu dữ liệu của TS), không dịch máy từng dòng.
 2. **Ưu tiên thư viện chuẩn.** Cần gói ngoài thì ghi tên gói và lệnh cài ngay trên khối code (comment), vì đó là khác biệt người đọc hay vấp nhất.
-3. **Mỗi khối ≤ 25 dòng, một ngôn ngữ một khối,** gắn tên ngôn ngữ ở fence (```js, ```ts, ```php, ```python) và đặt theo thứ tự cố định: JavaScript, TypeScript, Python, PHP, rồi các ngôn ngữ thêm.
+3. **Mỗi khối ≤ 25 dòng, một ngôn ngữ một khối,** gắn tên ngôn ngữ ở fence (```js, ```ts, ```php, ```python) và đặt theo thứ tự cố định: JavaScript, TypeScript, Python, PHP, Go, Java, rồi các ngôn ngữ thêm.
 4. **Ngôn ngữ dùng cho demo đo số đặt đầu tiên.** Số đo chỉ gắn với ngôn ngữ đó; nói rõ "các đoạn còn lại cho cùng logic, mình không đo".
 5. **Kết quả chạy ghi một lần** dưới cả bộ nếu các ngôn ngữ ra cùng kết quả; khác nhau thì ghi riêng dưới khối tương ứng.
 6. **Chạy thật từng khối.** Khối không chạy được (máy thiếu runtime) thì bỏ, không đăng code chưa chạy và không ghi "chưa chạy thử" trong bài.

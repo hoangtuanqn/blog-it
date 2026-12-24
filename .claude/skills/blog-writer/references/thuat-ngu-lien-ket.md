@@ -31,7 +31,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | AI agent và MCP | `mcp-la-gi` (bài gốc), `cloudflare-code-mode-mcp`, `agent-readiness-la-gi` |
 | Frontend, trợ năng | `web-accessibility-la-gi` (bài gốc), `agent-readiness-la-gi` |
 | Bình luận, kiểm duyệt | `chan-binh-luan-tuc-tiu` (bài gốc), `oauth-la-gi` |
-| Thanh toán tự động | `thanh-toan-tu-dong-pay2s` |
+| Thanh toán tự động, webhook | `webhook-la-gi` (bài gốc), `thanh-toan-tu-dong-pay2s` |
 | Backend khác | `uuid-la-gi`, `goroutines-la-gi`, `hashmap-trong-golang`, `synchronous-va-asynchronous-la-gi`, `clean-architecture-la-gi`, `httpsms-la-gi` |
 
 Bài tin chen ngang cụm (như Chrome P-256) vẫn link về bài gốc của cụm và được bài gốc link lại. Link chỉ thêm khi hai bài thật sự liên quan, không thêm cho đủ số lượng.

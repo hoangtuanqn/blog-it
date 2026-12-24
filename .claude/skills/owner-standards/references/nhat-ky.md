@@ -109,3 +109,5 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 24/12/2026, bài RAG: không ném thuật ngữ đột ngột (“Embedding là gì?”); phải dẫn dắt từ vấn đề rồi mới gọi tên. Quy tắc ở blog-writer, mục Giọng văn.
 - 24/12/2026, bài RAG: thumbnail không ghi “(ví dụ)”. Quy tắc ở blog-visuals, mục Ảnh bìa.
 - 24/12/2026: nói về chứng chỉ Claude thì viết “mình đã học và có chứng chỉ”, không viết “vừa học xong”.
+- 25/12/2026: vẽ flow thì chữ ghi rõ ràng, có chú thích dễ hiểu (đã ghi vào `blog-visuals`, mục "Sơ đồ luồng").
+- 25/12/2026, bài webhook: ví dụ nhiều ngôn ngữ phải phủ toàn bộ code chính và có Go, Java (đã ghi vào `blog-writer/references/code.md`).
