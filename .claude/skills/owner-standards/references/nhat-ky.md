@@ -108,3 +108,4 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 24/12/2026, bài RAG: số trong ví dụ phải thực tế như các công ty khác; muốn chuyện mở bài hay hơn (AI đáp theo kiến thức chung, công ty MST Software quy định khác).
 - 24/12/2026, bài RAG: không ném thuật ngữ đột ngột (“Embedding là gì?”); phải dẫn dắt từ vấn đề rồi mới gọi tên. Quy tắc ở blog-writer, mục Giọng văn.
 - 24/12/2026, bài RAG: thumbnail không ghi “(ví dụ)”. Quy tắc ở blog-visuals, mục Ảnh bìa.
+- 24/12/2026: nói về chứng chỉ Claude thì viết “mình đã học và có chứng chỉ”, không viết “vừa học xong”.
