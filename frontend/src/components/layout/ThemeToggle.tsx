@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
 function watchTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
@@ -12,12 +12,6 @@ const isDarkTheme = () => document.documentElement.classList.contains('dark');
 
 export function ThemeToggle() {
   const isDark = useSyncExternalStore(watchTheme, isDarkTheme, () => false);
-  useEffect(() => {
-    const mq = matchMedia('(prefers-color-scheme: dark)');
-    const on = () => !localStorage.theme && document.documentElement.classList.toggle('dark', mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
   const toggle = () => {
     const dark = document.documentElement.classList.toggle('dark');
     localStorage.theme = dark ? 'dark' : 'light';
