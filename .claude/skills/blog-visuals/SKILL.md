@@ -166,6 +166,13 @@ AVIF nhỏ hơn PNG khoảng 3-4 lần với ảnh vẽ phẳng (đo trên 59 �
 
 Hộp ghi chung chung bị chê “ghi không hiểu”, bảng theo thời gian hai cột bị chê “mất nhiều thời gian mới hiểu”. Đúng kiểu: **flow đi từ trên xuống**, mỗi ô một việc bằng lời thường, có nhánh Có/Không; cách cũ có ô cam ghi **“KẼ HỞ”** đúng chỗ lỗi và người thứ hai mũi tên chen vào; kết quả ở ô cuối. Cách mới là hình riêng cùng kiểu, ô kẽ hở biến mất. Không dùng bảng cho thứ tự thao tác.
 
+## Sơ đồ luồng: chữ rõ, có chú thích dễ hiểu (chủ blog chốt 25/12/2026)
+
+Mọi sơ đồ luồng (flow, sơ đồ tuần tự):
+
+- **Chữ ghi rõ ràng:** mỗi ô, mỗi mũi tên nói ai làm gì bằng lời thường ("SePay gửi thông báo cho server"), không chỉ tên kỹ thuật hay viết tắt; tên trường, mã chỉ đi kèm nghĩa. Cỡ chữ theo mục "Rõ trong 3 giây".
+- **Có chú thích dễ hiểu:** đánh số bước trên hình; chú thích "Hình n." dưới ảnh giải nghĩa từng số bằng lời cho người mới, kèm ý nghĩa của màu nhấn hoặc nét đứt nếu dùng. Người chỉ xem hình và chú thích phải kể lại được luồng.
+
 ## Quy tắc nội dung
 
 0. **Chủ thể bìa là chủ thể của title** (kiểm trước khi vẽ), không phải một kết luận con trong bài. Ví dụ sai: bài "UUID là gì? Khác nhau giữa các version" mà bìa chỉ vẽ "v4 hay v7?"; đúng: chuỗi UUID tô ô version, các version đặt cạnh nhau.
