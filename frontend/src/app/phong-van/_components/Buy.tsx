@@ -43,7 +43,7 @@ function OrderReview({ plan, onClose, onConfirm }: { plan: Plan; onClose: () => 
       aria-labelledby="order-review-title"
       className="m-auto max-h-[92dvh] w-[min(94vw,27rem)] overflow-y-auto rounded-3xl border border-line bg-bg p-0 text-left text-fg shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm motion-safe:open:animate-[pop_.25s_ease-out]"
     >
-      <header className="stage relative px-6 pt-5 pb-5 text-white">
+      <header className="stage relative px-6 pt-4 pb-4 text-white">
         <button
           type="button"
           onClick={onClose}
@@ -55,15 +55,24 @@ function OrderReview({ plan, onClose, onConfirm }: { plan: Plan; onClose: () => 
         <h2 id="order-review-title" className="text-sm font-semibold text-white/80">
           Xem lại đơn hàng
         </h2>
-        <p className="mt-3 font-display text-lg font-bold">VIP {plan.months} tháng</p>
-        <p className="font-display text-4xl font-extrabold text-sun">{price}</p>
+        <p className="mt-2 flex items-center gap-3 font-display font-bold">
+          VIP {plan.months} tháng
+          <button
+            type="button"
+            onClick={onClose}
+            className="py-1 text-xs font-semibold text-white/80 underline hover:text-white"
+          >
+            Đổi gói
+          </button>
+        </p>
+        <p className="font-display text-3xl font-extrabold text-sun">{price}</p>
         <p className="mt-1 text-xs text-white/70">
           Đã gồm VAT · Trả một lần · Dịch vụ số, bật VIP sau khi thanh toán, thường trong vài phút
         </p>
       </header>
 
-      <div className="px-6 pt-4 pb-6">
-        <dl className="space-y-2 text-sm">
+      <div className="px-6 pt-3 pb-5">
+        <dl className="space-y-1 text-sm">
           {rows.map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">
               <dt className="text-muted">{label}</dt>
@@ -71,13 +80,13 @@ function OrderReview({ plan, onClose, onConfirm }: { plan: Plan; onClose: () => 
             </div>
           ))}
         </dl>
-        <p className="mt-3 flex items-baseline justify-between border-t border-dashed border-line pt-3 font-bold">
+        <p className="mt-2 flex items-baseline justify-between border-t border-dashed border-line pt-2 font-bold">
           <span>Tổng thanh toán</span>
           <span className="font-display text-xl text-accent">{price}</span>
         </p>
 
         <div
-          className={`mt-4 rounded-2xl border p-3 text-sm transition ${agreed ? 'border-accent bg-accent/5' : 'border-line bg-card'}`}
+          className={`mt-3 rounded-2xl border p-3 text-sm transition ${agreed ? 'border-accent bg-accent/5' : 'border-line bg-card'}`}
         >
           <label className="flex cursor-pointer items-start gap-3">
             <input
@@ -88,7 +97,7 @@ function OrderReview({ plan, onClose, onConfirm }: { plan: Plan; onClose: () => 
             />
             <span className="font-medium">Tôi đã xem lại đơn và đồng ý với các chính sách:</span>
           </label>
-          <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 pl-8 text-xs">
+          <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 pl-8 text-xs">
             {TERMS.map(([href, label]) => (
               <li key={href}>
                 <Link href={href} target="_blank" className="text-muted underline transition hover:text-accent">
@@ -103,16 +112,9 @@ function OrderReview({ plan, onClose, onConfirm }: { plan: Plan; onClose: () => 
           type="button"
           disabled={!agreed}
           onClick={onConfirm}
-          className="mt-4 min-h-12 w-full rounded-xl bg-accent font-bold text-onacc transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="mt-3 min-h-12 w-full rounded-xl bg-accent font-bold text-onacc transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Đặt hàng · {price}
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-1 min-h-11 w-full text-sm font-medium text-muted transition hover:text-accent"
-        >
-          Quay lại, đổi gói
         </button>
       </div>
     </dialog>
