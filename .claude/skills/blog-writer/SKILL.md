@@ -154,6 +154,8 @@ Mẫu chủ blog đã chốt (bài `dmca-la-gi`): không giới hạn độ dài
 7. **Kết bằng việc làm tiếp** cụ thể, không chỉ tóm tắt.
 8. **Viết như dắt người đọc đi, không như bảng tra cứu** (chủ blog chê 23/12/2026, bài mua tên miền): mở bằng nghịch lý có số (cùng một thứ, hai giá), mỗi mục mở ra một câu hỏi khiến người ta đọc tiếp, mỗi ý nói một lần (bảng và FAQ không kể lại nhau; chỉ Kết luận được tóm lại), bỏ đoạn rào đón. Đủ ý nhưng ngắn.
 
+9. **Số trong ví dụ phải sát thực tế** (chủ blog chốt 24/12/2026, bài RAG): ngày phép, lương, giá lấy theo mức các công ty thật hay dùng và đúng luật (kiểm nguồn), không chọn số cho kịch tính. Ví dụ công ty nội bộ dùng “MST Software” khi chủ yêu cầu, ghi rõ là ví dụ cả trên hình.
+
 Không câu kéo: không hứa điều bài không chứng minh, không bịa số hay chuyện.
 
 ## Cấu trúc đoạn
