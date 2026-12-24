@@ -275,7 +275,7 @@ export function Checkout({ code }: { code: string }) {
                 Bạn đã chuyển rồi thì đừng chuyển lại: tiền về trễ vẫn được bật VIP và trang này sẽ tự cập nhật.
               </p>
               <div className="mx-auto mt-6 max-w-xs">
-                <BuyButton plan={order.plan} open best={false} />
+                <BuyButton plan={{ id: order.plan, months: order.months, price: order.amount }} open best={false} />
               </div>
             </div>
           ) : (
