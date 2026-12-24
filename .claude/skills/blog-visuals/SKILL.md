@@ -114,6 +114,10 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 - Thu còn 320px rộng vẫn đọc được chữ chính và thấy chi tiết tương phản.
 - Không đặt `halo`, không tên ngôn ngữ lập trình hay chi tiết kỹ thuật vụn, không domain hay tên site.
 
+- **Không ghi “(ví dụ)”, “minh họa” trên bìa/thumbnail** (chủ blog chốt 24/12/2026, bài RAG: người xem không cần biết). Ghi chú đó nếu cần thì đặt trong thân bài.
+
+- **Thuật ngữ trên thumbnail chỉ lấy đúng từ có trong bài**, loại phổ biến (Embedding, Vector, BM25, Reranking…), không dùng tên lạ như “TF saturation” (chủ blog chốt 24/12/2026).
+
 ## Chú thích ảnh
 
 Nói người đọc cần nhìn gì ("Hình 2. Request ghi đi qua cache trước khi xuống DB: nhìn mũi tên cam."), không đặt tên hình kiểu "Hình 1: Kiến trúc X".
@@ -155,6 +159,8 @@ AVIF nhỏ hơn PNG khoảng 3-4 lần với ảnh vẽ phẳng (đo trên 59 �
 - Sau khi chuyển, **cho Chrome giải mã thử** (`new Image().decode()` hoặc mở trang bài và đếm `naturalWidth > 0`); Pillow đọc được không có nghĩa là Chrome đọc được.
 - **Xem trên điện thoại (đo 17/12/2026):** ảnh rộng 1280px hiển thị khoảng 343px trên màn 390px (thu 0,27 lần), chữ 26px chỉ còn khoảng 7px. Người đọc phải bấm vào ảnh để phóng to. Vì vậy: ảnh nào nhiều chữ (bảng, sơ đồ tuần tự) thì giảm số chữ, rút nhãn còn 1-3 từ và đưa phần giải thích xuống chú thích Markdown; ảnh quan trọng dùng chữ 34-40px thay vì 26px; bìa phải đọc được ở chiều rộng 320px.
 - **Chế độ tối:** ảnh vẽ nền trắng hiện thành khung trắng giữa trang tối. Chấp nhận vì không làm bản nền tối riêng; frontend đã làm ảnh trong bài tối nhẹ (`.dark .article img` trong `globals.css`). Không vẽ chữ trắng hay nền trong suốt vì sẽ mất chữ ở chế độ sáng.
+
+**Vẽ lại ảnh đã cho chủ blog xem (kể cả mới ở local) thì đổi tên file** (`-v2`, `-v3`), cập nhật `content_md` và `thumbnail`: giữ tên cũ thì trình duyệt và `/_next/image` vẫn trả ảnh cũ (chủ blog gặp 24/12/2026).
 
 ## Sơ đồ cách cũ, cách mới là sơ đồ luồng (chủ blog chốt 20/12/2026)
 
