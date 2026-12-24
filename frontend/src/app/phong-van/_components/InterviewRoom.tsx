@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { LuKeyboard, LuLogOut, LuMic, LuRotateCcw, LuSend, LuVolume2, LuVolumeX } from 'react-icons/lu';
+import { LuKeyboard, LuFlag, LuLogOut, LuMic, LuRotateCcw, LuSend, LuVolume2, LuVolumeX } from 'react-icons/lu';
 import { useEffect, useRef, useState } from 'react';
 import { introUrl, talk, transcribe, voiceUrl, warmVoice } from '@/api-requests/interview';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
@@ -13,6 +13,7 @@ import type { MockQuestion, Turn } from '@/lib/interview';
 import { newTurn, splitQuestion, step, TURN } from '@/lib/turnTaking';
 import { Countdown } from './Countdown';
 import { Credit } from './Credit';
+import { ReportButton } from './Feedback';
 import { VoiceOrb } from './VoiceOrb';
 
 // shortcut: bản ghi dài quá thì máy chủ từ chối (2 MB), nên quá 3 phút là tự gửi
@@ -37,6 +38,7 @@ type Props = {
   nextId?: number;
   /** Mốc hết giờ cả buổi, 0 là không giới hạn. */
   deadline: number;
+  session: { sessionId: string; label: string };
   onMute: () => void;
   onDone: (text: string, timeUp: boolean) => void;
 };
@@ -301,6 +303,19 @@ export function InterviewRoom(props: Props) {
         >
           {muted ? <LuVolumeX aria-hidden="true" /> : <LuVolume2 aria-hidden="true" />}
         </button>
+        <ReportButton
+          {...props.session}
+          questionId={question.id}
+          // đang gõ báo lỗi thì không đọc và không thu tiếng nữa
+          onOpen={() => {
+            cancel();
+            if (!typing) toggleTyping();
+          }}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 text-lg text-white/80 transition hover:border-sun hover:text-white"
+        >
+          <LuFlag aria-hidden="true" />
+          <span className="sr-only">Báo lỗi</span>
+        </ReportButton>
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center text-center">

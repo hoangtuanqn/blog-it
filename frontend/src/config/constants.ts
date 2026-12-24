@@ -48,6 +48,7 @@ export const API_ROUTES = {
     review: '/interview/review',
     allAttempts: '/interview/attempts',
     mock: '/interview/mock',
+    feedback: '/interview/feedback',
     talk: (id: number) => `/interview/talk/${id}`,
     transcribe: '/interview/transcribe',
     forPost: (slug: string) => `/interview/for-post/${encodeURIComponent(slug)}`,
@@ -87,6 +88,8 @@ export const API_ROUTES = {
     orders: '/admin/orders',
     newRepos: '/admin/new-repos',
     activateOrder: (code: string) => `/admin/orders/${encodeURIComponent(code)}/activate`,
+    feedback: '/admin/feedback',
+    feedbackItem: (id: number) => `/admin/feedback/${id}`,
     messages: '/admin/messages',
     message: (id: number) => `/admin/messages/${id}`,
     messageRead: (id: number) => `/admin/messages/${id}/read`,
@@ -228,3 +231,14 @@ export const FB_PREVIEW = { lines: 3, chars: 300 };
 
 // khớp với COFFEE ở backend
 export const COFFEE = { codePrefix: 'CF', codeDigits: 8, nameMax: 60, messageMax: 200, pollMs: 4000 };
+
+// khóa phải khớp FEEDBACK ở backend
+export const FEEDBACK_REASONS = {
+  voice: 'Không nghe được giọng Tech Lead',
+  transcript: 'Chép sai lời mình nói',
+  grading: 'AI chấm điểm không đúng',
+  question: 'Câu hỏi sai hoặc lạc đề',
+  other: 'Lỗi khác',
+};
+export const FEEDBACK_STATUSES = { new: 'Mới', processing: 'Đang xử lý', resolved: 'Đã xử lý', dismissed: 'Bỏ qua' };
+export const FEEDBACK_MAX = 1000;

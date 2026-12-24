@@ -121,7 +121,9 @@ export const getPricing = async () =>
     items: Plan[];
     open: boolean;
     trial: number;
-    grading: { vip: number } | null;
+    grading: { vip: number; free: number } | null;
+    /** Phỏng vấn thử miễn phí đến trước mốc này; null là không có đợt miễn phí. */
+    freeUntil: string | null;
     voice: boolean;
     transcribing: boolean;
   }>(API_ROUTES.interview.plans))!;
@@ -135,6 +137,15 @@ export const getQuestionsForPost = async (slug: string) =>
 export const getQuestion = cache((topic: string, set: string, slug: string) =>
   getAsVisitor<Question>(API_ROUTES.interview.question(topic, set, slug)),
 );
+
+/** Ngày miễn phí cuối cùng, viết theo giờ Việt Nam. */
+export const lastFreeDay = (until: string) =>
+  new Date(Date.parse(until) - 1).toLocaleDateString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
 
 export const formatPrice = (price: number) => `${price.toLocaleString('vi-VN')}đ`;
 
