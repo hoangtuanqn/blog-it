@@ -27,6 +27,8 @@ Bài nằm trong MySQL (không có trong git), ảnh nằm ở `media/<slug>/` (
 
 ## Luồng 2: code đã thay đổi
 
+**Chủ chốt 24/12/2026: làm xong chỉ chạy ở local, đưa link cho chủ xem, chờ OK rồi mới làm các bước dưới.** Câu này thắng mọi chữ “mặc định merge, deploy” ở dưới.
+
 Mặc định (không cần người dùng nói gì thêm) khi một thay đổi code xong và đã kiểm chứng:
 
 1. Theo `git-workflow`: nhánh `<type>/<mô-tả>`, commit nhỏ, message `<type>: <subject>`.
