@@ -84,7 +84,7 @@ Giữ khung ở trên, đổi người nói:
 |---|---|---|
 | Độ dài | 900-1.800 ký tự | 3.500-7.000 ký tự (bài của anh Duy Anh dài 5.400-8.400); bài ngắn kiểu Grab chỉ vài dòng |
 | Mục tiêu | Người quen và người theo dõi đọc, bấm Thích, vào blog | Người đồng nghề đọc, thảo luận, học |
-| Mở bài | **3 dòng đầu quyết định**: Facebook cắt sau khoảng 3 dòng và hiện “Xem thêm”, nên hook và ý chính nằm ở đó | Có thể mở 2-3 đoạn rồi mới vào mục, vì người trong nhóm đã quan tâm chủ đề |
+| Mở bài | **2 dòng đầu quyết định** (chủ blog đăng thật 24/12/2026: “Xem thêm” hiện ngay quanh dòng 2): mỗi dòng tối đa khoảng 35-40 ký tự, là một chuyện cụ thể có chỗ trái khoáy chưa giải, không phải câu hỏi chung chung “bạn đã hiểu X chưa” | Có thể mở 2-3 đoạn rồi mới vào mục, vì người trong nhóm đã quan tâm chủ đề |
 | Cấu trúc | 2-3 ý, ít mục, có thể không đánh số; không định dạng | `##` mục đánh số, `**đậm**`, khối code, mục Lưu ý (hiểu lầm phổ biến) và Kết luận |
 | Kết | Một câu mời bàn luận hoặc hỏi kinh nghiệm của người đọc | Kết luận, kèm một câu hỏi để người ta trả lời ở bình luận |
 | Link | Bình luận đầu | Bình luận đầu (nhóm có luật riêng về link và quảng cáo: kiểm tra luật nhóm trước khi đăng) |
@@ -105,7 +105,7 @@ Giữ khung ở trên, đổi người nói:
 ## Checklist
 
 - [ ] Bài nhóm: dùng `##`, `**`, `` ` ``, khối code đúng cú pháp; bài cá nhân: gần như chữ thuần. Không bảng, `---`, link trong thân; không emoji; mũi tên chỉ dùng `⇒`.
-- [ ] Ba dòng đầu (cá nhân) tự đứng được, có hook và ý chính.
+- [ ] Hai dòng đầu (cá nhân), mỗi dòng ngắn, đọc riêng đã muốn bấm “Xem thêm”.
 - [ ] Một ý chính; mỗi mục có “vì sao”, không chỉ liệt kê.
 - [ ] Có ít nhất một chỗ nói giới hạn (“không áp dụng khi…”).
 - [ ] Code (nếu có) dài tối đa khoảng 10 dòng và đã chạy thật.
@@ -125,3 +125,4 @@ Giữ khung ở trên, đổi người nói:
 - 23/12/2026: chủ chê mở bài kể chuyện vòng (“Có một kiểu sập web…”). **Câu đầu luôn là pain point của người đọc, nói thẳng vào họ** (“Bạn đang làm website hay phần mềm cần tính năng…?”), rồi mới tới giải pháp.
 - 23/12/2026: chủ duyệt bản cá nhân bài Whois. **Khung cho bài cá nhân giới thiệu công cụ:** (1) pain point của người đang làm sản phẩm; (2) cái giá của cách thường làm; (3) “bạn tự dựng được”; (4) công cụ làm gì, chạy ra sao, bằng lời thường; (5) điều cần biết trước khi gắn vào sản phẩm; (6) phạm vi, phần chưa nói hẹn bài sau nếu chủ muốn; (7) link ở bình luận và một câu hỏi.
 - 24/12/2026: chủ blog bảo bỏ hạn khuyến mãi (“đến hết ngày …”) khỏi bài Facebook và thumbnail. **Không ghi thời hạn ưu đãi, trừ khi chủ bảo ghi.**
+- 24/12/2026, bài RAG: chủ chê content chưa hấp dẫn, “Xem thêm” cắt ngay dòng 2. Hook dồn vào 2 dòng ngắn: chuyện cụ thể + cú lật.
