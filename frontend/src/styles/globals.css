@@ -3,6 +3,8 @@
 
 /* Màu theo biến (rgb triplet) để dark mode chỉ đổi biến; bg-accent/40 vẫn dùng được */
 :root {
+  /* only: chặn trình duyệt điện thoại tự ép nền tối */
+  color-scheme: only light;
   --bg: 255 255 255;
   --card: 246 248 251;
   --line: 226 232 240;
@@ -20,6 +22,7 @@
   --onsun: 38 27 0;
 }
 .dark {
+  color-scheme: dark;
   --bg: 11 15 13;
   --card: 19 25 22;
   --line: 38 48 43;
