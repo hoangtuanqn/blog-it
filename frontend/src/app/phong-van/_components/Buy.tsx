@@ -30,69 +30,89 @@ function OrderReview({ plan, onClose, onConfirm }: { plan: Plan; onClose: () => 
   }, []);
   const price = `${plan.price.toLocaleString('vi-VN')}đ`;
   const rows = [
-    ['Dịch vụ', `Gói VIP luyện phỏng vấn ${plan.months} tháng`],
     ['Số lượng', '1'],
-    ['Giá (đã gồm VAT)', price],
     ['Khuyến mãi', 'Không có'],
     ['Phí giao hàng, phí khác', '0đ'],
-    ['Cung cấp', 'Dịch vụ số, bật trên tài khoản sau khi thanh toán, thường trong vài phút'],
-    ['Thanh toán', 'Chuyển khoản ngân hàng hoặc quét VietQR'],
+    ['Thanh toán', 'Chuyển khoản hoặc VietQR'],
   ];
   return (
     <dialog
       ref={ref}
       onClose={onClose}
+      onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="order-review-title"
-      className="m-auto max-h-[90vh] w-[min(92vw,30rem)] overflow-y-auto rounded-2xl border border-line bg-bg p-6 text-left text-fg shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[92dvh] w-[min(94vw,27rem)] overflow-y-auto rounded-3xl border border-line bg-bg p-0 text-left text-fg shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm motion-safe:open:animate-[pop_.25s_ease-out]"
     >
-      <h2 id="order-review-title" className="font-display text-lg font-bold">
-        Xem lại đơn hàng
-      </h2>
-      <dl className="mt-3 divide-y divide-line text-sm">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4 py-2">
-            <dt className="text-muted">{label}</dt>
-            <dd className="text-right font-medium">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="flex justify-between border-t-2 border-line py-3 font-bold">
-        <span>Tổng thanh toán</span>
-        <span className="text-accent">{price}</span>
-      </p>
-      <label className="flex items-start gap-3 text-sm">
-        <input
-          type="checkbox"
-          checked={agreed}
-          onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-0.5 h-5 w-5 shrink-0 accent-[rgb(var(--accent))]"
-        />
-        <span>Tôi đã xem lại đơn và đồng ý với các điều khoản, chính sách bên dưới.</span>
-      </label>
-      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 pl-8 text-sm">
-        {TERMS.map(([href, label]) => (
-          <li key={href}>
-            <Link href={href} target="_blank" className="text-accent underline">
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-6 flex justify-end gap-3 text-sm">
+      <header className="stage relative px-6 pt-5 pb-5 text-white">
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 rounded-full border border-line px-5 font-medium text-muted transition hover:border-accent hover:text-fg"
+          aria-label="Đóng"
+          className="absolute top-2 right-2 grid h-11 w-11 place-items-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white"
         >
-          Quay lại, đổi gói
+          ✕
         </button>
+        <h2 id="order-review-title" className="text-sm font-semibold text-white/80">
+          Xem lại đơn hàng
+        </h2>
+        <p className="mt-3 font-display text-lg font-bold">VIP {plan.months} tháng</p>
+        <p className="font-display text-4xl font-extrabold text-sun">{price}</p>
+        <p className="mt-1 text-xs text-white/70">
+          Đã gồm VAT · Trả một lần · Dịch vụ số, bật VIP sau khi thanh toán, thường trong vài phút
+        </p>
+      </header>
+
+      <div className="px-6 pt-4 pb-6">
+        <dl className="space-y-2 text-sm">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4">
+              <dt className="text-muted">{label}</dt>
+              <dd className="text-right font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 flex items-baseline justify-between border-t border-dashed border-line pt-3 font-bold">
+          <span>Tổng thanh toán</span>
+          <span className="font-display text-xl text-accent">{price}</span>
+        </p>
+
+        <div
+          className={`mt-4 rounded-2xl border p-3 text-sm transition ${agreed ? 'border-accent bg-accent/5' : 'border-line bg-card'}`}
+        >
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[rgb(var(--accent))]"
+            />
+            <span className="font-medium">Tôi đã xem lại đơn và đồng ý với các chính sách:</span>
+          </label>
+          <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 pl-8 text-xs">
+            {TERMS.map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} target="_blank" className="text-muted underline transition hover:text-accent">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <button
           type="button"
           disabled={!agreed}
           onClick={onConfirm}
-          className="min-h-11 rounded-full bg-accent px-5 font-semibold text-onacc transition hover:opacity-90 disabled:opacity-50"
+          className="mt-4 min-h-12 w-full rounded-xl bg-accent font-bold text-onacc transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Đặt hàng
+          Đặt hàng · {price}
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="mt-1 min-h-11 w-full text-sm font-medium text-muted transition hover:text-accent"
+        >
+          Quay lại, đổi gói
         </button>
       </div>
     </dialog>
