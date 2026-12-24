@@ -118,3 +118,4 @@ description: Quy tắc thiết kế giao diện của blog tuanitz.com, rút t�
 
 - **Footer (chủ chê “một đống ở dưới” 21/12/2026):** thông tin công ty nằm gọn trong cột thương hiệu (`CompanyInfo`), mọi trang pháp lý gom một cột “Chính sách”, hàng cuối chỉ bản quyền và huy hiệu DMCA; không dồn link thành một hàng dài, không giữ cột chỉ có một link. Thêm trang pháp lý thì thêm vào `LEGAL_LINKS`.
 - **Nút đóng của nút nổi là dấu ✕ nhỏ (18px) nằm ngay trên mép đầu nút, dính sát, vùng bấm nới bằng `after:`; không chèn vào trong viên nút, không để lơ lửng tách rời** (chủ chốt 23/12/2026).
+- **Hộp thoại phải vừa màn hình thấp (cao khoảng 640px) mà không cuộn**, nút chính luôn thấy được; kiểm bằng ảnh.
