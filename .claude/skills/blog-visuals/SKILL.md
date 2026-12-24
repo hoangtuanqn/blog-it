@@ -114,6 +114,8 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 - Thu còn 320px rộng vẫn đọc được chữ chính và thấy chi tiết tương phản.
 - Không đặt `halo`, không tên ngôn ngữ lập trình hay chi tiết kỹ thuật vụn, không domain hay tên site.
 
+- **Không ghi “(ví dụ)”, “minh họa” trên bìa/thumbnail** (chủ blog chốt 24/12/2026, bài RAG: người xem không cần biết). Ghi chú đó nếu cần thì đặt trong thân bài.
+
 ## Chú thích ảnh
 
 Nói người đọc cần nhìn gì ("Hình 2. Request ghi đi qua cache trước khi xuống DB: nhìn mũi tên cam."), không đặt tên hình kiểu "Hình 1: Kiến trúc X".
