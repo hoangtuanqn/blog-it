@@ -16,7 +16,7 @@ import { AI_SEARCH } from '~/config/aiSearch';
 import { newRepos } from '~/services/newRepos';
 import { pingIndexNow } from '~/services/indexNow';
 import { parseFbPostInput } from '~/services/fbPost';
-import { PAYMENT, ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
+import { FEEDBACK, PAYMENT, ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
 
@@ -107,7 +107,8 @@ router.get(
       (SELECT COUNT(*) FROM users) AS users,
       (SELECT COUNT(*) FROM comments) AS comments,
       (SELECT COUNT(DISTINCT comment_id) FROM comment_reports) AS reports,
-      (SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL) AS unread`);
+      (SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL) AS unread,
+      (SELECT COUNT(*) FROM interview_feedback WHERE kind = 'report' AND status = 'new') AS feedback`);
     const top = await rows(`SELECT p.slug, p.title, CAST(SUM(h.read_count) AS UNSIGNED) AS reads_count
       FROM reading_history h JOIN posts p ON p.id = h.post_id
       WHERE p.status = 'published'
@@ -375,6 +376,69 @@ router.delete(
   '/messages/:id',
   handle(async (req, res) => {
     await db.query('DELETE FROM contact_messages WHERE id = ?', [Number(req.params.id)]);
+    res.json({ ok: true });
+  }),
+);
+
+router.get(
+  '/feedback',
+  handle(async (req, res) => {
+    const input = listInput(req.query);
+    const kind = input.text('tab') === 'review' ? 'review' : 'report';
+    const filter = sqlFilter();
+    filter.add('f.kind = ?', kind);
+    if (FEEDBACK.statuses.includes(input.text('status'))) filter.add('f.status = ?', input.text('status'));
+    if (input.q) {
+      filter.add(
+        '(u.name LIKE ? OR u.email LIKE ? OR f.message LIKE ? OR f.label LIKE ?)',
+        input.like,
+        input.like,
+        input.like,
+        input.like,
+      );
+    }
+    const [summary] = await db.query<RowDataPacket[]>(
+      `SELECT CAST(COALESCE(SUM(kind = 'report'), 0) AS UNSIGNED) AS reports,
+         CAST(COALESCE(SUM(kind = 'review'), 0) AS UNSIGNED) AS reviews,
+         ROUND(AVG(rating), 1) AS rating
+       FROM interview_feedback`,
+    );
+    res.json({
+      ...(await paginate(
+        {
+          select: `f.id, f.label, f.rating, f.score, f.reason, f.message, f.status, f.admin_note AS adminNote,
+            f.created_at AS createdAt, u.name, u.email, q.title AS question`,
+          from: `interview_feedback f JOIN users u ON u.id = f.user_id
+            LEFT JOIN interview_questions q ON q.id = f.question_id`,
+          order: 'f.created_at DESC, f.id DESC',
+        },
+        filter,
+        input,
+      )),
+      summary: summary[0],
+    });
+  }),
+);
+router.post(
+  '/feedback/:id',
+  handle(async (req, res) => {
+    const status = String(req.body?.status ?? '');
+    if (!FEEDBACK.statuses.includes(status)) return res.status(400).json({ error: 'Trạng thái không hợp lệ' });
+    const note = String(req.body?.adminNote ?? '')
+      .trim()
+      .slice(0, FEEDBACK.messageMax);
+    await db.execute('UPDATE interview_feedback SET status = ?, admin_note = ? WHERE id = ?', [
+      status,
+      note,
+      Number(req.params.id) || 0,
+    ]);
+    res.json({ ok: true });
+  }),
+);
+router.delete(
+  '/feedback/:id',
+  handle(async (req, res) => {
+    await db.execute('DELETE FROM interview_feedback WHERE id = ?', [Number(req.params.id) || 0]);
     res.json({ ok: true });
   }),
 );

@@ -8,6 +8,7 @@
     "start": "node dist/src/index.js",
     "typecheck": "tsc --noEmit",
     "test:oauth": "tsx --test scripts/oauth.test.ts",
+    "test:free": "tsx --test scripts/freeMock.test.ts",
     "test:words": "tsx --test scripts/wordFilter.test.ts",
     "test:ads": "tsx --test scripts/ads.test.ts",
     "test:list": "tsx --test scripts/list.test.ts",

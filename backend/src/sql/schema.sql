@@ -427,3 +427,24 @@ CREATE TABLE IF NOT EXISTS coffees (
   paid_at DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- đánh giá (kind = review, question_id = 0) và báo lỗi (kind = report) của buổi phỏng vấn thử
+CREATE TABLE IF NOT EXISTS interview_feedback (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  session_id CHAR(36) NOT NULL,
+  kind VARCHAR(10) NOT NULL,
+  question_id INT NOT NULL DEFAULT 0,
+  label VARCHAR(160) NOT NULL DEFAULT '',
+  rating TINYINT UNSIGNED NULL,
+  score DECIMAL(3,1) NULL,
+  reason VARCHAR(20) NOT NULL DEFAULT '',
+  message VARCHAR(1000) NOT NULL DEFAULT '',
+  status VARCHAR(10) NOT NULL DEFAULT 'new',
+  admin_note VARCHAR(1000) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_feedback (user_id, session_id, kind, question_id, reason),
+  KEY idx_feedback_list (kind, status, created_at),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
