@@ -134,3 +134,13 @@ Mục tiêu: không vi phạm bản quyền, không bị người đọc bắt b
 ## Bài hướng dẫn self-host: đi lại các bước theo đúng thứ tự (bài who-dat, 23/12/2026)
 
 Reviewer bắt được ba chỗ làm theo là kẹt: container thử ở bước đầu còn giữ cổng mà bước sau dùng lại; file compose không truyền biến môi trường mà mục sau bảo bật; số đo một lần chạy viết như luôn đúng. Trước khi giao: chạy các khối lệnh nối tiếp trên cùng máy, mọi biến bài nhắc phải có chỗ đặt trong file cấu hình, số đo một lần thì ghi “lần thử” kèm lệnh để tái lập.
+
+## Bài tổng hợp câu hỏi từ Kho phỏng vấn để giới thiệu tính năng (24/12/2026)
+
+- Tên câu hỏi lấy từ kho, đáp án ngắn viết mới; không chép đáp án VIP.
+- Báo trước đoạn đầu bao nhiêu câu trong bài mở miễn phí ở trang chi tiết; không mời "xem đáp án chi tiết" rồi để người đọc đụng tường phí.
+- Không có thống kê phỏng vấn thì không gọi là "hay gặp nhất" (cả trên bìa), ghi là mình chọn.
+- Chạy mọi khối code và khẳng định về kết quả trước khi chấm.
+- **Tiêu đề kiểu trang lớn** (chủ blog chốt 24/12/2026): “Top 50+ câu hỏi phỏng vấn X kèm đáp án (năm)”; dùng “50+”, không ghi số lẻ như 58, kể cả trên bìa và sapo.
+- **Trình bày:** bảng nhóm câu ở đầu bài; mỗi câu một `###` đánh số, đáp án bên dưới, cuối câu ghi cấp độ và link đáp án chi tiết (đánh dấu câu miễn phí). Không gộp câu hỏi và đáp án thành một đoạn đậm.
+- **Giới thiệu trước** (chủ blog chốt 24/12/2026): bài có giới thiệu tính năng của blog thì đặt mục đó ngay sau đoạn mở, trước nội dung, vì người đọc có nhu cầu mới xem. Nói thẳng câu người ta thắc mắc (“có phỏng vấn với AI không?”: có), kèm phần nào VIP, giá, điều kiện.

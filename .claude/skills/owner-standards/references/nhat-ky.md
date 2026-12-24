@@ -100,3 +100,7 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 23/12/2026 (vòng 79, bài mua tên miền): title và bìa chưa đánh vào tâm lý; đưa giá năm hai lên bìa, sapo là lộ quá sớm. Quy tắc ở mục “Tiêu đề” của `blog-writer`.
 - 23/12/2026 (vòng 80, bài mua tên miền): bài đúng nhưng chưa hay, khó giữ chân. Quy tắc ở mục “Viết cho cuốn hút” của `blog-writer`, mục 8.
 - 23/12/2026 (vòng 81, bài mua tên miền): Spaceship báo VPN/Proxy dù chủ blog không bật VPN, đổi sang 4G là hết; mình đã dặn “tắt VPN” như thể họ đang bật. Quy tắc ở mục “Bài hướng dẫn: viết cho người mới học” của `blog-writer` (`references/loai-bai.md`).
+
+- 24/12/2026: title bài tổng hợp câu hỏi “58 câu, bạn trả lời được mấy câu?” bị chê không hay. Theo kiểu trang lớn “Top 50+ … kèm đáp án”, mỗi câu một tiêu đề riêng (xem blog-writer/references/loai-bai.md).
+- 24/12/2026: phần giới thiệu tính năng để cuối bài và chưa nói rõ có phỏng vấn với AI. Giới thiệu trước nội dung, nói rõ “phỏng vấn với AI” (xem blog-writer/references/loai-bai.md).
+- 24/12/2026 (bài đăng ký Bộ Công Thương): ảnh chụp bảng đơn hàng bị chê mờ vì cắt lại từ JPEG chụp qua tiện ích Chrome. Lỗi này đã có rule (chụp bằng Playwright, deviceScaleFactor từ 2): không tận dụng ảnh chụp cũ trong _workspace, chụp mới theo rule. Hộp thoại cần đăng nhập thì giả API /auth/me trong trình duyệt.
