@@ -82,8 +82,7 @@ function FooterBrand() {
 function CompanyInfo() {
   return (
     <address className="mt-5 max-w-xs space-y-1 text-xs not-italic leading-relaxed text-muted">
-      <p className="font-semibold text-fg">Công ty TNHH MST Software</p>
-      <p>MST 4300926254</p>
+      <p className="font-semibold text-fg">Cá nhân kinh doanh Phạm Hoàng Tuấn</p>
       <p>Khu dân cư 16, Thôn Thạch Trụ Tây, Xã Lân Phong, Tỉnh Quảng Ngãi</p>
       <p>
         <a href="mailto:tuan@mstsoftware.vn" className={LINK_CLASS}>

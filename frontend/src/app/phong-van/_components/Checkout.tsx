@@ -287,7 +287,7 @@ export function Checkout({ code }: { code: string }) {
                   <span className={`${corner} top-0 right-0 rounded-tr-xl border-t-4 border-r-4`} />
                   <span className={`${corner} bottom-0 left-0 rounded-bl-xl border-b-4 border-l-4`} />
                   <span className={`${corner} right-0 bottom-0 rounded-br-xl border-r-4 border-b-4`} />
-                  {/* ảnh do VietQR dựng theo từng đơn, next/image không tối ưu thêm được gì */}
+                  {/* ảnh do SePay dựng theo từng đơn, next/image không tối ưu thêm được gì */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={order.qr}
