@@ -156,6 +156,8 @@ AVIF nhỏ hơn PNG khoảng 3-4 lần với ảnh vẽ phẳng (đo trên 59 �
 - **Xem trên điện thoại (đo 17/12/2026):** ảnh rộng 1280px hiển thị khoảng 343px trên màn 390px (thu 0,27 lần), chữ 26px chỉ còn khoảng 7px. Người đọc phải bấm vào ảnh để phóng to. Vì vậy: ảnh nào nhiều chữ (bảng, sơ đồ tuần tự) thì giảm số chữ, rút nhãn còn 1-3 từ và đưa phần giải thích xuống chú thích Markdown; ảnh quan trọng dùng chữ 34-40px thay vì 26px; bìa phải đọc được ở chiều rộng 320px.
 - **Chế độ tối:** ảnh vẽ nền trắng hiện thành khung trắng giữa trang tối. Chấp nhận vì không làm bản nền tối riêng; frontend đã làm ảnh trong bài tối nhẹ (`.dark .article img` trong `globals.css`). Không vẽ chữ trắng hay nền trong suốt vì sẽ mất chữ ở chế độ sáng.
 
+**Vẽ lại ảnh đã cho chủ blog xem (kể cả mới ở local) thì đổi tên file** (`-v2`, `-v3`), cập nhật `content_md` và `thumbnail`: giữ tên cũ thì trình duyệt và `/_next/image` vẫn trả ảnh cũ (chủ blog gặp 24/12/2026).
+
 ## Sơ đồ cách cũ, cách mới là sơ đồ luồng (chủ blog chốt 20/12/2026)
 
 Hộp ghi chung chung bị chê “ghi không hiểu”, bảng theo thời gian hai cột bị chê “mất nhiều thời gian mới hiểu”. Đúng kiểu: **flow đi từ trên xuống**, mỗi ô một việc bằng lời thường, có nhánh Có/Không; cách cũ có ô cam ghi **“KẼ HỞ”** đúng chỗ lỗi và người thứ hai mũi tên chen vào; kết quả ở ô cuối. Cách mới là hình riêng cùng kiểu, ô kẽ hở biến mất. Không dùng bảng cho thứ tự thao tác.
