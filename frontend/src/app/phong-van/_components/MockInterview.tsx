@@ -15,6 +15,7 @@ import { reaction, say } from '@/lib/mascot';
 import { ANSWER_MIN } from './AnswerBox';
 import { Confetti } from './Confetti';
 import { Credit } from './Credit';
+import { ReportButton, ReviewForm } from './Feedback';
 import { GradeResult } from './GradeResult';
 import { InterviewRoom } from './InterviewRoom';
 import { Interviewer } from './Interviewer';
@@ -26,9 +27,17 @@ import { LevelBadge, PASS_SCORE, ScoreRing } from './ui';
 /** Undefined là đang chấm, null là bỏ qua, chuỗi là lỗi. */
 type Outcome = Omit<Grade, 'remaining'> | string | null | undefined;
 
-type Props = { sets: SetOption[]; levels: string[]; cloudVoice: boolean; cloudText: boolean };
+type Props = {
+  sets: SetOption[];
+  levels: string[];
+  cloudVoice: boolean;
+  cloudText: boolean;
+  /** Ngày miễn phí cuối cùng; null là chỉ VIP mới vào được. */
+  freeDay: string | null;
+  freeQuota: number;
+};
 
-export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
+export function MockInterview({ sets, levels, cloudVoice, cloudText, freeDay, freeQuota }: Props) {
   const me = useMe();
   const [choice, setChoice] = useState(0);
   const [level, setLevel] = useState('');
@@ -36,6 +45,8 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
   // 0 phút là không giới hạn thời gian
   const [minutes, setMinutes] = useState(0);
   const [deadline, setDeadline] = useState(0);
+  // gom đánh giá và báo lỗi của cùng một buổi
+  const [session, setSession] = useState({ sessionId: '', label: '' });
   const [questions, setQuestions] = useState<MockQuestion[]>([]);
   const [index, setIndex] = useState(0);
   const [muted, setMuted] = useState(false);
@@ -49,6 +60,8 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
     mutationFn: () => startMock({ topic: sets[choice].topic, set: sets[choice].set, level }),
     onSuccess: (all) => {
       const items = all.slice(0, count);
+      const label = [sets[choice].name, level, `${items.length} câu`].filter(Boolean).join(' · ');
+      setSession({ sessionId: crypto.randomUUID(), label });
       setDeadline(minutes && Date.now() + minutes * 60_000);
       setQuestions(items);
       if (cloudVoice) warmVoice(items[0].id);
@@ -113,6 +126,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
         cloudText={cloudText}
         deadline={deadline}
         nextId={questions[index + 1]?.id}
+        session={session}
         onMute={() => setMuted(!muted)}
         onDone={next}
       />
@@ -168,6 +182,7 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
           </Link>
           <Credit />
         </section>
+        <ReviewForm {...session} score={average} />
         <ul className="space-y-3 rounded-3xl bg-bg p-3 text-fg">
           {questions.map((question, i) => {
             const outcome = outcomes[i];
@@ -204,12 +219,21 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
                       </button>
                     </form>
                   )}
-                  <Link
-                    href={`/phong-van/${question.path}`}
-                    className="mt-3 inline-block py-2 text-sm font-semibold text-accent underline"
-                  >
-                    Xem đáp án và trả lời lại
-                  </Link>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4">
+                    <Link
+                      href={`/phong-van/${question.path}`}
+                      className="inline-block py-2 text-sm font-semibold text-accent underline"
+                    >
+                      Xem đáp án và trả lời lại
+                    </Link>
+                    <ReportButton
+                      {...session}
+                      questionId={question.id}
+                      className="min-h-11 text-sm text-muted underline hover:text-fg"
+                    >
+                      Báo lỗi câu này
+                    </ReportButton>
+                  </div>
                 </details>
               </li>
             );
@@ -219,7 +243,8 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
     );
   }
 
-  const allowed = Boolean(me?.vip || me?.isAdmin);
+  const vip = Boolean(me?.vip || me?.isAdmin);
+  const allowed = vip || Boolean(freeDay);
   return (
     <section className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-5 py-14 text-center sm:py-6">
       {me === null && <AuthButton headless />}
@@ -238,6 +263,11 @@ export function MockInterview({ sets, levels, cloudVoice, cloudText }: Props) {
       <p className="mt-3 max-w-md text-white/75 sm:max-w-none sm:text-sm">
         Nói chuyện bằng giọng thật, trả lời bí là bị cà khịa. Đeo tai nghe thì tốt nhất, hết buổi mới biết điểm.
       </p>
+      {freeDay && !vip && (
+        <p className="mt-3 rounded-full border border-sun bg-sun/15 px-4 py-2 text-sm font-semibold">
+          Miễn phí đến hết {freeDay} · {freeQuota} lượt chấm mỗi 30 ngày
+        </p>
+      )}
       {allowed && (
         <button
           type="button"

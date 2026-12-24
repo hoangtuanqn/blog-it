@@ -29,6 +29,9 @@ export const bulkContent = ({ kind, ...input }: { kind: ContentKind; ids: string
 
 export const adminDelete = (path: string) => http.delete(path);
 
+export const updateFeedback = ({ id, ...body }: { id: number; status: string; adminNote: string }) =>
+  http.post(API_ROUTES.admin.feedbackItem(id), body);
+
 export const markMessageRead = (id: number) => http.post(API_ROUTES.admin.messageRead(id), {});
 
 export const uploadMedia = async (folder: string, file: File) =>

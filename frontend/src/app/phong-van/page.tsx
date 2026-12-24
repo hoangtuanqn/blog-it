@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatPrice, getPricing, getReview, getTopics } from '@/lib/interview';
+import { formatPrice, getPricing, getReview, getTopics, lastFreeDay } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
 import { DeleteData } from './_components/DeleteData';
 import { HowToPractice } from './_components/HowToPractice';
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function InterviewHome() {
-  const [topics, { items: plans }, due] = await Promise.all([getTopics(), getPricing(), getReview()]);
+  const [topics, { items: plans, freeUntil }, due] = await Promise.all([getTopics(), getPricing(), getReview()]);
   const sets = topics.flatMap((topic) => topic.sets);
   const questions = sets.reduce((sum, set) => sum + set.total, 0);
   const tabs = topics
@@ -70,7 +70,7 @@ export default async function InterviewHome() {
                 href="/phong-van/phong-van-thu"
                 className="flex min-h-12 items-center rounded-full bg-sun px-7 font-bold text-onsun shadow-lg shadow-black/20 hover:opacity-90"
               >
-                Phỏng vấn thử bằng giọng nói (VIP)
+                Phỏng vấn thử bằng giọng nói ({freeUntil ? `miễn phí đến ${lastFreeDay(freeUntil)}` : 'VIP'})
               </Link>
               <a
                 href="#de-luyen"

@@ -75,6 +75,7 @@ export type AdminStats = {
   comments: number;
   reports: number;
   unread: number;
+  feedback: number;
   top: { slug: string; title: string; reads_count: number }[];
 };
 export type PostStatus = 'draft' | 'published' | 'trash';
@@ -254,3 +255,18 @@ export type AiUsage = { today: AiPeriod; month: AiPeriod; dailyBudgetUsd: number
 export type GlossaryTerm = { slug: string; term: string; short_desc: string };
 export type GlossaryDetail = GlossaryTerm & { body_md: string };
 export type GlossaryMap = Record<string, Pick<GlossaryTerm, 'term' | 'short_desc'>>;
+
+export type InterviewFeedback = {
+  id: number;
+  label: string;
+  rating: number | null;
+  score: string | null;
+  reason: string;
+  message: string;
+  status: string;
+  adminNote: string;
+  createdAt: string;
+  name: string;
+  email: string;
+  question: string | null;
+};

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatPrice, getPricing, getTopics } from '@/lib/interview';
+import { formatPrice, getPricing, getTopics, lastFreeDay } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
 import { BuyButton, VipNotice } from '../_components/Buy';
 import { CheckIcon, Crumbs } from '../_components/ui';
@@ -11,10 +11,14 @@ export const metadata: Metadata = pageMetadata({
   path: '/phong-van/bang-gia',
 });
 
-const faq = (open: boolean) => [
+const faq = (open: boolean, freeDay: string | null) => [
   [
     'Gói Free được xem gì?',
-    'Mọi câu hỏi đều hiện. 20% số câu của mỗi đề mở trọn đáp án, các câu còn lại hiện đoạn mở đầu. Giọng nói, AI chấm và phỏng vấn thử dành cho VIP.',
+    `Mọi câu hỏi đều hiện. 20% số câu của mỗi đề mở trọn đáp án, các câu còn lại hiện đoạn mở đầu. ${
+      freeDay
+        ? `Phỏng vấn thử bằng giọng nói miễn phí đến hết ${freeDay}.`
+        : 'Giọng nói, AI chấm và phỏng vấn thử dành cho VIP.'
+    }`,
   ],
   [
     'Có hoàn tiền không?',
@@ -49,7 +53,8 @@ const yes = (
 );
 
 export default async function PricingPage() {
-  const [{ items: plans, open, trial, grading }, topics] = await Promise.all([getPricing(), getTopics()]);
+  const [{ items: plans, open, trial, grading, freeUntil }, topics] = await Promise.all([getPricing(), getTopics()]);
+  const freeDay = freeUntil ? lastFreeDay(freeUntil) : null;
   const sets = topics.flatMap((topic) => topic.sets);
   const total = sets.reduce((sum, set) => sum + set.total, 0);
   const free = sets.reduce((sum, set) => sum + set.free, 0);
@@ -64,8 +69,12 @@ export default async function PricingPage() {
     ...(grading
       ? [
           ['Nghe câu hỏi và trả lời bằng giọng nói', 'Không', yes],
-          ['Gửi câu trả lời cho AI chấm và nhận xét', 'Không', `${grading.vip} lượt mỗi 30 ngày`],
-          ['Phỏng vấn thử với Tech Lead, bị hỏi vặn như thật', 'Không', yes],
+          [
+            'Gửi câu trả lời cho AI chấm và nhận xét',
+            freeDay ? `Trong phỏng vấn thử: ${grading.free} lượt mỗi 30 ngày, đến ${freeDay}` : 'Không',
+            `${grading.vip} lượt mỗi 30 ngày`,
+          ],
+          ['Phỏng vấn thử với Tech Lead, bị hỏi vặn như thật', freeDay ? `Miễn phí đến ${freeDay}` : 'Không', yes],
         ]
       : []),
   ];
@@ -81,6 +90,11 @@ export default async function PricingPage() {
             Rẻ hơn <span className="scribble text-sun">một lần trượt phỏng vấn</span>
           </h1>
           <p className="mt-4 text-lg text-white/75">Trả một lần, mở toàn bộ đáp án. Không tự động trừ tiền.</p>
+          {freeDay && (
+            <p className="mt-4 text-sm font-semibold text-sun">
+              Phỏng vấn thử miễn phí đến hết {freeDay}. Mua VIP trong đợt này: bật ngay, thời hạn tính từ sau ngày đó.
+            </p>
+          )}
           <VipNotice />
         </div>
       </header>
@@ -136,7 +150,7 @@ export default async function PricingPage() {
                     </li>
                   ))}
                 </ul>
-                <BuyButton plan={plan} open={open} best={best} />
+                <BuyButton plan={plan} freeDay={freeDay} open={open} best={best} />
               </li>
             );
           })}
@@ -217,7 +231,7 @@ export default async function PricingPage() {
         <section className="mx-auto mt-20 max-w-2xl">
           <h2 className="text-center font-display text-2xl font-bold">Câu hỏi thường gặp</h2>
           <div className="mt-6">
-            {faq(open).map(([question, answer]) => (
+            {faq(open, freeDay).map(([question, answer]) => (
               <details key={question} className="border-b border-line">
                 <summary className="flex min-h-14 items-center font-semibold">{question}</summary>
                 <p className="pb-4 text-muted">{answer}</p>

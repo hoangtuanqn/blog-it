@@ -22,7 +22,17 @@ const TERMS = [
 ];
 
 /** Luật TMĐT bắt người mua xem lại đơn và tự tích đồng ý trước khi đặt. */
-function OrderReview({ plan, onClose, onConfirm }: { plan: Plan; onClose: () => void; onConfirm: () => void }) {
+function OrderReview({
+  plan,
+  freeDay,
+  onClose,
+  onConfirm,
+}: {
+  plan: Plan;
+  freeDay: string | null;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [agreed, setAgreed] = useState(false);
   useEffect(() => {
@@ -32,6 +42,7 @@ function OrderReview({ plan, onClose, onConfirm }: { plan: Plan; onClose: () => 
   const rows = [
     ['Số lượng', '1'],
     ['Khuyến mãi', 'Không có'],
+    ...(freeDay ? [['Thời hạn tính từ', `sau ngày ${freeDay}, VIP bật ngay`]] : []),
     ['Phí giao hàng, phí khác', '0đ'],
     ['Thanh toán', 'Chuyển khoản hoặc VietQR'],
   ];
@@ -121,7 +132,17 @@ function OrderReview({ plan, onClose, onConfirm }: { plan: Plan; onClose: () => 
   );
 }
 
-export function BuyButton({ plan, open, best }: { plan: Plan; open: boolean; best: boolean }) {
+export function BuyButton({
+  plan,
+  open,
+  best,
+  freeDay,
+}: {
+  plan: Plan;
+  open: boolean;
+  best: boolean;
+  freeDay: string | null;
+}) {
   const me = useMe();
   const router = useRouter();
   const [reviewing, setReviewing] = useState(false);
@@ -147,6 +168,7 @@ export function BuyButton({ plan, open, best }: { plan: Plan; open: boolean; bes
       </button>
       {reviewing && (
         <OrderReview
+          freeDay={freeDay}
           plan={plan}
           onClose={() => setReviewing(false)}
           onConfirm={() => {

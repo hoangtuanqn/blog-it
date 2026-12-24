@@ -1,4 +1,4 @@
-import { getPricing, getTopics, LEVELS } from '@/lib/interview';
+import { getPricing, getTopics, lastFreeDay, LEVELS } from '@/lib/interview';
 import { pageMetadata } from '@/lib/seo';
 import { MockInterview } from '../_components/MockInterview';
 
@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function MockPage() {
-  const [topics, { voice, transcribing }] = await Promise.all([getTopics(), getPricing()]);
+  const [topics, { voice, transcribing, grading, freeUntil }] = await Promise.all([getTopics(), getPricing()]);
   // đề nhiều câu đứng đầu để mặc định có đủ 8 câu
   const sets = topics
     .flatMap((topic) =>
@@ -25,7 +25,14 @@ export default async function MockPage() {
     .sort((a, b) => b.total - a.total);
   return (
     <main id="main" className="stage min-h-dvh max-lg:-mb-[calc(3.5rem+env(safe-area-inset-bottom))]">
-      <MockInterview sets={sets} levels={LEVELS} cloudVoice={voice} cloudText={transcribing} />
+      <MockInterview
+        sets={sets}
+        levels={LEVELS}
+        cloudVoice={voice}
+        cloudText={transcribing}
+        freeDay={freeUntil ? lastFreeDay(freeUntil) : null}
+        freeQuota={grading?.free ?? 0}
+      />
     </main>
   );
 }

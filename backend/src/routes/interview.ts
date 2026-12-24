@@ -2,7 +2,7 @@ import express, { Router, type NextFunction, type Request, type Response } from 
 import type { RowDataPacket } from 'mysql2';
 import db from '~/db';
 import { cookies, loadUser, rand, requireUser, setCookie } from '~/auth';
-import { GRADING, INTERVIEW, SECONDS_PER_DAY, TALK, VOICE } from '~/config/constants';
+import { FEEDBACK, GRADING, INTERVIEW, SECONDS_PER_DAY, TALK, VOICE } from '~/config/constants';
 import { gradeAnswer, gradingEnabled, type Rubric } from '~/services/grading';
 import { listInput, sqlFilter } from '~/services/listQuery';
 import { rankPosts } from '~/services/postSearch';
@@ -16,6 +16,8 @@ import { related } from '~/services/related';
 import { cachedVoice, synthesize, transcribe, transcribeEnabled, voiceEnabled } from '~/services/voice';
 import { reply, type Turn } from '~/services/interviewer';
 import { dueQuestions, type Scored } from '~/services/review';
+import { freeMockOpen } from '~/services/freeMock';
+import { parseFeedback } from '~/services/feedback';
 import { meterAllows, readMeter, teaser, writeMeter } from '~/services/interviewAccess';
 
 const router = Router();
@@ -46,14 +48,17 @@ async function bestScores(userId?: number) {
 // đạt từ điểm này thì không còn tính là câu yếu
 const PASS = GRADING.passScore;
 
-// AI chấm chỉ dành cho VIP, hạn mức tính trong 30 ngày gần nhất
-async function gradeQuota(userId: number) {
+// phỏng vấn thử và AI chấm dành cho VIP, trừ đợt miễn phí
+const mayInterview = (req: Request) => Boolean(req.vip) || freeMockOpen();
+
+// hạn mức tính trong 30 ngày gần nhất
+async function gradeQuota(userId: number, vip: boolean) {
   const [[{ used }]] = await db.execute<RowDataPacket[]>(
     `SELECT COUNT(*) AS used FROM interview_attempts
      WHERE user_id = ? AND created_at > NOW() - INTERVAL 30 DAY`,
     [userId],
   );
-  const limit = GRADING.vipMonthly;
+  const limit = vip ? GRADING.vipMonthly : GRADING.freeMonthly;
   return { limit, left: Math.max(0, limit - Number(used)) };
 }
 
@@ -61,14 +66,21 @@ const handle =
   (work: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
     work(req, res).catch(next);
 
+// tài khoản thường hết lượt chấm thì cũng không được gọi tiếp các dịch vụ AI tốn tiền
+async function usedUp(req: Request) {
+  return !req.vip && !(await gradeQuota(req.user!.id, false)).left;
+}
+const USED_UP = 'Bạn đã dùng hết lượt miễn phí trong 30 ngày';
+
 router.get(
   '/plans',
   handle(async (req, res) => {
     const open = paymentOpen() && (await hasQuestions());
     const voice = voiceEnabled();
-    const grading = gradingEnabled() ? { vip: GRADING.vipMonthly } : null;
+    const grading = gradingEnabled() ? { vip: GRADING.vipMonthly, free: GRADING.freeMonthly } : null;
     const transcribing = transcribeEnabled();
-    res.json({ items: INTERVIEW.plans, open, trial: INTERVIEW.meterPerDay, voice, transcribing, grading });
+    const freeUntil = freeMockOpen() ? INTERVIEW.freeMockUntil : null;
+    res.json({ items: INTERVIEW.plans, open, trial: INTERVIEW.meterPerDay, voice, transcribing, grading, freeUntil });
   }),
 );
 
@@ -222,7 +234,7 @@ router.get(
       "SELECT slug, title FROM posts WHERE status = 'published'",
     );
     const scores = await bestScores(req.user?.id);
-    const gradesLeft = req.user && vip ? (await gradeQuota(req.user.id)).left : null;
+    const gradesLeft = req.user && vip ? (await gradeQuota(req.user.id, true)).left : null;
     const full = {
       answer: row.answer_md,
       keyPoints: row.key_points_md,
@@ -275,7 +287,7 @@ router.post(
   requireUser,
   handle(async (req, res) => {
     if (!gradingEnabled()) return res.status(503).json({ error: 'Chấm bằng AI chưa mở' });
-    if (!req.vip) return res.status(403).json({ error: 'Vui lòng nâng cấp VIP để được AI chấm câu trả lời' });
+    if (!mayInterview(req)) return res.status(403).json({ error: 'Vui lòng nâng cấp VIP để được AI chấm câu trả lời' });
     const answer = String(req.body?.answer ?? '').trim();
     if (answer.length < GRADING.answerMin || answer.length > GRADING.answerMax) {
       return res.status(400).json({ error: `Câu trả lời cần từ ${GRADING.answerMin} đến ${GRADING.answerMax} ký tự` });
@@ -293,7 +305,7 @@ router.post(
     }
     inFlight.add(userId);
     try {
-      const { limit, left } = await gradeQuota(userId);
+      const { limit, left } = await gradeQuota(userId, Boolean(req.vip));
       if (!left) return res.status(429).json({ error: `Bạn đã dùng hết ${limit} lượt chấm trong 30 ngày` });
 
       const grade = await gradeAnswer(question, answer);
@@ -367,8 +379,8 @@ router.post(
   requireUser,
   handle(async (req, res) => {
     if (!gradingEnabled()) return res.status(503).json({ error: 'Chấm bằng AI chưa mở' });
-    if (!req.vip) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
-    const { left } = await gradeQuota(req.user!.id);
+    if (!mayInterview(req)) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
+    const { left } = await gradeQuota(req.user!.id, Boolean(req.vip));
     if (left < GRADING.mockSize) {
       return res.status(429).json({ error: `Cần còn ít nhất ${GRADING.mockSize} lượt chấm, bạn còn ${left}` });
     }
@@ -395,6 +407,7 @@ router.delete(
   requireUser,
   handle(async (req, res) => {
     await db.execute("UPDATE interview_attempts SET answer = '', result = '{}' WHERE user_id = ?", [req.user!.id]);
+    await db.execute('DELETE FROM interview_feedback WHERE user_id = ?', [req.user!.id]);
     res.status(204).end();
   }),
 );
@@ -404,7 +417,7 @@ router.post(
   requireUser,
   handle(async (req, res) => {
     if (!gradingEnabled()) return res.status(503).json({ error: 'Chấm bằng AI chưa mở' });
-    if (!req.vip) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
+    if (!mayInterview(req)) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
     const turns: Turn[] = Array.isArray(req.body?.turns) ? req.body.turns : [];
     const valid =
       turns.length > 0 &&
@@ -412,6 +425,7 @@ router.post(
       turns.every((turn) => (turn?.who === 'sep' || turn?.who === 'ban') && typeof turn.text === 'string') &&
       turns.reduce((sum, turn) => sum + turn.text.length, 0) <= TALK.maxChars;
     if (!valid) return res.status(400).json({ error: 'Hội thoại không hợp lệ' });
+    if (await usedUp(req)) return res.status(429).json({ error: USED_UP });
     if (isRateLimited(`talk:${req.user!.id}`, TALK.userLimit)) {
       return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
     }
@@ -437,8 +451,9 @@ router.post(
   express.raw({ type: ['audio/*', 'video/webm'], limit: VOICE.transcribe.maxBytes }),
   handle(async (req, res) => {
     if (!transcribeEnabled()) return res.status(503).json({ error: 'Chưa bật chép lời' });
-    if (!req.vip) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
+    if (!mayInterview(req)) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
     if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Chưa có đoạn ghi âm' });
+    if (await usedUp(req)) return res.status(429).json({ error: USED_UP });
     if (isRateLimited(`transcribe:${req.user!.id}`, TALK.userLimit)) {
       return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
     }
@@ -462,7 +477,7 @@ router.get(
   requireUser,
   handle(async (req, res) => {
     if (!voiceEnabled()) return res.status(503).json({ error: 'Chưa bật giọng đọc' });
-    if (!req.vip) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
+    if (!mayInterview(req)) return res.status(403).json({ error: 'Phỏng vấn thử dành cho VIP' });
     if (isRateLimited(`voice:${req.user!.id}`, VOICE.userLimit)) {
       return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
     }
@@ -481,6 +496,37 @@ router.get(
       .set('Cache-Control', 'private, no-cache')
       .type('audio/wav')
       .send(await cachedVoice(text));
+  }),
+);
+
+// đánh giá thì mỗi buổi một dòng, báo lỗi thì mỗi câu và loại lỗi một dòng; gửi lại là ghi đè và mở lại
+router.post(
+  '/feedback',
+  requireUser,
+  handle(async (req, res) => {
+    const input = parseFeedback(req.body);
+    if (typeof input === 'string') return res.status(400).json({ error: input });
+    if (isRateLimited(`feedback:${req.user!.id}`, FEEDBACK.userLimit)) {
+      return res.status(429).json({ error: 'Bạn gửi nhanh quá, chờ một chút' });
+    }
+    await db.execute(
+      `INSERT INTO interview_feedback (user_id, session_id, kind, question_id, label, rating, score, reason, message)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE rating = VALUES(rating), score = VALUES(score),
+         message = VALUES(message), status = 'new'`,
+      [
+        req.user!.id,
+        input.sessionId,
+        input.kind,
+        input.questionId,
+        input.label,
+        input.rating,
+        input.score,
+        input.reason,
+        input.message,
+      ],
+    );
+    res.status(204).end();
   }),
 );
 

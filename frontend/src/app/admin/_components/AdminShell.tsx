@@ -14,7 +14,7 @@ type Entry = {
   href: string;
   label: string;
   icon: string;
-  badge?: 'reports' | 'unread';
+  badge?: 'reports' | 'unread' | 'feedback';
   children?: { href: string; label: string }[];
 };
 
@@ -45,6 +45,7 @@ const MENU: (Entry | 'separator')[] = [
   { href: '/admin/comments', label: 'Bình luận', icon: 'admin-comments', badge: 'reports' },
   'separator',
   { href: '/admin/ads', label: 'Quảng cáo', icon: 'megaphone' },
+  { href: '/admin/feedback', label: 'Phỏng vấn thử', icon: 'microphone', badge: 'feedback' },
   { href: '/admin/messages', label: 'Lời nhắn', icon: 'email', badge: 'unread' },
   { href: '/admin/users', label: 'Người dùng', icon: 'admin-users' },
   { href: '/admin/orders', label: 'Đơn VIP', icon: 'cart' },

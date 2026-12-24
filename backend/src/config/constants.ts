@@ -173,6 +173,8 @@ export const INTERVIEW = {
   nearbyRadius: 5,
   relatedSize: 5,
   relatedPosts: 3,
+  // phỏng vấn thử mở cho mọi người đã đăng nhập đến trước mốc này (hết ngày 01/02/2027 giờ Việt Nam)
+  freeMockUntil: new Date('2027-02-02T00:00:00+07:00'),
   plans: [
     { id: 'm3', months: 3, price: 199_000 },
     { id: 'm8', months: 8, price: 349_000 },
@@ -206,6 +208,8 @@ export const GRADING = {
   answerMin: 20,
   answerMax: 4000,
   vipMonthly: 150,
+  // hạn mức của tài khoản thường trong đợt miễn phí: mỗi lượt là tiền API
+  freeMonthly: 40,
   passScore: 8,
   mockSize: 8,
   ipLimit: { max: 40, windowMs: HOUR_MS },
@@ -238,4 +242,13 @@ export const VOICE = {
   userLimit: { max: 120, windowMs: HOUR_MS },
   // chép lời file ghi âm; 2 phút ở 32 kbps chưa tới 500 KB
   transcribe: { url: 'https://api.elevenlabs.io/v1/speech-to-text', model: 'scribe_v2', maxBytes: '2mb' },
+};
+
+// đánh giá và báo lỗi buổi phỏng vấn thử
+export const FEEDBACK = {
+  reasons: ['voice', 'transcript', 'grading', 'question', 'other'],
+  statuses: ['new', 'processing', 'resolved', 'dismissed'],
+  messageMax: 1000,
+  labelMax: 160,
+  userLimit: { max: 30, windowMs: HOUR_MS },
 };
