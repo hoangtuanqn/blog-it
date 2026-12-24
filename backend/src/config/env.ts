@@ -35,12 +35,15 @@ export const env = {
     from: process.env.MAIL_FROM,
     fromName: process.env.MAIL_FROM_NAME || 'Tuấn IT',
   },
-  sepay: {
-    account: process.env.SEPAY_ACCOUNT || '',
-    bank: process.env.SEPAY_BANK || '',
-    holder: process.env.SEPAY_HOLDER || '',
-    secret: process.env.SEPAY_WEBHOOK_SECRET || '',
+  // tài khoản nhận tiền VIP
+  pay: {
+    account: process.env.PAY_ACCOUNT || '',
+    bank: process.env.PAY_BANK || '',
+    holder: process.env.PAY_HOLDER || '',
   },
+  // token của webhook đang dùng; để trống thì webhook đó từ chối mọi request
+  pay2sToken: process.env.PAY2S_WEBHOOK_TOKEN || '',
+  sepaySecret: process.env.SEPAY_WEBHOOK_SECRET || '',
   // mời cà phê dùng chung tài khoản nhận tiền của web; đặt đủ ba biến COFFEE_* để nhận vào tài khoản khác
   coffee: process.env.COFFEE_ACCOUNT
     ? {
@@ -49,9 +52,9 @@ export const env = {
         holder: process.env.COFFEE_HOLDER || '',
       }
     : {
-        bank: process.env.SEPAY_BANK || '',
-        account: process.env.SEPAY_ACCOUNT || '',
-        holder: process.env.SEPAY_HOLDER || '',
+        bank: process.env.PAY_BANK || '',
+        account: process.env.PAY_ACCOUNT || '',
+        holder: process.env.PAY_HOLDER || '',
       },
   githubToken: process.env.GITHUB_TOKEN,
   anthropicApiKey: process.env.ANTHROPIC_API_KEY,

@@ -2,7 +2,13 @@ import crypto from 'crypto';
 import { PAYMENT } from '~/config/constants';
 import { env } from '~/config/env';
 
-export const paymentOpen = () => Object.values(env.sepay).every(Boolean);
+export const paymentOpen = () => Object.values(env.pay).every(Boolean) && Boolean(env.pay2sToken || env.sepaySecret);
+
+export function validBearer(token: string, header: string) {
+  const expected = Buffer.from(`Bearer ${token}`);
+  const given = Buffer.from(header);
+  return Boolean(token) && given.length === expected.length && crypto.timingSafeEqual(given, expected);
+}
 
 export const newOrderCode = () =>
   PAYMENT.codePrefix + String(crypto.randomInt(10 ** PAYMENT.codeDigits)).padStart(PAYMENT.codeDigits, '0');
@@ -23,12 +29,7 @@ export function validSignature(secret: string, timestamp: string, rawBody: Buffe
 }
 
 export function qrUrl(amount: number, code: string) {
-  const query = new URLSearchParams({
-    acc: env.sepay.account,
-    bank: env.sepay.bank,
-    amount: String(amount),
-    des: code,
-    template: 'compact',
-  });
-  return `${PAYMENT.qrUrl}?${query}`;
+  const { account, bank, holder } = env.pay;
+  const image = `${PAYMENT.qrUrl}/${encodeURIComponent(bank)}-${encodeURIComponent(account)}-${PAYMENT.qrTemplate}.png`;
+  return `${image}?${new URLSearchParams({ amount: String(amount), addInfo: code, accountName: holder })}`;
 }

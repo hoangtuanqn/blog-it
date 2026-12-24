@@ -180,12 +180,13 @@ export const INTERVIEW = {
 };
 
 export const PAYMENT = {
-  // mã đơn nằm trong nội dung chuyển khoản; mẫu trên SePay phải khớp tiền tố và độ dài này
+  // mã đơn nằm trong nội dung chuyển khoản; mẫu trên cổng đối soát phải khớp tiền tố và độ dài này
   codePrefix: 'PV',
   codeDigits: 8,
   // hạn hiển thị cho người mua, trong hạn thì dùng lại đơn đang chờ; tiền về trễ vẫn được kích hoạt
   payMinutes: 30,
-  qrUrl: 'https://vietqr.app/img',
+  qrUrl: 'https://img.vietqr.io/image',
+  qrTemplate: 'compact2',
 };
 
 export const COFFEE = {

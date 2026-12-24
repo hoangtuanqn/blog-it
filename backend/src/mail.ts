@@ -165,9 +165,9 @@ export function sendOrderCreated(user: MailUser, order: OrderMail) {
   const body =
     `<p>Chào ${esc(user.name)}, đơn VIP ${order.months} tháng của bạn đang chờ chuyển khoản.</p>` +
     table([
-      ['Ngân hàng', env.sepay.bank],
-      ['Số tài khoản', env.sepay.account],
-      ['Chủ tài khoản', env.sepay.holder],
+      ['Ngân hàng', env.pay.bank],
+      ['Số tài khoản', env.pay.account],
+      ['Chủ tài khoản', env.pay.holder],
       ['Số tiền', money(order.amount)],
       ['Nội dung', order.code],
       ['Chuyển trước', deadline],
@@ -220,6 +220,6 @@ export function sendCoffee(to: string, coffee: { name: string; message: string; 
   return send({
     to,
     subject: `${from.replace(/\s+/g, ' ')} mời bạn ly cà phê`,
-    html: wrap(body, 'Thư gửi tự động khi SePay báo tiền vào.'),
+    html: wrap(body, 'Thư gửi tự động khi có tiền vào.'),
   });
 }
