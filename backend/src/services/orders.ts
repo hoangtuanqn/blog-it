@@ -1,6 +1,7 @@
 import type { RowDataPacket } from 'mysql2';
 import db from '~/db';
 import { sendVipActivated, type VipReceipt } from '~/mail';
+import { INTERVIEW } from '~/config/constants';
 
 /** Chưa có câu hỏi nào thì không bán: người mua sẽ trả tiền mà không nhận được gì. */
 export async function hasQuestions() {
@@ -27,12 +28,13 @@ export async function activateOrder(code: string, payment: { amount: number; sep
       // khóa người mua để hai đơn trả cùng lúc vẫn cộng dồn đủ số tháng
       await conn.execute('SELECT id FROM users WHERE id = ? FOR UPDATE', [order.user_id]);
       await conn.execute(
+        // mua trong đợt miễn phí: VIP bật ngay, số tháng tính từ khi đợt đó kết thúc
         `UPDATE orders SET status = 'paid', paid_at = NOW(), sepay_id = ?, expires_at = DATE_ADD(
-           COALESCE((SELECT until FROM (SELECT MAX(expires_at) AS until FROM orders
-             WHERE user_id = ? AND expires_at > NOW()) AS current), NOW()),
+           GREATEST(COALESCE((SELECT until FROM (SELECT MAX(expires_at) AS until FROM orders
+             WHERE user_id = ? AND expires_at > NOW()) AS current), NOW()), FROM_UNIXTIME(?)),
            INTERVAL ? MONTH)
          WHERE id = ?`,
-        [payment?.sepayId ?? null, order.user_id, order.months, order.id],
+        [payment?.sepayId ?? null, order.user_id, INTERVIEW.freeMockUntil.getTime() / 1000, order.months, order.id],
       );
     }
     await conn.commit();
