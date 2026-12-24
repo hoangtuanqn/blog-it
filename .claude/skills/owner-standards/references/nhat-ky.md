@@ -106,3 +106,4 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 24/12/2026 (bài đăng ký Bộ Công Thương): ảnh chụp bảng đơn hàng bị chê mờ vì cắt lại từ JPEG chụp qua tiện ích Chrome. Lỗi này đã có rule (chụp bằng Playwright, deviceScaleFactor từ 2): không tận dụng ảnh chụp cũ trong _workspace, chụp mới theo rule. Hộp thoại cần đăng nhập thì giả API /auth/me trong trình duyệt.
 - 24/12/2026: web tự tối trên nhiều thiết bị (theo hệ điều hành) → mặc định luôn sáng, chỉ tối khi người dùng bấm.
 - 24/12/2026, bài RAG: số trong ví dụ phải thực tế như các công ty khác; muốn chuyện mở bài hay hơn (AI đáp theo kiến thức chung, công ty MST Software quy định khác).
+- 24/12/2026, bài RAG: không ném thuật ngữ đột ngột (“Embedding là gì?”); phải dẫn dắt từ vấn đề rồi mới gọi tên. Quy tắc ở blog-writer, mục Giọng văn.
