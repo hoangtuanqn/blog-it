@@ -116,6 +116,8 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 
 - **Không ghi “(ví dụ)”, “minh họa” trên bìa/thumbnail** (chủ blog chốt 24/12/2026, bài RAG: người xem không cần biết). Ghi chú đó nếu cần thì đặt trong thân bài.
 
+- **Thuật ngữ trên thumbnail chỉ lấy đúng từ có trong bài**, loại phổ biến (Embedding, Vector, BM25, Reranking…), không dùng tên lạ như “TF saturation” (chủ blog chốt 24/12/2026).
+
 ## Chú thích ảnh
 
 Nói người đọc cần nhìn gì ("Hình 2. Request ghi đi qua cache trước khi xuống DB: nhìn mũi tên cam."), không đặt tên hình kiểu "Hình 1: Kiến trúc X".
