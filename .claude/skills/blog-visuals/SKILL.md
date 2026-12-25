@@ -109,6 +109,8 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 
 ## Ảnh bìa: đọc được khi lướt, gợi tò mò (chủ blog chốt 23/12/2026)
 
+- **Bài hướng dẫn nhận ưu đãi: bìa chỉ nêu mục đích chính** (tên việc và con số giá trước, sau), không nhét mẹo, cảnh báo hay sơ đồ bước vào bìa (chủ blog chốt 25/12/2026; thay cho yêu cầu chi tiết tương phản phức tạp).
+
 - **Không chép nguyên tiêu đề:** từ khóa của title và một chi tiết tương phản (hai con số lệch nhau, sơ đồ trước và sau, một chi tiết bất ngờ).
 - Không lộ đáp án hay mặt trái; không gây hiểu lầm (mục "Tiêu đề" của `blog-writer`).
 - Title so sánh hai bên thì bìa đặt hai bên cạnh nhau và tô chỗ khác.
