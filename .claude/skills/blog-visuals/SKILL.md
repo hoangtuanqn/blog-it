@@ -137,6 +137,8 @@ Chưa đạt thì sửa, render lại. Đạt rồi mới chạy `to_avif.py`.
 
 ## Lỗi đã mắc (đọc trước khi vẽ)
 
+- **25/12/2026, ảnh màn thanh toán:** nút Google Pay hiện hình thẻ đã lưu của chủ blog. Ảnh chụp trang trả tiền phải soi và che thẻ, email, tên tài khoản trước khi chèn.
+
 - **21/12/2026, bìa bài JSONL:** bìa chỉ vẽ ba dòng JSONL, chủ blog chê “chưa nêu rõ JSONL khác JSON”, vì nhìn thoáng qua ai cũng tưởng là JSON thường. Khái niệm trông giống một thứ quen thuộc thì bìa phải đặt hai thứ cạnh nhau và tô đúng chỗ khác (ở đây: `[ ]` và dấu phẩy so với xuống dòng), title/dòng phụ nói thẳng “giống nhưng không phải”.
 
 - **21/12/2026, bài Pay2S:** ảnh chụp màn hình bị chê mờ (chụp toàn khung bằng tiện ích Chrome ra JPEG 1536px rồi nén AVIF). Trang cần đăng nhập (dashboard) không chụp được bằng Playwright, nên dùng `computer` action `zoom` với vùng cần chụp và `save_to_disk: true`: ra PNG theo điểm ảnh thật của máy (1,25 lần), nét hơn nhiều. Cắt bỏ nút chat, banner; lưu AVIF `-q 80`. Trang công khai thì chụp bằng Playwright `deviceScaleFactor: 2`.
