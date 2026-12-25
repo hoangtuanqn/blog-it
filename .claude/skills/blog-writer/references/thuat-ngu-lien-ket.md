@@ -24,7 +24,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | TLS, chứng chỉ, HTTPS | `tls-ssl-la-gi` (bài gốc), `chrome-ngung-tin-cay-chung-chi-p-256`, `replay-attack-la-gi` (0-RTT) |
 | Xác thực, đăng nhập | `oauth-la-gi` (bài gốc), `sso-la-gi`, `replay-attack-la-gi` |
 | Kiểm tra website bằng công cụ miễn phí | `agent-readiness-la-gi`, `chrome-ngung-tin-cay-chung-chi-p-256` |
-| Sự nghiệp | `freelance-lap-trinh-bao-gia` |
+| Sự nghiệp | `freelance-lap-trinh-bao-gia` (bài gốc), `cach-bao-gia-phan-mem` |
 | Deploy, hosting | `deploy-len-vercel` |
 | AI tìm kiếm, GEO | `geo-la-gi` (bài gốc), `agent-readiness-la-gi`, `robots-txt-cho-ai-crawler` (robots.txt, giới hạn bot AI) |
 | AI và kiểm chứng code | `rattle-la-gi` |

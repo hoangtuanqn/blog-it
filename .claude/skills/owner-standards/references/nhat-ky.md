@@ -111,3 +111,6 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 24/12/2026: nói về chứng chỉ Claude thì viết “mình đã học và có chứng chỉ”, không viết “vừa học xong”.
 - 25/12/2026: vẽ flow thì chữ ghi rõ ràng, có chú thích dễ hiểu (đã ghi vào `blog-visuals`, mục "Sơ đồ luồng").
 - 25/12/2026, bài webhook: ví dụ nhiều ngôn ngữ phải phủ toàn bộ code chính và có Go, Java (đã ghi vào `blog-writer/references/code.md`).
+- 25/12/2026, bài báo giá phần mềm: bản đạt 9,0 vẫn bị chê chưa hay, chưa cụ thể, nghiên cứu chưa sâu. Từ bản đầu: một ca cụ thể đi xuyên bài, có mẫu câu trả lời và mẫu báo giá dùng được ngay, tìm thêm nghiên cứu về cơ chế và cách làm thay thế.
+- 25/12/2026: video mạng xã hội chỉ là cớ để viết thì không gắn link, ghi “mình vô tình xem được một video”.
+- 25/12/2026, bài báo giá: bản dài, nhiều nghiên cứu và bảng bị chê “dở quá”, làm lại. Bài mẹo phải ngắn, dễ hiểu, bám đúng ý chính chủ đưa (quy tắc 10, mục Viết cho cuốn hút của blog-writer).
