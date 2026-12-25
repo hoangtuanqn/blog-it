@@ -169,7 +169,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <Suspense>
                 <PageReload />
               </Suspense>
-              {children}
+              <Suspense>{children}</Suspense>
             </main>
           </div>
         </div>

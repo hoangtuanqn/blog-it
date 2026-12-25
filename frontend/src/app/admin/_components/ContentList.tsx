@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useTabParam } from '@/hooks/useTabParam';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useState, type ReactNode } from 'react';
 import { bulkContent, contentPaths, saveContent, type BulkAction, type ContentKind } from '@/api-requests/admin';
@@ -159,7 +160,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
   const base = `/admin/${kind}s`;
   const prefsKey = `wp-screen-${kind}`;
   const bulk = useAdminAction(bulkContent, '');
-  const [tab, setTab] = useState<Tab>('all');
+  const [tab, setTab] = useTabParam<Tab>(['all', 'published', 'draft', 'trash']);
   const [month, setMonth] = useState('');
   // bộ lọc nằm trên đường dẫn: trang Chuyên mục, Thẻ liên kết thẳng tới được
   const router = useRouter();
@@ -167,7 +168,9 @@ export function ContentList({ kind }: { kind: ContentKind }) {
   const key = FILTERS.find((name) => params.get(name));
   const filter = key ? { key, value: params.get(key)! } : null;
   const setFilter = (next: typeof filter) => {
-    router.push(next ? `${base}?${next.key}=${encodeURIComponent(next.value)}` : base, { scroll: false });
+    const query = new URLSearchParams(tab === 'all' ? {} : { tab });
+    if (next) query.set(next.key, next.value);
+    router.push(query.size ? `${base}?${query}` : base, { scroll: false });
   };
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({
     key: kind === 'post' ? 'date' : 'title',
