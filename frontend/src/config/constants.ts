@@ -228,6 +228,12 @@ export const MIN_INDEXABLE = { categoryPosts: 3, interviewQuestions: 5 };
 
 /** Ước lượng chỗ Facebook cắt bài và hiện “Xem thêm” trong feed (chưa đo chính xác). */
 export const FB_PREVIEW = { lines: 3, chars: 300 };
+// khớp với FB_POST ở backend
+export const SOCIAL_LIMITS = {
+  personal: { body: 20000, hashtags: 0 },
+  tiktok: { body: 2200, hashtags: 5 },
+  youtube: { body: 5000, hashtags: 60, title: 100 },
+};
 
 // khớp với COFFEE ở backend
 export const COFFEE = { codePrefix: 'CF', codeDigits: 8, nameMax: 60, messageMax: 200, pollMs: 4000 };
