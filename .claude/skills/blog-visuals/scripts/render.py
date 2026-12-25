@@ -4,7 +4,7 @@ spec.json: {"template":"news|explainer","height":720 (optional), "theme":"paper|
             "fields":{"TITLE":"...","SUBTITLE":"...",
             "TAG":"TIN AI","SOURCE":"Nguồn: ...","ART_SVG":"<svg>...</svg>","CORNER_SVG":""}}
 Text fields are HTML-escaped; *_SVG fields are inserted raw (they are authored by us).
-Uses headless Chrome/Edge: no extra dependency. Output is 1280 x spec.height (default 720).
+Uses headless Chrome/Edge: no extra dependency. Output is spec.width (default 1280) x spec.height (default 720).
 """
 import html, json, os, shutil, subprocess, sys, tempfile
 
@@ -68,6 +68,8 @@ def main(spec_path, out_path):
         tpl = tpl.replace("{{%s}}" % k, "")
     h = int(spec.get("height", 720))
     tpl = tpl.replace("{{HEIGHT}}", str(h))
+    w = int(spec.get("width", 1280))
+    tpl = tpl.replace("{{WIDTH}}", str(w))
     assert "{{" not in tpl, "unfilled placeholder in template"
     with tempfile.TemporaryDirectory() as d:
         page = os.path.join(d, "t.html")
@@ -79,7 +81,7 @@ def main(spec_path, out_path):
             out = os.path.join(d, "shot.png")
         subprocess.run([os.environ.get("CHROME_PATH") or find_browser(), "--headless", "--disable-gpu",
                         "--hide-scrollbars", "--virtual-time-budget=6000",  # lets the web font load
-                         "--window-size=1280,%d" % h, "--force-device-scale-factor=1",
+                         "--window-size=%d,%d" % (w, h), "--force-device-scale-factor=1",
                         "--screenshot=" + out, "file:///" + page.replace("\\", "/")],
                        check=True, capture_output=True, timeout=60)
         if want_avif:

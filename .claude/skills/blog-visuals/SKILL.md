@@ -18,6 +18,8 @@ Chọn ảnh nào, lấy ảnh có giấy phép ở đâu, chèn vào bài ra sa
 | **Bìa** (1280x720, cũng là `og:image`) | `draw.js` + `build.py --theme ocean --height 720` | Tiêu đề chữ viết tay lớn bên trái (từ khóa vàng, gạch chân), sơ đồ thật của chủ đề bên phải, khung chú thích dưới cùng |
 | **Ảnh trong bài** | `draw.js` + `build.py --theme sci`; biểu đồ số đo: Đường C | Không title, chỉ sơ đồ/biểu đồ có nhãn; rộng 1280, cao tùy nội dung. Chú thích viết ở Markdown, không vẽ vào ảnh |
 
+Thumbnail dọc 9:16 cho TikTok, Shorts: skill `video-post`, chỉ làm khi chủ yêu cầu.
+
 `explainer` và `news` (theme `paper`) là kiểu cũ: chỉ dùng khi chủ blog yêu cầu.
 
 ## Thông số thiết kế
