@@ -97,6 +97,8 @@ Quy tắc riêng của từng loại (hướng dẫn, dịch vụ, case study, b
 
 ## Tiêu đề
 
+- **Bài hướng dẫn nhận, đăng ký ưu đãi: title nói thẳng việc** (“Hướng dẫn nhận tài khoản X free 1 tháng”), không gắn mẹo sau dấu hai chấm (“...: đổi 3 seat thành 1 trước khi mua” bị chê giống AI, 25/12/2026).
+
 - **Hai vế:** thuật ngữ hoặc từ khóa chính, và lực kéo (quyền lợi, nghịch lý, con số, chi tiết lạ, nỗi đau). Viết như câu người ta gõ. 5 công thức và 3 câu tự kiểm: mục 10 của `voice-and-patterns.md`.
 - **Độ dài** 55-75 ký tự, tối đa 80; từ khóa chính nằm trong 65 ký tự đầu (Google cắt phần sau).
 - **Không ghi** tên miền hay tên công cụ ít người biết (để ở meta, lede, thân bài). Khái niệm không gắn ngôn ngữ thì không liệt kê tên ngôn ngữ.
