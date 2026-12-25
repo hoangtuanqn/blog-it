@@ -15,12 +15,16 @@
 
 ## Khi người dùng yêu cầu viết bài đăng Facebook
 
-Áp dụng cho "viết bài fb", "đăng nhóm", "đăng trang cá nhân", "chia sẻ lên fb", "viết bản Facebook cho bài X", "chia sẻ bài hay lên nhóm".
+Áp dụng cho "viết bài fb", "đăng trang cá nhân", "chia sẻ lên fb", "viết bản Facebook cho bài X". Không còn bản đăng nhóm.
 
 1. Gọi Skill `fb-writer` (và `owner-standards`) TRƯỚC mọi việc khác; làm đúng quy trình và checklist của nó, kể cả bước lưu vào tab Facebook trong `/admin/posts`.
 2. Không dùng `blog-writer` cho việc này (đó là bài lên website). Không tự đăng lên Facebook.
-3. Mặc định bài chỉ đăng lên website. Chỉ làm bản Facebook (cá nhân, nhóm) cho bài chủ blog yêu cầu rõ; không tự tạo và không tự đề nghị.
+3. Mặc định bài chỉ đăng lên website. Chỉ làm bản Facebook cho bài chủ blog yêu cầu rõ; không tự tạo và không tự đề nghị.
 4. Chủ góp ý về giọng hoặc định dạng Facebook: ghi ngay vào `fb-writer`.
+
+## Khi người dùng nói về video, TikTok, YouTube
+
+Áp dụng cho "đăng tiktok", "đăng youtube", "mô tả video", "hashtag", "thumbnail 9:16", "bìa dọc". Gọi Skill `video-post` (và `owner-standards`) TRƯỚC. Chỉ làm khi được yêu cầu rõ: nhiều bài blog không có video, không tự tạo và không tự đề nghị.
 
 ## Khi làm hoặc sửa giao diện
 

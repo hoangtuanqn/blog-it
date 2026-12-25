@@ -114,3 +114,5 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 25/12/2026, bài báo giá phần mềm: bản đạt 9,0 vẫn bị chê chưa hay, chưa cụ thể, nghiên cứu chưa sâu. Từ bản đầu: một ca cụ thể đi xuyên bài, có mẫu câu trả lời và mẫu báo giá dùng được ngay, tìm thêm nghiên cứu về cơ chế và cách làm thay thế.
 - 25/12/2026: video mạng xã hội chỉ là cớ để viết thì không gắn link, ghi “mình vô tình xem được một video”.
 - 25/12/2026, bài báo giá: bản dài, nhiều nghiên cứu và bảng bị chê “dở quá”, làm lại. Bài mẹo phải ngắn, dễ hiểu, bám đúng ý chính chủ đưa (quy tắc 10, mục Viết cho cuốn hút của blog-writer).
+- 25/12/2026 (tab trong admin): tab chỉ giữ bằng state nên F5 quay về tab đầu, chủ rất khó chịu. Mọi tab dùng `useTabParam`.
+- 25/12/2026 (mô tả video): chủ bảo xóa ô “Đã đăng lên …” vì không cần; bỏ luôn bản đăng nhóm Facebook.

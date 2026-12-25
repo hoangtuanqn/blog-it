@@ -26,6 +26,8 @@ Chủ blog khó tính có chủ đích: đây là blog cho dân IT, phải ngang
 ## Giao diện và trải nghiệm
 
 - **Thao tác phá hủy (xóa, ẩn, báo cáo, hủy tài khoản) luôn có popup xác nhận dạng modal** (`ConfirmButton`: nền mờ, Esc, nút Hủy được focus mặc định, nút nguy hiểm màu đỏ). Không xóa ngay khi bấm, không dùng `alert/confirm` của trình duyệt.
+- **Tab nằm trên đường dẫn** (`?tab=`, hook `useTabParam`): tải lại trang phải đứng đúng tab đang xem (chủ blog chốt 25/12/2026).
+- **Không thêm ô theo dõi, nhãn trạng thái chủ không yêu cầu** (đã bị bảo xóa ô “Đã đăng lên Facebook” và nhãn Nháp).
 - **Con trỏ đúng ngữ cảnh:** bấm được = `pointer`; bị khóa = `not-allowed` + mờ; đang gửi = `wait`; ảnh phóng được = `zoom-in`. Đã đặt ở `styles/globals.css`; thành phần mới không được phá các quy tắc này.
 - **Hover, focus-visible, active** có phản hồi rõ cho mọi phần tử tương tác; vùng bấm tối thiểu 44px trên mobile.
 - **Sáng/tối:** **mặc định luôn sáng**, không theo hệ điều hành (không dùng `prefers-color-scheme`); chỉ tối khi người dùng tự bấm, lựa chọn lưu ở `localStorage.theme`. `:root` giữ `color-scheme: only light` để trình duyệt không tự ép nền tối (chủ chốt 24/12/2026). Mọi màu mới phải xem được ở cả hai chế độ.
