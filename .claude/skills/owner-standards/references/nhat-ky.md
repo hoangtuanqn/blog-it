@@ -116,3 +116,5 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 25/12/2026, bài báo giá: bản dài, nhiều nghiên cứu và bảng bị chê “dở quá”, làm lại. Bài mẹo phải ngắn, dễ hiểu, bám đúng ý chính chủ đưa (quy tắc 10, mục Viết cho cuốn hút của blog-writer).
 - 25/12/2026 (tab trong admin): tab chỉ giữ bằng state nên F5 quay về tab đầu, chủ rất khó chịu. Mọi tab dùng `useTabParam`.
 - 25/12/2026 (mô tả video): chủ bảo xóa ô “Đã đăng lên …” vì không cần; bỏ luôn bản đăng nhóm Facebook.
+- 25/12/2026 (mô tả video): ảnh bìa vẽ xong phải hiện ngay trong tab TikTok/YouTube, không để ở thư mục riêng. Mỗi nền tảng đủ mô tả, hashtag, bình luận ghim, ảnh bìa; hashtag luôn có #tuanitz #mstsoftware (đã ghi vào skill video-post).
+- 25/12/2026: YouTube của chủ là video ngang, ảnh bìa 16:9 (bìa bài blog); chỉ TikTok dùng 9:16. Đừng gộp YouTube với Shorts.
