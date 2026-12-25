@@ -51,3 +51,4 @@ Skill này không sửa và không phụ thuộc `blog-writer`. Chỉ mượn t�
 - 24/12/2026: chủ blog bảo bỏ hạn khuyến mãi (“đến hết ngày …”) khỏi bài Facebook và thumbnail. **Không ghi thời hạn ưu đãi, trừ khi chủ bảo ghi.**
 - 24/12/2026, bài RAG: chủ chê content chưa hấp dẫn, “Xem thêm” cắt ngay dòng 2. Hook dồn vào 2 dòng ngắn: chuyện cụ thể + cú lật.
 - 25/12/2026: chủ blog bỏ bản đăng nhóm (cả trong admin); skill chỉ còn trang cá nhân.
+- 25/12/2026, bài video báo giá: chủ sửa mở bài. **Câu khách hỏi ghi đầy đủ như ngoài đời** (“Website này giá bao nhiêu em?”, không chỉ “bao nhiêu em?”), sau 2 dòng đầu thêm một câu gợi tò mò về cách làm (“… nếu bạn chưa tìm hiểu kỹ phương pháp này...”). Hai yêu cầu này thắng mức 35-40 ký tự ở dòng 1.
