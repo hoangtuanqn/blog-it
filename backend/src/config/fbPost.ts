@@ -7,5 +7,6 @@ export const FB_POST = {
   // TikTok: 5 is what the app enforces (press reports, not in its docs). YouTube ignores all hashtags past 60.
   hashtagMax: { personal: Infinity, tiktok: 5, youtube: 60 },
   commentMax: 2000,
+  brandHashtags: ['#tuanitz', '#mstsoftware'],
   modes: ['personal', 'tiktok', 'youtube'],
 } as const;

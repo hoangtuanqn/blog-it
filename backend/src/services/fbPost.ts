@@ -33,11 +33,16 @@ export function parseFbPostInput(raw: Record<string, unknown> | undefined): FbPo
   const hashtags = body.match(/(?<![^\s])#[\p{L}\p{M}\p{N}_]+/gu)?.length ?? 0;
   const hashtagMax = FB_POST.hashtagMax[mode];
   if (hashtags > hashtagMax) return { error: `Có ${hashtags} hashtag, tối đa ${hashtagMax}` };
+  if (mode !== 'personal') {
+    const used = body.toLowerCase().split(/\s+/);
+    const missing = FB_POST.brandHashtags.filter((tag) => !used.includes(tag));
+    if (missing.length) return { error: `Thiếu hashtag thương hiệu ${missing.join(' ')}` };
+  }
   return {
     title,
     mode,
     post_slug,
     body,
-    first_comment: mode === 'personal' ? text(raw?.first_comment, FB_POST.commentMax) : '',
+    first_comment: text(raw?.first_comment, FB_POST.commentMax),
   };
 }
