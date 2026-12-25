@@ -156,6 +156,8 @@ Mẫu chủ blog đã chốt (bài `dmca-la-gi`): không giới hạn độ dài
 
 9. **Số trong ví dụ phải sát thực tế** (chủ blog chốt 24/12/2026, bài RAG): ngày phép, lương, giá lấy theo mức các công ty thật hay dùng và đúng luật (kiểm nguồn), không chọn số cho kịch tính. Ví dụ công ty nội bộ dùng “MST Software” khi chủ yêu cầu, ghi “trong ví dụ này” trong thân bài; **bìa/thumbnail không ghi “ví dụ”** (người lướt không cần).
 
+10. **Bài mẹo, lời khuyên: ngắn, dễ hiểu, một ý** (chủ blog chốt 25/12/2026, bài báo giá: bản dài nhiều nghiên cứu bị chê “dở”): bám đúng ý chủ đưa (ví dụ video họ gửi), khoảng 800-1.100 chữ, mở và đi theo một kịch bản đời thường (ai nhắn, mình trả lời sao, họ đáp gì), một mẫu câu trả lời; nghiên cứu chỉ để giải thích tâm lý, mỗi ý một câu, không lan. Video mạng xã hội chỉ là cớ viết thì không gắn link, ghi “mình vô tình xem được một video”.
+
 Không câu kéo: không hứa điều bài không chứng minh, không bịa số hay chuyện.
 
 ## Cấu trúc đoạn
@@ -255,6 +257,7 @@ Học từ 200lab (khảo sát 20 bài: chỉ 3 bài có callout, 5 bài có câ
 - Không truy cập được nguồn/không chạy được demo: không bịa số. Viết phần định tính, gắn `[CẦN NGUỒN]` hoặc `[CẦN SỐ ĐO]` ngay chỗ cần. Nhãn này phải xử lý xong trước khi báo bài sẵn sàng, không để lộ trên trang; chỗ chưa kiểm chứng thì báo chủ blog trong chat. Không nói trong bài rằng "bài chưa có demo / không có số đo" (người đọc không cần biết). Tình huống giả định chỉ ghi "giả sử" khi người đọc dễ tưởng là số thật.
 - **Bài so giá, mã giảm giá (bài mua tên miền, 23/12/2026):** thử mã trong giỏ hàng, mở phần điều khoản của mã (giới hạn số lượt, chỉ năm đầu) và ghi giá gia hạn cạnh giá khuyến mãi; ghi VAT/phí cho **từng** bên trong bảng và hình, không chỉ một bên; cảnh báo không hoàn tiền, khóa chuyển trước bước trả tiền.
 - Meta description đặt ngay dưới title, dòng `**Meta description:** ...`.
+- **Dẫn nghiên cứu thì giữ đủ điều kiện và cả hai chiều** (25/12/2026, bài báo giá bị chấm 5,5): kết quả đảo chiều theo thị trường, đối tượng hay khi có lời giải thích thì nêu cả hai, không chỉ vế đỡ cho lời khuyên. Số đếm từ khảo sát của mình thì đưa bảng liệt kê đủ mẫu và quy tắc chọn.
 - Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.
 - Bài tin có ngày công bố ở đoạn đầu; nếu nội dung có thể đổi (giá, beta), ghi "tại thời điểm viết".
 
