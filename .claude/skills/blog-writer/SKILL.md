@@ -296,5 +296,5 @@ Kiểm tự động theo quy tắc của blog (không phải luật của Google
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Khối nhấn: tối đa 1 callout và 1 câu chốt, mỗi khối có lý do (rủi ro thật hoặc luận điểm chính); không có khối nào chỉ để trang trí.
 - [ ] Visual Plan đã làm đủ; mỗi H2 nhiều chữ có hình; mọi ảnh qua Visual QA.
-- [ ] Bìa khớp tiêu đề (từ khóa và một chi tiết tương phản), không chép nguyên tiêu đề.
+- [ ] Bìa khớp tiêu đề (từ khóa và một chi tiết tương phản), không chép nguyên tiêu đề; bài nhận ưu đãi thì title nói thẳng việc và bìa chỉ nêu mục đích chính.
 - [ ] Bài dài có trộn ảnh có sẵn (có giấy phép) với ảnh tự vẽ; mỗi ảnh có sẵn đã đọc giấy phép, tải về `media/<slug>/`, ghi tác giả + giấy phép + URL dưới ảnh và trong Nguồn tham khảo. Không tải ảnh từ blog không rõ giấy phép.

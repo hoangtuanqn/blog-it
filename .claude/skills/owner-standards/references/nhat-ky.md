@@ -119,3 +119,4 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 25/12/2026 (mô tả video): ảnh bìa vẽ xong phải hiện ngay trong tab TikTok/YouTube, không để ở thư mục riêng. Mỗi nền tảng đủ mô tả, hashtag, bình luận ghim, ảnh bìa; hashtag luôn có #tuanitz #mstsoftware (đã ghi vào skill video-post).
 - 25/12/2026: YouTube của chủ là video ngang, ảnh bìa 16:9 (bìa bài blog); chỉ TikTok dùng 9:16. Đừng gộp YouTube với Shorts.
 - 25/12/2026: title bài ChatGPT Business “...: đổi 3 seat thành 1 trước khi mua” bị chê giống AI; bài hướng dẫn thì đặt title nói thẳng việc (đã ghi vào blog-writer).
+- 25/12/2026: bìa bài nhận ưu đãi nhét mẹo “3 → 1” và cảnh báo bị bảo chỉ nêu mục đích chính (đã ghi vào blog-visuals).
