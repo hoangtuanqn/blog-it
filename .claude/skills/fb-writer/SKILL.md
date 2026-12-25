@@ -52,3 +52,4 @@ Skill này không sửa và không phụ thuộc `blog-writer`. Chỉ mượn t�
 - 24/12/2026, bài RAG: chủ chê content chưa hấp dẫn, “Xem thêm” cắt ngay dòng 2. Hook dồn vào 2 dòng ngắn: chuyện cụ thể + cú lật.
 - 25/12/2026: chủ blog bỏ bản đăng nhóm (cả trong admin); skill chỉ còn trang cá nhân.
 - 25/12/2026, bài video báo giá: chủ sửa mở bài. **Câu khách hỏi ghi đầy đủ như ngoài đời** (“Website này giá bao nhiêu em?”, không chỉ “bao nhiêu em?”), sau 2 dòng đầu thêm một câu gợi tò mò về cách làm (“… nếu bạn chưa tìm hiểu kỹ phương pháp này...”). Hai yêu cầu này thắng mức 35-40 ký tự ở dòng 1.
+- 25/12/2026, bài ChatGPT Business: **bài ưu đãi, nhận đồ free thì mở đầu trực diện** (“NHẬN NGAY X 0Đ”), không hỏi “Bạn muốn thử…?”, không kể vòng; thân bài vài bước `⇒` thật gọn (được ngắn hơn 900 ký tự). Thắng quy tắc mở bằng pain point và khung bài giới thiệu công cụ.
