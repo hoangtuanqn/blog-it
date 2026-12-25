@@ -3,14 +3,12 @@ import { FB_POST } from '~/config/fbPost';
 export type FbPostInput = {
   title: string;
   mode: (typeof FB_POST.modes)[number];
-  group_name: string;
   post_slug: string;
   body: string;
   first_comment: string;
-  status: (typeof FB_POST.statuses)[number];
 };
 
-const text = (value: unknown, max: number) =>
+const text = (value: unknown, max = Infinity) =>
   String(value ?? '')
     .replace(/\r\n/g, '\n')
     .trim()
@@ -18,20 +16,28 @@ const text = (value: unknown, max: number) =>
 
 export function parseFbPostInput(raw: Record<string, unknown> | undefined): FbPostInput | { error: string } {
   const mode = FB_POST.modes.find((m) => m === raw?.mode);
-  const status = FB_POST.statuses.find((s) => s === raw?.status) ?? 'draft';
-  const title = text(raw?.title, FB_POST.titleMax);
-  const body = text(raw?.body, FB_POST.bodyMax);
   const post_slug = text(raw?.post_slug, 191);
   if (!FB_POST.slugPattern.test(post_slug)) return { error: 'Slug bài blog chỉ gồm chữ thường, số và dấu gạch ngang' };
-  if (!mode) return { error: 'Chọn trang cá nhân hoặc nhóm' };
-  if (!title || !body) return { error: 'Cần tiêu đề (để bạn nhận ra bài) và nội dung' };
+  if (!mode) return { error: 'Chọn Facebook cá nhân, TikTok hoặc YouTube' };
+  const title = text(raw?.title, mode === 'youtube' ? Infinity : FB_POST.titleMax);
+  const body = text(raw?.body);
+  if (!title || !body) return { error: 'Cần tiêu đề và nội dung' };
+  // Over-limit text is rejected, not cut: a silent cut would drop the link and hashtags at the end.
+  const bodyMax = FB_POST.bodyMax[mode];
+  if (body.length > bodyMax) return { error: `Nội dung dài ${body.length} ký tự, tối đa ${bodyMax}` };
+  if (mode === 'youtube') {
+    if (title.length > FB_POST.youtubeTitleMax)
+      return { error: `Tiêu đề YouTube tối đa ${FB_POST.youtubeTitleMax} ký tự` };
+    if (/[<>]/.test(title + body)) return { error: 'YouTube không nhận dấu < và > trong tiêu đề, mô tả' };
+  }
+  const hashtags = body.match(/(?<![^\s])#[\p{L}\p{M}\p{N}_]+/gu)?.length ?? 0;
+  const hashtagMax = FB_POST.hashtagMax[mode];
+  if (hashtags > hashtagMax) return { error: `Có ${hashtags} hashtag, tối đa ${hashtagMax}` };
   return {
     title,
     mode,
-    group_name: mode === 'group' ? text(raw?.group_name, FB_POST.groupMax) : '',
     post_slug,
     body,
-    first_comment: text(raw?.first_comment, FB_POST.commentMax),
-    status,
+    first_comment: mode === 'personal' ? text(raw?.first_comment, FB_POST.commentMax) : '',
   };
 }
