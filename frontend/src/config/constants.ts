@@ -229,6 +229,7 @@ export const MIN_INDEXABLE = { categoryPosts: 3, interviewQuestions: 5 };
 /** Ước lượng chỗ Facebook cắt bài và hiện “Xem thêm” trong feed (chưa đo chính xác). */
 export const FB_PREVIEW = { lines: 3, chars: 300 };
 // khớp với FB_POST ở backend
+export const BRAND_HASHTAGS = ['#tuanitz', '#mstsoftware'];
 export const SOCIAL_LIMITS = {
   personal: { body: 20000, hashtags: 0 },
   tiktok: { body: 2200, hashtags: 5 },
