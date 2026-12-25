@@ -1,5 +1,6 @@
 'use client';
 
+import { useTabParam } from '@/hooks/useTabParam';
 import { useState } from 'react';
 import { adminDelete, updateFeedback } from '@/api-requests/admin';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
@@ -12,7 +13,7 @@ import { button, danger, DataState, input, PageTitle, Pager, ReloadArea, SearchB
 type List = Paged<InterviewFeedback> & { summary: { reports: number; reviews: number; rating: string | null } };
 
 export default function FeedbackPage() {
-  const [tab, setTab] = useState<'report' | 'review'>('report');
+  const [tab, setTab] = useTabParam(['report', 'review'] as const);
   const [status, setStatus] = useState('');
   const list = useAdminList<List>(API_ROUTES.admin.feedback, { tab, status });
   const { query, search, setSearch } = list;

@@ -1,27 +1,28 @@
 'use client';
 
 import Link from 'next/link';
+import { useTabParam } from '@/hooks/useTabParam';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
 import { contentPaths, type ContentKind } from '@/api-requests/admin';
 import { useAdminData } from '@/hooks/useAdmin';
-import type { AdminPost } from '@/lib/types';
+import type { AdminPost, FbMode } from '@/lib/types';
 import { Editor } from './Editor';
-import { FacebookTab } from './FacebookTab';
+import { SocialTab } from './SocialTab';
 import { DataState, link, Tabs } from './ui';
 
-type Channel = 'website' | 'personal' | 'group';
+type Channel = 'website' | FbMode;
 
 const CHANNELS: { value: Channel; label: string }[] = [
   { value: 'website', label: 'Website' },
   { value: 'personal', label: 'Facebook cá nhân' },
-  { value: 'group', label: 'Facebook nhóm' },
+  { value: 'tiktok', label: 'TikTok' },
+  { value: 'youtube', label: 'YouTube' },
 ];
 
 export function EditExisting({ kind }: { kind: ContentKind }) {
   const { id } = useParams<{ id: string }>();
   const query = useAdminData<AdminPost>(contentPaths(kind).one(id));
-  const [channel, setChannel] = useState<Channel>('website');
+  const [channel, setChannel] = useTabParam<Channel>(CHANNELS.map((c) => c.value));
   return (
     <>
       {query.error && (
@@ -37,7 +38,7 @@ export function EditExisting({ kind }: { kind: ContentKind }) {
             <div hidden={channel !== 'website'}>
               <Editor key={item.id} kind={kind} post={item} />
             </div>
-            {channel !== 'website' && <FacebookTab key={channel} post={item} mode={channel} />}
+            {channel !== 'website' && <SocialTab key={channel} post={item} mode={channel} />}
           </>
         )}
       </DataState>

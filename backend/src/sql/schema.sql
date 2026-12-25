@@ -205,11 +205,13 @@ CREATE TABLE IF NOT EXISTS ads (
   clicks INT NOT NULL DEFAULT 0
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- plain-text Facebook posts written in admin; Facebook has no formatting, so body is stored as plain text
+-- social posts written in admin: Facebook profile caption, TikTok and YouTube video descriptions.
+-- 'group', group_name, status and posted_at are unused, kept so old rows survive. An existing table needs:
+-- ALTER TABLE fb_posts MODIFY mode ENUM('personal', 'group', 'tiktok', 'youtube') NOT NULL;
 CREATE TABLE IF NOT EXISTS fb_posts (
   id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(200) NOT NULL,
-  mode ENUM('personal', 'group') NOT NULL,
+  mode ENUM('personal', 'group', 'tiktok', 'youtube') NOT NULL,
   group_name VARCHAR(150) NOT NULL DEFAULT '',
   post_slug VARCHAR(191) NOT NULL DEFAULT '', -- blog post this one was written from
   body TEXT NOT NULL,

@@ -47,9 +47,8 @@ export type AdInput = Omit<AdminAd, 'id' | 'clicks'> & { id?: number };
 export const saveAd = ({ id, ...input }: AdInput) =>
   id ? http.put(API_ROUTES.admin.ad(id), input) : http.post(API_ROUTES.admin.ads, input);
 
-export type FbPostInput = Pick<FbPost, 'title' | 'mode' | 'body' | 'status'> & {
+export type FbPostInput = Pick<FbPost, 'title' | 'mode' | 'body'> & {
   id?: number;
-  group_name: string;
   post_slug: string;
   first_comment: string;
 };

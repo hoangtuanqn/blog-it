@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useTabParam } from '@/hooks/useTabParam';
 import { activateOrder } from '@/api-requests/admin';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { API_ROUTES } from '@/config/constants';
@@ -31,7 +31,7 @@ function OrderStatus({ order }: { order: AdminOrder }) {
 }
 
 export default function OrdersPage() {
-  const [status, setStatus] = useState<Status>('all');
+  const [status, setStatus] = useTabParam<Status>(['all', 'pending', 'paid']);
   const list = useAdminList<Orders>(API_ROUTES.admin.orders, { status });
   const { query, search, setSearch } = list;
   const activate = useAdminAction(activateOrder, 'Đã bật VIP cho đơn');

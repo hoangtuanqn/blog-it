@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useTabParam } from '@/hooks/useTabParam';
 import { useState } from 'react';
 import { adminDelete } from '@/api-requests/admin';
 import { createComment, dismissReports, setCommentStatus } from '@/api-requests/comments';
@@ -31,7 +32,7 @@ type Tab = 'all' | 'pending' | 'hidden' | 'reported';
 type CommentPage = Paged<AdminComment> & { counts: Record<Tab, number> };
 
 export default function CommentsPage() {
-  const [tab, setTab] = useState<Tab>('all');
+  const [tab, setTab] = useTabParam<Tab>(['all', 'pending', 'hidden', 'reported']);
   const list = useAdminList<CommentPage>(API_ROUTES.admin.comments, { tab });
   const { query, search, setSearch } = list;
   const setStatus = useAdminAction(

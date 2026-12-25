@@ -1,4 +1,4 @@
-"""Render a hand-drawn figure: python -I scripts/sketch/build.py draw.js out.png --w 1280 --h 620 [--theme sci|ocean] [--height 720]
+"""Render a hand-drawn figure: python -I scripts/sketch/build.py draw.js out.png --w 1280 --h 620 [--theme sci|ocean] [--height 720] [--width 1280]
 
 draw.js holds drawing code that uses the helpers in rd.js (rrect, arrow, text, icons...). Ink and accent come
 from the theme in render.py; cfg() in draw.js overrides them.
@@ -46,14 +46,14 @@ def draw(code, w, h, theme):
     return m.group(0), json.loads(html.unescape(found.group(1))) if found else None
 
 
-def build(draw_js, out, w, h, theme, height):
+def build(draw_js, out, w, h, theme, height, width):
     svg, overflow = draw(open(draw_js, encoding="utf8").read(), w, h, theme)
     if overflow is None:
         print("WARNING: could not measure the labels; check the image for cut text")
     elif overflow:
         print("WARNING: text outside the frame:", " | ".join(overflow))
     with tempfile.TemporaryDirectory() as tmp:
-        spec = {"template": "figure", "height": height, "theme": theme, "fields": {"ART_SVG": svg}}
+        spec = {"template": "figure", "height": height, "width": width, "theme": theme, "fields": {"ART_SVG": svg}}
         sp = os.path.join(tmp, "spec.json")
         json.dump(spec, open(sp, "w", encoding="utf8"), ensure_ascii=False)
         subprocess.run([sys.executable, "-I", os.path.join(HERE, "..", "render.py"), sp, out], check=True)
@@ -67,5 +67,6 @@ if __name__ == "__main__":
     ap.add_argument("--h", type=int, default=620)
     ap.add_argument("--theme", default="sci")
     ap.add_argument("--height", type=int, default=None)
+    ap.add_argument("--width", type=int, default=1280)
     a = ap.parse_args()
-    build(a.draw_js, os.path.abspath(a.out), a.w, a.h, a.theme, a.height or a.h)
+    build(a.draw_js, os.path.abspath(a.out), a.w, a.h, a.theme, a.height or a.h, a.width)

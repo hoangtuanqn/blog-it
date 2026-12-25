@@ -16,6 +16,7 @@ import { AI_SEARCH } from '~/config/aiSearch';
 import { newRepos } from '~/services/newRepos';
 import { pingIndexNow } from '~/services/indexNow';
 import { parseFbPostInput } from '~/services/fbPost';
+import { FB_POST } from '~/config/fbPost';
 import { FEEDBACK, PAYMENT, ADMIN_LIST_LIMIT, UPLOAD_LIMIT } from '~/config/constants';
 
 const router = Router();
@@ -509,12 +510,12 @@ router.get(
     const postSlug = input.text('post_slug');
     if (postSlug) filter.add('post_slug = ?', postSlug);
     const mode = input.text('mode');
-    if (mode === 'personal' || mode === 'group') filter.add('mode = ?', mode);
+    if (FB_POST.modes.some((m) => m === mode)) filter.add('mode = ?', mode);
     res.json(
       await paginate(
         {
           select:
-            'id, title, mode, group_name AS groupName, post_slug AS postSlug, body, first_comment AS firstComment, status, posted_at AS postedAt, updated_at AS updatedAt',
+            'id, title, mode, post_slug AS postSlug, body, first_comment AS firstComment, updated_at AS updatedAt',
           from: 'fb_posts',
           order: 'updated_at DESC, id DESC',
         },
@@ -528,15 +529,11 @@ router.get(
 async function saveFbPost(req: Request, res: Response, id: number | null) {
   const input = parseFbPostInput(req.body);
   if ('error' in input) return res.status(400).json({ error: input.error });
-  const postedAt = input.status === 'posted' ? 'COALESCE(posted_at, NOW())' : 'NULL';
   if (id) {
-    const [result] = await db.query<ResultSetHeader>(`UPDATE fb_posts SET ?, posted_at = ${postedAt} WHERE id = ?`, [
-      input,
-      id,
-    ]);
+    const [result] = await db.query<ResultSetHeader>('UPDATE fb_posts SET ? WHERE id = ?', [input, id]);
     if (!result.affectedRows) return res.status(404).json({ error: 'Không tìm thấy bài' });
   } else {
-    await db.query(`INSERT INTO fb_posts SET ?, posted_at = ${input.status === 'posted' ? 'NOW()' : 'NULL'}`, [input]);
+    await db.query('INSERT INTO fb_posts SET ?', [input]);
   }
   res.status(id ? 200 : 201).json({ ok: true });
 }
