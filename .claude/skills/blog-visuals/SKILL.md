@@ -109,6 +109,8 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 
 ## Ảnh bìa: đọc được khi lướt, gợi tò mò (chủ blog chốt 23/12/2026)
 
+- **Bài hướng dẫn nhận ưu đãi: bìa chỉ nêu mục đích chính** (tên việc và con số giá trước, sau), không nhét mẹo, cảnh báo hay sơ đồ bước vào bìa (chủ blog chốt 25/12/2026; được phép lặp tiêu đề; thắng hai yêu cầu “không chép nguyên tiêu đề” và “chi tiết tương phản” bên dưới).
+
 - **Không chép nguyên tiêu đề:** từ khóa của title và một chi tiết tương phản (hai con số lệch nhau, sơ đồ trước và sau, một chi tiết bất ngờ).
 - Không lộ đáp án hay mặt trái; không gây hiểu lầm (mục "Tiêu đề" của `blog-writer`).
 - Title so sánh hai bên thì bìa đặt hai bên cạnh nhau và tô chỗ khác.
@@ -136,6 +138,8 @@ Render ra PNG (công cụ Read không mở được AVIF), sửa hết `WARNING`
 Chưa đạt thì sửa, render lại. Đạt rồi mới chạy `to_avif.py`.
 
 ## Lỗi đã mắc (đọc trước khi vẽ)
+
+- **25/12/2026, ảnh màn thanh toán:** nút Google Pay hiện hình thẻ đã lưu của chủ blog. Ảnh chụp trang trả tiền phải soi và che thẻ, email, tên tài khoản trước khi chèn.
 
 - **21/12/2026, bìa bài JSONL:** bìa chỉ vẽ ba dòng JSONL, chủ blog chê “chưa nêu rõ JSONL khác JSON”, vì nhìn thoáng qua ai cũng tưởng là JSON thường. Khái niệm trông giống một thứ quen thuộc thì bìa phải đặt hai thứ cạnh nhau và tô đúng chỗ khác (ở đây: `[ ]` và dấu phẩy so với xuống dòng), title/dòng phụ nói thẳng “giống nhưng không phải”.
 
@@ -212,7 +216,7 @@ Sinh SVG bằng code từ dữ liệu đo rồi render bằng template `figure`:
 
 ## Checklist
 
-- [ ] Đã viết dòng "title nói về ___ / bìa cho thấy ___"; bìa không chép nguyên title, có từ khóa và một chi tiết tương phản; title so sánh thì có đủ hai bên.
+- [ ] Đã viết dòng "title nói về ___ / bìa cho thấy ___"; bìa không chép nguyên title, có từ khóa và một chi tiết tương phản (trừ bài nhận ưu đãi: chỉ nêu mục đích chính); title so sánh thì có đủ hai bên.
 - [ ] Kích thước đúng (bìa 1280x720, ảnh trong bài 1280xH).
 - [ ] Chữ trên bìa: title tối đa 6 từ, dòng phụ tối đa 9 từ, đúng dấu.
 - [ ] Một ý, một màu nhấn; nhãn đúng cỡ, đúng thuật ngữ và số của bài.
