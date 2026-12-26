@@ -120,3 +120,8 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 25/12/2026: YouTube của chủ là video ngang, ảnh bìa 16:9 (bìa bài blog); chỉ TikTok dùng 9:16. Đừng gộp YouTube với Shorts.
 - 25/12/2026: title bài ChatGPT Business “...: đổi 3 seat thành 1 trước khi mua” bị chê giống AI; bài hướng dẫn thì đặt title nói thẳng việc (đã ghi vào blog-writer).
 - 25/12/2026: bìa bài nhận ưu đãi nhét mẹo “3 → 1” và cảnh báo bị bảo chỉ nêu mục đích chính (đã ghi vào blog-visuals).
+- 26/12/2026: bài tích hợp nạp thẻ cào bị chê nhiều chữ: bài hướng dẫn luồng phải lấy sơ đồ làm chính (`blog-writer`, mục “sơ đồ nhiều hơn chữ”); luôn ghi đủ “thẻ cào”, không ghi mỗi “thẻ”.
+- 26/12/2026: bài tích hợp cho dev: không bày chuyện chiết khấu cho người dùng cuối (mặc định khách nạp 100K nhận 100K), chỉ nhắc dev biết phí; nêu thêm nhà cung cấp khác và nói rõ không PR.
+- 26/12/2026: bài hướng dẫn tích hợp: dạy callback thay polling, luôn kiểm status ngay lần gọi đầu, heading nói thẳng (chê “còn bạn nhận bao nhiêu?”), viết cho người mới (`blog-writer`, mục “Phong cách viết bài hướng dẫn”).
+- 26/12/2026: bài hướng dẫn nhiều heading bị chê không rõ ý: chia phần lý thuyết rồi phần code theo bước; dưới sơ đồ lấy API phải ghi liên hệ admin để kích hoạt; IP whitelist ghi rõ tùy chọn (`blog-writer`).
+- 26/12/2026: thumbnail có khung form trắng đổ màu đặc, ba chấm đỏ vàng xanh bị chê giống AI: bìa chỉ vẽ nét tay, không khối trắng (`blog-visuals` đã có quy tắc này, phải tuân).
