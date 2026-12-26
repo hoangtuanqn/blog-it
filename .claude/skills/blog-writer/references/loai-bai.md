@@ -144,3 +144,11 @@ Reviewer bắt được ba chỗ làm theo là kẹt: container thử ở bướ
 - **Tiêu đề kiểu trang lớn** (chủ blog chốt 24/12/2026): “Top 50+ câu hỏi phỏng vấn X kèm đáp án (năm)”; dùng “50+”, không ghi số lẻ như 58, kể cả trên bìa và sapo.
 - **Trình bày:** bảng nhóm câu ở đầu bài; mỗi câu một `###` đánh số, đáp án bên dưới, cuối câu ghi cấp độ và link đáp án chi tiết (đánh dấu câu miễn phí). Không gộp câu hỏi và đáp án thành một đoạn đậm.
 - **Giới thiệu trước** (chủ blog chốt 24/12/2026): bài có giới thiệu tính năng của blog thì đặt mục đó ngay sau đoạn mở, trước nội dung, vì người đọc có nhu cầu mới xem. Nói thẳng câu người ta thắc mắc (“có phỏng vấn với AI không?”: có), kèm phần nào VIP, giá, điều kiện.
+
+## Bài tổng hợp 50+ repo, skill theo chủ đề (bài tạo video AI, 26/12/2026)
+
+- Chủ blog muốn dạng này khi hỏi “tìm chủ đề” kèm Kho repo: đề xuất danh sách 50+ theo một chủ đề, lấy từ `/api/repos` và `/api/library`, không đề xuất bài giải thích một khái niệm.
+- **Giấy phép của mã khác giấy phép của model.** Trường license trên GitHub không đủ (bản đầu bị 4,0 điểm): đọc README và file giấy phép model của mọi repo được gợi ý, chú ý cấm thương mại, giới hạn lãnh thổ, ngưỡng doanh thu.
+- “Mã miễn phí” không phải “chạy miễn phí”: nói rõ repo gọi API trả phí.
+- Bảng tối đa 2 cột (tên có link, mô tả kèm sao và giấy phép): 5 cột thì điện thoại mất cột cuối.
+- Giữa các bảng cần một đoạn chạy thử ngắn, lệnh lấy đúng từ README.
