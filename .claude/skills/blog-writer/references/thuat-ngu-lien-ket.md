@@ -25,7 +25,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | Xác thực, đăng nhập | `oauth-la-gi` (bài gốc), `sso-la-gi`, `replay-attack-la-gi` |
 | Kiểm tra website bằng công cụ miễn phí | `agent-readiness-la-gi`, `chrome-ngung-tin-cay-chung-chi-p-256` |
 | Sự nghiệp | `freelance-lap-trinh-bao-gia` (bài gốc), `cach-bao-gia-phan-mem` |
-| Deploy, hosting | `deploy-len-vercel` |
+| Deploy, hosting, cloud | `deploy-len-vercel`, `saas-la-gi` (SaaS, PaaS, IaaS) |
 | AI tìm kiếm, GEO | `geo-la-gi` (bài gốc), `agent-readiness-la-gi`, `robots-txt-cho-ai-crawler` (robots.txt, giới hạn bot AI) |
 | AI và kiểm chứng code | `rattle-la-gi` |
 | AI agent và MCP | `mcp-la-gi` (bài gốc), `cloudflare-code-mode-mcp`, `agent-readiness-la-gi` |
