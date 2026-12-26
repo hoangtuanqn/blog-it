@@ -244,6 +244,23 @@ Học từ 200lab (khảo sát 20 bài: chỉ 3 bài có callout, 5 bài có câ
 - **Câu chốt:** luận điểm của bài viết lại thành 1-2 câu, đặt cuối một phần lớn hoặc gần Kết luận, không lặp nguyên văn Kết luận.
 - **Giới hạn:** tối đa 1 callout và 1 câu chốt mỗi bài; bài tin hoặc bài ngắn có thể không cần; không đặt hai khối nhấn liền nhau; không dùng thay đoạn văn thường; không in đậm cả câu để "nhấn thêm".
 
+## Phong cách viết bài hướng dẫn của chủ blog (chốt 26/12/2026)
+
+- **Người mới đọc phải hiểu:** thuật ngữ nào cũng kèm một câu đời thường ở lần đầu, kiểu “callback (giống webhook)”, “polling (cài cronjob hỏi lại liên tục)”. Đi từ dễ tới khó: là gì, chuẩn bị gì, gửi đi, nhận về, ghép hoàn chỉnh.
+- **Heading nói thẳng việc trong mục** (“Phí đổi thẻ cào”, “Nhận kết quả bằng callback”). Không viết kiểu câu đố như “Khách nạp 100K nhận 100K, còn bạn nhận bao nhiêu?”.
+- **Dịch vụ có callback/webhook thì hướng dẫn callback làm cách chính**, không dạy cronjob polling thay thế.
+- **Bố cục hai phần rõ ràng:** phần lý thuyết nói xong hết rồi mới tới phần hướng dẫn code (đánh số Bước 1, 2, 3 bằng `###`). Ít H2, không chẻ mỗi ý một heading.
+- **Sơ đồ các bước làm tay vẫn phải mô tả ở dưới** những việc người đọc cần làm (ví dụ tạo xong API thì liên hệ admin để kích hoạt). Thứ không bắt buộc ghi rõ “tùy chọn”.
+- **Không giả định phản hồi API:** luôn đọc `status` ngay ở lần gọi đầu (có thể duyệt luôn), rồi nói rõ trường hợp thường gặp (thường là 99, đang chờ).
+
+## Bài hướng dẫn tích hợp, luồng xử lý: sơ đồ nhiều hơn chữ (chủ blog chốt 26/12/2026)
+
+Áp dụng cho bài tích hợp (nạp tiền, thanh toán, webhook, đăng nhập, API bên thứ ba) và bài có nhiều bước hay nhiều bên. Người đọc **nhìn hình là hiểu** đường đi, chữ chỉ bổ sung.
+
+- **Mỗi mục có luồng, các bước, rẽ nhánh hay trạng thái thì có một sơ đồ luồng** đặt ngay đầu mục: toàn cảnh, hành trình người dùng, đăng ký lấy khóa, gọi API qua lại, xử lý kết quả, chống cộng tiền hai lần.
+- **Sơ đồ thay đoạn văn, không kèm thêm:** bước đã vẽ thì không kể lại bằng chữ hay danh sách; dưới hình chỉ còn chú thích và 1-2 câu điều hình không nói được. Code và bảng số giữ nguyên.
+- Vẽ theo mục sơ đồ luồng của `blog-visuals`: đánh số bước, có nhánh Có/Không, một màu nhấn cho chỗ quyết định.
+
 ## Hình ảnh
 
 - **Lập Visual Plan ở chốt 1.** Mỗi H2 nhiều chữ, hay có thứ người đọc phải tự dựng hình (cấu trúc, so sánh, luồng, số đo, ranh giới), có một hình. Không đặt chỉ tiêu số ảnh; ảnh không dạy thêm gì thì bỏ.

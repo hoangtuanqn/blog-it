@@ -111,6 +111,7 @@ Học từ bộ skill [diagram-design](https://github.com/cathrynlavery/diagram-
 
 - **Bài hướng dẫn nhận ưu đãi: bìa chỉ nêu mục đích chính** (tên việc và con số giá trước, sau), không nhét mẹo, cảnh báo hay sơ đồ bước vào bìa (chủ blog chốt 25/12/2026; được phép lặp tiêu đề; thắng hai yêu cầu “không chép nguyên tiêu đề” và “chi tiết tương phản” bên dưới).
 
+- **Bài hướng dẫn: chữ lớn trên bìa nói thẳng việc chính** (“Cách tích hợp nạp thẻ cào vào website của bạn”, hình là form nạp trong khung trình duyệt), không mở bằng câu hỏi dẫn dắt; chỉ chữ lớn và **một** hình của chủ đề, không danh sách tick, không sơ đồ luồng (bị chê rối) (chủ blog chốt 26/12/2026).
 - **Không chép nguyên tiêu đề:** từ khóa của title và một chi tiết tương phản (hai con số lệch nhau, sơ đồ trước và sau, một chi tiết bất ngờ).
 - Không lộ đáp án hay mặt trái; không gây hiểu lầm (mục "Tiêu đề" của `blog-writer`).
 - Title so sánh hai bên thì bìa đặt hai bên cạnh nhau và tô chỗ khác.
