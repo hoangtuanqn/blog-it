@@ -22,6 +22,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 | File | Đọc khi |
 |---|---|
 | `references/voice-and-patterns.md` | Mọi bài, trước khi viết: giọng văn thật, 5 công thức tiêu đề, mở bài, bố cục, nhịp câu |
+| `references/phong-cach.md` | Bước 1, mọi bài: chọn phong cách (Kỹ thuật, Chia sẻ, Hướng dẫn, Tin), cách đặt chuyên mục và tag |
 | `references/loai-bai.md` | Bước 1: đúng mục của loại bài |
 | `references/code.md` | Bài có code |
 | `references/thuat-ngu-lien-ket.md` | Đánh dấu thuật ngữ, gắn link cụm bài |
@@ -34,7 +35,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 **Trước bước 0, bắt buộc đọc** `references/voice-and-patterns.md` và mục "Viết cho cuốn hút". Đã từng bỏ qua file này và bước 2b, bài đúng nhưng nhạt (bài deploy Vercel, 23/12/2026). Bỏ bước nào thì phải nói với chủ blog.
 
 0. **Chốt người đọc** (hỏi tối đa 1 câu gộp nếu thiếu): một người cụ thể, ví dụ "sinh viên năm 2 biết JS cơ bản" hoặc "dev 2 năm chưa đụng NestJS". Viết cho "bạn của 2-3 năm trước", không viết cho chính mình hiện tại, và giữ mức kiến thức giả định nhất quán từ đầu đến cuối. Không ghi "dành cho cả newbie lẫn expert"; ghi lộ trình: "Bài đi từ cơ bản đến phần nâng cao ở cuối". Câu tả người đọc này là TARGET READER gửi cho reviewer ở bước 8.
-1. **Chốt loại bài** (bảng "Loại bài") và **một câu hỏi người đọc muốn được trả lời**. Câu hỏi này thành title và H2 đầu tiên. Đọc mục của loại đó trong `references/loai-bai.md`; bài có code đọc thêm `references/code.md`.
+1. **Chốt phong cách** theo `references/phong-cach.md` (người đọc không viết code thì dùng Chia sẻ; quy tắc riêng của phong cách thắng quy tắc chung). **Chốt loại bài** (bảng "Loại bài") và **một câu hỏi người đọc muốn được trả lời**. Câu hỏi này thành title và H2 đầu tiên. Đọc mục của loại đó trong `references/loai-bai.md`; bài có code đọc thêm `references/code.md`.
 2. **Thu thập nguồn gốc** (docs, paper, bài công bố chính thức, changelog). Ghi lại ngày đăng, version, con số nguyên văn. Không có nguồn thì không viết khẳng định đó.
 2b. **Tìm câu hỏi thật của người đọc:** WebSearch cụm từ khóa kèm `site:viblo.asia`, `site:stackoverflow.com`, `site:voz.vn` và xem mục "Mọi người cũng hỏi". Lấy 3-5 câu hỏi nguyên văn để làm H2 hoặc điểm xuất phát của mở bài; chỉ lấy câu hỏi, không chép câu trả lời. Ghi vào brief ngắn. Lấy thêm cụm người ta gõ thật bằng gợi ý của Google (không cần key, không phải API chính thức nên có thể hỏng): `python -I -X utf8 .claude/skills/blog-writer/scripts/suggest.py "<từ khóa> " "cách <từ khóa>"` (đừng dùng `curl` trên Windows: hỏng dấu tiếng Việt). Muốn biết cỡ lượt tìm và độ khó: công cụ miễn phí `ahrefs.com/keyword-generator/?country=vn&input=<từ>` (mở bằng Chrome của chủ blog; chỉ 20 từ đầu, lượt tìm theo khoảng, không cho biết từ đang tăng). Keywords Explorer là bản trả phí. Số này để chọn đề tài, không đưa vào bài.
 2b-2. **Từ khóa dài (bắt buộc, chủ blog chốt 23/12/2026):** ngoài một từ khóa chính, chạy `suggest.py` và chọn 3-5 cụm dài có thật (ví dụ "cách deploy website lên vercel", "vercel có free không"), ghi vào brief. Đặt mỗi cụm một lần ở H2, câu hỏi thường gặp hoặc mở bài, viết thành câu tự nhiên, không nhồi. Chỉ chọn cụm bài trả lời được. Không có số lượt tìm thì không gọi là "hot". Khi giao bài, báo từ khóa chính, từ khóa dài và chỗ đặt.
@@ -43,7 +44,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
    - Tìm riêng từ khóa chính, cuộn tới “Cụm từ tìm kiếm có liên quan” (mục Gia tăng): cụm nào đúng ý bài thì thành H2 hoặc câu hỏi thường gặp, cụm lạc đề thì bỏ.
    - Cụm dài quá ít người tìm sẽ ra đồ thị răng cưa về 0: không kết luận từ đó, dùng từ ngắn hơn.
    - Số là tương đối (0-100), không phải lượt tìm; không đưa vào bài. Báo cho chủ blog đã so từ nào, kết quả ra sao.
-3. **Nếu bài thuộc loại demo**: chạy thật, ghi lại môi trường (ngôn ngữ + version, OS/arch), input, output. Số trong bài là số chạy ra, không làm tròn đẹp.
+3. **Nếu bài thuộc loại demo** (chỉ khi chủ đề là lập trình): chạy thật, ghi lại môi trường (ngôn ngữ + version, OS/arch), input, output. Số trong bài là số chạy ra, không làm tròn đẹp.
 4. **Chốt 1: dàn ý, tiêu đề, Visual Plan.** Chưa xong ba thứ này thì chưa viết thân bài.
    - Khung H2 theo loại bài, mỗi H2 một câu hỏi con đứng độc lập, thứ tự mở dần (mục 12 của `voice-and-patterns.md`).
    - **3 tiêu đề theo 3 góc khác nhau** (ví dụ nghịch lý, con số, nỗi đau; mục 10), tự chấm từng cái bằng 3 câu hỏi ở đó rồi mới chọn 1.
@@ -139,7 +140,7 @@ Khuôn này (chốt 20/12/2026) **chỉ áp dụng cho bài viết mới**; ch�
 
 ## Đoạn tóm tắt đầu bài và đánh số mục (chủ blog chốt 19/12/2026)
 
-Đầu `content_md` là khối `> [!SUMMARY]` (khung có nhãn “Tóm tắt”, chữ thường, câu ngắn) chứa MỘT đoạn văn thường như sapo báo, mở bằng một câu tình huống hoặc hệ quả người đọc nhận ra, rồi “**X là** …” và ý chính (chủ blog chốt 23/12/2026; bẫy, con số bất ngờ để trong thân; cần dấu hiệu khung nền để người đọc nhận ra); không gạch đầu dòng bên trong (chủ blog chê phức tạp). Các H2 đánh số 1..n, trừ Câu hỏi thường gặp, Kết luận, Đọc thêm, Nguồn tham khảo.
+Đầu `content_md` là khối `> [!SUMMARY]` (khung có nhãn “Tóm tắt”, chữ thường, câu ngắn) chứa MỘT đoạn văn thường như sapo báo, mở bằng một câu tình huống hoặc hệ quả người đọc nhận ra, rồi “**X là** …” và ý chính (chủ blog chốt 23/12/2026; bẫy, con số bất ngờ để trong thân; cần dấu hiệu khung nền để người đọc nhận ra); không gạch đầu dòng bên trong (chủ blog chê phức tạp). Các H2 đánh số 1..n (bài phong cách Chia sẻ không đánh số), trừ Câu hỏi thường gặp, Kết luận, Đọc thêm, Nguồn tham khảo.
 
 Mẫu chủ blog đã chốt (bài `dmca-la-gi`): không giới hạn độ dài, bài cần bao nhiêu ý thì viết bấy nhiêu (chủ blog chốt 19/12/2026), mỗi câu vẫn ngắn; chỉ in đậm cụm “X là”; không gạch đầu dòng; khung này không tính vào giới hạn callout và câu chốt. Đoạn ngay sau khung vẫn phải chứa từ khóa chính (`check-post.ts` tính cả chữ trong khung nên không tự bắt được lỗi này). Đổi kiểu trình bày cho nhiều bài: làm một bài cho chủ chốt trước.
 
@@ -167,13 +168,14 @@ Không câu kéo: không hứa điều bài không chứng minh, không bịa s�
 - **Mở bài:** Hook, Open Loop, Promise (mục 11 của `voice-and-patterns.md`), đặt dưới khung Tóm tắt, tối đa 3 câu, có từ khóa chính. Không "Trong bài này, mình ...". Bài tin: sự kiện và ngày trước, rồi câu hỏi gợi tò mò.
 - **Mỗi H2 = một câu hỏi con**, chứa từ khóa: "Virtual node giúp chia tải đều hơn trên ring", "Vì sao billing alert luôn đến trễ hơn kẻ trộm". **Câu đầu tiên dưới H2 trả lời thẳng H2** rồi mới giải thích. Câu cuối mục bắc cầu sang mục sau (mục 12).
 - **Đoạn văn:** một ý, theo mục 13 của `voice-and-patterns.md` (tối đa 3 câu, câu trên 30 từ thì tách). Không bullet thay cho lập luận; bullet chỉ cho danh sách đồng cấp (mốc nghiên cứu, bước checklist), mỗi bullet bắt đầu bằng **tên riêng + dấu hai chấm**.
-- **Mỗi section là một lớp** (một khái niệm mỗi section): (1) kết luận một câu ở đoạn đầu; (2) cơ chế kèm ví dụ code thật; (3) vì sao và đánh đổi; (4) tùy chọn, khối **"Đào sâu"** có nhãn rõ cho edge case, internals, hiệu năng, để newbie bỏ qua được và senior nhảy thẳng vào. Khối "Đào sâu" dài hơn thân bài thì tách thành bài riêng. Mỗi section khoảng 150-300 từ.
+- **Mỗi section là một lớp** (một khái niệm mỗi section): (1) kết luận một câu ở đoạn đầu; (2) cơ chế kèm ví dụ thật (code chỉ khi chủ đề là lập trình); (3) vì sao và đánh đổi; (4) tùy chọn, khối **"Đào sâu"** có nhãn rõ cho edge case, internals, hiệu năng, để newbie bỏ qua được và senior nhảy thẳng vào. Khối "Đào sâu" dài hơn thân bài thì tách thành bài riêng. Mỗi section khoảng 150-300 từ.
 - **Hook:** nếu có lỗi hoặc triệu chứng ai cũng từng gặp (`CORS error`, `N+1 query`, deploy xong mà env trống) thì mở bằng nó. Người chỉ cần định nghĩa đọc khung Tóm tắt là đủ; cách sửa, cái bẫy để trong thân.
 - **Ví dụ code từ thứ dev thực sự viết** (controller, service, hook), không dùng ví dụ giả kiểu Animal/Dog. Mỗi block chứng minh một luận điểm, không chỉ show cú pháp. Ẩn dụ chỉ ngắn, phục vụ một ý; cấm ẩn dụ kéo dài nhiều đoạn.
 - **Bảng** cho so sánh từ 2 đối tượng x 3 tiêu chí trở lên, dẫn bằng câu "Gom lại thành bảng cho dễ nhìn:".
 - **Ảnh/sơ đồ:** chú thích ngay dưới nói người đọc nên nhìn vào đâu. Chỉ thêm "Nguồn ảnh: tên bài, tên tổ chức." khi ảnh lấy từ bên ngoài (trích, chụp lại, vẽ lại từ hình của người khác); ảnh có sẵn tải từ web phải theo `blog-visuals/references/anh-trong-bai.md` (giấy phép + tác giả + URL). Ảnh/sơ đồ/biểu đồ mình tự tạo, kể cả từ số đo của chính mình, thì không ghi nguồn.
 - **Code:** chỉ dùng khi chạy được thật (khái niệm không gắn ngôn ngữ thì làm theo `references/code.md`), trọn vẹn, comment bằng tiếng Anh nói *vì sao*. Sau code luôn có đoạn "Kết quả chạy": bảng hoặc số, rồi diễn giải 1-2 câu.
-- **Chỉ chèn thứ hợp loại bài và người đọc** (code, bảng, callout, hình): bài nghề nghiệp, thu nhập, kỹ năng mềm không có khối code; công thức viết bằng chữ, thư mẫu viết thành trích dẫn. “Dấu vết trải nghiệm” không phải lý do nhét code.
+- **Chỉ bài có chủ đề là lập trình mới đưa code vào** (chủ blog chốt 29/12/2026, 5 bài chữ ký số bị bảo bỏ hết code). Tự hỏi: người đọc tìm từ khóa này có định viết code không? Không thì bỏ hẳn khối code, dòng lệnh, tên hàm, mã lỗi, số byte, “mình chạy bằng Node.js…”, và thay bằng ví dụ đời thường, bảng tình huống, hình. Từ như API, webhook, database cũng nói bằng lời thường (“mật khẩu kết nối”, “thông báo tự động”). Rule này thắng mọi mục yêu cầu demo, code trong skill.
+- **Chỉ chèn thứ hợp loại bài và người đọc** (code, bảng, callout, hình): bài nghề nghiệp, thu nhập, kỹ năng mềm, thủ tục, dịch vụ cho doanh nghiệp không có khối code; công thức viết bằng chữ, thư mẫu viết thành trích dẫn. “Dấu vết trải nghiệm” không phải lý do nhét code.
 - **Đánh đổi:** mục riêng nói cái giá (latency, chi phí, độ phức tạp). Không bài nào chỉ có ưu điểm.
 - **Kết:** mục `## Kết luận` theo mục "Mục Kết luận" bên dưới; phần cuối là đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B", lặp lại con số then chốt từ demo hoặc nguồn.
 - **Meta description:** xem mục “Câu dưới tiêu đề”.
@@ -275,6 +277,7 @@ Học từ 200lab (khảo sát 20 bài: chỉ 3 bài có callout, 5 bài có câ
 - `## Nguồn tham khảo` ngắn, thường 3-5 dòng: chỉ liệt kê nguồn mà một con số, một khẳng định hoặc một ảnh trong bài dựa vào. Không thêm tài liệu "để tham khảo thêm", không liệt kê bài mình chỉ đọc lướt hay chỉ lấy dàn ý. Mỗi dòng "Tên nguồn: nó dùng để làm gì trong bài" (ví dụ "Firecracker, paper NSDI '20: lý do thiết kế microVM").
 - Không truy cập được nguồn/không chạy được demo: không bịa số. Viết phần định tính, gắn `[CẦN NGUỒN]` hoặc `[CẦN SỐ ĐO]` ngay chỗ cần. Nhãn này phải xử lý xong trước khi báo bài sẵn sàng, không để lộ trên trang; chỗ chưa kiểm chứng thì báo chủ blog trong chat. Không nói trong bài rằng "bài chưa có demo / không có số đo" (người đọc không cần biết). Tình huống giả định chỉ ghi "giả sử" khi người đọc dễ tưởng là số thật.
 - **Bài so giá, mã giảm giá (bài mua tên miền, 23/12/2026):** thử mã trong giỏ hàng, mở phần điều khoản của mã (giới hạn số lượt, chỉ năm đầu) và ghi giá gia hạn cạnh giá khuyến mãi; ghi VAT/phí cho **từng** bên trong bảng và hình, không chỉ một bên; cảnh báo không hoàn tiền, khóa chuyển trước bước trả tiền.
+- **So giá hai sản phẩm phải cùng loại giá** (29/12/2026, bài chữ ký số bị chấm 5,5): một bên đang giảm, bên kia không giảm thì ghi cả giá giảm lẫn giá niêm yết; ghi rõ “mua mới” và ngày hết hạn của mức VAT nếu có. Khẳng định “luôn phải”, “chỉ có” về bảo mật thì tìm trường hợp ngược (nhớ PIN, ký tự động) trước khi viết.
 - Meta description đặt ngay dưới title, dòng `**Meta description:** ...`.
 - **Dẫn nghiên cứu thì giữ đủ điều kiện và cả hai chiều** (25/12/2026, bài báo giá bị chấm 5,5): kết quả đảo chiều theo thị trường, đối tượng hay khi có lời giải thích thì nêu cả hai, không chỉ vế đỡ cho lời khuyên. Số đếm từ khảo sát của mình thì đưa bảng liệt kê đủ mẫu và quy tắc chọn.
 - Khi nguồn mâu thuẫn hoặc thiếu, ghi cả hai và nói mình chọn theo nguồn nào, vì sao.
@@ -294,7 +297,7 @@ Kiểm tự động theo quy tắc của blog (không phải luật của Google
 - [ ] Vấn đề hoặc nghịch lý lộ ra trong 5 dòng đầu; mỗi section một khái niệm và mở bằng kết luận; khối "Đào sâu" (nếu có) có nhãn và không lấn át thân bài.
 - [ ] Đã xóa qualifier và câu báo trước; không đoạn nào tồn tại "cho đủ"; mỗi khái niệm một tên.
 - [ ] Tiêu đề đã chọn từ 3 phương án, đạt 3 câu tự kiểm, từ khóa trong 65 ký tự đầu.
-- [ ] Mỗi giải pháp đi theo “Phong cách giải thích đã duyệt” (`references/loai-bai.md`): sơ đồ và code cách cũ, chỗ nó hỏng, sơ đồ và code cách mới, dòng nào đổi.
+- [ ] Mỗi giải pháp đi theo “Phong cách giải thích đã duyệt” (`references/loai-bai.md`; bài không về lập trình thì chỉ sơ đồ): sơ đồ và code cách cũ, chỗ nó hỏng, sơ đồ và code cách mới, dòng nào đổi.
 - [ ] Khung Tóm tắt: tình huống hoặc hệ quả, rồi "**X là**"; đoạn mở theo Hook, Open Loop, Promise, không rào đón.
 - [ ] Đọc riêng các H2 ra được mạch bài; câu đầu dưới H2 trả lời nó; cuối mục có câu cầu nối.
 - [ ] Mọi con số có nguồn hoặc điều kiện đo; dùng dấu phẩy/chấm kiểu Việt.
@@ -302,13 +305,15 @@ Kiểm tự động theo quy tắc của blog (không phải luật của Google
 - [ ] Mỗi thuật ngữ lạ có giải nghĩa lần đầu; mỗi khái niệm khó có một ví dụ đời thường.
 - [ ] Có mục đánh đổi và mục "khi nào không cần / sai lầm hay gặp".
 - [ ] Có ít nhất một chỗ nói thẳng giới hạn của bằng chứng.
+- [ ] Bài không về lập trình: không còn code, dòng lệnh, tên hàm, mã lỗi, số byte.
 - [ ] Demo (nếu có) ghi môi trường, chạy được, có kết quả thật.
 - [ ] Khái niệm không gắn ngôn ngữ có bộ ví dụ đa ngôn ngữ: cùng logic, thứ tự cố định, không có khối chưa chạy, có dòng nêu khác biệt giữa các ngôn ngữ.
 - [ ] Có `## Câu hỏi thường gặp` với 3-5 cặp `**Câu hỏi?** trả lời`, câu đầu của mỗi đáp án trả lời thẳng (có/không/con số/tên); site tự sinh FAQPage JSON-LD từ mục này.
 - [ ] Có `## Kết luận` (H2) gồm tóm gọn + 3-5 bullet Cần nhớ + lựa chọn/điều kiện, 120-200 từ, không ý mới; sau đó có Đọc thêm + Nguồn tham khảo.
 - [ ] Đã đối chiếu nguồn; Pre-Review Gate đạt; reviewer ĐẠT, hoặc đã báo điểm từng vòng và lỗi còn lại.
 - [ ] Bài thuộc một cụm chủ đề, có từ khóa chính riêng không trùng bài đã đăng, và có ít nhất một thứ riêng (demo, số đo, sự cố có ngày hoặc trải nghiệm thật).
-- [ ] Đã tự chấm bảng 21 câu (`references/seo.md`): không còn câu hụt, riêng #18 bài có ít nhất một dấu vết trải nghiệm thật (lệnh đã chạy, lỗi đã gặp, ảnh chụp từ lần chạy của mình).
+- [ ] Đã tự chấm bảng 21 câu (`references/seo.md`): không còn câu hụt, riêng #18 bài có ít nhất một dấu vết trải nghiệm thật (lệnh đã chạy, lỗi đã gặp, ảnh chụp từ lần chạy của mình; bài không về lập trình thì dùng giá đã tra, tình huống đã gặp, không nhét code).
+- [ ] Đã chọn một phong cách và giữ đến hết bài; chuyên mục, tag theo `references/phong-cach.md`.
 - [ ] Bài có 3-6 tag đúng chủ đề (nguồn của thẻ `keywords`); sau deploy `curl` trang bài thấy đủ `robots`, `googlebot`, `publisher`, `author`, `keywords`, và `curl -I` thấy header `X-Robots-Tag`.
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Khối nhấn: tối đa 1 callout và 1 câu chốt, mỗi khối có lý do (rủi ro thật hoặc luận điểm chính); không có khối nào chỉ để trang trí.
