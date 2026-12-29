@@ -22,6 +22,7 @@ Giọng như kể cho một người bạn vừa mở công ty nghe. Những đi
 - **Mở bằng một tình huống có người, có tiền hoặc có hạn chót.** Nhân vật ví dụ thì ghi “giả sử”, và quay lại nhân vật đó ở giữa bài, cuối bài. Không bịa trải nghiệm của mình hay của khách.
 - **Một phép ví von dùng xuyên suốt** thay cho thuật ngữ (chữ ký số = con dấu, nhà cung cấp = két ngân hàng). Thuật ngữ chỉ giữ lại từ người đọc sẽ gặp khi đi mua hoặc làm thủ tục.
 - **Nói việc cần làm trước, lý do sau.** Cơ chế chỉ giải thích khi nó đổi quyết định của người đọc.
+- **Rút gọn lời, không rút điều kiện.** Bản đầu của 5 bài chữ ký số chỉ được 5,5-6,5 điểm vì cắt mất “mỗi lần giao một hóa đơn”, bước đăng ký chứng thư, giá đang giảm hay niêm yết. Viết lại từ bản kỹ thuật thì đặt hai bản cạnh nhau, soát từng điều kiện, từng bước thủ tục, từng điểm trừ.
 - **Luật:** nói thẳng “được, không được, trong bao lâu”, gắn link vào tên văn bản. Không liệt kê số điều, khoản trong câu.
 - **H2 là câu người ta hỏi miệng, không đánh số.** 5-6 mục, mỗi mục 80-200 chữ.
 - **Độ dài thân bài khoảng 900-1.200 chữ.** Tối đa 2 bảng, 2 hình.
