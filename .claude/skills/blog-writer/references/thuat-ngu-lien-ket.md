@@ -32,6 +32,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | Frontend, trợ năng | `web-accessibility-la-gi` (bài gốc), `agent-readiness-la-gi` |
 | Bình luận, kiểm duyệt | `chan-binh-luan-tuc-tiu` (bài gốc), `oauth-la-gi` |
 | Thanh toán tự động, webhook | `webhook-la-gi` (bài gốc), `thanh-toan-tu-dong-pay2s` |
+| Chữ ký số, hóa đơn điện tử | `chu-ky-so-doanh-nghiep` (bài gốc), `usb-token-la-gi`, `sim-pki-la-gi`, `chu-ky-so-tu-xa-la-gi`, `chu-ky-so-hsm-la-gi` |
 | Backend khác | `uuid-la-gi`, `goroutines-la-gi`, `hashmap-trong-golang`, `synchronous-va-asynchronous-la-gi`, `clean-architecture-la-gi`, `httpsms-la-gi` |
 
 Bài tin chen ngang cụm (như Chrome P-256) vẫn link về bài gốc của cụm và được bài gốc link lại. Link chỉ thêm khi hai bài thật sự liên quan, không thêm cho đủ số lượng.
