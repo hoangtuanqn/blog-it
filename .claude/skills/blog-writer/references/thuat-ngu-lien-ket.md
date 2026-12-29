@@ -28,6 +28,7 @@ Mỗi bài mới phải nối vào các bài đã có **và** các bài đã có
 | Deploy, hosting, cloud | `deploy-len-vercel`, `saas-la-gi` (SaaS, PaaS, IaaS) |
 | AI tìm kiếm, GEO | `geo-la-gi` (bài gốc), `agent-readiness-la-gi`, `robots-txt-cho-ai-crawler` (robots.txt, giới hạn bot AI) |
 | AI và kiểm chứng code | `rattle-la-gi` |
+| Đánh giá và kiểm toán LLM | `response-framing-trong-llm-la-gi` (bài gốc, Series 1/8) |
 | AI agent và MCP | `mcp-la-gi` (bài gốc), `cloudflare-code-mode-mcp`, `agent-readiness-la-gi` |
 | Frontend, trợ năng | `web-accessibility-la-gi` (bài gốc), `agent-readiness-la-gi` |
 | Bình luận, kiểm duyệt | `chan-binh-luan-tuc-tiu` (bài gốc), `oauth-la-gi` |

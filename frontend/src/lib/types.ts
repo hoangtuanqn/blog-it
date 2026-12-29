@@ -15,6 +15,38 @@ export type Post = {
   content_md?: string;
   related?: Post[];
   ads?: Ad[];
+  series?: PostSeries | null;
+};
+
+export type SeriesPostRef = {
+  slug: string;
+  title: string;
+  position: number;
+};
+
+export type PostSeries = {
+  slug: string;
+  title: string;
+  planned_count: number;
+  position: number;
+  posts: SeriesPostRef[];
+};
+
+export type SeriesSummary = {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  planned_count: number;
+  post_count: number;
+  first_post_slug: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SeriesDetail = Omit<SeriesSummary, 'post_count' | 'first_post_slug'> & {
+  posts: (Post & { position: number })[];
 };
 
 export type Ad = { id: number; title: string; link: string; image: string; image_wide: string };

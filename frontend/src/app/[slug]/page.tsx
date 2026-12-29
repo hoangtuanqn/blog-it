@@ -14,6 +14,7 @@ import { PostTags } from '@/components/post/PostTags';
 import { ReadingProgress } from '@/components/post/ReadingProgress';
 import { ReadTracker } from '@/components/post/ReadTracker';
 import { RelatedPosts } from '@/components/post/RelatedPosts';
+import { SeriesBox } from '@/components/post/SeriesBox';
 import { ShareCallout } from '@/components/post/ShareCallout';
 import { TocMobile, TocSidebar } from '@/components/post/Toc';
 import { StaticPage } from '@/components/layout/StaticPage';
@@ -106,6 +107,7 @@ export default async function PostPage({ params }: Props) {
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-12 xl:gap-16">
           <div className="min-w-0">
+            {post.series && <SeriesBox series={post.series} currentSlug={post.slug} />}
             <TocMobile toc={toc} />
 
             {/* sections là HTML do lib/markdown.ts dựng: đã escape HTML thô, link chỉ http(s)/mailto/nội bộ */}

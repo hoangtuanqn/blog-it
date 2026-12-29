@@ -1,6 +1,6 @@
 import { itemHref } from '@/app/ai-templates/_components/ItemCard';
 import { MIN_INDEXABLE, PAGE_SIZE } from '@/config/constants';
-import { getCategories, getGlossary, getLibrarySlugs, getPosts, getRepoSlugs } from './api';
+import { getCategories, getGlossary, getLibrarySlugs, getPosts, getRepoSlugs, getSeriesList } from './api';
 import { categoryHref } from './format';
 import { absUrl } from './seo';
 import type { Post } from './types';
@@ -24,9 +24,18 @@ const latest = (posts: Post[]) =>
   posts.length ? new Date(Math.max(...posts.map((p) => +new Date(p.updated_at)))).toISOString() : undefined;
 
 async function pageEntries(): Promise<Entry[]> {
-  const [posts, categories] = await Promise.all([allPosts(), getCategories()]);
+  const [posts, categories, seriesList] = await Promise.all([allPosts(), getCategories(), getSeriesList()]);
   return [
     { path: '/', lastModified: latest(posts) },
+    ...(seriesList.length > 0
+      ? [
+          { path: '/series' },
+          ...seriesList.map((s) => ({
+            path: `/series/${s.slug}`,
+            lastModified: new Date(s.updated_at).toISOString(),
+          })),
+        ]
+      : []),
     ...categories
       .filter((c) => c.count >= MIN_INDEXABLE.categoryPosts)
       .map((c) => ({
