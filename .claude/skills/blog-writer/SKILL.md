@@ -43,7 +43,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
    - Tìm riêng từ khóa chính, cuộn tới “Cụm từ tìm kiếm có liên quan” (mục Gia tăng): cụm nào đúng ý bài thì thành H2 hoặc câu hỏi thường gặp, cụm lạc đề thì bỏ.
    - Cụm dài quá ít người tìm sẽ ra đồ thị răng cưa về 0: không kết luận từ đó, dùng từ ngắn hơn.
    - Số là tương đối (0-100), không phải lượt tìm; không đưa vào bài. Báo cho chủ blog đã so từ nào, kết quả ra sao.
-3. **Nếu bài thuộc loại demo**: chạy thật, ghi lại môi trường (ngôn ngữ + version, OS/arch), input, output. Số trong bài là số chạy ra, không làm tròn đẹp.
+3. **Nếu bài thuộc loại demo** (chỉ khi chủ đề là lập trình): chạy thật, ghi lại môi trường (ngôn ngữ + version, OS/arch), input, output. Số trong bài là số chạy ra, không làm tròn đẹp.
 4. **Chốt 1: dàn ý, tiêu đề, Visual Plan.** Chưa xong ba thứ này thì chưa viết thân bài.
    - Khung H2 theo loại bài, mỗi H2 một câu hỏi con đứng độc lập, thứ tự mở dần (mục 12 của `voice-and-patterns.md`).
    - **3 tiêu đề theo 3 góc khác nhau** (ví dụ nghịch lý, con số, nỗi đau; mục 10), tự chấm từng cái bằng 3 câu hỏi ở đó rồi mới chọn 1.
@@ -167,13 +167,14 @@ Không câu kéo: không hứa điều bài không chứng minh, không bịa s�
 - **Mở bài:** Hook, Open Loop, Promise (mục 11 của `voice-and-patterns.md`), đặt dưới khung Tóm tắt, tối đa 3 câu, có từ khóa chính. Không "Trong bài này, mình ...". Bài tin: sự kiện và ngày trước, rồi câu hỏi gợi tò mò.
 - **Mỗi H2 = một câu hỏi con**, chứa từ khóa: "Virtual node giúp chia tải đều hơn trên ring", "Vì sao billing alert luôn đến trễ hơn kẻ trộm". **Câu đầu tiên dưới H2 trả lời thẳng H2** rồi mới giải thích. Câu cuối mục bắc cầu sang mục sau (mục 12).
 - **Đoạn văn:** một ý, theo mục 13 của `voice-and-patterns.md` (tối đa 3 câu, câu trên 30 từ thì tách). Không bullet thay cho lập luận; bullet chỉ cho danh sách đồng cấp (mốc nghiên cứu, bước checklist), mỗi bullet bắt đầu bằng **tên riêng + dấu hai chấm**.
-- **Mỗi section là một lớp** (một khái niệm mỗi section): (1) kết luận một câu ở đoạn đầu; (2) cơ chế kèm ví dụ code thật; (3) vì sao và đánh đổi; (4) tùy chọn, khối **"Đào sâu"** có nhãn rõ cho edge case, internals, hiệu năng, để newbie bỏ qua được và senior nhảy thẳng vào. Khối "Đào sâu" dài hơn thân bài thì tách thành bài riêng. Mỗi section khoảng 150-300 từ.
+- **Mỗi section là một lớp** (một khái niệm mỗi section): (1) kết luận một câu ở đoạn đầu; (2) cơ chế kèm ví dụ thật (code chỉ khi chủ đề là lập trình); (3) vì sao và đánh đổi; (4) tùy chọn, khối **"Đào sâu"** có nhãn rõ cho edge case, internals, hiệu năng, để newbie bỏ qua được và senior nhảy thẳng vào. Khối "Đào sâu" dài hơn thân bài thì tách thành bài riêng. Mỗi section khoảng 150-300 từ.
 - **Hook:** nếu có lỗi hoặc triệu chứng ai cũng từng gặp (`CORS error`, `N+1 query`, deploy xong mà env trống) thì mở bằng nó. Người chỉ cần định nghĩa đọc khung Tóm tắt là đủ; cách sửa, cái bẫy để trong thân.
 - **Ví dụ code từ thứ dev thực sự viết** (controller, service, hook), không dùng ví dụ giả kiểu Animal/Dog. Mỗi block chứng minh một luận điểm, không chỉ show cú pháp. Ẩn dụ chỉ ngắn, phục vụ một ý; cấm ẩn dụ kéo dài nhiều đoạn.
 - **Bảng** cho so sánh từ 2 đối tượng x 3 tiêu chí trở lên, dẫn bằng câu "Gom lại thành bảng cho dễ nhìn:".
 - **Ảnh/sơ đồ:** chú thích ngay dưới nói người đọc nên nhìn vào đâu. Chỉ thêm "Nguồn ảnh: tên bài, tên tổ chức." khi ảnh lấy từ bên ngoài (trích, chụp lại, vẽ lại từ hình của người khác); ảnh có sẵn tải từ web phải theo `blog-visuals/references/anh-trong-bai.md` (giấy phép + tác giả + URL). Ảnh/sơ đồ/biểu đồ mình tự tạo, kể cả từ số đo của chính mình, thì không ghi nguồn.
 - **Code:** chỉ dùng khi chạy được thật (khái niệm không gắn ngôn ngữ thì làm theo `references/code.md`), trọn vẹn, comment bằng tiếng Anh nói *vì sao*. Sau code luôn có đoạn "Kết quả chạy": bảng hoặc số, rồi diễn giải 1-2 câu.
-- **Chỉ chèn thứ hợp loại bài và người đọc** (code, bảng, callout, hình): bài nghề nghiệp, thu nhập, kỹ năng mềm không có khối code; công thức viết bằng chữ, thư mẫu viết thành trích dẫn. “Dấu vết trải nghiệm” không phải lý do nhét code.
+- **Chỉ bài có chủ đề là lập trình mới đưa code vào** (chủ blog chốt 29/12/2026, 5 bài chữ ký số bị bảo bỏ hết code). Tự hỏi: người đọc tìm từ khóa này có định viết code không? Không thì bỏ hẳn khối code, dòng lệnh, tên hàm, mã lỗi, số byte, “mình chạy bằng Node.js…”, và thay bằng ví dụ đời thường, bảng tình huống, hình. Từ như API, webhook, database cũng nói bằng lời thường (“mật khẩu kết nối”, “thông báo tự động”). Rule này thắng mọi mục yêu cầu demo, code trong skill.
+- **Chỉ chèn thứ hợp loại bài và người đọc** (code, bảng, callout, hình): bài nghề nghiệp, thu nhập, kỹ năng mềm, thủ tục, dịch vụ cho doanh nghiệp không có khối code; công thức viết bằng chữ, thư mẫu viết thành trích dẫn. “Dấu vết trải nghiệm” không phải lý do nhét code.
 - **Đánh đổi:** mục riêng nói cái giá (latency, chi phí, độ phức tạp). Không bài nào chỉ có ưu điểm.
 - **Kết:** mục `## Kết luận` theo mục "Mục Kết luận" bên dưới; phần cuối là đoạn quyết định dạng "Mình chọn A khi ..., còn khi ... thì mình giữ B", lặp lại con số then chốt từ demo hoặc nguồn.
 - **Meta description:** xem mục “Câu dưới tiêu đề”.
@@ -295,7 +296,7 @@ Kiểm tự động theo quy tắc của blog (không phải luật của Google
 - [ ] Vấn đề hoặc nghịch lý lộ ra trong 5 dòng đầu; mỗi section một khái niệm và mở bằng kết luận; khối "Đào sâu" (nếu có) có nhãn và không lấn át thân bài.
 - [ ] Đã xóa qualifier và câu báo trước; không đoạn nào tồn tại "cho đủ"; mỗi khái niệm một tên.
 - [ ] Tiêu đề đã chọn từ 3 phương án, đạt 3 câu tự kiểm, từ khóa trong 65 ký tự đầu.
-- [ ] Mỗi giải pháp đi theo “Phong cách giải thích đã duyệt” (`references/loai-bai.md`): sơ đồ và code cách cũ, chỗ nó hỏng, sơ đồ và code cách mới, dòng nào đổi.
+- [ ] Mỗi giải pháp đi theo “Phong cách giải thích đã duyệt” (`references/loai-bai.md`; bài không về lập trình thì chỉ sơ đồ): sơ đồ và code cách cũ, chỗ nó hỏng, sơ đồ và code cách mới, dòng nào đổi.
 - [ ] Khung Tóm tắt: tình huống hoặc hệ quả, rồi "**X là**"; đoạn mở theo Hook, Open Loop, Promise, không rào đón.
 - [ ] Đọc riêng các H2 ra được mạch bài; câu đầu dưới H2 trả lời nó; cuối mục có câu cầu nối.
 - [ ] Mọi con số có nguồn hoặc điều kiện đo; dùng dấu phẩy/chấm kiểu Việt.
@@ -303,13 +304,14 @@ Kiểm tự động theo quy tắc của blog (không phải luật của Google
 - [ ] Mỗi thuật ngữ lạ có giải nghĩa lần đầu; mỗi khái niệm khó có một ví dụ đời thường.
 - [ ] Có mục đánh đổi và mục "khi nào không cần / sai lầm hay gặp".
 - [ ] Có ít nhất một chỗ nói thẳng giới hạn của bằng chứng.
+- [ ] Bài không về lập trình: không còn code, dòng lệnh, tên hàm, mã lỗi, số byte.
 - [ ] Demo (nếu có) ghi môi trường, chạy được, có kết quả thật.
 - [ ] Khái niệm không gắn ngôn ngữ có bộ ví dụ đa ngôn ngữ: cùng logic, thứ tự cố định, không có khối chưa chạy, có dòng nêu khác biệt giữa các ngôn ngữ.
 - [ ] Có `## Câu hỏi thường gặp` với 3-5 cặp `**Câu hỏi?** trả lời`, câu đầu của mỗi đáp án trả lời thẳng (có/không/con số/tên); site tự sinh FAQPage JSON-LD từ mục này.
 - [ ] Có `## Kết luận` (H2) gồm tóm gọn + 3-5 bullet Cần nhớ + lựa chọn/điều kiện, 120-200 từ, không ý mới; sau đó có Đọc thêm + Nguồn tham khảo.
 - [ ] Đã đối chiếu nguồn; Pre-Review Gate đạt; reviewer ĐẠT, hoặc đã báo điểm từng vòng và lỗi còn lại.
 - [ ] Bài thuộc một cụm chủ đề, có từ khóa chính riêng không trùng bài đã đăng, và có ít nhất một thứ riêng (demo, số đo, sự cố có ngày hoặc trải nghiệm thật).
-- [ ] Đã tự chấm bảng 21 câu (`references/seo.md`): không còn câu hụt, riêng #18 bài có ít nhất một dấu vết trải nghiệm thật (lệnh đã chạy, lỗi đã gặp, ảnh chụp từ lần chạy của mình).
+- [ ] Đã tự chấm bảng 21 câu (`references/seo.md`): không còn câu hụt, riêng #18 bài có ít nhất một dấu vết trải nghiệm thật (lệnh đã chạy, lỗi đã gặp, ảnh chụp từ lần chạy của mình; bài không về lập trình thì dùng giá đã tra, tình huống đã gặp, không nhét code).
 - [ ] Bài có 3-6 tag đúng chủ đề (nguồn của thẻ `keywords`); sau deploy `curl` trang bài thấy đủ `robots`, `googlebot`, `publisher`, `author`, `keywords`, và `curl -I` thấy header `X-Robots-Tag`.
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Khối nhấn: tối đa 1 callout và 1 câu chốt, mỗi khối có lý do (rủi ro thật hoặc luận điểm chính); không có khối nào chỉ để trang trí.
