@@ -8,6 +8,7 @@ import { findByNeed, logQuery, needSearchEnabled } from '~/services/needSearch';
 import { rankPosts } from '~/services/postSearch';
 import { clientIp, isRateLimited } from '~/services/rateLimit';
 import { searchDocs } from '~/services/searchIndex';
+import { getSeriesForPost } from '~/controllers/series';
 
 export const BRIEF =
   'p.id, p.slug, p.title, p.meta_description, p.lede, p.category, p.read_minutes, p.thumbnail, p.author, p.created_at, p.updated_at';
@@ -136,7 +137,8 @@ export const get = async (req: Request, res: Response, next: NextFunction) => {
     );
     const topics = [...((postWithTags as RowDataPacket).tags ?? []), post.category];
     const picked = pickAds(ads, topics, post.slug, adCount(post.content_md ?? ''));
-    res.json({ ...postWithTags, related: relatedPosts, ads: picked });
+    const series = await getSeriesForPost(String(post.id));
+    res.json({ ...postWithTags, related: relatedPosts, ads: picked, series });
   } catch (e) {
     next(e);
   }

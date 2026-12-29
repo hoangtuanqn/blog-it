@@ -450,3 +450,25 @@ CREATE TABLE IF NOT EXISTS interview_feedback (
   KEY idx_feedback_list (kind, status, created_at),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS series (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(191) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  thumbnail VARCHAR(255) NOT NULL DEFAULT '',
+  planned_count INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS series_posts (
+  series_id INT NOT NULL,
+  post_id CHAR(36) NOT NULL,
+  position INT NOT NULL,
+  PRIMARY KEY (series_id, post_id),
+  UNIQUE KEY uq_series_pos (series_id, position),
+  KEY idx_series_post (post_id),
+  FOREIGN KEY (series_id) REFERENCES series(id) ON DELETE CASCADE,
+  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
