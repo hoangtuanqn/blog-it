@@ -24,6 +24,7 @@ Giọng như kể cho một người bạn vừa mở công ty nghe. Những đi
 - **Nói việc cần làm trước, lý do sau.** Cơ chế chỉ giải thích khi nó đổi quyết định của người đọc.
 - **Rút gọn lời, không rút điều kiện.** Bản đầu của 5 bài chữ ký số chỉ được 5,5-6,5 điểm vì cắt mất “mỗi lần giao một hóa đơn”, bước đăng ký chứng thư, giá đang giảm hay niêm yết. Viết lại từ bản kỹ thuật thì đặt hai bản cạnh nhau, soát từng điều kiện, từng bước thủ tục, từng điểm trừ.
 - **Bảng tối đa 3 cột.** Bảng giá 4 cột từng bị cắt mất cột “Ký được gì” ở màn hình 375px, đúng cột quan trọng nhất. Ý quyết định thì viết thêm một câu ngay dưới bảng.
+- **Hỏi “mua xong dùng được ngay chưa?”.** Bài chữ ký số từng để người đọc tưởng mua lúc sát hạn là ký được, thiếu bước khai với cổng thuế. Nhân vật giả sử phải đi hết các bước thật.
 - **Luật:** nói thẳng “được, không được, trong bao lâu”, gắn link vào tên văn bản. Không liệt kê số điều, khoản trong câu.
 - **H2 là câu người ta hỏi miệng, không đánh số.** 5-6 mục, mỗi mục 80-200 chữ.
 - **Độ dài thân bài khoảng 900-1.200 chữ.** Tối đa 2 bảng, 2 hình.
