@@ -55,7 +55,7 @@ Quy tắc nằm ở skill đúng chủ đề; đọc skill đó, không chép l�
 - **Ảnh:** `blog-visuals` (bìa, cách vẽ, Visual QA) và `blog-visuals/references/anh-trong-bai.md` (chọn ảnh, giấy phép). Mỗi H2 nhiều chữ có một hình, không đặt chỉ tiêu số ảnh.
 - **Trước khi vẽ bất kỳ ảnh nào, đọc lại `blog-visuals/SKILL.md` bản hiện tại** (skill có thể đổi giữa phiên: xem `git log` thư mục skill và `ls scripts/`). Chỉ vẽ bằng bộ hàm của skill; không tự dựng SVG bằng script riêng, không dùng lại template cũ. Ảnh chụp màn hình do chủ blog đưa thì giữ nguyên.
 - **Đẩy bài vào DB thì `content_md` chỉ chứa thân bài.** Tiêu đề `# ...` và dòng `**Meta description:** ...` là trường riêng (`title`, `meta_description`), không được lọt vào nội dung. File nháp trên Windows hay có `\r\n` (nhất là sau khi sửa bằng Python): chuẩn hóa `replace(/\r\n/g,'\n')` TRƯỚC khi dùng regex bỏ H1/meta. Sau khi ghi DB kiểm tra: `curl localhost:3000/<slug> | grep -c "Meta description"` phải bằng 0, và mở trang xem đầu bài.
-- **Sau khi deploy bài**, kiểm trên tuanitz.com: độ dài title/meta, `og:image`, canonical, một h1, ảnh nội dung đều có alt (ảnh trang trí `alt=""` là bình thường), JSON-LD BlogPosting, thẻ `robots`/`googlebot`/`publisher`/`keywords`, header `X-Robots-Tag`. Sitemap và `llms.txt` cache 1 giờ nên bài mới có thể chưa hiện ngay.
+- **Sau khi deploy bài**, kiểm trên tuanitz.com: độ dài title/meta, `og:image`, canonical, một h1, ảnh nội dung đều có alt (ảnh trang trí `alt=""` là bình thường), JSON-LD BlogPosting, thẻ `robots`/`googlebot`/`publisher`/`keywords`, header `X-Robots-Tag`. Kiểm sitemap ở `/sitemaps/bai-viet` (có bài mới ngay); `llms.txt` cache 1 giờ.
 
 ## Title trang và ô tìm kiếm (mọi loại trang, không chỉ bài viết)
 
