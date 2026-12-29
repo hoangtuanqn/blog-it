@@ -126,3 +126,4 @@ Thêm vào cuối file. Đây là lịch sử: quy tắc rút ra phải nằm �
 - 26/12/2026: bài hướng dẫn nhiều heading bị chê không rõ ý: chia phần lý thuyết rồi phần code theo bước; dưới sơ đồ lấy API phải ghi liên hệ admin để kích hoạt; IP whitelist ghi rõ tùy chọn (`blog-writer`).
 - 26/12/2026: thumbnail có khung form trắng đổ màu đặc, ba chấm đỏ vàng xanh bị chê giống AI: bìa chỉ vẽ nét tay, không khối trắng (`blog-visuals` đã có quy tắc này, phải tuân).
 - 29/12/2026: 5 bài chữ ký số (người đọc là chủ doanh nghiệp, kế toán) bị bảo bỏ hết phần code: chỉ bài có chủ đề lập trình mới đưa code vào (`blog-writer`, mục “Cấu trúc đoạn”).
+- 29/12/2026: title “4 loại, vì sao gói rẻ nhất chưa chắc dùng được” bị chê không hay; tag không hợp bài; mọi bài đang chung một giọng kỹ thuật. Đã tách phong cách Kỹ thuật và Chia sẻ, kèm cách đặt title, chuyên mục, tag (`blog-writer/references/phong-cach.md`).

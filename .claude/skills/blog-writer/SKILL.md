@@ -22,6 +22,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 | File | Đọc khi |
 |---|---|
 | `references/voice-and-patterns.md` | Mọi bài, trước khi viết: giọng văn thật, 5 công thức tiêu đề, mở bài, bố cục, nhịp câu |
+| `references/phong-cach.md` | Bước 1, mọi bài: chọn phong cách (Kỹ thuật, Chia sẻ, Hướng dẫn, Tin), cách đặt chuyên mục và tag |
 | `references/loai-bai.md` | Bước 1: đúng mục của loại bài |
 | `references/code.md` | Bài có code |
 | `references/thuat-ngu-lien-ket.md` | Đánh dấu thuật ngữ, gắn link cụm bài |
@@ -34,7 +35,7 @@ Nguồn khảo sát: nhiều bài blog kỹ thuật tiếng Việt (consistent h
 **Trước bước 0, bắt buộc đọc** `references/voice-and-patterns.md` và mục "Viết cho cuốn hút". Đã từng bỏ qua file này và bước 2b, bài đúng nhưng nhạt (bài deploy Vercel, 23/12/2026). Bỏ bước nào thì phải nói với chủ blog.
 
 0. **Chốt người đọc** (hỏi tối đa 1 câu gộp nếu thiếu): một người cụ thể, ví dụ "sinh viên năm 2 biết JS cơ bản" hoặc "dev 2 năm chưa đụng NestJS". Viết cho "bạn của 2-3 năm trước", không viết cho chính mình hiện tại, và giữ mức kiến thức giả định nhất quán từ đầu đến cuối. Không ghi "dành cho cả newbie lẫn expert"; ghi lộ trình: "Bài đi từ cơ bản đến phần nâng cao ở cuối". Câu tả người đọc này là TARGET READER gửi cho reviewer ở bước 8.
-1. **Chốt loại bài** (bảng "Loại bài") và **một câu hỏi người đọc muốn được trả lời**. Câu hỏi này thành title và H2 đầu tiên. Đọc mục của loại đó trong `references/loai-bai.md`; bài có code đọc thêm `references/code.md`.
+1. **Chốt phong cách** theo `references/phong-cach.md` (người đọc không viết code thì dùng Chia sẻ; quy tắc riêng của phong cách thắng quy tắc chung). **Chốt loại bài** (bảng "Loại bài") và **một câu hỏi người đọc muốn được trả lời**. Câu hỏi này thành title và H2 đầu tiên. Đọc mục của loại đó trong `references/loai-bai.md`; bài có code đọc thêm `references/code.md`.
 2. **Thu thập nguồn gốc** (docs, paper, bài công bố chính thức, changelog). Ghi lại ngày đăng, version, con số nguyên văn. Không có nguồn thì không viết khẳng định đó.
 2b. **Tìm câu hỏi thật của người đọc:** WebSearch cụm từ khóa kèm `site:viblo.asia`, `site:stackoverflow.com`, `site:voz.vn` và xem mục "Mọi người cũng hỏi". Lấy 3-5 câu hỏi nguyên văn để làm H2 hoặc điểm xuất phát của mở bài; chỉ lấy câu hỏi, không chép câu trả lời. Ghi vào brief ngắn. Lấy thêm cụm người ta gõ thật bằng gợi ý của Google (không cần key, không phải API chính thức nên có thể hỏng): `python -I -X utf8 .claude/skills/blog-writer/scripts/suggest.py "<từ khóa> " "cách <từ khóa>"` (đừng dùng `curl` trên Windows: hỏng dấu tiếng Việt). Muốn biết cỡ lượt tìm và độ khó: công cụ miễn phí `ahrefs.com/keyword-generator/?country=vn&input=<từ>` (mở bằng Chrome của chủ blog; chỉ 20 từ đầu, lượt tìm theo khoảng, không cho biết từ đang tăng). Keywords Explorer là bản trả phí. Số này để chọn đề tài, không đưa vào bài.
 2b-2. **Từ khóa dài (bắt buộc, chủ blog chốt 23/12/2026):** ngoài một từ khóa chính, chạy `suggest.py` và chọn 3-5 cụm dài có thật (ví dụ "cách deploy website lên vercel", "vercel có free không"), ghi vào brief. Đặt mỗi cụm một lần ở H2, câu hỏi thường gặp hoặc mở bài, viết thành câu tự nhiên, không nhồi. Chỉ chọn cụm bài trả lời được. Không có số lượt tìm thì không gọi là "hot". Khi giao bài, báo từ khóa chính, từ khóa dài và chỗ đặt.
@@ -139,7 +140,7 @@ Khuôn này (chốt 20/12/2026) **chỉ áp dụng cho bài viết mới**; ch�
 
 ## Đoạn tóm tắt đầu bài và đánh số mục (chủ blog chốt 19/12/2026)
 
-Đầu `content_md` là khối `> [!SUMMARY]` (khung có nhãn “Tóm tắt”, chữ thường, câu ngắn) chứa MỘT đoạn văn thường như sapo báo, mở bằng một câu tình huống hoặc hệ quả người đọc nhận ra, rồi “**X là** …” và ý chính (chủ blog chốt 23/12/2026; bẫy, con số bất ngờ để trong thân; cần dấu hiệu khung nền để người đọc nhận ra); không gạch đầu dòng bên trong (chủ blog chê phức tạp). Các H2 đánh số 1..n, trừ Câu hỏi thường gặp, Kết luận, Đọc thêm, Nguồn tham khảo.
+Đầu `content_md` là khối `> [!SUMMARY]` (khung có nhãn “Tóm tắt”, chữ thường, câu ngắn) chứa MỘT đoạn văn thường như sapo báo, mở bằng một câu tình huống hoặc hệ quả người đọc nhận ra, rồi “**X là** …” và ý chính (chủ blog chốt 23/12/2026; bẫy, con số bất ngờ để trong thân; cần dấu hiệu khung nền để người đọc nhận ra); không gạch đầu dòng bên trong (chủ blog chê phức tạp). Các H2 đánh số 1..n (bài phong cách Chia sẻ không đánh số), trừ Câu hỏi thường gặp, Kết luận, Đọc thêm, Nguồn tham khảo.
 
 Mẫu chủ blog đã chốt (bài `dmca-la-gi`): không giới hạn độ dài, bài cần bao nhiêu ý thì viết bấy nhiêu (chủ blog chốt 19/12/2026), mỗi câu vẫn ngắn; chỉ in đậm cụm “X là”; không gạch đầu dòng; khung này không tính vào giới hạn callout và câu chốt. Đoạn ngay sau khung vẫn phải chứa từ khóa chính (`check-post.ts` tính cả chữ trong khung nên không tự bắt được lỗi này). Đổi kiểu trình bày cho nhiều bài: làm một bài cho chủ chốt trước.
 
@@ -312,6 +313,7 @@ Kiểm tự động theo quy tắc của blog (không phải luật của Google
 - [ ] Đã đối chiếu nguồn; Pre-Review Gate đạt; reviewer ĐẠT, hoặc đã báo điểm từng vòng và lỗi còn lại.
 - [ ] Bài thuộc một cụm chủ đề, có từ khóa chính riêng không trùng bài đã đăng, và có ít nhất một thứ riêng (demo, số đo, sự cố có ngày hoặc trải nghiệm thật).
 - [ ] Đã tự chấm bảng 21 câu (`references/seo.md`): không còn câu hụt, riêng #18 bài có ít nhất một dấu vết trải nghiệm thật (lệnh đã chạy, lỗi đã gặp, ảnh chụp từ lần chạy của mình; bài không về lập trình thì dùng giá đã tra, tình huống đã gặp, không nhét code).
+- [ ] Đã chọn một phong cách và giữ đến hết bài; chuyên mục, tag theo `references/phong-cach.md`.
 - [ ] Bài có 3-6 tag đúng chủ đề (nguồn của thẻ `keywords`); sau deploy `curl` trang bài thấy đủ `robots`, `googlebot`, `publisher`, `author`, `keywords`, và `curl -I` thấy header `X-Robots-Tag`.
 - [ ] Không còn từ cấm (cường điệu, lời chào sáo, emoji).
 - [ ] Khối nhấn: tối đa 1 callout và 1 câu chốt, mỗi khối có lý do (rủi ro thật hoặc luận điểm chính); không có khối nào chỉ để trang trí.
