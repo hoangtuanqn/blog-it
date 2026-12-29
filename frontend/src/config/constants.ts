@@ -27,6 +27,8 @@ export const API_ROUTES = {
   contact: '/contact',
   glossary: '/glossary',
   glossaryTerm: (slug: string) => `/glossary/${encodeURIComponent(slug)}`,
+  series: '/series',
+  seriesDetail: (slug: string) => `/series/${encodeURIComponent(slug)}`,
   repos: '/repos',
   repo: (slug: string) => `/repos/${encodeURIComponent(slug)}`,
   coffee: '/coffee',

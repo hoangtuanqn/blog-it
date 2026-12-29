@@ -15,6 +15,8 @@ import type {
   LibraryDetail,
   StarRepo,
   RepoDetail,
+  SeriesSummary,
+  SeriesDetail,
 } from './types';
 
 type NextFetchOptions = RequestInit & { next?: { revalidate: number } };
@@ -67,6 +69,11 @@ export const getGlossaryMap = async (): Promise<GlossaryMap> =>
   Object.fromEntries((await getGlossary()).map(({ slug, term, short_desc }) => [slug, { term, short_desc }]));
 
 export const getGlossaryTerm = (slug: string) => get<GlossaryDetail>(API_ROUTES.glossaryTerm(slug), REVALIDATE_SECONDS);
+
+export const getSeriesList = async () =>
+  (await list<{ items: SeriesSummary[] }>(API_ROUTES.series, { items: [] })).items;
+
+export const getSeries = (slug: string) => get<SeriesDetail>(API_ROUTES.seriesDetail(slug));
 
 export type AgentSaved = { status: number; posts: Post[] };
 
