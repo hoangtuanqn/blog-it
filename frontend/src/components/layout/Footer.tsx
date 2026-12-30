@@ -85,12 +85,12 @@ function MoitBadge() {
   return (
     <a
       href={MOIT_URL}
-      title="Đã thông báo Bộ Công Thương"
+      title="Đã xác nhận với Bộ Công Thương"
       target="_blank"
       rel="noopener noreferrer"
       className="mt-5 -ml-2.5 block w-fit transition hover:opacity-85 dark:ml-0 dark:rounded-lg dark:bg-white"
     >
-      <Image src={IMAGES.moitBadge} alt="Đã thông báo thương mại điện tử với Bộ Công Thương" width={200} height={75} />
+      <Image src={IMAGES.moitBadge} alt="Đã xác nhận" width={200} height={75} />
     </a>
   );
 }
