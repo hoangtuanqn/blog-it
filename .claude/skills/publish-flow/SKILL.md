@@ -34,6 +34,7 @@ Mặc định (không cần người dùng nói gì thêm) khi một thay đổi
 1. Theo `git-workflow`: nhánh `<type>/<mô-tả>`, commit nhỏ, message `<type>: <subject>`.
 2. `git push -u origin HEAD`, mở PR (`gh pr create`), **merge luôn** (`gh pr merge --merge`), rồi `git checkout main && git pull`.
 3. **Deploy theo phần đã đổi**, đúng các lệnh trong `_workspace/vps-tuanitz.md`:
+   - **Trước khi build, so bản đang chạy trên VPS với `main`** (ngày của `web/.next/BUILD_ID`, `git log --first-parent`). `main` có tính năng khác chưa deploy, nhất là có đổi schema, thì không đẩy kèm: tạo worktree từ commit đang chạy, cherry-pick đúng commit được duyệt, `npm ci`, build ở đó, rồi báo chủ phần còn chờ (30/12/2026: series PR #62).
    - Đổi `backend/`: `git archive main backend | ssh ... tar -x -C ~/blog-it`, `npm ci --omit=dev`, `pm2 restart blog-it-api`.
    - Đổi `frontend/`: build ở local qua tunnel tới backend VPS, tar sang `~/blog-it/web`, `npm ci --omit=dev`, **sửa liên kết thư viện ngoài** `for l in .next/node_modules/sharp-*; do ln -sfn ../../node_modules/sharp "$l"; done` (bản build trên Windows ghi đường dẫn của máy local, không sửa thì ảnh bìa Kho repo trả 500), rồi `pm2 restart blog-it-web`. Sau deploy phải gọi một `/kho-repo/<slug>/og` và thấy 200.
    - Chỉ đổi docs/skills/ghi chú: không cần deploy.
