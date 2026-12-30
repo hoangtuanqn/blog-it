@@ -9,7 +9,10 @@ export function SeriesBox({ series, currentSlug }: { series: PostSeries; current
       : `${series.posts.length} bài trong series`;
 
   return (
-    <aside aria-label={`Series ${series.title}`} className="mb-6 rounded-xl border border-line bg-card p-4 sm:p-5">
+    <aside
+      aria-label={`Series ${series.title}`}
+      className="mt-6 mb-6 lg:mt-0 rounded-xl border border-line bg-card p-4 sm:p-5"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
           Series · Bài {series.position}/{total}
