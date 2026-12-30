@@ -44,7 +44,10 @@ export default async function SeriesPage() {
                 key={series.slug}
                 className="group min-w-0 flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition hover:border-accent"
               >
-                <Link href={`/series/${series.slug}`} className="flex flex-1 flex-col focus-visible:outline-none">
+                <Link
+                  href={`/series/${series.slug}`}
+                  className="flex flex-1 flex-col focus-visible:rounded-2xl focus-visible:-outline-offset-2"
+                >
                   {series.thumbnail && (
                     <div className="relative aspect-video overflow-hidden bg-line">
                       <Image
