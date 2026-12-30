@@ -39,7 +39,7 @@ const ITEMS: SeedItem[] = [
     slug: 'kiem-toan-giao-tiep-llm-franz',
     title: 'Kiểm toán giao tiếp LLM với FRANZ',
     description:
-      'Loạt 8 bài mổ xẻ nghiên cứu Not What, But How (EMNLP 2026): từ Response Framing, khung kiểm toán FRANZ, 376.350 câu hỏi SQUARE, thống kê GEE đến 4 lỗ hổng của LLM-as-a-Judge.',
+      'Loạt 8 bài mổ xẻ nghiên cứu Not What, But How (EMNLP 2026): vì sao AI trả lời đúng mà vẫn xa cách, 1,1 triệu câu trả lời được chấm ra sao, tin được tới đâu.',
     thumbnail: '/media/response-framing-trong-llm-la-gi/response-framing-cover-v3.avif',
     plannedCount: 8,
     postSlugs: ['response-framing-trong-llm-la-gi'],
