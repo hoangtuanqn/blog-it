@@ -13,6 +13,7 @@ export const LLMS_NOTE = 'Nội dung viết bằng tiếng Việt, có dẫn ngu
 export const GTM_ID = 'GTM-N3QN4WLG';
 
 export const DMCA_ID = '89f6dc7a-cd7c-4ad5-b565-4263d6961568';
+export const MOIT_URL = 'https://online.gov.vn/nen-tang/38eda311-8d7f-4ec6-9164-d4ac99fc368f';
 
 export const AUTHOR = {
   name: 'Hoàng Tuấn',
@@ -35,6 +36,7 @@ export const IMAGES = {
   avatarSm: '/avatar-light-sm.webp',
   avatarDarkSm: '/avatar-dark-sm.webp',
   loginArt: '/assets/login-art.webp',
+  moitBadge: '/assets/bo-cong-thuong.png',
 } as const;
 
 export const DEFAULT_OG = { url: '/assets/og-default-v2.png', width: 1280, height: 720, alt: SITE_NAME };

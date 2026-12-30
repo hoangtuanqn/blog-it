@@ -1,5 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { DMCA_ID, SITE_DOMAIN } from '@/config/site';
+import { DMCA_ID, IMAGES, MOIT_URL, SITE_DOMAIN } from '@/config/site';
 import { categoryHref } from '@/lib/format';
 import { getCategories } from '@/lib/api';
 import type { NameCount } from '@/lib/types';
@@ -75,7 +76,22 @@ function FooterBrand() {
       </p>
       <SocialLinks className="mt-5" />
       <CompanyInfo />
+      <MoitBadge />
     </div>
+  );
+}
+
+function MoitBadge() {
+  return (
+    <a
+      href={MOIT_URL}
+      title="Đã thông báo Bộ Công Thương"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-5 -ml-2.5 block w-fit transition hover:opacity-85 dark:ml-0 dark:rounded-lg dark:bg-white"
+    >
+      <Image src={IMAGES.moitBadge} alt="Đã thông báo thương mại điện tử với Bộ Công Thương" width={200} height={75} />
+    </a>
   );
 }
 
